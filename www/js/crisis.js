@@ -34,13 +34,16 @@
 
   /** The start of the two-hour window containing a time, and the windows that follow. */
   function windows(start, count) {
+    // The current window: hours are 23-01, 01-03, ... so a window starts on an odd hour of the sun's time when true solar
+    // time is on (the clock otherwise). Work in that time, then turn each start and middle back into clock times.
     var out = [], d = new Date(start.y, start.m - 1, start.d, start.hour, start.min || 0);
-    // The current window: hours are 23-01, 01-03, ... so a window starts on an odd hour.
+    d = new Date(d.getTime() + C.solarShift(start.y, start.m, start.d, start.hour, start.min || 0) * 60000);
     var h = d.getHours(), back = h % 2 === 1 ? 0 : 1;
     var w0 = new Date(d.getTime() - back * 3600000); w0.setMinutes(0, 0, 0);
+    var toClock = function (s) { return C.clockForSolar(s.getFullYear(), s.getMonth() + 1, s.getDate(), s.getHours(), s.getMinutes()); };
     for (var i = 0; i < count; i++) {
-      var t = new Date(w0.getTime() + i * 7200000), mid = new Date(t.getTime() + 3600000);
-      out.push({ start: t, mid: { y: mid.getFullYear(), m: mid.getMonth() + 1, d: mid.getDate(), hour: mid.getHours(), min: 0 } });
+      var ts = new Date(w0.getTime() + i * 7200000), c0 = toClock(ts), mid = toClock(new Date(ts.getTime() + 3600000));
+      out.push({ start: new Date(c0.y, c0.m - 1, c0.d, c0.hour, c0.min), mid: mid });
     }
     return out;
   }
@@ -58,7 +61,7 @@
       var hr = G.hourly(dt, user);
       var q = fc ? fc.score : 0, total = Math.round((q + ss.score * 1.5 - (wby ? 4 : 0) + (sr ? sr.v : 0)) * 10) / 10;
       var call = wby ? 'Hold' : total >= 4 ? 'Act' : total >= 0 ? 'Prepare' : 'Hold';
-      return { i: i, start: w.start, label: (i === 0 ? 'Now · ' : '') + pad(w.start.getHours()) + ':00–' + pad((w.start.getHours() + 1) % 24) + ':59',
+      return { i: i, start: w.start, label: (i === 0 ? 'Now · ' : '') + p.hourRange,
         hourPillar: p.hour.cn, dayPillar: p.day.cn, qimen: q, verdict: fc ? fc.verdict : '—', advice: fc ? fc.advice : '', direction: fc ? fc.direction : hr.bestDirection,
         bestDirection: hr.bestDirection, worstDirection: hr.worstDirection, gate: hr.gate, shenSha: ss, wuBuYu: !!wby, stemRel: sr, dun: dun, total: total, call: call };
     });
@@ -232,7 +235,7 @@
       if (dyn.you && dyn.you.isEmpty) { score -= 1; why.push('your own palace is void: be sure of your facts'); }
       var cf = formsIn(r, 'san_qi_ni_you'), youN = dyn.you && (dyn.you.number || dyn.you.num);
       if (cf && youN && (cf.palaces || []).indexOf(youN) >= 0) { score -= 1; why.push('counter-flow 奇加仪 in your palace: your hand is exposed'); }
-      out.push({ start: w, label: w.toDateString().slice(0, 10) + ' · ' + pad(w.getHours()) + ':00–' + pad((w.getHours() + 1) % 24) + ':59',
+      out.push({ start: w, label: w.toDateString().slice(0, 10) + ' · ' + p.hourRange,
         hourPillar: p.hour.cn, dayPillar: p.day.cn, score: Math.round(score * 10) / 10, why: why, door: door ? door.dir : null, face: door ? door.dir : (dyn.you ? dyn.you.dir : '') });
     }
     out.sort(function (a, b) { return b.score - a.score || a.start - b.start; });
@@ -307,7 +310,7 @@
       if (S.disharmony(r.pillars.day.stem, r.pillars.hour.stem, r.pillars.hour.branch)) continue;
       ['wander', 'maiden'].forEach(function (k) {
         var f = next[k] ? null : formsIn(r, k === 'wander' ? 'san_qi_you_liu_yi' : 'yu_nv_shou');
-        if (f) next[k] = { start: w, label: w.toDateString().slice(0, 10) + ' · ' + pad(w.getHours()) + ':00–' + pad((w.getHours() + 1) % 24) + ':59',
+        if (f) next[k] = { start: w, label: w.toDateString().slice(0, 10) + ' · ' + r.pillars.hourRange,
           hourPillar: r.pillars.hour.cn, dirs: palDirs(r.chart, f), state: k === 'wander' ? stateOf(r.chart, f, 'strict') : null };
       });
     }

@@ -231,14 +231,24 @@
   function branchToHour(b) { return b === 12 ? 0 : b === 0 ? 23 : (b * 2 - 1); }
   function hourToBranch(h) { return Math.floor((((h + 1) % 24) + 24) % 24 / 2); }
 
-  function hourOptions(sel) {
-    var out = '<option value="12"' + (sel === 12 ? ' selected' : '') + '>' + C.BRANCHES[0] + ' 00:00–00:59</option>';
+  // Each range is labelled in clock time for its date: with true solar time on, the sun's double-hour as it falls on the clock.
+  function hourLabel(b, dt) { return C.BRANCHES[b % 12] + ' ' + C.rangeOf(b, dt); }
+  function hourOptions(sel, dt) {
+    var out = '<option value="12"' + (sel === 12 ? ' selected' : '') + '>' + hourLabel(12, dt) + '</option>';
     for (var b = 1; b < 12; b++) {
-      out += '<option value="' + b + '"' + (b === sel ? ' selected' : '') + '>' +
-             C.BRANCHES[b] + ' ' + C.HOUR_RANGE[b] + '</option>';
+      out += '<option value="' + b + '"' + (b === sel ? ' selected' : '') + '>' + hourLabel(b, dt) + '</option>';
     }
-    return out + '<option value="0"' + (sel === 0 ? ' selected' : '') + '>' + C.BRANCHES[0] + ' ' + C.HOUR_RANGE[0] + '</option>';
+    return out + '<option value="0"' + (sel === 0 ? ' selected' : '') + '>' + hourLabel(0, dt) + '</option>';
   }
+  // The clock times move a little with the date (the equation of time), so relabel a picker's hours when its date changes.
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'date' || !t.id) return;
+    var sel = document.querySelector('select[data-date="' + t.id + '"]');
+    if (!sel) return;
+    var d = fromISO(t.value);
+    for (var i = 0; i < sel.options.length; i++) sel.options[i].textContent = hourLabel(parseInt(sel.options[i].value, 10), d);
+  });
 
   // Date + double-hour picker, defaulted to the current day and hour.
   function whenPicker(idDate, idHour, dt, label) {
@@ -250,7 +260,9 @@
       '<div><label for="' + idDate + '">' + (label || 'Date') + '</label>' +
       '<input id="' + idDate + '" type="date" value="' + isoOf(dt) + '"></div>' +
       '<div><label for="' + idHour + '">Hour range</label>' +
-      '<select id="' + idHour + '">' + hourOptions(b) + '</select></div></div>';
+      '<select id="' + idHour + '" data-date="' + idDate + '">' + hourOptions(b, dt) + '</select></div></div>' +
+      (C.solarShift(dt.y, dt.m, dt.d, 12, 0) ? '<div class="hint">Times are on your clock. With true solar time on, each double-hour is ' +
+        'the sun\'s at your longitude, so its clock times are shifted from the usual table.</div>' : '');
   }
   function readWhen(idDate, idHour) {
     // Half an hour into the chosen range. With true solar time on the ranges are solar hours, so step the clock back by
@@ -3716,10 +3728,10 @@
         })) + '<div id="ssProto"></div>';
         out.querySelectorAll('[data-ssw]').forEach(function (b) {
           b.onclick = function () {
-            var x = r.windows[+b.dataset.ssw], h0 = ('0' + x.startHour).slice(-2), steps = [
+            var x = r.windows[+b.dataset.ssw], st = x.range.slice(0, 5), stEnd = (function (m) { m = (+st.slice(0, 2) * 60 + +st.slice(3, 5) + 15) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); })(), steps = [
               ['Before the hour', 'Clear the space and silence your devices. Do this only when you feel calm, and save it for genuinely important moments.'],
               ['Set the mat', 'Lay the mat so that walking from Star 1 to Star 7 carries you towards the ' + x.dir + ' (' + x.bearing + '° on a compass).'],
-              ['Start on time', 'Begin between ' + h0 + ':00 and ' + h0 + ':15, the first 15 minutes of this double-hour.'],
+              ['Start on time', 'Begin between ' + st + ' and ' + stEnd + ', the first 15 minutes of this double-hour.'],
               ['State your intent', 'Stand before the mat and state exactly what you want to achieve, in writing or in your mind.'],
               ['Star 1, 貪狼', 'Step on, settle your weight and let distractions go.'],
               ['Stars 2 to 6', 'Walk one firm, unhurried step at a time: 巨門, 祿存, 文曲, 廉貞, 武曲. Keep this hour\'s ' + x.stem + ', ' + x.gate + ' and ' + x.deity + ' in mind.'],
@@ -3730,7 +3742,7 @@
               ['Before the hour', 'Clear the space and silence your devices. Do this only when you feel calm.'],
               ['Set your intention', 'Write down a question about clarity, not an outcome. For example: "To clear my mental fog about this challenge, and align my actions with what is true in the long term."'],
               ['Set the mat', 'Lay the mat so that walking from Star 1 to Star 7 carries you towards the ' + x.dir + ' (' + x.bearing + '° on a compass).'],
-              ['Start on time', 'Begin between ' + h0 + ':00 and ' + h0 + ':15, the first 15 minutes of this double-hour.'],
+              ['Start on time', 'Begin between ' + st + ' and ' + stEnd + ', the first 15 minutes of this double-hour.'],
               ['Star 1, 貪狼: Grounding', 'Notice how you are, in body and mood, without judging it.'],
               ['Star 2, 巨門: Releasing noise', 'Let go of needing to control what other people think.'],
               ['Star 3, 祿存: Facing the shadow', 'Turn your attention to your own resistance, fears and attachments.'],

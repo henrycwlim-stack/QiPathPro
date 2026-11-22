@@ -1104,7 +1104,7 @@
       var g = stepFrom(base, i * 2), b = Math.floor((((g.hour + 1) % 24) + 24) % 24 / 2);
       var mn = SC.normMan(SC.manLayer({ y: g.y, m: g.m, d: g.d }, b, w.goal, user).score);
       vals.push(mn); states.push(mn >= 70 ? 0 : mn >= 55 ? 1 : mn >= 40 ? 2 : 3);
-      pts.push({ date: isoOf(g), range: C.HOUR_RANGE[b] });
+      pts.push({ date: isoOf(g), range: C.rangeOf(b, g) });
     }
     var bif = [];
     for (var t = 1; t < 60 && bif.length < 5; t++) if (Math.abs(states[t] - states[t - 1]) >= 2)
@@ -1276,7 +1276,7 @@
     for (var i = 0; i < (n || 120); i++) {
       var g = stepFrom(base, i * 2), b = Math.floor((((g.hour + 1) % 24) + 24) % 24 / 2);
       var man = SC.manLayer({ y: g.y, m: g.m, d: g.d }, b, w.goal, user), sc = Math.round(SC.normMan(man.score));
-      out.push({ t: i, date: isoOf(g), range: C.HOUR_RANGE[b], pillar: man.pillars.hour.cn, score: sc,
+      out.push({ t: i, date: isoOf(g), range: C.rangeOf(b, g), pillar: man.pillars.hour.cn, score: sc,
         state: sc >= 70 ? 0 : sc >= 55 ? 1 : sc >= 40 ? 2 : 3 });
     }
     return out;

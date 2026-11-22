@@ -98,7 +98,7 @@
       var r = hourly(probe, profile);
       // The hour mansion breaks ties in timing; it does not change the hour's own score.
       var xiu = global.QPXiu && r.pillars ? global.QPXiu.hourMansion(r.pillars) : null;
-      out.push({ branch: b, branchCn: C.BRANCHES[b], range: C.HOUR_RANGE[b], xiu: xiu, timing: r.score + (xiu ? (xiu.auspicious ? 0.5 : -0.5) : 0),
+      out.push({ branch: b, branchCn: C.BRANCHES[b], range: C.rangeOf(b, dt), xiu: xiu, timing: r.score + (xiu ? (xiu.auspicious ? 0.5 : -0.5) : 0),
                  score: r.score, gate: r.gate, gateEn: r.gateEn, label: r.label, pillar: r.pillars ? r.pillars.hour.cn : '',
                  noble: !!r.noble, myNoble: !!r.myNoble, horse: !!r.horse, myHorse: !!r.myHorse,
                  // The 子 slot starts at 23:00, which belongs to the next day; this day's own 子 hour is 00:00-00:59.

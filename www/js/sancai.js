@@ -222,7 +222,7 @@
     var hq = C.hourQuality(p.day, hourBranch, p.month.branch);
     var total = (best ? best.score : 0) + (hq.score - 5) * 3;
     return {
-      hourBranch: hourBranch, range: C.HOUR_RANGE[hourBranch],
+      hourBranch: hourBranch, range: C.rangeOf(hourBranch, dt),
       pillars: p, chart: chart, formations: forms,
       pick: best, hourQuality: hq,
       score: total,

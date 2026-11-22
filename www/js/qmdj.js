@@ -711,7 +711,7 @@
 
         out.push({
           y:gy, m:gm, d:gd, hourBranch:b, hour:hh,
-          range: C.HOUR_RANGE[b], branchCn: C.BRANCHES[b],
+          range: C.clockRange(gy, gm, gd, b), branchCn: C.BRANCHES[b],
           dayPillar: p.day, hourPillar: p.hour,
           palace: match, direction: match.dir,
           mansion: mansion, chart: chart, pillars: p,
@@ -1054,7 +1054,7 @@
         if (!best) continue;
         // Shen Sha for this hour, from the day and the person's own chart, weighted by the goal.
         var ss = S.shenShaHour(p, opts && opts.natal ? opts.natal : null, goalKey);
-        out.push({ y: gy, m: gm, d: gd, hour: hh, branch: b, range: C.HOUR_RANGE[b], dayPillar: p.day.cn, hourPillar: p.hour.cn,
+        out.push({ y: gy, m: gm, d: gd, hour: hh, branch: b, range: C.clockRange(gy, gm, gd, b), dayPillar: p.day.cn, hourPillar: p.hour.cn,
           dun: chart.dun, ju: chart.ju, best: best, second: second, shenSha: ss, total: Math.round((best.score + ss.score) * 10) / 10 });
       }
     }
@@ -1954,7 +1954,7 @@
           out.push({
             score: Math.round(((main ? palaceQuality(chart, forms, main, opts.fav || null).score : 0) + formationWeight(f)) * 10) / 10,
             y: gy, m: gm, d: gd, hour: hh, hourBranch: b,
-            range: C.HOUR_RANGE[b], branchCn: C.BRANCHES[b],
+            range: C.clockRange(gy, gm, gd, b), branchCn: C.BRANCHES[b],
             dayPillar: p.day, hourPillar: p.hour, pillars: p,
             formation: f, chart: chart,
             palaces: pals.map(function (n) { return chart.palacesByNumber[n]; }).filter(Boolean),

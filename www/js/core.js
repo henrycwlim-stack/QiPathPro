@@ -71,10 +71,10 @@
     return (lon - tz * 15) * 4 + A.equationOfTime(A.localToJD(y, m, d, hour || 0, min || 0, tz));
   }
   /** The clock time at which the sun reads hour:min on that date, under the current setting (the same time when it is off). */
-  function clockForSolar(y, m, d, hour, min) {
-    var sh = solarShift(y, m, d, hour, min);
+  function clockForSolar(y, m, d, hour, min, opts) {
+    var sh = solarShift(y, m, d, hour, min, opts);
     if (!sh) return { y: y, m: m, d: d, hour: hour, min: min };
-    sh = solarShift(y, m, d, hour, Math.round(min - sh));   // once more at the clock time we will use
+    sh = solarShift(y, m, d, hour, Math.round(min - sh), opts);   // once more at the clock time we will use
     var t = new Date(Date.UTC(y, m - 1, d, hour, min) - Math.round(sh) * 60000);
     return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hour: t.getUTCHours(), min: t.getUTCMinutes() };
   }
@@ -85,6 +85,22 @@
   function branchClock(y, m, d, b) {
     return clockForSolar(y, m, d, b === 12 ? 0 : b === 0 ? 23 : b * 2 - 1, 30);
   }
+  /**
+   * Double-hour b of a date as clock times, "HH:MM–HH:MM": 1–11 as usual, 0 the late 子 (23:00), 12 the early 子 (00:00).
+   * With true solar time off this is the usual table; with it on, the sun's double-hour moved onto the clock, so a person
+   * can act by their watch (午 is about 11:51–13:50 in Singapore). With no date, today.
+   */
+  function clockRange(y, m, d, b, opts) {
+    if (!y) { var t = new Date(); y = t.getFullYear(); m = t.getMonth() + 1; d = t.getDate(); }
+    var h0 = b === 12 ? 0 : b === 0 ? 23 : b * 2 - 1, len = b === 12 || b === 0 ? 60 : 120;
+    var table = b === 12 ? '00:00–00:59' : HOUR_RANGE[b];
+    if (!solarShift(y, m, d, h0, 0, opts)) return table;
+    var s = clockForSolar(y, m, d, h0, 0, opts), e = clockForSolar(y, m, d, h0, len - 1, opts);
+    return pad2(s.hour) + ':' + pad2(s.min) + '–' + pad2(e.hour) + ':' + pad2(e.min);
+  }
+  /** clockRange for a date object {y, m, d} (or none, for today). */
+  function rangeOf(b, dt) { return dt ? clockRange(dt.y, dt.m, dt.d, b) : clockRange(null, 0, 0, b); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
   /** Birth pillars, optionally a number of minutes away from the recorded time. */
   function birthPillars(b, mins) {
     var t = new Date(Date.UTC(b.y, b.m - 1, b.d, b.hour, b.min) + (mins || 0) * 60000);
@@ -137,7 +153,8 @@
       day: stemBranch(dayIdx), hour: stemBranch(hourIdx),
       term: term, termIndex: termIndex, solarYear: solarYear, solar: solar,
       jdn: A.civilJDN(y, m, d), dayJDN: jdn,
-      hourBranch: hBranch, hourRange: hBranch === 0 && hour < 23 ? '00:00–00:59' : HOUR_RANGE[hBranch],
+      hourBranch: hBranch, hourRange: solar ? clockRange(y, m, d, hBranch === 0 && hour < 23 ? 12 : hBranch, { lon: lon, tz: tz })
+        : hBranch === 0 && hour < 23 ? '00:00–00:59' : HOUR_RANGE[hBranch],
       zodiac: ZODIAC[yearIdx % 12], zodiacCn: ZODIAC_CN[yearIdx % 12]
     };
   }
@@ -306,7 +323,7 @@
     ZODIAC: ZODIAC, ZODIAC_CN: ZODIAC_CN, ELEM: ELEM, ELEM_EN: ELEM_EN,
     STEM_ELEM: STEM_ELEM, STEM_YIN: STEM_YIN, BRANCH_ELEM: BRANCH_ELEM, BRANCH_YIN: BRANCH_YIN,
     HIDDEN: HIDDEN, HOUR_RANGE: HOUR_RANGE, NAYIN: NAYIN,
-    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, solarShift: solarShift, clockForSolar: clockForSolar, branchClock: branchClock, birthPillars: birthPillars,
+    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, solarShift: solarShift, clockForSolar: clockForSolar, branchClock: branchClock, clockRange: clockRange, rangeOf: rangeOf, birthPillars: birthPillars,
     branchClash: branchClash, branchHarm: branchHarm, THREE_HARMONY: THREE_HARMONY,
     produces: produces, controls: controls, tenGod: tenGod,
     TEN_GODS: TEN_GODS, TEN_GODS_EN: TEN_GODS_EN,

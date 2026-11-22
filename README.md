@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.29 — clock times for every double-hour when true solar time is on
+Version folder 10.29.0 (versionCode 90), copied from 10.28.2.
+- With true solar time on, the double-hours are the sun's, but the app printed them from the usual table, so 午 read
+  11:00–12:59 although in Singapore it runs about 11:51–13:50 on the clock. Every range and start time is now shown on
+  the clock: the hour picker (relabelled when its date changes, with a note under it), the chart headers, San Cai
+  "When", the day's hours, searches, structures, romance, Math Lab, the noble, Horse and disharmony hours, Crisis
+  windows, Invest slots, the all-clear plan and the Seven Stars "Begin between" time.
+- Crisis windows and Invest slots now step through the sun's double-hours, so "Now" is the hour the sun is in, and
+  Invest casts each slot inside its own hour (it had the same one-hour slip as 10.28.1 and 10.28.2).
+- New `QPCore.clockRange()` and `QPCore.rangeOf()`; a chart's `hourRange` is the clock range when solar time is on.
+  The noble, Horse and disharmony hours have no date of their own and use today's (a minute out at most nearby).
+- With true solar time off, every label is the usual table, as before.
+
 ### 10.28.2 — every hour search lands in its own hour with true solar time on
 Version folder 10.28.2 (versionCode 89), copied from 10.28.1.
 - 10.28.1 fixed the hour picker; the same slip was in every feature that turns a double-hour into a time. With true solar

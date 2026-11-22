@@ -532,13 +532,13 @@
     'south', 'south-south-west', 'west-south-west', 'west', 'west-north-west', 'north-north-west'];
   function noblemen(dayStem) {
     return (NOBLE_BRANCHES[dayStem] || []).slice().sort(function (a, b) { return a - b; }).map(function (b) {
-      return { branch: b, branchCn: C.BRANCHES[b], range: C.HOUR_RANGE[b], dir: BRANCH_DIR[b], bearing: b * 30 };
+      return { branch: b, branchCn: C.BRANCHES[b], range: C.rangeOf(b), dir: BRANCH_DIR[b], bearing: b * 30 };
     });
   }
   /* 驛馬: the Travelling Horse of a branch's group of three (申子辰 寅, 寅午戌 申, 巳酉丑 亥, 亥卯未 巳), with its hour and direction. */
   function horseOf(branch) {
     var b = [8, 0, 4].indexOf(branch) >= 0 ? 2 : [2, 6, 10].indexOf(branch) >= 0 ? 8 : [5, 9, 1].indexOf(branch) >= 0 ? 11 : 5;
-    return { branch: b, branchCn: C.BRANCHES[b], range: C.HOUR_RANGE[b], dir: BRANCH_DIR[b], bearing: b * 30 };
+    return { branch: b, branchCn: C.BRANCHES[b], range: C.rangeOf(b), dir: BRANCH_DIR[b], bearing: b * 30 };
   }
   /** A person's own Horse branches: from the year branch and the day branch (one or two). */
   function myHorses(pillars) {
@@ -588,7 +588,7 @@
   /** The day's Five Disharmony Hour: its branch and pillar. */
   function wuBuYuHour(dayStem) {
     var b = WU_BU_YU_BRANCH[dayStem], s = (((dayStem % 5) * 2) + b) % 10;
-    return { branch: b, branchCn: C.BRANCHES[b], pillar: C.STEMS[s] + C.BRANCHES[b], range: b === 0 ? '00:00–00:59' : C.HOUR_RANGE[b] };
+    return { branch: b, branchCn: C.BRANCHES[b], pillar: C.STEMS[s] + C.BRANCHES[b], range: C.rangeOf(b === 0 ? 12 : b) };
   }
   function disharmony(dayStem, hourStem, hourBranch) {
     if (!C.controls(C.STEM_ELEM[hourStem], C.STEM_ELEM[dayStem]) || C.STEM_YIN[hourStem] !== C.STEM_YIN[dayStem]) return null;

@@ -229,17 +229,23 @@
     (user.luck && user.luck.pillars || []).forEach(function (l) { if (age !== null && age >= l.from && age < l.to && C.tenGod(dm, l.pillar.stem).i === god) out.push('your luck pillar ' + l.pillar.cn); });
     return out.length ? out : null;
   }
-  function slotLabel(w, i) { return (i === 0 ? 'Now · ' : '') + w.toDateString().slice(0, 10) + ' · ' + pad(w.getHours() - (w.getHours() % 2 === 0 ? 1 : 0)) + ':00'; }
+  // Slots step through the double-hours, which are the sun's when true solar time is on: a slot's Date holds that
+  // solar time, the chart is cast at the matching clock time, and the label shows the clock time to act by.
+  function solarNow(t) { return new Date(new Date(t.y, t.m - 1, t.d, t.hour, t.min || 0).getTime() + C.solarShift(t.y, t.m, t.d, t.hour, t.min || 0) * 60000); }
+  function clockAt(w, min) { return C.clockForSolar(w.getFullYear(), w.getMonth() + 1, w.getDate(), w.getHours(), min === undefined ? 30 : min); }
+  // Dated by the slot's start on the clock (the late 子 starts before midnight even when its cast time falls after it).
+  function clockLabel(w, r) { var s = clockAt(w, 0); return new Date(s.y, s.m - 1, s.d).toDateString().slice(0, 10) + ' · ' + r.pillars.hourRange.slice(0, 5); }
+  function slotLabel(h, i) { return (i === 0 ? 'Now · ' : '') + clockLabel(h.w, h.r); }
   function hourAt(start, i) {
     var w = new Date(start.getTime() + i * 7200000);
-    try { return { w: w, r: global.QPQimen.chartFor('hour', { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), hour: w.getHours(), min: 30 }) }; } catch (e) { return null; }
+    try { return { w: w, r: global.QPQimen.chartFor('hour', clockAt(w)) }; } catch (e) { return null; }
   }
   function dayAt(t, k) {
     var d = new Date(t.y, t.m - 1, t.d + k, 12);
     try { return { w: d, r: global.QPQimen.chartFor('day', { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), hour: 12, min: 0 }) }; } catch (e) { return null; }
   }
   function crashProtocol(user, t, opts) {
-    var Q = global.QPQimen, g = godSets(user), start = new Date(t.y, t.m - 1, t.d, t.hour, 0);
+    var Q = global.QPQimen, g = godSets(user), start = solarNow(t); start.setMinutes(0, 0, 0);
     var hr = Q.chartFor('hour', { y: t.y, m: t.m, d: t.d, hour: t.hour, min: t.min || 0 }), dy = Q.chartFor('day', { y: t.y, m: t.m, d: t.d, hour: 12, min: 0 });
     var phH = phases(hr.chart, 'technical'), phD = phases(dy.chart, 'value');
     var tigerAt = [phH.wu && slotOf(phH.wu) === '白虎' ? 'capital' : null, phH.life && slotOf(phH.life) === '白虎' ? 'profit' : null].filter(Boolean);
@@ -253,7 +259,7 @@
       if (!chief) continue;
       var ds = null; try { ds = Q.askerPalace(h.r.chart, h.r.pillars); } catch (e) {}
       var overWu = heav(chief).indexOf('戊') >= 0, overYou = !!ds && num(ds) === num(chief);
-      if (overWu || overYou) chiefHours.push({ label: slotLabel(h.w, i), pillar: h.r.pillars.hour.cn, dir: chief.dir, isVoid: !!chief.isEmpty,
+      if (overWu || overYou) chiefHours.push({ label: slotLabel(h, i), pillar: h.r.pillars.hour.cn, dir: chief.dir, isVoid: !!chief.isEmpty,
         over: [overWu ? 'capital (戊)' : null, overYou ? 'your Day Stem' : null].filter(Boolean).join(' and ') });
     }
     var chiefNow = phH.P.filter(function (x) { return x.spirit === '值符'; })[0];
@@ -264,7 +270,7 @@
     for (k = 0; k < 14 && !dayGate; k++) { var d = dayAt(t, k); if (!d) continue; var gx = nineGate(d.r.chart);
       if (gx) dayGate = { label: d.w.toDateString().slice(0, 10), pillar: d.r.pillars.day.cn, dir: gx.dir, door: gx.gate }; }
     for (k = 0; k < 24 && !hourGate; k++) { var hh = hourAt(start, k); if (!hh) continue; var hx = nineGate(hh.r.chart);
-      if (hx) hourGate = { label: slotLabel(hh.w, k), pillar: hh.r.pillars.hour.cn, dir: hx.dir, door: hx.gate }; }
+      if (hx) hourGate = { label: slotLabel(hh, k), pillar: hh.r.pillars.hour.cn, dir: hx.dir, door: hx.gate }; }
     var phase = tigerAt.length || tigerDay ? 'TIGER' : stabilised ? 'CHIEF_FLOOR' : 'WAITING';
     return { tigerAt: tigerAt, sevenKillings: sk, falling: falling, canHold: canHold, convergence: convergence,
       chiefNow: chiefNow ? { dir: chiefNow.dir, isVoid: !!chiefNow.isEmpty } : null, chiefHours: chiefHours, stabilised: stabilised,
@@ -344,12 +350,14 @@
   }
   function windows(user, dt, opts, count) {
     var style = opts.style === 'value' ? 'value' : 'technical', step = style === 'technical' ? 7200000 : 86400000, n = count || (style === 'technical' ? 12 : 14);
-    var t0 = new Date(dt.y, dt.m - 1, dt.d, style === 'technical' ? dt.hour : 12, 0), out = [];
+    var t0 = style === 'technical' ? solarNow(dt) : new Date(dt.y, dt.m - 1, dt.d, 12, 0), out = [];
+    t0.setMinutes(0, 0, 0);
     for (var i = 1; i <= n; i++) {
       var w = new Date(t0.getTime() + i * step), r;
-      try { r = read(user, { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), hour: w.getHours(), min: 30 }, opts); } catch (e) { continue; }
+      var wc = style === 'technical' ? clockAt(w) : { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), hour: w.getHours(), min: 30 };
+      try { r = read(user, wc, opts); } catch (e) { continue; }
       var bs = r.strategies.slice().sort(function (a, b) { return b.score - a.score; })[0], top = r.sectors[0];
-      out.push({ when: w, label: style === 'technical' ? w.toDateString().slice(0, 10) + ' · ' + pad(w.getHours() - (w.getHours() % 2 === 0 ? 1 : 0)) + ':00' : w.toDateString().slice(0, 10),
+      out.push({ when: w, label: style === 'technical' ? clockLabel(w, r) : w.toDateString().slice(0, 10),
         pillar: style === 'technical' ? r.pillars.hour.cn : r.pillars.day.cn, capital: r.phases.capital.status, yieldStatus: r.phases.yield.status,
         best: bs, topSector: top, verdict: r.verdict });
     }
@@ -450,7 +458,7 @@
     var wealthOut = [(g.de + 1) % 5, (g.de + 2) % 5].filter(function (e) { return fav.indexOf(e) >= 0; });
     var relaxed = !wealthOut.length, want2 = relaxed ? fav : wealthOut;
     var dayAt = function (k) { var d = A.jdToLocal(month.t0 + k); return { y: d.y, m: d.m, d: Math.floor(d.d) }; };
-    var label = function (d, h) { return d.d + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.m - 1] + (h !== undefined ? ' · ' + pad(h - 1) + ':00–' + pad(h) + ':59' : ''); };
+    var label = function (d, h) { return d.d + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.m - 1] + (h !== undefined ? ' · ' + h : ''); };
     var palEl = function (x) { return elIdx(x); };
     var find1 = null, find2 = null, find3 = null, k, h, r;
     for (k = 0; k < 5 && !find1; k++) {
@@ -462,17 +470,17 @@
     for (k = 5; k < 10 && !find2; k++) {
       var d2 = dayAt(k + 0.5);
       for (h = 1; h < 24 && !find2; h += 2) {
-        try { r = Q.chartFor('hour', { y: d2.y, m: d2.m, d: d2.d, hour: h, min: 30 }); } catch (e) { continue; }
+        try { r = Q.chartFor('hour', C.clockForSolar(d2.y, d2.m, d2.d, h, 30)); } catch (e) { continue; }
         var ch2 = pals(r.chart).filter(function (x) { return (x.spirit === '值符' || x.spirit === '九天') && !x.isEmpty && want2.indexOf(palEl(x)) >= 0; })[0];
-        if (ch2) find2 = { when: label(d2, h + 1), why: ch2.spirit + ' over ' + EL_EN[palEl(ch2)] + ' in the ' + ch2.dir + (relaxed ? ' (a favourable element; neither your Wealth nor Output element is favourable)' : ' (your favourable ' + ((g.de + 2) % 5 === palEl(ch2) ? 'Wealth' : 'Output') + ' element)') };
+        if (ch2) find2 = { when: label(d2, r.pillars.hourRange), why: ch2.spirit + ' over ' + EL_EN[palEl(ch2)] + ' in the ' + ch2.dir + (relaxed ? ' (a favourable element; neither your Wealth nor Output element is favourable)' : ' (your favourable ' + ((g.de + 2) % 5 === palEl(ch2) ? 'Wealth' : 'Output') + ' element)') };
       }
     }
     for (k = 10; k < 20 && !find3; k++) {
       var d3 = dayAt(k + 0.5);
       for (h = 1; h < 24 && !find3; h += 2) {
-        try { r = Q.chartFor('hour', { y: d3.y, m: d3.m, d: d3.d, hour: h, min: 30 }); } catch (e) { continue; }
+        try { r = Q.chartFor('hour', C.clockForSolar(d3.y, d3.m, d3.d, h, 30)); } catch (e) { continue; }
         var ld = pals(r.chart).filter(function (x) { return x.gate === '生门'; })[0];
-        if (ld && !ld.isEmpty && fav.indexOf(palEl(ld)) >= 0) find3 = { when: label(d3, h + 1), why: 'Life Door in the ' + ld.dir + ' (' + EL_EN[palEl(ld)] + ', favourable for you)' };
+        if (ld && !ld.isEmpty && fav.indexOf(palEl(ld)) >= 0) find3 = { when: label(d3, r.pillars.hourRange), why: 'Life Door in the ' + ld.dir + ' (' + EL_EN[palEl(ld)] + ', favourable for you)' };
       }
     }
     return [
