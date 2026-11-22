@@ -255,12 +255,8 @@
   function readWhen(idDate, idHour) {
     // Half an hour into the chosen range. With true solar time on the ranges are solar hours, so step the clock back by
     // the solar shift; otherwise the engine shifts 11:30 to about 10:25 in Singapore and casts the hour before.
-    var d = fromISO($(idDate).value), hh = branchToHour(parseInt($(idHour).value, 10));
-    var sh = C.solarShift(d.y, d.m, d.d, hh, 30);
-    if (!sh) { d.hour = hh; d.min = 30; return d; }
-    sh = C.solarShift(d.y, d.m, d.d, hh, Math.round(30 - sh));   // once more at the clock time we will cast
-    var t = new Date(Date.UTC(d.y, d.m - 1, d.d, hh, 30) - Math.round(sh) * 60000);
-    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hour: t.getUTCHours(), min: t.getUTCMinutes() };
+    var d = fromISO($(idDate).value);
+    return C.branchClock(d.y, d.m, d.d, parseInt($(idHour).value, 10));
   }
 
   /* ---- modal sheet ---- */
@@ -5185,7 +5181,7 @@
                          plate: snapshotPlate(w.man.chart) },
                   cautions: m.cautions } };
             });
-            var scWhen = fromISO(w.iso); scWhen.hour = branchToHour(w.hourBranch); scWhen.min = 30;
+            var scWhen = fromISO(w.iso); scWhen = C.branchClock(scWhen.y, scWhen.m, scWhen.d, w.hourBranch);
             var scCt = mountCounter('aiSC', 'sancai', { when: scWhen, year: scWhen.y, focus: focusFor('', res.goal.id),
               subtitle: 'the year\'s threats on the plate of the chosen window' });
             aiPanelSaving('aiSC', 'sancai', w.iso + '.' + w.hourBranch + '.' + res.goal.id + '.math3.ct',
@@ -5589,7 +5585,7 @@
                   palaces: x.palaces.map(snapshotPalace),
                   plate: snapshotPlate(x.chart) } };
             });
-            var hitWhen = { y: x.y, m: x.m, d: x.d, hour: branchToHour(x.hourBranch), min: 30 };
+            var hitWhen = C.branchClock(x.y, x.m, x.d, x.hourBranch);
             var hitCt = mountCounter('aiHit', 'search', { when: hitWhen, year: hitWhen.y, subtitle: 'the year\'s threats on the plate of this structure\'s hour' });
             aiPanelSaving('aiHit', 'structure',
               isoOf(x) + '.' + x.hourBranch + '.' + x.formation.id + '.ct',
@@ -5839,7 +5835,7 @@
               palaceDetail: snapshotPalace(pal),
               formation: pl.formation ? fmtForm(pl.formation) : null } };
         });
-        var mnWhen = fromISO(pl.window.date); mnWhen.hour = branchToHour(pM.hour.branch); mnWhen.min = 30;
+        var mnWhen = fromISO(pl.window.date); mnWhen = C.branchClock(mnWhen.y, mnWhen.m, mnWhen.d, pM.hour.branch);
         var mnCt = mountCounter('aiMan', 'manifest', { when: mnWhen, year: mnWhen.y, subtitle: 'the year\'s threats on the plate of the manifestation window' });
         aiPanelSaving('aiMan', 'manifest',
           pl.window.date + '.' + pM.hour.i + '.' + pl.palace.num + '.' + askDoor + '.ct' +

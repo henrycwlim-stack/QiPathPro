@@ -174,8 +174,8 @@
   /* ---------- Man: the hour and the direction to face ---------- */
 
   function manLayer(dt, hourBranch, goal, user) {
-    var hh = hourBranch === 0 ? 23 : (hourBranch * 2 - 1);
-    var p = C.fourPillars(dt.y, dt.m, dt.d, hh, 30);
+    var bc = C.branchClock(dt.y, dt.m, dt.d, hourBranch);
+    var p = C.fourPillars(bc.y, bc.m, bc.d, bc.hour, bc.min);
     var chart = S.qimen(p);
     var forms = S.formations(p, dt.m);
     var byPalace = {};
@@ -261,7 +261,8 @@
     var goal = GOALS.filter(function (g) { return g.id === goalId; })[0] || GOALS[0];
     var jd0 = A.gregToJD(startDt.y, startDt.m, startDt.d);
     var results = [], excluded = [];
-    var nowH = startDt.hour !== undefined ? startDt.hour : 0;
+    // The hour now in the sun's time, so a double-hour still running in solar time is not skipped as past.
+    var nowH = startDt.hour !== undefined ? startDt.hour + C.solarShift(startDt.y, startDt.m, startDt.d, startDt.hour, startDt.min || 0) / 60 : 0;
     var dayOnly = opts.dayOnly !== false;
 
     for (var i = 0; i < days; i++) {

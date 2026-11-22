@@ -1087,8 +1087,8 @@
     var minK = keys.reduce(function (k, x) { return mu[x] < mu[k] ? x : k; }, 'heaven');
     var godel = mu[minK], product = mu.heaven * mu.earth * mu.man;
     var strong = tr(w.composite, 56, 78);
-    var hh = w.hourBranch === 0 ? 23 : w.hourBranch * 2 - 1;
-    var fz = fuzzyAt(A.localToJD(w.date.y, w.date.m, w.date.d, hh, 30));
+    var wc = C.branchClock(w.date.y, w.date.m, w.date.d, w.hourBranch);
+    var fz = fuzzyAt(A.localToJD(wc.y, wc.m, wc.d, wc.hour, wc.min));
     var favS = user.favourable.length ? user.favourable.reduce(function (s, e) { return s + fz.strength[e]; }, 0) / user.favourable.length : null;
     var LBL = { heaven: '天 Heaven', earth: '地 Earth', man: '人 Man' };
     return { membership: { heaven: r2(mu.heaven), earth: r2(mu.earth), man: r2(mu.man) },
@@ -1330,8 +1330,8 @@
   function sancaiCampaign(res, steps) {
     steps = steps || 3;
     var C2 = (res.pool || []).filter(function (p) { return p.date; }).map(function (p) {
-      var hh = p.hourBranch === 0 ? 23 : p.hourBranch * 2 - 1;
-      return { p: p, jd: A.localToJD(p.date.y, p.date.m, p.date.d, hh, 30) }; })
+      var pc = C.branchClock(p.date.y, p.date.m, p.date.d, p.hourBranch);
+      return { p: p, jd: A.localToJD(pc.y, pc.m, pc.d, pc.hour, pc.min) }; })
       .sort(function (a, b) { return a.jd - b.jd; });
     var n = C2.length; if (n < steps) return null;
     var edgeOk = function (i, j) { var dd = C2[j].jd - C2[i].jd; return dd >= 1 - 1e-6 && dd <= 7 + 1e-6; };

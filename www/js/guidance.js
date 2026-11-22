@@ -94,8 +94,7 @@
   function dayHours(dt, profile) {
     var out = [];
     for (var b = 0; b < 12; b++) {
-      var h = b === 0 ? 23 : (b * 2 - 1);
-      var probe = { y: dt.y, m: dt.m, d: dt.d, hour: h, min: 30 };
+      var probe = C.branchClock(dt.y, dt.m, dt.d, b);
       var r = hourly(probe, profile);
       // The hour mansion breaks ties in timing; it does not change the hour's own score.
       var xiu = global.QPXiu && r.pillars ? global.QPXiu.hourMansion(r.pillars) : null;
@@ -103,7 +102,7 @@
                  score: r.score, gate: r.gate, gateEn: r.gateEn, label: r.label, pillar: r.pillars ? r.pillars.hour.cn : '',
                  noble: !!r.noble, myNoble: !!r.myNoble, horse: !!r.horse, myHorse: !!r.myHorse,
                  // The 子 slot starts at 23:00, which belongs to the next day; this day's own 子 hour is 00:00-00:59.
-                 wuBuYu: !!r.wuBuYu || (b === 0 && !!S.disharmony.apply(null, (function () { var q = C.fourPillars(dt.y, dt.m, dt.d, 0, 30); return [q.day.stem, q.hour.stem, q.hour.branch]; })())),
+                 wuBuYu: !!r.wuBuYu || (b === 0 && !!S.disharmony.apply(null, (function () { var ez = C.branchClock(dt.y, dt.m, dt.d, 12), q = C.fourPillars(ez.y, ez.m, ez.d, ez.hour, ez.min); return [q.day.stem, q.hour.stem, q.hour.branch]; })())),
                  direction: r.bestDirection });
     }
     return out;

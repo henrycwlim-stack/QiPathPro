@@ -46,7 +46,7 @@
   function eachHour(from, days, fn) {
     for (var k = 0; k < days * 12; k++) {
       var d = new Date(from.y, from.m - 1, from.d, 1 + k * 2, 30);
-      fn({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), hour: d.getHours(), min: 30 });
+      fn(C.clockForSolar(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), 30));
     }
   }
   /** Double-hours in which a planet forms a super-structure. */

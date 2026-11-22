@@ -671,8 +671,8 @@
       if (wantMansion && mansion.cn !== wantMansion) continue;
 
       for (var b = 0; b < 12; b++) {
-        var hh = b === 0 ? 23 : (b * 2 - 1);
-        var p = C.fourPillars(gy, gm, gd, hh, 30);
+        var hh = b === 0 ? 23 : (b * 2 - 1), bc = C.branchClock(gy, gm, gd, b);
+        var p = C.fourPillars(bc.y, bc.m, bc.d, bc.hour, bc.min);
         var chart = S.qimen(p);
 
         var forms = null, formHit = null;
@@ -1043,7 +1043,7 @@
       var g = A.jdToGreg(jd0 + d), gy = g.y, gm = g.m, gd = Math.floor(g.d);
       for (var b = 0; b < 12; b++) {
         if (opts && opts.daytime && (b === 0 || b === 1 || b === 2)) continue;
-        var hh = b === 0 ? 23 : b * 2 - 1, p = C.fourPillars(gy, gm, gd, hh, 30);
+        var hh = b === 0 ? 23 : b * 2 - 1, bc = C.branchClock(gy, gm, gd, b), p = C.fourPillars(bc.y, bc.m, bc.d, bc.hour, bc.min);
         if (S.disharmony(p.day.stem, p.hour.stem, p.hour.branch)) continue;
         var chart = S.qimen(p), forms = S.formations(p, gm), best = null, second = null;
         OUTER.forEach(function (n) {
@@ -1619,9 +1619,7 @@
       // Step 3: the twelve hours, cast as pilot plates.
       var best = null;
       for (var hb = 0; hb < 12; hb++) {
-        var hr = hb === 0 ? 23 : hb * 2 - 1;
-        var w = { y: dy.y, m: dy.m, d: dy.d, hour: hr, min: 30 };
-        if (hb === 0) w = { y: dy.y, m: dy.m, d: dy.d, hour: 0, min: 30 };          // the early 子 hour of this day
+        var w = C.branchClock(dy.y, dy.m, dy.d, hb === 0 ? 12 : hb);          // hb 0 is the early 子 hour of this day
         var r = chartFor('hour', w), pc = r.chart, hp = r.pillars.hour, s = 0, why = [];
         if (hp.stem === intent.stem) { s += 2; why.push('hour stem ' + C.STEMS[hp.stem] + ' (' + intent.why + ')'); }
         var tp = pc.palacesByNumber[mf.num];
@@ -1942,8 +1940,8 @@
       var jdn = A.civilJDN(gy, gm, gd);
       for (var b = 0; b < 12; b++) {
         if (opts.waking && b >= 1 && b <= 3) continue;
-        var hh = b === 0 ? 23 : (b * 2 - 1);
-        var p = C.fourPillars(gy, gm, gd, hh, 30);
+        var hh = b === 0 ? 23 : (b * 2 - 1), bc = C.branchClock(gy, gm, gd, b);
+        var p = C.fourPillars(bc.y, bc.m, bc.d, bc.hour, bc.min);
         var forms = S.formations(p, gm);
         var hits = forms.filter(function (f) { return want[f.id]; });
         if (!hits.length) continue;
@@ -2192,7 +2190,7 @@
     for (var i = 0; i < days; i++) {
       var d0 = new Date(from.y, from.m - 1, from.d + i), dt = { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate() };
       for (var k = 0; k < 12; k++) {
-        var when = { y: dt.y, m: dt.m, d: dt.d, hour: k * 2, min: 30 }, res = chartFor('hour', when), b = structureAt(res, fav);
+        var when = C.clockForSolar(dt.y, dt.m, dt.d, k * 2, 30), res = chartFor('hour', when), b = structureAt(res, fav);
         if (!b || S.disharmony(res.pillars.day.stem, res.pillars.hour.stem, res.pillars.hour.branch)) continue;
         var pa = b.pa;
         all.push({ date: dt.y + '-' + pad(dt.m) + '-' + pad(dt.d), dt: when, range: res.pillars.hourRange, branch: k,
@@ -2335,7 +2333,7 @@
       if (love.indexOf(db) >= 0) { dayScore += 1.5; dayNote.push('a romance or Peach Blossom day'); }
       // Double-hour k (子 丑 寅 …) is sampled half an hour into it: 00:30, 02:30, 04:30 …
       for (var k = 0; k < 12; k++) {
-        var rc = chartFor('hour', { y: dt.y, m: dt.m, d: dt.d, hour: k * 2, min: 30 }), r = romanceRead(rc, a, b);
+        var rc = chartFor('hour', C.clockForSolar(dt.y, dt.m, dt.d, k * 2, 30)), r = romanceRead(rc, a, b);
         var hb = k, hNote = [], hScore = 0;
         if ((hb + 6) % 12 === dayA || (hb + 6) % 12 === dayB) { hScore -= 1; hNote.push('the hour clashes a day branch'); }
         if (love.indexOf(hb) >= 0) { hScore += 0.5; hNote.push('a romance hour'); }

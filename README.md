@@ -49,6 +49,20 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.28.2 — every hour search lands in its own hour with true solar time on
+Version folder 10.28.2 (versionCode 89), copied from 10.28.1.
+- 10.28.1 fixed the hour picker; the same slip was in every feature that turns a double-hour into a time. With true solar
+  time on they cast half an hour into the range on the clock, the engine moved it to the sun's time, and the plate came
+  from the hour before. Now fixed in: San Cai (the Man layer, so its windows, Math Lab and Fibonacci follow-through too),
+  the day's ranked hours, the Qimen window search, formation search and manifestation ranking, the structures scan, the
+  romance windows, the Jiazi timing pilot plates, the planet super-structure scan, and the counter-check opened from a
+  San Cai window, a structure hit or a manifestation window.
+- New `QPCore.clockForSolar()` and `QPCore.branchClock()`; the hour picker now uses `branchClock()` too.
+- San Cai no longer skips a double-hour on the first day that has ended on the clock but is still running in solar time.
+- The 06:00 forecast and structures emails never turn true solar time on, so they were not affected.
+- Tested with true solar time off, at Singapore and at Sydney's longitude: the hour pillar matches the chosen range in
+  every result checked (picker, San Cai, the day's hours, window and formation searches, structures, romance).
+
 ### 10.28.1 — the hour chart casts the hour you picked, with true solar time on
 Version folder 10.28.1 (versionCode 88), copied from 10.28.0.
 - With Profile › Qimen charts › true solar time on, every hour picker cast the hour before the one chosen: 午 gave the 巳

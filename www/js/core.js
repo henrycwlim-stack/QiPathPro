@@ -70,6 +70,21 @@
     var tz = opts.tz === undefined || opts.tz === null ? A.getTimezone() : opts.tz;
     return (lon - tz * 15) * 4 + A.equationOfTime(A.localToJD(y, m, d, hour || 0, min || 0, tz));
   }
+  /** The clock time at which the sun reads hour:min on that date, under the current setting (the same time when it is off). */
+  function clockForSolar(y, m, d, hour, min) {
+    var sh = solarShift(y, m, d, hour, min);
+    if (!sh) return { y: y, m: m, d: d, hour: hour, min: min };
+    sh = solarShift(y, m, d, hour, Math.round(min - sh));   // once more at the clock time we will use
+    var t = new Date(Date.UTC(y, m - 1, d, hour, min) - Math.round(sh) * 60000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hour: t.getUTCHours(), min: t.getUTCMinutes() };
+  }
+  /**
+   * The clock time half an hour into double-hour b of a date: 1–11 as usual, 0 the late 子 (23:30), 12 the early 子 (00:30).
+   * With true solar time on, the double-hours are the sun's, so this is where to cast to land in b.
+   */
+  function branchClock(y, m, d, b) {
+    return clockForSolar(y, m, d, b === 12 ? 0 : b === 0 ? 23 : b * 2 - 1, 30);
+  }
   /** Birth pillars, optionally a number of minutes away from the recorded time. */
   function birthPillars(b, mins) {
     var t = new Date(Date.UTC(b.y, b.m - 1, b.d, b.hour, b.min) + (mins || 0) * 60000);
@@ -291,7 +306,7 @@
     ZODIAC: ZODIAC, ZODIAC_CN: ZODIAC_CN, ELEM: ELEM, ELEM_EN: ELEM_EN,
     STEM_ELEM: STEM_ELEM, STEM_YIN: STEM_YIN, BRANCH_ELEM: BRANCH_ELEM, BRANCH_YIN: BRANCH_YIN,
     HIDDEN: HIDDEN, HOUR_RANGE: HOUR_RANGE, NAYIN: NAYIN,
-    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, solarShift: solarShift, birthPillars: birthPillars,
+    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, solarShift: solarShift, clockForSolar: clockForSolar, branchClock: branchClock, birthPillars: birthPillars,
     branchClash: branchClash, branchHarm: branchHarm, THREE_HARMONY: THREE_HARMONY,
     produces: produces, controls: controls, tenGod: tenGod,
     TEN_GODS: TEN_GODS, TEN_GODS_EN: TEN_GODS_EN,
