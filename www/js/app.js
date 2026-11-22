@@ -242,7 +242,10 @@
 
   // Date + double-hour picker, defaulted to the current day and hour.
   function whenPicker(idDate, idHour, dt, label) {
-    var hr = dt.hour === undefined ? now().hour : dt.hour, b = hr === 0 ? 12 : hourToBranch(hr);
+    // The ranges are hours of the sun when true solar time is on, so preselect the range the sun is in, not the clock.
+    var t0 = dt.hour === undefined ? now() : dt, hr = t0.hour, mn = t0.min || 0;
+    var sm = hr * 60 + mn + C.solarShift(dt.y, dt.m, dt.d, hr, mn), b;
+    if (sm < 60) b = 12; else if (sm >= 1440) b = 0; else b = hourToBranch(Math.floor(sm / 60));
     return '<div class="picker">' +
       '<div><label for="' + idDate + '">' + (label || 'Date') + '</label>' +
       '<input id="' + idDate + '" type="date" value="' + isoOf(dt) + '"></div>' +
@@ -250,10 +253,14 @@
       '<select id="' + idHour + '">' + hourOptions(b) + '</select></div></div>';
   }
   function readWhen(idDate, idHour) {
-    var d = fromISO($(idDate).value);
-    d.hour = branchToHour(parseInt($(idHour).value, 10));
-    d.min = 30;
-    return d;
+    // Half an hour into the chosen range. With true solar time on the ranges are solar hours, so step the clock back by
+    // the solar shift; otherwise the engine shifts 11:30 to about 10:25 in Singapore and casts the hour before.
+    var d = fromISO($(idDate).value), hh = branchToHour(parseInt($(idHour).value, 10));
+    var sh = C.solarShift(d.y, d.m, d.d, hh, 30);
+    if (!sh) { d.hour = hh; d.min = 30; return d; }
+    sh = C.solarShift(d.y, d.m, d.d, hh, Math.round(30 - sh));   // once more at the clock time we will cast
+    var t = new Date(Date.UTC(d.y, d.m - 1, d.d, hh, 30) - Math.round(sh) * 60000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), hour: t.getUTCHours(), min: t.getUTCMinutes() };
   }
 
   /* ---- modal sheet ---- */

@@ -49,6 +49,16 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.28.1 — the hour chart casts the hour you picked, with true solar time on
+Version folder 10.28.1 (versionCode 88), copied from 10.28.0.
+- With Profile › Qimen charts › true solar time on, every hour picker cast the hour before the one chosen: 午 gave the 巳
+  chart. The picker sent the clock time 11:30 and the engine then moved it to the sun's time, about 50–80 minutes earlier in
+  Singapore (10:39 today), which is in 巳. The picker now treats the chosen range as solar hours and steps the clock back by
+  the shift, so 午 casts at 11:30 solar time. Tested on all thirteen ranges across four dates and four longitudes.
+- The picker also preselects the range the sun is in, not the clock's (at 19:47 in Singapore that is 酉, not 戌).
+- New `QPCore.solarShift()` gives the minutes between clock and solar time under the current setting (0 when off).
+- With true solar time off nothing changes.
+
 ### 10.28 — Invest: the Eight Deities, fraud lockdown, crash protocol and Nine Earth
 Version folder 10.28.0 (versionCode 87), copied from 10.27.0. Three new sections on Consult › Invest, and the deities in the sectors.
 - **Who is moving the market 八神:** the deity at the Life Door and at 戊, read as smart money (太阴 dark-pool accumulation, 九地 deep

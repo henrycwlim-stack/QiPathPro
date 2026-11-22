@@ -62,6 +62,14 @@
   var solarLon = null;
   /** Turn true solar time on for a longitude, or off with null. Birth charts carry their own setting and ignore this. */
   function setTrueSolar(lon) { solarLon = lon === undefined ? null : lon; }
+  /** Minutes to add to a clock time to reach true solar time under the current setting; 0 when it is off. */
+  function solarShift(y, m, d, hour, min, opts) {
+    opts = opts || {};
+    var lon = opts.lon === undefined ? solarLon : opts.lon;
+    if (lon === null || lon === undefined) return 0;
+    var tz = opts.tz === undefined || opts.tz === null ? A.getTimezone() : opts.tz;
+    return (lon - tz * 15) * 4 + A.equationOfTime(A.localToJD(y, m, d, hour || 0, min || 0, tz));
+  }
   /** Birth pillars, optionally a number of minutes away from the recorded time. */
   function birthPillars(b, mins) {
     var t = new Date(Date.UTC(b.y, b.m - 1, b.d, b.hour, b.min) + (mins || 0) * 60000);
@@ -283,7 +291,7 @@
     ZODIAC: ZODIAC, ZODIAC_CN: ZODIAC_CN, ELEM: ELEM, ELEM_EN: ELEM_EN,
     STEM_ELEM: STEM_ELEM, STEM_YIN: STEM_YIN, BRANCH_ELEM: BRANCH_ELEM, BRANCH_YIN: BRANCH_YIN,
     HIDDEN: HIDDEN, HOUR_RANGE: HOUR_RANGE, NAYIN: NAYIN,
-    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, birthPillars: birthPillars,
+    stemBranch: stemBranch, sbIndex: sbIndex, fourPillars: fourPillars, setTrueSolar: setTrueSolar, solarShift: solarShift, birthPillars: birthPillars,
     branchClash: branchClash, branchHarm: branchHarm, THREE_HARMONY: THREE_HARMONY,
     produces: produces, controls: controls, tenGod: tenGod,
     TEN_GODS: TEN_GODS, TEN_GODS_EN: TEN_GODS_EN,
