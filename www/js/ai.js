@@ -1,5 +1,5 @@
 /* QiPath Pro — AI narrative analysis.
- * Provider-agnostic client for Google Gemini and Anthropic Claude, called directly from the
+ * Provider-agnostic client for Google Gemini, Anthropic Claude and xAI Grok, called directly from the
  * device with the user's own key. Prompt structure and output schema follow the QiPath web
  * application's generateDailyAiAnalysis / Bazi / ZWDS functions.
  */
@@ -34,8 +34,17 @@
       keyHint: 'Starts with sk-ant-. Create one at console.anthropic.com',
       models: ['claude-sonnet-5', 'claude-opus-5', 'claude-haiku-4-5-20251001'],
       defaultModel: 'claude-sonnet-5'
+    },
+    // The list is a starting guess; Test connection replaces it with the models the key reports.
+    grok: {
+      label: 'xAI Grok',
+      keyHint: 'Starts with xai-. Create one at console.x.ai',
+      models: ['grok-4', 'grok-4-fast', 'grok-3-mini'],
+      defaultModel: 'grok-4'
     }
   };
+  var GROK_BASE = 'https://api.x.ai/v1/';
+  function whoOf(provider) { return provider === 'claude' ? 'Anthropic' : provider === 'grok' ? 'xAI' : 'Google'; }
 
   /* ---------- transport ---------- */
 
@@ -81,7 +90,7 @@
     var msg = String(e && e.message || e);
     if (e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg)) {
       return new Error(
-        'Could not reach ' + (provider === 'claude' ? 'Anthropic' : 'Google') + '. ' +
+        'Could not reach ' + whoOf(provider) + '. ' +
         'This is a connection problem, not a bad key. Check the device is online. ' +
         'If you opened this file directly from disk (a file:// address), the browser blocks ' +
         'these requests — serve the folder over http, or use the Android app, where it works.');
@@ -185,7 +194,7 @@
    * was this long request that was cut off, which deserves a different message from "offline".
    */
   function send(provider, url, init, run, streamed) {
-    var t0 = Date.now(), who = provider === 'claude' ? 'Anthropic' : 'Google';
+    var t0 = Date.now(), who = whoOf(provider);
     var stallMs = streamed ? STALL_MS : TOTAL_MS;
     function once() { return attempt(url, init, run, stallMs); }
     return once().catch(function (e) {
@@ -203,7 +212,7 @@
           'shorten the prompt refinement or switch off some Learn notes.');
       }
       if (!isNetFailure(e)) throw e;
-      var probe = provider === 'claude' ? 'https://api.anthropic.com/' : GEMINI_BASE + 'v1beta/models';
+      var probe = provider === 'claude' ? 'https://api.anthropic.com/' : provider === 'grok' ? GROK_BASE + 'models' : GEMINI_BASE + 'v1beta/models';
       return fetch(probe, { method: 'GET', mode: 'no-cors' }).then(function () {
         throw new Error(who + ' is reachable, but the request for this reading was cut off after ' + secs +
           ' seconds. Long readings, especially with a long prompt refinement or many ' +
@@ -368,16 +377,72 @@
     return claudeGenerate(key, model, prompt + '\n\nRespond with JSON only — no prose, no markdown fences.');
   }
 
+  /*
+   * Generate with Grok (xAI), whose API follows the OpenAI chat format. content is the user turn: a string, or an array of
+   * parts ({ type: 'text' } and { type: 'image_url' }). With schema the reply is held to it (structured output); a 400 that
+   * rejects the schema is retried once with JSON asked for in the prompt. Streamed, the text arrives as delta chunks.
+   */
+  function grokGenerate(key, model, content, schema) {
+    var streamed = canStream(), sent = content;
+    var ask = '\n\nRespond with JSON only — no prose, no markdown fences.';
+    if (!schema) {
+      if (typeof content === 'string') sent = content + ask;
+      else { sent = content.slice(); var last = sent[sent.length - 1]; sent[sent.length - 1] = { type: 'text', text: last.text + ask }; }
+    }
+    var body = { model: model, messages: [{ role: 'user', content: sent }],
+      response_format: schema ? { type: 'json_schema', json_schema: { name: 'reading', schema: schema } } : { type: 'json_object' } };
+    if (streamed) body.stream = true;
+    return send('grok', GROK_BASE + 'chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify(body)
+    }, function (r, touch) {
+      if (!r.ok) return r.text().then(function (b) { throw httpError(r.status, b, 'grok'); });
+      var txt = '', finish = null;
+      function take(d) {
+        if (d.error) throw httpError(d.code === 'resource-exhausted' ? 429 : 500, JSON.stringify(d), 'grok');
+        var ch = d.choices && d.choices[0];
+        if (!ch) return;
+        if (ch.finish_reason) finish = ch.finish_reason;
+        if (ch.delta && typeof ch.delta.content === 'string') txt += ch.delta.content;
+        else if (ch.message && typeof ch.message.content === 'string') txt = ch.message.content;   // the non-streamed reply
+      }
+      return (streamed ? readSSE(r, take, touch) : r.text().then(function (b) { take(JSON.parse(b)); }))
+        .then(function () {
+          var outOfRoom = 'Grok ran out of output length before finishing. Try another model.';
+          if (!txt.trim()) throw new Error(finish === 'length' ? outOfRoom : 'Grok returned an empty response' + (finish ? ' (' + finish + ')' : '') + '.');
+          try { return parseLoose(txt); } catch (e) { throw finish === 'length' ? new Error(outOfRoom) : e; }
+        });
+    }, streamed).catch(function (err) {
+      if (err.status === 400 && schema && /schema|response_format|json/i.test(err.body || '') && !/api key/i.test(err.body || '')) {
+        return grokGenerate(key, model, content, null);
+      }
+      throw err;
+    });
+  }
+  function callGrok(key, model, prompt, schema) { return grokGenerate(key, model, prompt, schema); }
+  /** The models this xAI key can use, chat models only. */
+  function grokModels(key) {
+    return fetch(GROK_BASE + 'models', { headers: { 'Authorization': 'Bearer ' + key } }).then(function (r) {
+      return r.text().then(function (body) {
+        if (!r.ok) throw new Error(describeHttp(r.status, body, 'grok'));
+        var j = JSON.parse(body);
+        return (j.data || j.models || []).map(function (m) { return m.id || m.name; })
+          .filter(function (n) { return n && /grok/i.test(n) && !/image|imagine|vision|embed|video|tts|voice/i.test(n); });
+      });
+    }, function (e) { throw netError(e, 'grok'); });
+  }
+
   function describeHttp(status, body, provider) {
     var detail = '';
     try {
       var j = JSON.parse(body);
-      detail = (j.error && (j.error.message || j.error.type)) || '';
+      detail = (typeof j.error === 'string' ? j.error : j.error && (j.error.message || j.error.type)) || '';   // xAI sends error as a string
     } catch (e) { detail = String(body).slice(0, 200); }
-    var who = provider === 'claude' ? 'Anthropic' : 'Google AI Studio';
+    var who = provider === 'claude' ? 'Anthropic' : provider === 'grok' ? 'the xAI console' : 'Google AI Studio';
 
     // Google answers an invalid key with 400, not 401, so match on the message too.
-    if (/API key not valid|API_KEY_INVALID|invalid api key|authentication/i.test(detail)) {
+    if (/API key not valid|API_KEY_INVALID|invalid api key|incorrect api key|authentication/i.test(detail)) {
       return 'The key was rejected. Copy it again from ' + who +
              ' — make sure there is no trailing space and that the whole key was pasted.';
     }
@@ -424,10 +489,18 @@
     var wrapped = wrapPrompt(prompt, schema);
     prompt = wrapped.prompt; schema = wrapped.schema;
     var model = cfg.model || PROVIDERS[cfg.provider].defaultModel;
-    var fn = cfg.provider === 'claude' ? callClaude : callGemini;
+    var fn = cfg.provider === 'claude' ? callClaude : cfg.provider === 'grok' ? callGrok : callGemini;
 
     return withNotes(fn(cfg.key, model, prompt, schema).catch(function (err) {
-      var notFound = /not available to this key|is not found|NOT_FOUND|404/i.test(err.message);
+      var notFound = /not available to this key|is not found|NOT_FOUND|404|model not found|does not exist/i.test(err.message + ' ' + (err.body || ''));
+      if (notFound && cfg.provider === 'grok') {
+        // A retired or mistyped Grok model: switch to the best one the key lists, retry once, and persist.
+        return grokModels(cfg.key).then(function (names) {
+          var use = names.length ? pickBest(names) : null;
+          if (!use || use === model) throw err;
+          return callGrok(cfg.key, use, prompt, schema).then(function (out) { if (onModelFixed) onModelFixed(use, model); return out; });
+        });
+      }
       if (!notFound || cfg.provider !== 'gemini') throw err;
       // Recover: ask the key what it can run, switch to that, retry once, and persist.
       return geminiModels(cfg.key).then(function (names) {
@@ -468,6 +541,12 @@
     return claudeGenerate(key, model, content);
   }
 
+  function callGrokMedia(key, model, prompt, schema, parts) {
+    var content = parts.map(function (m) { return { type: 'image_url', image_url: { url: 'data:' + m.mime + ';base64,' + m.data } }; });
+    content.push({ type: 'text', text: prompt });
+    return grokGenerate(key, model, content, schema);
+  }
+
   function callMedia(cfg, prompt, schema, parts) {
     if (!cfg || !cfg.key) return Promise.reject(new Error('No API key saved. Add one on the Profile screen.'));
     var bad = (parts || []).filter(function (m) { return !MEDIA_OK[m.mime]; });
@@ -475,11 +554,15 @@
       return Promise.reject(new Error('These providers accept images and PDFs, not ' +
         bad[0].mime + '. For video, paste a transcript or export a few key frames as images.'));
     }
+    if (cfg.provider === 'grok' && (parts || []).some(function (m) { return m.mime === 'application/pdf'; })) {
+      return Promise.reject(new Error('Grok reads images but not PDFs. Export the PDF pages as images, or use a Gemini or Claude key for PDFs.'));
+    }
     var model = cfg.model || PROVIDERS[cfg.provider].defaultModel;
     var wrapped = wrapPrompt(prompt, schema);
     prompt = wrapped.prompt; schema = wrapped.schema;
     return withNotes(cfg.provider === 'claude'
       ? callClaudeMedia(cfg.key, model, prompt, parts)
+      : cfg.provider === 'grok' ? callGrokMedia(cfg.key, model, prompt, schema, parts)
       : callGeminiMedia(cfg.key, model, prompt, schema, parts));
   }
 
@@ -1093,6 +1176,16 @@
     var probe = 'Reply with JSON {"ok":"connected"} and nothing else.';
     var schema = { type: 'object', properties: { ok: { type: 'string' } }, required: ['ok'] };
 
+    if (cfg.provider === 'grok') {
+      // Ask the key which models it has, then make one real call: the wanted model if listed, else the best listed.
+      return grokModels(cfg.key).then(function (names) {
+        var want = cfg.model || PROVIDERS.grok.defaultModel;
+        var use = names.indexOf(want) >= 0 || !names.length ? want : pickBest(names);
+        return callGrok(cfg.key, use, probe, schema).then(function () {
+          return { ok: true, models: rankOrder(names), model: use, wanted: want, hasModel: names.indexOf(want) >= 0 };
+        });
+      });
+    }
     if (cfg.provider === 'claude') {
       var cm = cfg.model || PROVIDERS.claude.defaultModel;
       return callClaude(cfg.key, cm, probe, null)
@@ -1146,6 +1239,9 @@
     var scored = names.map(function (n) {
       var i = PREFERRED.indexOf(n);
       var score = i >= 0 ? i : 100;
+      // Grok: newest major version first, the full model before fast, mini and code variants.
+      var gv = /^grok-(\d+(?:\.\d+)?)/i.exec(n);
+      if (gv) score = 60 - parseFloat(gv[1]) * 5 + (/fast/i.test(n) ? 1 : 0) + (/mini/i.test(n) ? 3 : 0) + (/code/i.test(n) ? 40 : 0) + (/\d{4}$/.test(n) ? 0.5 : 0);
       // Deprioritise experimental builds and models specialised for another modality.
       if (/exp|preview|thinking|vision|embedding|aqa|tuned|image|audio|tts|live|native/i.test(n)) score += 200;
       if (/latest/.test(n)) score -= 1;
@@ -3138,7 +3234,7 @@
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,
     callMedia: callMedia, ingestText: ingestText, ingestMedia: ingestMedia,
     setLibraryHook: setLibraryHook, MEDIA_OK: MEDIA_OK,
-    PROVIDERS: PROVIDERS, call: call, transcribe: transcribe, testKey: testKey, geminiModels: geminiModels,
+    PROVIDERS: PROVIDERS, call: call, transcribe: transcribe, testKey: testKey, geminiModels: geminiModels, grokModels: grokModels,
     upperSchema: upperSchema, pickBest: pickBest, rankOrder: rankOrder,
     setModelFixedHandler: setModelFixedHandler,
     analyseDaily: analyseDaily, analyseBazi: analyseBazi, analyseZwds: analyseZwds,

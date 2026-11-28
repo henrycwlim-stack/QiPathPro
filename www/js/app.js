@@ -7811,7 +7811,7 @@
     var cfg;
     try { cfg = JSON.parse(localStorage.getItem(AIKEY) || 'null'); } catch (e) { cfg = null; }
     if (!cfg) cfg = { provider: 'gemini', model: '', key: '', models: null };
-    if (cfg.provider !== 'gemini' && cfg.provider !== 'claude') cfg.provider = 'gemini';
+    if (!window.QPAI.PROVIDERS[cfg.provider]) cfg.provider = 'gemini';
     // A model persisted by an older build may no longer be offered. Left alone it silently
     // breaks every analysis while the dropdown displays something else entirely.
     // Only reconcile against a list the key itself reported. The built-in list is a guess,
@@ -9995,7 +9995,7 @@
     var b = user.birth;
     var list = loadProfiles();
 
-    var modelList = (cfg.models && cfg.models.length && cfg.provider === 'gemini')
+    var modelList = (cfg.models && cfg.models.length && cfg.provider !== 'claude')
       ? cfg.models : P[cfg.provider].models;
     if (modelList.indexOf(cfg.model) < 0) modelList = [cfg.model].concat(modelList);
     var modelOpts = modelList.map(function (m) {
@@ -10064,6 +10064,7 @@
         '<select id="aiProv">' +
           '<option value="gemini"' + (cfg.provider === 'gemini' ? ' selected' : '') + '>Google Gemini</option>' +
           '<option value="claude"' + (cfg.provider === 'claude' ? ' selected' : '') + '>Anthropic Claude</option>' +
+          '<option value="grok"' + (cfg.provider === 'grok' ? ' selected' : '') + '>xAI Grok</option>' +
         '</select>' +
         '<label for="aiModel">Model</label>' +
         '<select id="aiModel">' + modelOpts + '</select>' +
@@ -10071,8 +10072,10 @@
         '<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' +
           (cfg.key ? 'Saved — enter a new key to replace it' : 'Paste your key') + '">' +
         '<div class="hint">' + P[cfg.provider].keyHint +
-          (cfg.provider === 'gemini'
-            ? ' Test connection also loads the exact models your key can run.' : '') + '</div>' +
+          (cfg.provider !== 'claude'
+            ? ' Test connection also loads the exact models your key can run.' : '') +
+          (cfg.provider === 'grok' ? ' Grok writes every reading; spoken narration and voice answers still need a Gemini key, ' +
+            'and PDFs added as material need Gemini or Claude (Grok reads images).' : '') + '</div>' +
         '<div class="err" id="aiErr"></div>' +
         '<div class="two"><button class="btn" id="aiSave">Save key</button>' +
         '<button class="btn ghost" id="aiTest">Test connection</button></div>' +
@@ -10080,7 +10083,7 @@
         '</div>' +
         '<div class="notice" style="margin-top:10px">' +
         '<b>Where the key is stored.</b> On this device only, in plain text, and sent directly to ' +
-        (cfg.provider === 'claude' ? 'Anthropic' : 'Google') + ' when you ask for an analysis. ' +
+        (cfg.provider === 'claude' ? 'Anthropic' : cfg.provider === 'grok' ? 'xAI' : 'Google') + ' when you ask for an analysis. ' +
         'There is no QiPath server in the path. Charts are always computed on the device — the key ' +
         'is only used for the written narrative, and every other feature works without one. ' +
         'Usage is billed to your own account, so remove the key if you hand this phone to someone else.' +

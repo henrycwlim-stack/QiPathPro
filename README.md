@@ -49,6 +49,21 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.31 — xAI Grok as a third AI provider
+Version folder 10.31.0 (versionCode 92), copied from 10.30.0.
+- Profile › AI narrative analysis now offers **xAI Grok** beside Google Gemini and Anthropic Claude. With a Grok key every
+  AI panel in the app is written by Grok: screen explanations, forecasts, counter-measure plans, Coach and the rest. The
+  charts are still computed on the device; Grok only writes the narrative.
+- Calls go from the device straight to api.x.ai (OpenAI-style chat completions, streamed), with each reading's schema sent
+  as structured output; a model that rejects the schema is asked once more for plain JSON.
+- Test connection asks the key for its models, ranks them (newest Grok first, image and code models left out) and saves
+  the list. If a saved model is retired, the next reading switches to the best listed model and keeps it.
+- Grok reads images (palm, face, floor plans, book pages); a PDF added as material asks for a Gemini or Claude key instead.
+  Spoken narration and voice answers still use a Gemini key, as before.
+- A rejected key reads "The key was rejected. Copy it again from the xAI console" (xAI answers a bad key with HTTP 400).
+- Tested against simulated xAI replies (streamed text, schema fallback, model recovery, images, PDFs refused) and once
+  against api.x.ai with a dummy key. Not yet tried with a real xAI key.
+
 ### 10.30 — BaZi, Zi Wei, Feng Shui and Combined reports as PDF
 Version folder 10.30.0 (versionCode 91), copied from 10.29.0. New screen Reports › Chart PDFs.
 - **BaZi Report 八字:** the BaZi, Elements and BaZi Luck screens. **Zi Wei Dou Shu Report 紫微斗數:** the Zi Wei chart and
