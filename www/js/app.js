@@ -3529,8 +3529,65 @@
       return (at === 0 ? FS.writeFile(opt) : FS.appendFile(opt)).then(function () { return part(end); });
     }
     return part(0).then(function () { return FS.getUri({ path: pdf.name, directory: 'CACHE' }); })
-      .then(function (r) { return SH.share({ title: 'QiPath Annual Planner', files: [r.uri], dialogTitle: 'Save or send your planner' }); })
+      .then(function (r) { return SH.share({ title: pdf.title || 'QiPath Annual Planner', files: [r.uri], dialogTitle: pdf.title ? 'Save or send your report' : 'Save or send your planner' }); })
       .catch(function (e) { if (!/cancel/i.test(String(e && e.message))) throw e; });
+  }
+  /* ---------------- Chart PDFs: BaZi, Zi Wei, Feng Shui, Combined ---------------- */
+  // Renders a chart screen into an off-screen #chartBody, so the PDF reads exactly what the screen shows. The live
+  // #chartBody is renamed for the moment; chartK and current are set as the renderers expect (the Combined reading
+  // loads its ephemeris first and checks both), then put back. Resolves with the filled element, still in the page.
+  function captureChart(k) {
+    return new Promise(function (resolve, reject) {
+      var live = $('chartBody'), off = document.createElement('div'), saveK = chartK, saveCur = current, t0 = Date.now();
+      off.className = live ? live.className : '';
+      off.style.cssText = 'position:fixed;left:-20000px;top:0;width:430px;visibility:hidden';
+      if (live) live.id = 'chartBody-live';
+      off.id = 'chartBody'; document.body.appendChild(off);
+      function restore() { off.id = ''; if (live) live.id = 'chartBody'; chartK = saveK; current = saveCur; }
+      chartK = k; current = 'chart';
+      try { renderChart(); } catch (e) { restore(); off.remove(); reject(e); return; }
+      (function wait() {
+        var busy = off.children.length === 1 && off.firstElementChild.classList.contains('empty');
+        if (busy && Date.now() - t0 < 30000) { setTimeout(wait, 150); return; }
+        restore();
+        off.querySelectorAll('details').forEach(function (x) { x.open = true; });
+        resolve(off);
+      })();
+    });
+  }
+  function renderChartPdf(host) {
+    var P = window.QPChartPdf, kinds = ['bazi', 'zwds', 'fengshui', 'combined'];
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">Reports for ' + esc(user.name) + ', made on this device from your chart screens, as PDFs you can keep or send.</div>' +
+      kinds.map(function (k) {
+        var r = P.REPORTS[k];
+        return block(r.title + ' ' + r.cn, r.sections.length + (r.sections.length > 1 ? ' screens' : ' screen'),
+          '<div class="panel"><div class="plain">' + esc(r.blurb) + '</div>' +
+          '<button class="btn" id="cp-' + k + '" style="margin-top:10px">Save ' + esc(r.title) + ' as PDF</button>' +
+          '<div class="hint" id="cp-' + k + '-msg" role="status"></div></div>');
+      }).join('');
+    kinds.forEach(function (k) {
+      $('cp-' + k).onclick = function () {
+        var msg = $('cp-' + k + '-msg'), r = P.REPORTS[k], made = [];
+        kinds.forEach(function (x) { $('cp-' + x).disabled = true; });
+        var done = function (text) { kinds.forEach(function (x) { if ($('cp-' + x)) $('cp-' + x).disabled = false; }); if ($('cp-' + k + '-msg')) $('cp-' + k + '-msg').textContent = text; };
+        msg.textContent = 'Reading your chart…';
+        r.sections.reduce(function (pr, s) {
+          return pr.then(function () { return captureChart(s[0]).then(function (el) { made.push({ key: s[0], heading: s[1], el: el }); }); });
+        }, Promise.resolve()).then(function () {
+          msg.textContent = 'Creating your PDF…';
+          return new Promise(function (res) { setTimeout(res, 30); });
+        }).then(function () {
+          var t = now(), pdf;
+          try { pdf = P.toPdf(k, user, made, { y: t.y, m: t.m, d: t.d }); }
+          finally { made.forEach(function (s) { s.el.remove(); }); }
+          return plannerSave(pdf).then(function () { done(pdf.pages + ' pages, ' + (pdf.bytes.length / 1048576).toFixed(1) + ' MB · ' + pdf.name); });
+        }).catch(function (e) {
+          made.forEach(function (s) { if (s.el.parentNode) s.el.remove(); });
+          done('Could not create the PDF: ' + ((e && e.message) || e));
+        });
+      };
+    });
   }
   function renderPlanner(host) {
     var t = now(), opts = window.QPPlanner.startOptions({ y: t.y, m: t.m, d: t.d });
@@ -4885,6 +4942,7 @@
     if (consultK === 'structures') { renderStructures(host); return; }
     if (consultK === 'planner') { renderPlanner(host); return; }
     if (consultK === 'monthly') { renderMonthly(host); return; }
+    if (consultK === 'chartpdf') { renderChartPdf(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
     if (consultK === 'liuyao') { renderLiuYao(host); return; }
     if (consultK === 'crisis') { renderCrisis(host); return; }
@@ -10848,7 +10906,7 @@
     { id: 'space', ic: '风', en: 'Space', cn: '风水', items: [
       { label: 'Feng Shui', s: 'chart', k: 'fs' }, { label: 'Compass', s: 'chart', k: 'compass' }, { label: 'Property', s: 'chart', k: 'property' }, { label: 'Floor Plan', s: 'chart', k: 'plan' }, { label: 'Mobility', s: 'chart', k: 'mobility' }] },
     { id: 'reports', ic: '报', en: 'Reports', cn: '报告', items: [
-      { label: 'Thrive', s: 'consult', k: 'planner' }, { label: 'TribePlus', s: 'consult', k: 'monthly' }] },
+      { label: 'Thrive', s: 'consult', k: 'planner' }, { label: 'TribePlus', s: 'consult', k: 'monthly' }, { label: 'Chart PDFs', s: 'consult', k: 'chartpdf' }] },
     { id: 'numbers', ic: '数', en: 'Numbers Lab', tab: 'Numbers', cn: '数字实验室', items: [{ label: 'Numbers Lab', s: 'numbers', k: '' }] },
     { id: 'coach', ic: '教', en: 'Coach', cn: '教练', items: [{ label: 'Coaching Session', s: 'consult', k: 'coach' }] },
     { id: 'journal', ic: '志', en: 'Journal', cn: '日志', items: [

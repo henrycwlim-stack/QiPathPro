@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.30 — BaZi, Zi Wei, Feng Shui and Combined reports as PDF
+Version folder 10.30.0 (versionCode 91), copied from 10.29.0. New screen Reports › Chart PDFs.
+- **BaZi Report 八字:** the BaZi, Elements and BaZi Luck screens. **Zi Wei Dou Shu Report 紫微斗數:** the Zi Wei chart and
+  Zi Wei Periods screens. **Feng Shui Report 風水:** the Feng Shui screen for the primary property (Eight Mansions and the
+  year's stars only, until a property has its facing). **Combined Report 合參:** the Combined reading, every area opened.
+- Each report is made from the app's own screens, so it says what the screen says: the screen is rendered off-screen
+  (`captureChart` in app.js) and `www/js/chartpdf.js` lays out its headings, rows, meters, notes and lists on A4 pages
+  with the planner's page kit, behind a cover page and ending with a short note on what the report is.
+- Drawn natively: the Four Pillars with hidden stems and Ten Gods, the Zi Wei twelve-palace board, and any grid of cells
+  such as the flying star squares. Left out: buttons, inputs, AI panels, the "Technical details" chips, SVG and canvas graphs.
+- Saved like the planner: the share sheet in the app, a download in a browser. Sizes with the demo chart: BaZi 30 pages
+  (6.0 MB), Zi Wei 19 (3.2 MB), Feng Shui 6 with a property (0.8 MB), Combined 17 (3.6 MB).
+
 ### 10.29 — clock times for every double-hour when true solar time is on
 Version folder 10.29.0 (versionCode 90), copied from 10.28.2.
 - With true solar time on, the double-hours are the sun's, but the app printed them from the usual table, so 午 read
