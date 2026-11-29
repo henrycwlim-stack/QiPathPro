@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.33.4 — Minute Oracle: four more charts after midnight
+Version folder 10.33.4 (versionCode 98), copied from 10.33.3.
+- Adds the 00:40–00:52 charts of 30 Nov to the built-in log (108 in all, all consistent); all four were predicted
+  correctly by 10.33.3 before they were seen.
+- 火天大有 now uses Joey Yap's English name, Great Reward.
+
 ### 10.33.3 — Minute Oracle: the hour after midnight
 Version folder 10.33.3 (versionCode 97), copied from 10.33.2.
 - Fix to 10.33.1: in the 子 double-hour, 23:xx and 00:xx each have their own hexagram offset (Joey's 00:35 chart on 30 Nov
