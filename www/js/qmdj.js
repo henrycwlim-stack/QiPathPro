@@ -1156,7 +1156,9 @@
       type = 'hour';
     }
     var p = isBirth ? C.birthPillars(birth) : C.fourPillars(when.y, when.m, when.d, when.hour, when.min);
-    var basis = p;
+    // The plate in the Late Rat hour (23:00–23:59) is cast from today's own 子 hour, as Joey Yap's hour and destiny
+    // charts are, while the pillars shown keep the next day's 子 stem.
+    var basis = isBirth ? C.birthPillars(birth, 0, { lateZi: false }) : C.fourPillars(when.y, when.m, when.d, when.hour, when.min, { lateZi: false });
 
     if (type !== 'hour') {
       var src = type === 'day' ? p.day : type === 'month' ? p.month : p.year;
@@ -1792,15 +1794,39 @@
     { key:'health',        en:'Health',        cn:'健康', basis:'天芮 Grain',         star:'天芮' },
     { key:'family',        en:'Family',        cn:'家庭', basis:'休门 Rest Door',     door:'休' },
     { key:'career',        en:'Career',        cn:'官祿', basis:'开门 Open Door',     door:'开' },
-    { key:'karmic',        en:'Karmic',        cn:'因果', basis:'值使 Envoy door home' }
+    { key:'karmic',        en:'Karmic',        cn:'因果', basis:'值使 Envoy door home' },
+    // Joey Yap's further destiny tags, checked against five of his natal charts.
+    { key:'education',     en:'Education',     cn:'教育', basis:'天辅 Assistant',     star:'天辅' },
+    { key:'risk',          en:'Risk',          cn:'風險', basis:'伤门 Harm Door',     door:'伤' },
+    { key:'reputation',    en:'Reputation',    cn:'聲譽', basis:'景门 Scenery Door',  door:'景' },
+    { key:'wellness',      en:'Wellness',      cn:'體況', basis:'惊门 Fear Door',     door:'惊' },
+    { key:'children',      en:'Children',      cn:'子女', basis:'Hour Stem',          pillar:'hour' },
+    { key:'siblings',      en:'Siblings',      cn:'兄弟', basis:'Month Stem',         pillar:'month' },
+    { key:'parents',       en:'Parents',       cn:'父母', basis:'Year Stem',          pillar:'year' },
+    { key:'subconscious',  en:'Subconscious',  cn:'潛識', basis:'Day Branch palace' }
   ];
 
-  function lifePalaces(chart, dp) {
+  // The palace where a pillar's stem sits on the heaven plate (甲 hides under its xun's yi; a stem in the centre rides with 天芮).
+  function stemSeat(chart, pil) {
+    var s = pil.stem;
+    if (s === 0) s = YI_ORDER_D[Math.floor(mod(pil.i - (pil.i % 10), 60) / 10)];
+    var cn = C.STEMS[s], seat = null;
+    [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) {
+      var pa = chart.palacesByNumber[n];
+      if (!seat && pa && (pa.heavenStemCn === cn || pa.heavenStem2Cn === cn)) seat = pa;
+    });
+    return seat || chart.palacesByNumber[2];
+  }
+
+  function lifePalaces(chart, dp, pillars) {
     var byPalace = {}, list = [];
     LIFE_PALACES.forEach(function (a) {
       var seat = null;
       if (a.key === 'destiny') seat = chart.palacesByNumber[dp.destiny.palace];
-      else if (a.key === 'karmic') seat = chart.palacesByNumber[chart.envoyPalace === 5 ? 2 : chart.envoyPalace];
+      // 值使's home palace; when the xun leader sits in the centre, Joey's charts put it in 坤 for 阳遁 and 艮 for 阴遁.
+      else if (a.key === 'karmic') seat = chart.palacesByNumber[(chart.envoyPalace === 5 || chart.chief === '天禽') ? (/阴/.test(chart.dun) ? 8 : 2) : chart.envoyPalace];
+      else if (a.pillar) { if (!pillars) return; seat = stemSeat(chart, pillars[a.pillar]); }
+      else if (a.key === 'subconscious') { if (!pillars) return; seat = chart.palacesByNumber[BRANCH_PALACE_D[pillars.day.branch]]; }
       else [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) {
         var pa = chart.palacesByNumber[n];
         if (seat || !pa) return;

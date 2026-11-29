@@ -1,0 +1,213 @@
+/* QiPath Pro: the Minute Oracle board (Joey Yap style), decoded from his charts of Oct–Nov 2026.
+ *
+ * Solved rules:
+ *  - Minute pillar: 4-minute steps that restart at :00, :24 and :48 of each clock hour. The first clock hour of a
+ *    double-hour runs 子–巳, the second 午–亥, with stems from 五鼠遁 on the hour stem. (Joey's app labels every
+ *    乙未 step as 己未; the hexagram is still that of the 乙未 slot, so the true pillar is shown here.)
+ *  - Board, all from the minute branch: the twelve gods start with 天貴 on the minute branch; the horary stars start
+ *    with 帥 on the branch set from 天貴's; 甲 flies into 天貴's palace and the stems run in Luo Shu order (the centre
+ *    holds a stem and its 合 partner); 休 sits on the palace of 乙 and the doors follow the ring.
+ *  - Centre hexagram: in Xian Tian numbers (乾1 兌2 離3 震4 巽5 坎6 艮7 坤8), each trigram is a fixed base for the
+ *    minute pillar plus one offset for the double-hour on that day. Bases and offsets are solved from the log of real
+ *    charts below; a double-hour with no logged chart needs one chart (Joey's hexagram) to set its offset.
+ *  - Not solved: the Seven Stars levels and the 28 mansions on the rim.
+ */
+(function (global) {
+  'use strict';
+  var STEMS = '甲乙丙丁戊己庚辛壬癸', BR = '子丑寅卯辰巳午未申酉戌亥';
+  var BR_PAL = [1, 8, 8, 3, 4, 4, 9, 2, 2, 7, 6, 6];
+  var RING = [1, 8, 3, 4, 9, 2, 7, 6];
+  var DOORS = [['休', 'Rest'], ['生', 'Life'], ['傷', 'Harm'], ['杜', 'Delusion'], ['景', 'Scenery'], ['死', 'Death'], ['驚', 'Fear'], ['開', 'Open']];
+  var GODS = [['天貴', 'Eminence', 1], ['明輔', 'Guidance', 1], ['天刑', 'Discipline', 0], ['火神', 'Fervour', 0], ['金匱', 'Treasury', 1], ['寶光', 'Radiance', 1],
+    ['天殺', 'Menace', 0], ['福神', 'Blessing', 1], ['鎮神', 'Anchor', 0], ['天獄', 'Confinement', 0], ['文昌', 'Erudition', 1], ['地獄', 'Ordeal', 0]];
+  var HOR = [['帥', 'Marshal'], ['師', 'Master'], ['醫', 'Physician'], ['合', 'Accord'], ['空', 'Emptiness'], ['極', 'Axis'], ['破', 'Rupture'], ['罡', 'Dipper'],
+    ['喜', 'Happiness'], ['魁', 'Champion'], ['河', 'River'], ['封', 'Seal']];
+  var JIAN_FROM_GOD = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6];
+  var PALACE = { 1: ['N', '坎', 'Kan', 1, 'Water'], 2: ['SW', '坤', 'Kun', 2, 'Earth'], 3: ['E', '震', 'Zhen', 3, 'Wood'], 4: ['SE', '巽', 'Xun', 4, 'Wood'],
+    6: ['NW', '乾', 'Qian', 6, 'Metal'], 7: ['W', '兌', 'Dui', 7, 'Metal'], 8: ['NE', '艮', 'Gen', 8, 'Earth'], 9: ['S', '離', 'Li', 9, 'Fire'] };
+
+  // Trigrams in Xian Tian order (index 1..8, 坤 = 8). Lines bottom to top.
+  var TRI = ['', '乾', '兌', '離', '震', '巽', '坎', '艮', '坤'];
+  var TRI_LINES = { 乾: '111', 兌: '110', 離: '101', 震: '100', 巽: '011', 坎: '010', 艮: '001', 坤: '000' };
+  var TRI_IMG = { 乾: '天', 兌: '澤', 離: '火', 震: '雷', 巽: '風', 坎: '水', 艮: '山', 坤: '地' };
+  // name, English (Joey's wording where seen). Keyed upper+lower.
+  var HEX = {
+    乾乾: ['乾為天', 'Heaven'], 坤坤: ['坤為地', 'Earth'], 坎震: ['水雷屯', 'Difficult Beginning'], 艮坎: ['山水蒙', 'Bliss'], 坎乾: ['水天需', 'Waiting'],
+    乾坎: ['天水訟', 'Conflict'], 坤坎: ['地水師', 'Officer'], 坎坤: ['水地比', 'Alliance'], 巽乾: ['風天小畜', 'Small Taming'], 乾兌: ['天澤履', 'Tread'],
+    坤乾: ['地天泰', 'Unity'], 乾坤: ['天地否', 'Stagnation'], 乾離: ['天火同人', 'Fellowship'], 離乾: ['火天大有', 'Great Reward'], 坤艮: ['地山謙', 'Humility'],
+    震坤: ['雷地豫', 'Delight'], 兌震: ['澤雷隨', 'Following'], 艮巽: ['山風蠱', 'Poison'], 坤兌: ['地澤臨', 'Arriving'], 巽坤: ['風地觀', 'Observation'],
+    離震: ['火雷噬嗑', 'Biting Through'], 艮離: ['山火賁', 'Beauty'], 艮坤: ['山地剝', 'Splitting Apart'], 坤震: ['地雷復', 'Returning'], 乾震: ['天雷無妄', 'Without Wrongdoing'],
+    艮乾: ['山天大畜', 'Great Taming'], 艮震: ['山雷頤', 'Nourish'], 兌巽: ['澤風大過', 'Great Exceeding'], 坎坎: ['坎為水', 'Water'], 離離: ['離為火', 'Fire'],
+    兌艮: ['澤山咸', 'Influence'], 震巽: ['雷風恆', 'Consistency'], 乾艮: ['天山遯', 'Retreat'], 震乾: ['雷天大壯', 'Great Strength'], 離坤: ['火地晉', 'Advancement'],
+    坤離: ['地火明夷', 'Dimming Light'], 巽離: ['風火家人', 'Family'], 離兌: ['火澤睽', 'Opposition'], 坎艮: ['水山蹇', 'Obstruction'], 震坎: ['雷水解', 'Relief'],
+    艮兌: ['山澤損', 'Decreasing'], 巽震: ['風雷益', 'Increasing'], 兌乾: ['澤天夬', 'Breakthrough'], 乾巽: ['天風姤', 'Meeting'], 兌坤: ['澤地萃', 'Gathering'],
+    坤巽: ['地風升', 'Ascending'], 兌坎: ['澤水困', 'Trap'], 坎巽: ['水風井', 'Well'], 兌離: ['澤火革', 'Reform'], 離巽: ['火風鼎', 'The Cauldron'],
+    震震: ['震為雷', 'Thunder'], 艮艮: ['艮為山', 'Mountain'], 巽艮: ['風山漸', 'Gradual Progress'], 震兌: ['雷澤歸妹', 'Marrying Maiden'], 震離: ['雷火豐', 'Abundance'],
+    離艮: ['火山旅', 'Travelling'], 巽巽: ['巽為風', 'Wind'], 兌兌: ['兌為澤', 'Marsh'], 巽坎: ['風水渙', 'Dispersing'], 坎兌: ['水澤節', 'Regulate'],
+    巽兌: ['風澤中孚', 'Inner Truth'], 震艮: ['雷山小過', 'Small Exceeding'], 坎離: ['水火既濟', 'Accomplished'], 離坎: ['火水未濟', 'Not Yet Accomplished']
+  };
+  var BY_SHORT = {};   // short name (e.g. 恆) -> key
+  Object.keys(HEX).forEach(function (k) {
+    var full = HEX[k][0], s = full.indexOf('為') === 1 ? full[0] : full.slice(2);
+    BY_SHORT[s] = k; BY_SHORT[full] = k;
+  });
+  BY_SHORT['震'] = '震震'; BY_SHORT['艮'] = '艮艮'; BY_SHORT['坤'] = '坤坤'; BY_SHORT['乾'] = '乾乾'; BY_SHORT['坎'] = '坎坎'; BY_SHORT['離'] = '離離'; BY_SHORT['巽'] = '巽巽'; BY_SHORT['兌'] = '兌兌';
+
+  // Real Joey Yap Oracle charts (clock time of the step, true minute pillar, hexagram).
+  var LOG = ('2026-10-27 11:28 丁丑 師|' +
+    '2026-11-28 10:08 庚申 蒙|2026-11-28 11:00 甲子 井|2026-11-28 11:04 乙丑 恆|2026-11-28 11:08 丙寅 漸|2026-11-28 11:12 丁卯 家人|2026-11-28 11:16 戊辰 無妄|2026-11-28 11:20 己巳 隨|' +
+    '2026-11-28 14:00 壬午 謙|2026-11-28 14:04 癸未 復|2026-11-28 14:08 甲申 大壯|2026-11-28 14:12 乙酉 坎|2026-11-28 14:16 丙戌 咸|2026-11-28 14:20 丁亥 既濟|' +
+    '2026-11-28 15:00 戊子 節|2026-11-28 15:04 己丑 賁|2026-11-28 15:08 庚寅 坤|2026-11-28 15:12 辛卯 否|2026-11-28 15:16 壬辰 渙|2026-11-28 15:20 癸巳 蠱|' +
+    '2026-11-28 16:00 甲午 旅|2026-11-28 16:04 乙未 頤|2026-11-28 16:08 丙申 復|2026-11-28 16:12 丁酉 困|2026-11-28 16:16 戊戌 既濟|2026-11-28 16:20 己亥 損|' +
+    '2026-11-28 17:00 庚子 隨|2026-11-28 17:04 辛丑 鼎|2026-11-28 17:08 壬寅 損|2026-11-28 17:12 癸卯 比|2026-11-28 17:16 甲辰 家人|2026-11-28 17:20 乙巳 漸|' +
+    '2026-11-29 08:00 庚午 晉|2026-11-29 08:04 辛未 恆|2026-11-29 08:08 壬申 師|2026-11-29 08:12 癸酉 蒙|2026-11-29 08:16 甲戌 頤|2026-11-29 08:20 乙亥 賁|' +
+    '2026-11-29 09:00 丙子 頤|2026-11-29 09:04 丁丑 革|2026-11-29 09:08 戊寅 姤|2026-11-29 09:12 己卯 大過|2026-11-29 09:16 庚辰 蒙|' +
+    '2026-11-29 10:00 壬午 復|2026-11-29 10:04 癸未 泰|2026-11-29 10:08 甲申 解|2026-11-29 10:12 乙酉 既濟|' +
+    '2026-11-29 11:00 戊子 泰|2026-11-29 11:04 己丑 履|2026-11-29 11:08 庚寅 咸|2026-11-29 11:12 辛卯 旅|2026-11-29 11:16 壬辰 蠱|2026-11-29 11:20 癸巳 無妄|' +
+    '2026-11-29 12:00 甲午 渙|2026-11-29 12:04 乙未 同人|2026-11-29 12:08 丙申 革|2026-11-29 12:12 丁酉 恆|2026-11-29 12:16 戊戌 臨|2026-11-29 12:20 己亥 乾|' +
+    '2026-11-29 13:00 庚子 大過|2026-11-29 13:04 辛丑 未濟|2026-11-29 13:08 壬寅 賁|2026-11-29 13:12 癸卯 需|2026-11-29 13:16 甲辰 益|2026-11-29 13:20 乙巳 觀|' +
+    '2026-11-29 14:00 丙午 歸妹|2026-11-29 14:04 丁未 解|2026-11-29 14:08 戊申 頤|2026-11-29 14:12 己酉 謙|2026-11-29 14:16 庚戌 困|2026-11-29 14:20 辛亥 晉|' +
+    '2026-11-29 15:00 壬子 革|2026-11-29 15:04 癸丑 旅|2026-11-29 15:08 甲寅 泰|2026-11-29 15:12 乙卯 乾|2026-11-29 15:16 丙辰 損|2026-11-29 15:20 丁巳 蒙|' +
+    '2026-11-29 16:00 戊午 晉|2026-11-29 16:04 己未 恆|2026-11-29 16:08 庚申 渙|2026-11-29 16:12 辛酉 蹇|2026-11-29 16:16 壬戌 隨|2026-11-29 16:20 癸亥 賁|' +
+    '2026-11-29 18:20 乙亥 困|2026-11-29 19:12 己卯 賁|2026-11-29 19:16 庚辰 震|2026-11-29 19:20 辛巳 履|2026-11-29 20:04 癸未 漸|2026-11-29 20:08 甲申 無妄|' +
+    '2026-11-29 21:00 戊子 艮|2026-11-29 21:04 己丑 坤|2026-11-29 21:08 庚寅 姤|2026-11-29 21:20 癸巳 臨|2026-11-29 22:00 甲午 震|2026-11-29 22:04 乙未 泰|' +
+    '2026-11-29 22:56 丙申 乾|2026-11-29 23:00 庚子 益|2026-11-29 23:04 辛丑 井|2026-11-29 23:08 壬寅 兌|' +
+    '2026-11-29 23:12 癸卯 否|2026-11-29 23:16 甲辰 明夷|2026-11-29 23:20 乙巳 謙|' +
+    '2026-11-30 00:32 壬寅 觀|2026-11-30 00:36 癸卯 解|2026-11-30 00:40 甲辰 大有|2026-11-30 00:44 乙巳 鼎|' +
+    '2026-11-30 00:48 庚子 臨|2026-11-30 00:52 辛丑 同人').split('|');
+
+  function idx60(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; }
+  function name60(i) { return STEMS[i % 10] + BR[i % 12]; }
+
+  /** The moment's pillars and minute pillar, read on the civil clock (no true solar time). */
+  function pillarsAt(w) {
+    var C = global.QPCore, p = C.fourPillars(w.y, w.m, w.d, w.hour, w.min, { lon: null });
+    var hs = p.hour.stem === undefined ? STEMS.indexOf(p.hour.cn[0]) : p.hour.stem;
+    var step = Math.floor((w.min % 24) / 4), first = w.hour % 2 === 1;
+    var mb = step + (first ? 0 : 6), ms = ((hs % 5) * 2 + mb) % 10;
+    var boardBranch = mb;
+    // 00:00–00:59: Joey's board turns with the second-hour branch (午–亥), but his label and the hexagram run the
+    // 子–巳 sequence again (checked 30 Nov 00:35 and 00:37).
+    if (w.hour === 0) { mb = step; ms = ((hs % 5) * 2 + mb) % 10; }
+    var mi = idx60(ms, mb);
+    var start = new Date(w.y, w.m - 1, w.d, w.hour, Math.floor(w.min / 4) * 4);
+    var end = new Date(start.getTime() + 4 * 60000);
+    // The double-hour this moment belongs to. In the 子 hour, 23:xx and 00:xx each have their own hexagram offset
+    // (30 Nov 2026 00:35 did not fit the 23:xx offset), so each clock hour gets its own key there.
+    var dh = new Date(w.y, w.m - 1, w.d, w.hour - (first ? 0 : 1));
+    var tag = '';
+    if (w.hour === 23) { dh = new Date(w.y, w.m - 1, w.d + 1, 23); tag = ' 23h'; }
+    if (w.hour === 0) { dh = new Date(w.y, w.m - 1, w.d, 0); tag = ' 00h'; }
+    var key = dh.getFullYear() + '-' + ('0' + (dh.getMonth() + 1)).slice(-2) + '-' + ('0' + dh.getDate()).slice(-2) + ' ' + p.hour.cn + tag;
+    return { p: p, minute: { i: mi, cn: name60(mi), stem: ms, branch: mb, board: boardBranch, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
+      step: step, first: first, stepStart: start, stepEnd: end, dhKey: key, hourStem: hs };
+  }
+
+  /** The board for a minute branch. */
+  function board(mb) {
+    var cells = {}, q = mb, jian = JIAN_FROM_GOD[q];
+    RING.forEach(function (n) { cells[n] = { gods: [], hor: [], branches: [] }; });
+    for (var b = 0; b < 12; b++) cells[BR_PAL[b]].branches.push(b);
+    for (var i = 0; i < 12; i++) { var g = (q + i) % 12; cells[BR_PAL[g]].gods.push({ branch: g, cn: GODS[i][0], en: GODS[i][1], good: GODS[i][2] }); }
+    for (i = 0; i < 12; i++) { var h = (jian + i) % 12; cells[BR_PAL[h]].hor.push({ branch: h, cn: HOR[i][0], en: HOR[i][1] }); }
+    var startPal = BR_PAL[q], seq = [];
+    for (i = 0; i < 9; i++) seq.push(((startPal - 1 + i) % 9) + 1);
+    var pos5 = seq.indexOf(5), stems = {}, centre = null;
+    for (var x = 0; x < 10 && !centre; x++) {
+      var partner = (x + 5) % 10, list = [];
+      for (var s = 0; s < 10; s++) if (s !== partner) list.push(s);
+      if (list[pos5] !== x) continue;
+      centre = [x, partner];
+      seq.forEach(function (pal, k) { if (pal !== 5) stems[pal] = list[k]; });
+    }
+    var yiPal = +Object.keys(stems).filter(function (k) { return stems[k] === 1; })[0], shift = RING.indexOf(yiPal);
+    RING.forEach(function (n, k) { var d = DOORS[(k - shift + 8) % 8]; cells[n].stem = stems[n]; cells[n].door = { cn: d[0], en: d[1] }; });
+    return { cells: cells, centre: centre };
+  }
+
+  function triIndex(cn) { return TRI.indexOf(cn); }
+  function hexOf(u, l) { var k = TRI[u] + TRI[l]; return { key: k, upper: TRI[u], lower: TRI[l], cn: HEX[k][0], en: HEX[k][1],
+    lines: TRI_LINES[TRI[l]] + TRI_LINES[TRI[u]] }; }
+  function wrap(n) { return ((n - 1) % 8 + 8) % 8 + 1; }   // trigram number 1..8
+  function mod8(n) { return (n % 8 + 8) % 8; }             // offset 0..7
+
+  function parseLog(lines) {
+    var out = [];
+    lines.forEach(function (row) {
+      var a = row.trim().split(/\s+/); if (a.length < 4) return;
+      var k = BY_SHORT[a[3]]; if (!k) return;
+      var w = { y: +a[0].slice(0, 4), m: +a[0].slice(5, 7), d: +a[0].slice(8, 10), hour: +a[1].slice(0, 2), min: +a[1].slice(3, 5) };
+      var at = pillarsAt(w);
+      out.push({ w: w, pillar: a[2], minute: at.minute.i, ok: at.minute.cn === a[2], dh: at.dhKey,
+        u: triIndex(k[0]), l: triIndex(k[1]), key: k });
+    });
+    return out;
+  }
+
+  /** Solve bases (per minute pillar) and offsets (per double-hour) from observations, by linking them into frames. */
+  function solve(obs) {
+    var adjP = {}, adjE = {};
+    obs.forEach(function (o) { (adjP[o.minute] = adjP[o.minute] || []).push(o); (adjE[o.dh] = adjE[o.dh] || []).push(o); });
+    var base = {}, off = {}, frameOfP = {}, frameOfE = {}, conflicts = [], nf = 0;
+    Object.keys(adjE).forEach(function (e0) {
+      if (frameOfE[e0] !== undefined) return;
+      var f = nf++, queue = [['e', e0]]; frameOfE[e0] = f; off[e0] = [0, 0];
+      while (queue.length) {
+        var it = queue.shift();
+        if (it[0] === 'e') {
+          adjE[it[1]].forEach(function (o) {
+            var b = [wrap(o.u - off[it[1]][0]), wrap(o.l - off[it[1]][1])];
+            if (base[o.minute] === undefined) { base[o.minute] = b; frameOfP[o.minute] = f; queue.push(['p', o.minute]); }
+            else if (base[o.minute][0] !== b[0] || base[o.minute][1] !== b[1]) conflicts.push(o);
+          });
+        } else {
+          adjP[it[1]].forEach(function (o) {
+            var e = [mod8(o.u - base[it[1]][0]), mod8(o.l - base[it[1]][1])];
+            if (off[o.dh] === undefined) { off[o.dh] = e; frameOfE[o.dh] = f; queue.push(['e', o.dh]); }
+            else if (off[o.dh][0] !== e[0] || off[o.dh][1] !== e[1]) conflicts.push(o);
+          });
+        }
+      }
+    });
+    return { base: base, off: off, frameOfP: frameOfP, frameOfE: frameOfE, conflicts: conflicts, frames: nf };
+  }
+
+  var builtIn = null;
+  function model(extra) {
+    if (!builtIn) builtIn = parseLog(LOG);
+    var obs = builtIn.concat(extra ? parseLog(extra) : []);
+    var m = solve(obs); m.obs = obs; return m;
+  }
+
+  /** Predicted hexagram for a minute pillar in a double-hour, or null with the reason. */
+  function predict(m, minuteIdx, dhKey) {
+    var b = m.base[minuteIdx];
+    if (!b) return { ok: false, why: 'nobase' };
+    if (m.off[dhKey] === undefined || m.frameOfE[dhKey] !== m.frameOfP[minuteIdx]) return { ok: false, why: 'nooffset' };
+    var o = m.off[dhKey];
+    var h = hexOf(wrap(b[0] + o[0]), wrap(b[1] + o[1]));
+    h.ok = true;
+    h.seen = m.obs.filter(function (x) { return x.dh === dhKey && x.minute === minuteIdx; })[0] || null;
+    return h;
+  }
+
+  /** The twelve steps of the double-hour containing w, with start times. */
+  function stepsOf(at) {
+    var s0 = at.stepStart, firstH = at.first ? s0.getHours() : s0.getHours() - 1, out = [];
+    for (var half = 0; half < 2; half++) {
+      var hr = (firstH + half + 24) % 24;
+      var day = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + (s0.getHours() === 0 && hr === 23 ? -1 : s0.getHours() === 23 && hr === 0 ? 1 : 0));
+      for (var k = 0; k < 6; k++) {
+        var mins = [k * 4, 24 + k * 4]; if (k < 3) mins.push(48 + k * 4);
+        var a = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: k * 4 });
+        out.push({ i: a.minute.i, cn: a.minute.cn, joey: a.minute.joey, hour: hr, mins: mins, key: a.dhKey });
+      }
+    }
+    return out;
+  }
+
+  global.QPMinuteOracle = {
+    STEMS: STEMS, BR: BR, PALACE: PALACE, RING: RING, HEX: HEX, TRI: TRI, TRI_IMG: TRI_IMG, LOG: LOG,
+    pillarsAt: pillarsAt, board: board, model: model, predict: predict, stepsOf: stepsOf, hexOf: hexOf, parseLog: parseLog, BY_SHORT: BY_SHORT
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

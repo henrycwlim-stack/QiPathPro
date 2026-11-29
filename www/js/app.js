@@ -2246,7 +2246,7 @@
       if (err) { host.innerHTML = '<div class="notice">' + esc(err) + '</div>'; return; }
       var ch = res.chart;
       var dp = Q2.destinyProfile(res, user);
-      var life = Q2.lifePalaces(ch, dp);
+      var life = Q2.lifePalaces(ch, dp, res.pillars);
       lastSavedId = null; currentAI = null;
 
       host.innerHTML =

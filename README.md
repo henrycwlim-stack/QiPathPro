@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.34 — Qimen destiny chart: Joey Yap's full set of life tags, and the Late Rat plate
+Version folder 10.34.0 (versionCode 99), copied from 10.33.4.
+- Chart › Qimen destiny chart now places eight more of Joey Yap's life tags: Education (天辅), Risk (伤门),
+  Reputation (景门), Wellness (惊门), Children (hour stem), Siblings (month stem), Parents (year stem) and Subconscious
+  (the day branch's palace). A pillar stem of 甲 is found under its xun's yi. Checked against five of Joey's natal
+  charts (both 阴遁 and 阳遁): all 85 tags land in the same palaces. His Source (元辰) tag is not yet decoded.
+- Karmic: when the xun leader sits in the centre, Joey uses 艮 in 阴遁 and 坤 in 阳遁; the app now does too.
+- Late Rat hour (23:00–23:59): the Qimen plate (hour, Cast Qimen and destiny charts) is cast from today's own 子 hour,
+  as Joey's charts are, while the pillars shown keep the next day's 子 stem. This changes plates for 23:00–23:59
+  only; e.g. 29 Nov 2026 23:40 now leads with 天任 and 生门, as in Joey's Forecaster.
+
 ### 10.33.4 — Minute Oracle: four more charts after midnight
 Version folder 10.33.4 (versionCode 98), copied from 10.33.3.
 - Adds the 00:40–00:52 charts of 30 Nov to the built-in log (108 in all, all consistent); all four were predicted

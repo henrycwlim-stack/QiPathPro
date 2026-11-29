@@ -102,9 +102,11 @@
   function rangeOf(b, dt) { return dt ? clockRange(dt.y, dt.m, dt.d, b) : clockRange(null, 0, 0, b); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   /** Birth pillars, optionally a number of minutes away from the recorded time. */
-  function birthPillars(b, mins) {
+  function birthPillars(b, mins, extra) {
     var t = new Date(Date.UTC(b.y, b.m - 1, b.d, b.hour, b.min) + (mins || 0) * 60000);
-    return fourPillars(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), { tz: b.tz, lon: b.lon === undefined ? null : b.lon });
+    var opts = { tz: b.tz, lon: b.lon === undefined ? null : b.lon };
+    if (extra) for (var k in extra) opts[k] = extra[k];
+    return fourPillars(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), t.getUTCHours(), t.getUTCMinutes(), opts);
   }
   function fourPillars(y, m, d, hour, min, opts) {
     opts = opts || {};
