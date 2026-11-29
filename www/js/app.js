@@ -3905,8 +3905,14 @@
       '<div class="hint" style="margin-top:0">The minute board in the style of Joey Yap\'s Qi Men Oracle. The board changes every 4 minutes. ' +
       'The centre hexagram is a base for each minute pillar plus an offset for each double-hour, both solved from real charts. A double-hour with no chart on record needs one hexagram from you.</div>' +
       block('Minute Oracle', esc(longDate(w)) + ' · ' + pad(w.hour) + ':' + pad(w.min),
-        '<div class="panel"><label for="moWhen">Moment</label><input id="moWhen" type="datetime-local" value="' + iso + '">' +
-        '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="moShow">Show this moment</button><button class="btn ghost" id="moNow">Now' + (moFollow ? ' (following)' : '') + '</button></div></div>' +
+        '<div class="panel"><label for="moDate">Date</label><input id="moDate" type="date" value="' + iso.slice(0, 10) + '">' +
+        '<div class="mo-when"><div><label for="moHour">Hour</label><select id="moHour">' + Array.apply(null, Array(24)).map(function (_, h) {
+          return '<option value="' + h + '"' + (h === w.hour ? ' selected' : '') + '>' + pad(h) + ' · ' + M.BR[Math.floor(((h + 1) % 24) / 2)] + '時</option>'; }).join('') + '</select></div>' +
+        '<div><label for="moMin">Minute</label><select id="moMin">' + Array.apply(null, Array(60)).map(function (_, mm) {
+          return '<option value="' + mm + '"' + (mm === w.min ? ' selected' : '') + '>' + pad(mm) + (mm % 24 === 0 ? ' · steps restart' : '') + '</option>'; }).join('') + '</select></div></div>' +
+        '<div class="mo-nudge"><button class="btn ghost" data-shift="-60">◀ Hour</button><button class="btn ghost" data-shift="-4">◀ 4 min</button>' +
+        '<button class="btn ghost" data-shift="4">4 min ▶</button><button class="btn ghost" data-shift="60">Hour ▶</button></div>' +
+        '<button class="btn' + (moFollow ? ' ghost' : '') + '" id="moNow" style="margin-top:8px">' + (moFollow ? 'Following the clock' : 'Back to now') + '</button></div>' +
         '<div class="mo-pils">' + col('Minute', at.minute.cn) + col('Hour', P.hour.cn) + col('Day', P.day.cn) + col('Month', P.month.cn) + col('Year', P.year.cn) + '</div>' +
         (at.minute.joey !== at.minute.cn ? '<div class="hint">Joey\'s app labels this step ' + at.minute.joey + '; its hexagram belongs to ' + at.minute.cn + '.</div>' : '') +
         '<div class="hint">Step ' + stepLabel + ' · ' + P.hour.cn + ' double-hour</div>' +
@@ -3924,11 +3930,17 @@
           return '<div>' + esc(r) + ' <button class="btn ghost mo-del" data-i="' + (mine.length - 1 - k) + '">Remove</button></div>'; }).join('') + '</div>' +
           '<button class="btn ghost" id="moCopy">Copy my records</button>' : '<div class="hint">No records yet. Built in: ' + M.LOG.length + ' charts from 27 Oct, 28 Nov and 29 Nov 2026.</div>') +
         '<div class="hint">Not decoded yet: the Seven Stars levels and the 28 mansions on the rim, so they are not shown.</div>');
-    $('moShow').onclick = function () {
-      var v = $('moWhen').value; if (!v) return;
-      moWhen = { y: +v.slice(0, 4), m: +v.slice(5, 7), d: +v.slice(8, 10), hour: +v.slice(11, 13), min: +v.slice(14, 16) };
+    var moGo = function (dt) {
+      moWhen = { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hour: dt.getHours(), min: dt.getMinutes() };
       moFollow = false; renderMinuteOracle(host);
     };
+    var moPicked = function () {
+      var v = $('moDate').value; if (!v) return;
+      moGo(new Date(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10), +$('moHour').value, +$('moMin').value));
+    };
+    $('moDate').onchange = moPicked; $('moHour').onchange = moPicked; $('moMin').onchange = moPicked;
+    host.querySelectorAll('[data-shift]').forEach(function (b) {
+      b.onclick = function () { moGo(new Date(new Date(w.y, w.m - 1, w.d, w.hour, w.min).getTime() + (+b.dataset.shift) * 60000)); }; });
     $('moNow').onclick = function () { moFollow = true; renderMinuteOracle(host); };
     $('moRec').onclick = function () {
       var s = at.stepStart, row = s.getFullYear() + '-' + pad(s.getMonth() + 1) + '-' + pad(s.getDate()) + ' ' + pad(s.getHours()) + ':' + pad(s.getMinutes()) +

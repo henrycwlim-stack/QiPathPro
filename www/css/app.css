@@ -1010,3 +1010,6 @@ a[data-la]{color:inherit;text-decoration:underline dotted;text-underline-offset:
 .mo-log div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0;border-bottom:1px solid var(--line)}
 .mo-log .btn{padding:2px 8px;font-size:.7rem;min-height:0}
 @media (max-width:380px){.mo-god,.mo-hor{min-width:32px;font-size:.78rem}.mo-cell{min-height:120px}}
+.mo-when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mo-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.mo-nudge .btn{padding:8px 2px;font-size:.8rem;min-height:0}

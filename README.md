@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.33 — Minute Oracle: pick the date, hour and minute
+Version folder 10.33.0 (versionCode 94), copied from 10.32.0.
+- Strategy › Minute Oracle now has its own Date picker plus Hour and Minute lists (each hour shows its double-hour branch,
+  and :00, :24 and :48 are marked as the step restarts). The board changes as soon as a value is picked.
+- Step buttons move the board by 4 minutes (one step) or one hour either way; "Back to now" returns to following the clock.
+
 ### 10.32 — Minute Oracle: the Joey Yap style minute board
 Version folder 10.32.0 (versionCode 93), copied from 10.31.0.
 - New screen Strategy › **Minute Oracle**, beside the existing Oracle. It draws the minute board decoded from Joey Yap's
