@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.33.2 — Minute Oracle: five more charts and Joey's names
+Version folder 10.33.2 (versionCode 96), copied from 10.33.1.
+- Adds the 23:04–23:20 charts of 29 Nov to the built-in log (102 in all, still all consistent). All five had been
+  predicted correctly before they were seen.
+- Hexagram names follow Joey Yap's wording where he differs: 兌為澤 Marsh, 地火明夷 Dimming Light.
+
 ### 10.33.1 — Minute Oracle: the 子 hour across midnight
 Version folder 10.33.1 (versionCode 95), copied from 10.33.0.
 - Fix: the 子 double-hour (23:00–00:59) is now filed under one day, so a hexagram recorded at 23:xx also sets the
