@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.33.3 — Minute Oracle: the hour after midnight
+Version folder 10.33.3 (versionCode 97), copied from 10.33.2.
+- Fix to 10.33.1: in the 子 double-hour, 23:xx and 00:xx each have their own hexagram offset (Joey's 00:35 chart on 30 Nov
+  did not fit the 23:xx offset), so they are filed separately again.
+- 00:00–00:59 follows Joey's charts: the board turns with the second-hour branch (午–亥), while the minute pillar shown and
+  the hexagram run the 子–巳 sequence again (00:35 壬寅 風地觀; 00:37 癸卯 雷水解 was predicted from it).
+- The step table now uses the right offset for each clock hour, and highlights only the current step.
+- Adds the two 00:xx charts to the built-in log (104 in all, all consistent).
+
 ### 10.33.2 — Minute Oracle: five more charts and Joey's names
 Version folder 10.33.2 (versionCode 96), copied from 10.33.1.
 - Adds the 23:04–23:20 charts of 29 Nov to the built-in log (102 in all, still all consistent). All five had been

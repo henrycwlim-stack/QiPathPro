@@ -72,7 +72,8 @@
     '2026-11-29 18:20 乙亥 困|2026-11-29 19:12 己卯 賁|2026-11-29 19:16 庚辰 震|2026-11-29 19:20 辛巳 履|2026-11-29 20:04 癸未 漸|2026-11-29 20:08 甲申 無妄|' +
     '2026-11-29 21:00 戊子 艮|2026-11-29 21:04 己丑 坤|2026-11-29 21:08 庚寅 姤|2026-11-29 21:20 癸巳 臨|2026-11-29 22:00 甲午 震|2026-11-29 22:04 乙未 泰|' +
     '2026-11-29 22:56 丙申 乾|2026-11-29 23:00 庚子 益|2026-11-29 23:04 辛丑 井|2026-11-29 23:08 壬寅 兌|' +
-    '2026-11-29 23:12 癸卯 否|2026-11-29 23:16 甲辰 明夷|2026-11-29 23:20 乙巳 謙').split('|');
+    '2026-11-29 23:12 癸卯 否|2026-11-29 23:16 甲辰 明夷|2026-11-29 23:20 乙巳 謙|' +
+    '2026-11-30 00:32 壬寅 觀|2026-11-30 00:36 癸卯 解').split('|');
 
   function idx60(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; }
   function name60(i) { return STEMS[i % 10] + BR[i % 12]; }
@@ -83,15 +84,21 @@
     var hs = p.hour.stem === undefined ? STEMS.indexOf(p.hour.cn[0]) : p.hour.stem;
     var step = Math.floor((w.min % 24) / 4), first = w.hour % 2 === 1;
     var mb = step + (first ? 0 : 6), ms = ((hs % 5) * 2 + mb) % 10;
+    var boardBranch = mb;
+    // 00:00–00:59: Joey's board turns with the second-hour branch (午–亥), but his label and the hexagram run the
+    // 子–巳 sequence again (checked 30 Nov 00:35 and 00:37).
+    if (w.hour === 0) { mb = step; ms = ((hs % 5) * 2 + mb) % 10; }
     var mi = idx60(ms, mb);
     var start = new Date(w.y, w.m - 1, w.d, w.hour, Math.floor(w.min / 4) * 4);
     var end = new Date(start.getTime() + 4 * 60000);
-    // The double-hour this moment belongs to. The 子 hour (23:00–00:59) is filed under the day it leads into,
-    // so 23:xx and 00:xx share one key.
+    // The double-hour this moment belongs to. In the 子 hour, 23:xx and 00:xx each have their own hexagram offset
+    // (30 Nov 2026 00:35 did not fit the 23:xx offset), so each clock hour gets its own key there.
     var dh = new Date(w.y, w.m - 1, w.d, w.hour - (first ? 0 : 1));
-    if (dh.getHours() === 23) dh = new Date(dh.getFullYear(), dh.getMonth(), dh.getDate() + 1, 23);
-    var key = dh.getFullYear() + '-' + ('0' + (dh.getMonth() + 1)).slice(-2) + '-' + ('0' + dh.getDate()).slice(-2) + ' ' + p.hour.cn;
-    return { p: p, minute: { i: mi, cn: name60(mi), stem: ms, branch: mb, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
+    var tag = '';
+    if (w.hour === 23) { dh = new Date(w.y, w.m - 1, w.d + 1, 23); tag = ' 23h'; }
+    if (w.hour === 0) { dh = new Date(w.y, w.m - 1, w.d, 0); tag = ' 00h'; }
+    var key = dh.getFullYear() + '-' + ('0' + (dh.getMonth() + 1)).slice(-2) + '-' + ('0' + dh.getDate()).slice(-2) + ' ' + p.hour.cn + tag;
+    return { p: p, minute: { i: mi, cn: name60(mi), stem: ms, branch: mb, board: boardBranch, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
       step: step, first: first, stepStart: start, stepEnd: end, dhKey: key, hourStem: hs };
   }
 
@@ -185,12 +192,14 @@
 
   /** The twelve steps of the double-hour containing w, with start times. */
   function stepsOf(at) {
-    var first = at.first ? at.stepStart.getHours() : at.stepStart.getHours() - 1, out = [];
+    var s0 = at.stepStart, firstH = at.first ? s0.getHours() : s0.getHours() - 1, out = [];
     for (var half = 0; half < 2; half++) {
+      var hr = (firstH + half + 24) % 24;
+      var day = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + (s0.getHours() === 0 && hr === 23 ? -1 : s0.getHours() === 23 && hr === 0 ? 1 : 0));
       for (var k = 0; k < 6; k++) {
-        var mb = k + half * 6, ms = ((at.hourStem % 5) * 2 + mb) % 10, mi = idx60(ms, mb), hr = (first + half + 24) % 24;
         var mins = [k * 4, 24 + k * 4]; if (k < 3) mins.push(48 + k * 4);
-        out.push({ i: mi, cn: name60(mi), joey: mi === idx60(1, 7) ? '己未' : name60(mi), hour: hr, mins: mins });
+        var a = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: k * 4 });
+        out.push({ i: a.minute.i, cn: a.minute.cn, joey: a.minute.joey, hour: hr, mins: mins, key: a.dhKey });
       }
     }
     return out;

@@ -3872,7 +3872,7 @@
     var pad = function (n) { return ('0' + n).slice(-2); };
     var w = moFollow || !moWhen ? now() : moWhen;
     var iso = w.y + '-' + pad(w.m) + '-' + pad(w.d) + 'T' + pad(w.hour) + ':' + pad(w.min);
-    var mine = moLoad(), model = M.model(mine), at = M.pillarsAt(w), bd = M.board(at.minute.branch);
+    var mine = moLoad(), model = M.model(mine), at = M.pillarsAt(w), bd = M.board(at.minute.board);
     var pred = M.predict(model, at.minute.i, at.dhKey), P = at.p;
     var conflictsMine = model.conflicts.filter(function (o) { return mine.some(function (r) { return r.indexOf(o.w.y + '-' + pad(o.w.m) + '-' + pad(o.w.d) + ' ' + pad(o.w.hour) + ':' + pad(o.w.min)) === 0; }); });
     var col = function (lab, cn) {
@@ -3893,7 +3893,7 @@
         : '<div class="mo-unknown">?</div><div class="hint" style="margin:0">Hexagram not yet known for this double-hour</div>') +
       '<div class="mo-stem">' + M.STEMS[bd.centre[0]] + ' ' + M.STEMS[bd.centre[1]] + '</div></div>';
     var steps = M.stepsOf(at).map(function (s) {
-      var p2 = M.predict(model, s.i, at.dhKey), cur = s.i === at.minute.i;
+      var p2 = M.predict(model, s.i, s.key), cur = s.i === at.minute.i && s.hour === at.stepStart.getHours();
       return '<tr' + (cur ? ' class="mo-now"' : '') + '><td>' + s.mins.map(function (mm) { return pad(s.hour) + ':' + pad(mm); }).join(' · ') + '</td>' +
         '<td>' + s.cn + (s.joey !== s.cn ? ' <small>(Joey: ' + s.joey + ')</small>' : '') + '</td>' +
         '<td>' + (p2.ok ? p2.cn + ' <small>' + esc(p2.en) + '</small>' + (p2.seen ? ' ✓' : '') : '<span class="hint">?</span>') + '</td></tr>';
