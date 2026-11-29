@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.33.1 — Minute Oracle: the 子 hour across midnight
+Version folder 10.33.1 (versionCode 95), copied from 10.33.0.
+- Fix: the 子 double-hour (23:00–00:59) is now filed under one day, so a hexagram recorded at 23:xx also sets the
+  steps after midnight (and the other way round). Before, 00:xx was filed under the previous day.
+- Two more built-in charts from 29 Nov: 22:56 丙申 乾為天 and 23:00 庚子 風雷益 (97 in all, still all consistent).
+
 ### 10.33 — Minute Oracle: pick the date, hour and minute
 Version folder 10.33.0 (versionCode 94), copied from 10.32.0.
 - Strategy › Minute Oracle now has its own Date picker plus Hour and Minute lists (each hour shows its double-hour branch,

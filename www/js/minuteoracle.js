@@ -70,7 +70,8 @@
     '2026-11-29 15:00 壬子 革|2026-11-29 15:04 癸丑 旅|2026-11-29 15:08 甲寅 泰|2026-11-29 15:12 乙卯 乾|2026-11-29 15:16 丙辰 損|2026-11-29 15:20 丁巳 蒙|' +
     '2026-11-29 16:00 戊午 晉|2026-11-29 16:04 己未 恆|2026-11-29 16:08 庚申 渙|2026-11-29 16:12 辛酉 蹇|2026-11-29 16:16 壬戌 隨|2026-11-29 16:20 癸亥 賁|' +
     '2026-11-29 18:20 乙亥 困|2026-11-29 19:12 己卯 賁|2026-11-29 19:16 庚辰 震|2026-11-29 19:20 辛巳 履|2026-11-29 20:04 癸未 漸|2026-11-29 20:08 甲申 無妄|' +
-    '2026-11-29 21:00 戊子 艮|2026-11-29 21:04 己丑 坤|2026-11-29 21:08 庚寅 姤|2026-11-29 21:20 癸巳 臨|2026-11-29 22:00 甲午 震|2026-11-29 22:04 乙未 泰').split('|');
+    '2026-11-29 21:00 戊子 艮|2026-11-29 21:04 己丑 坤|2026-11-29 21:08 庚寅 姤|2026-11-29 21:20 癸巳 臨|2026-11-29 22:00 甲午 震|2026-11-29 22:04 乙未 泰|' +
+    '2026-11-29 22:56 丙申 乾|2026-11-29 23:00 庚子 益').split('|');
 
   function idx60(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; }
   function name60(i) { return STEMS[i % 10] + BR[i % 12]; }
@@ -84,9 +85,10 @@
     var mi = idx60(ms, mb);
     var start = new Date(w.y, w.m - 1, w.d, w.hour, Math.floor(w.min / 4) * 4);
     var end = new Date(start.getTime() + 4 * 60000);
-    // The double-hour this moment belongs to (23:00 counts as the next day's 子 hour).
+    // The double-hour this moment belongs to. The 子 hour (23:00–00:59) is filed under the day it leads into,
+    // so 23:xx and 00:xx share one key.
     var dh = new Date(w.y, w.m - 1, w.d, w.hour - (first ? 0 : 1));
-    if (w.hour >= 23) dh = new Date(w.y, w.m - 1, w.d + 1, 23);
+    if (dh.getHours() === 23) dh = new Date(dh.getFullYear(), dh.getMonth(), dh.getDate() + 1, 23);
     var key = dh.getFullYear() + '-' + ('0' + (dh.getMonth() + 1)).slice(-2) + '-' + ('0' + dh.getDate()).slice(-2) + ' ' + p.hour.cn;
     return { p: p, minute: { i: mi, cn: name60(mi), stem: ms, branch: mb, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
       step: step, first: first, stepStart: start, stepEnd: end, dhKey: key, hourStem: hs };
