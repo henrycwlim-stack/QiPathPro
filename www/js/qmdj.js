@@ -1803,7 +1803,8 @@
     { key:'children',      en:'Children',      cn:'子女', basis:'Hour Stem',          pillar:'hour' },
     { key:'siblings',      en:'Siblings',      cn:'兄弟', basis:'Month Stem',         pillar:'month' },
     { key:'parents',       en:'Parents',       cn:'父母', basis:'Year Stem',          pillar:'year' },
-    { key:'subconscious',  en:'Subconscious',  cn:'潛識', basis:'Day Branch palace' }
+    { key:'subconscious',  en:'Subconscious',  cn:'潛識', basis:'Day Branch palace' },
+    { key:'source',        en:'Source',        cn:'元辰', basis:'Day xun leader (hidden 甲)' }
   ];
 
   // The palace where a pillar's stem sits on the heaven plate (甲 hides under its xun's yi; a stem in the centre rides with 天芮).
@@ -1823,10 +1824,16 @@
     LIFE_PALACES.forEach(function (a) {
       var seat = null;
       if (a.key === 'destiny') seat = chart.palacesByNumber[dp.destiny.palace];
-      // 值使's home palace; when the xun leader sits in the centre, Joey's charts put it in 坤 for 阳遁 and 艮 for 阴遁.
-      else if (a.key === 'karmic') seat = chart.palacesByNumber[(chart.envoyPalace === 5 || chart.chief === '天禽') ? (/阴/.test(chart.dun) ? 8 : 2) : chart.envoyPalace];
+      // 值使's home palace; when the xun leader sits in the centre, Joey's charts put it where 天禽 rides (with 天芮).
+      else if (a.key === 'karmic') {
+        if (chart.envoyPalace === 5 || chart.chief === '天禽') {
+          [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) { var pa = chart.palacesByNumber[n]; if (!seat && pa && pa.star2Cn === '天禽') seat = pa; });
+          if (!seat) seat = chart.palacesByNumber[2];
+        } else seat = chart.palacesByNumber[chart.envoyPalace];
+      }
       else if (a.pillar) { if (!pillars) return; seat = stemSeat(chart, pillars[a.pillar]); }
       else if (a.key === 'subconscious') { if (!pillars) return; seat = chart.palacesByNumber[BRANCH_PALACE_D[pillars.day.branch]]; }
+      else if (a.key === 'source') { if (!pillars) return; seat = stemSeat(chart, { stem: 0, i: pillars.day.i }); }   // the yi hiding the day's 甲
       else [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) {
         var pa = chart.palacesByNumber[n];
         if (seat || !pa) return;

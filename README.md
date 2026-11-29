@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.34.1 — Qimen destiny chart: Source, and Karmic in the centre case
+Version folder 10.34.1 (versionCode 100), copied from 10.34.0.
+- Adds Joey Yap's Source (元辰) tag: the palace of the day's hidden 甲, i.e. the yi leading the day pillar's xun.
+- Karmic when the xun leader sits in the centre: the palace where 天禽 rides (with 天芮), replacing the 10.34.0 guess.
+- Checked against seven of Joey's natal charts (阴遁 and 阳遁, a Late Rat birth and two 伏吟 plates): all 126 tags match.
+
 ### 10.34 — Qimen destiny chart: Joey Yap's full set of life tags, and the Late Rat plate
 Version folder 10.34.0 (versionCode 99), copied from 10.33.4.
 - Chart › Qimen destiny chart now places eight more of Joey Yap's life tags: Education (天辅), Risk (伤门),
