@@ -49,6 +49,20 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.32 — Minute Oracle: the Joey Yap style minute board
+Version folder 10.32.0 (versionCode 93), copied from 10.31.0.
+- New screen Strategy › **Minute Oracle**, beside the existing Oracle. It draws the minute board decoded from Joey Yap's
+  Qi Men Oracle charts of 27 Oct, 28 Nov and 29 Nov 2026: minute pillar, twelve gods, horary stars, stems and doors, laid
+  out with South at the top. The board changes every 4 minutes and follows the clock, or shows any moment you pick.
+- Minute pillar: 4-minute steps restarting at :00, :24 and :48; the first clock hour of a double-hour runs 子–巳 and the
+  second 午–亥, with stems by 五鼠遁 on the hour stem. Joey's app labels every 乙未 step 己未; the screen shows 乙未 and
+  notes his label.
+- Centre hexagram: each trigram (Xian Tian numbering) is a fixed base for the minute pillar plus one offset per
+  double-hour. Bases and offsets are solved from 95 built-in charts, all consistent; the model predicted five charts
+  blind on the evening of 29 Nov. A double-hour with no chart on record shows "?" until you record the hexagram Joey
+  shows; one record fills all twelve steps of that double-hour. Records stay on the device (Copy my records exports them).
+- Not decoded, so not shown: the Seven Stars levels and the 28 mansions on the rim.
+
 ### 10.31 — xAI Grok as a third AI provider
 Version folder 10.31.0 (versionCode 92), copied from 10.30.0.
 - Profile › AI narrative analysis now offers **xAI Grok** beside Google Gemini and Anthropic Claude. With a Grok key every

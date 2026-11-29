@@ -3853,6 +3853,105 @@
     });
   }
 
+  /* ---------------- Minute Oracle (Joey Yap style board) ---------------- */
+  var moTimer = null, moFollow = true, moWhen = null;
+  var MO_KEY = 'qipath.minuteoracle.log';
+  function moLoad() { try { return JSON.parse(localStorage.getItem(MO_KEY) || '[]'); } catch (e) { return []; } }
+  function moSave(list) { try { localStorage.setItem(MO_KEY, JSON.stringify(list)); } catch (e) { /* storage full or blocked */ } }
+  function moHexHtml(h, big) {
+    var w = big ? 64 : 30, gap = big ? 8 : 4, th = big ? 8 : 4, out = '<div class="mo-hex" style="width:' + w + 'px">';
+    for (var k = 5; k >= 0; k--) {
+      out += h.lines[k] === '1' ? '<i style="height:' + th + 'px;margin-bottom:' + (big ? 5 : 2) + 'px"></i>'
+        : '<i class="yin" style="height:' + th + 'px;margin-bottom:' + (big ? 5 : 2) + 'px;--gap:' + gap + 'px"></i>';
+    }
+    return out + '</div>';
+  }
+  function renderMinuteOracle(host) {
+    var M = window.QPMinuteOracle;
+    if (moTimer) { clearInterval(moTimer); moTimer = null; }
+    var pad = function (n) { return ('0' + n).slice(-2); };
+    var w = moFollow || !moWhen ? now() : moWhen;
+    var iso = w.y + '-' + pad(w.m) + '-' + pad(w.d) + 'T' + pad(w.hour) + ':' + pad(w.min);
+    var mine = moLoad(), model = M.model(mine), at = M.pillarsAt(w), bd = M.board(at.minute.branch);
+    var pred = M.predict(model, at.minute.i, at.dhKey), P = at.p;
+    var conflictsMine = model.conflicts.filter(function (o) { return mine.some(function (r) { return r.indexOf(o.w.y + '-' + pad(o.w.m) + '-' + pad(o.w.d) + ' ' + pad(o.w.hour) + ':' + pad(o.w.min)) === 0; }); });
+    var col = function (lab, cn) {
+      return '<div class="mo-pil"><small>' + lab + '</small><b>' + cn[0] + '</b><b>' + cn[1] + '</b></div>'; };
+    var cell = function (n) {
+      var c = bd.cells[n], pa = M.PALACE[n];
+      var gods = c.gods.map(function (g) {
+        return '<span class="mo-god ' + (g.good ? 'good-t' : 'bad-t') + '">' + g.cn + '<small>' + g.en + '</small><em>' + M.BR[g.branch] + '</em></span>'; }).join('');
+      var hor = c.hor.map(function (h) { return '<span class="mo-hor">' + h.cn + '<small>' + h.en + '</small></span>'; }).join('');
+      var openDoor = ['開', '休', '生'].indexOf(c.door.cn) >= 0;
+      return '<div class="mo-cell"><div class="mo-dir">' + pa[0] + ' ' + pa[1] + ' <small>' + pa[3] + ' ' + pa[4] + '</small></div>' +
+        '<div class="mo-gods">' + gods + '</div><div class="mo-hors">' + hor + '</div>' +
+        '<div class="mo-door' + (openDoor ? ' open' : '') + '">' + c.door.cn + '<small>' + c.door.en + '</small></div>' +
+        '<div class="mo-stem">' + M.STEMS[c.stem] + '</div></div>';
+    };
+    var centre = '<div class="mo-cell mo-centre">' +
+      (pred.ok ? moHexHtml(pred, true) + '<div class="mo-hexname">' + pred.cn + '</div><div class="hint" style="margin:0">' + esc(pred.en) + '</div>'
+        : '<div class="mo-unknown">?</div><div class="hint" style="margin:0">Hexagram not yet known for this double-hour</div>') +
+      '<div class="mo-stem">' + M.STEMS[bd.centre[0]] + ' ' + M.STEMS[bd.centre[1]] + '</div></div>';
+    var steps = M.stepsOf(at).map(function (s) {
+      var p2 = M.predict(model, s.i, at.dhKey), cur = s.i === at.minute.i;
+      return '<tr' + (cur ? ' class="mo-now"' : '') + '><td>' + s.mins.map(function (mm) { return pad(s.hour) + ':' + pad(mm); }).join(' · ') + '</td>' +
+        '<td>' + s.cn + (s.joey !== s.cn ? ' <small>(Joey: ' + s.joey + ')</small>' : '') + '</td>' +
+        '<td>' + (p2.ok ? p2.cn + ' <small>' + esc(p2.en) + '</small>' + (p2.seen ? ' ✓' : '') : '<span class="hint">?</span>') + '</td></tr>';
+    }).join('');
+    var opts = Object.keys(M.HEX).map(function (k) { return [k, M.HEX[k]]; }).sort(function (a, b) { return a[1][0].length - b[1][0].length || (a[1][0] < b[1][0] ? -1 : 1); })
+      .map(function (x) { return '<option value="' + x[1][0] + '"' + (pred.ok && pred.key === x[0] ? ' selected' : '') + '>' + x[1][0] + ' · ' + esc(x[1][1]) + '</option>'; }).join('');
+    var stepLabel = pad(at.stepStart.getHours()) + ':' + pad(at.stepStart.getMinutes()) + '–' + pad(at.stepEnd.getHours()) + ':' + pad(at.stepEnd.getMinutes());
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">The minute board in the style of Joey Yap\'s Qi Men Oracle. The board changes every 4 minutes. ' +
+      'The centre hexagram is a base for each minute pillar plus an offset for each double-hour, both solved from real charts. A double-hour with no chart on record needs one hexagram from you.</div>' +
+      block('Minute Oracle', esc(longDate(w)) + ' · ' + pad(w.hour) + ':' + pad(w.min),
+        '<div class="panel"><label for="moWhen">Moment</label><input id="moWhen" type="datetime-local" value="' + iso + '">' +
+        '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="moShow">Show this moment</button><button class="btn ghost" id="moNow">Now' + (moFollow ? ' (following)' : '') + '</button></div></div>' +
+        '<div class="mo-pils">' + col('Minute', at.minute.cn) + col('Hour', P.hour.cn) + col('Day', P.day.cn) + col('Month', P.month.cn) + col('Year', P.year.cn) + '</div>' +
+        (at.minute.joey !== at.minute.cn ? '<div class="hint">Joey\'s app labels this step ' + at.minute.joey + '; its hexagram belongs to ' + at.minute.cn + '.</div>' : '') +
+        '<div class="hint">Step ' + stepLabel + ' · ' + P.hour.cn + ' double-hour</div>' +
+        '<div class="mo-board">' + cell(4) + cell(9) + cell(2) + cell(3) + centre + cell(7) + cell(8) + cell(1) + cell(6) + '</div>' +
+        (pred.ok ? '<div class="find good" style="margin-top:10px"><b>' + pred.cn + ' · ' + esc(pred.en) + '</b><span>' + M.TRI_IMG[pred.upper] + ' over ' + M.TRI_IMG[pred.lower] +
+          (pred.seen ? '. Matches a recorded chart.' : '. Predicted from the solved offset for this double-hour.') + '</span></div>' : '')) +
+      block('This double-hour', P.hour.cn + ' · steps repeat at :00, :24 and :48',
+        '<table class="mo-steps"><thead><tr><th>Clock</th><th>Minute pillar</th><th>Hexagram</th></tr></thead><tbody>' + steps + '</tbody></table>' +
+        '<div class="hint">✓ = seen in a recorded chart. "?" means no chart from this double-hour links to that pillar yet.</div>') +
+      block('Record Joey\'s hexagram', pred.ok ? 'optional check' : 'sets this double-hour',
+        '<div class="panel"><label for="moHex">Hexagram Joey shows at ' + stepLabel + ' (' + at.minute.joey + ')</label><select id="moHex">' + opts + '</select>' +
+        '<button class="btn" id="moRec">Record</button></div>' +
+        (conflictsMine.length ? '<div class="notice">' + conflictsMine.length + ' of your records do not fit the others. Check them below.</div>' : '') +
+        (mine.length ? '<div class="hint">Your records (' + mine.length + '):</div><div class="mo-log">' + mine.slice().reverse().map(function (r, k) {
+          return '<div>' + esc(r) + ' <button class="btn ghost mo-del" data-i="' + (mine.length - 1 - k) + '">Remove</button></div>'; }).join('') + '</div>' +
+          '<button class="btn ghost" id="moCopy">Copy my records</button>' : '<div class="hint">No records yet. Built in: ' + M.LOG.length + ' charts from 27 Oct, 28 Nov and 29 Nov 2026.</div>') +
+        '<div class="hint">Not decoded yet: the Seven Stars levels and the 28 mansions on the rim, so they are not shown.</div>');
+    $('moShow').onclick = function () {
+      var v = $('moWhen').value; if (!v) return;
+      moWhen = { y: +v.slice(0, 4), m: +v.slice(5, 7), d: +v.slice(8, 10), hour: +v.slice(11, 13), min: +v.slice(14, 16) };
+      moFollow = false; renderMinuteOracle(host);
+    };
+    $('moNow').onclick = function () { moFollow = true; renderMinuteOracle(host); };
+    $('moRec').onclick = function () {
+      var s = at.stepStart, row = s.getFullYear() + '-' + pad(s.getMonth() + 1) + '-' + pad(s.getDate()) + ' ' + pad(s.getHours()) + ':' + pad(s.getMinutes()) +
+        ' ' + at.minute.cn + ' ' + $('moHex').value;
+      var list = moLoad().filter(function (r) { return r.slice(0, 16) !== row.slice(0, 16); });
+      list.push(row); moSave(list); renderMinuteOracle(host);
+    };
+    host.querySelectorAll('.mo-del').forEach(function (b) {
+      b.onclick = function () { var list = moLoad(); list.splice(+b.dataset.i, 1); moSave(list); renderMinuteOracle(host); }; });
+    if ($('moCopy')) $('moCopy').onclick = function () {
+      var t = moLoad().join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $('moCopy').textContent = 'Copied'; }, function () { $('moCopy').textContent = 'Copy failed'; });
+    };
+    if (moFollow) {
+      var shown = at.minute.i + at.dhKey;
+      moTimer = setInterval(function () {
+        if (!document.body.contains(host) || consultK !== 'moracle') { clearInterval(moTimer); moTimer = null; return; }
+        var a2 = M.pillarsAt(now());
+        if (a2.minute.i + a2.dhKey !== shown) renderMinuteOracle(host);
+      }, 15000);
+    }
+  }
+
   /* ---------------- QiMen Oracle ---------------- */
   var oracleLast = null;
   function renderOracle(host) {
@@ -4944,6 +5043,7 @@
     if (consultK === 'monthly') { renderMonthly(host); return; }
     if (consultK === 'chartpdf') { renderChartPdf(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
+    if (consultK === 'moracle') { renderMinuteOracle(host); return; }
     if (consultK === 'liuyao') { renderLiuYao(host); return; }
     if (consultK === 'crisis') { renderCrisis(host); return; }
     if (consultK === 'invest') { renderInvest(host); return; }
@@ -10901,7 +11001,7 @@
       { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
-      { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' },
+      { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' }, { label: 'Minute Oracle', s: 'consult', k: 'moracle' },
       { label: 'Date Selection', s: 'consult', k: 'plan' }, { label: 'Formations', s: 'consult', k: 'search' }, { label: 'Structures', s: 'consult', k: 'structures' },
       { label: 'Windows', s: 'consult', k: 'strategy' }, { label: 'San Cai', s: 'consult', k: 'sancai' }, { label: 'Execution', s: 'consult', k: 'execution' },
       { label: 'Warcraft', s: 'consult', k: 'warcraft' }, { label: 'Counter', s: 'consult', k: 'counter' }, { label: '7 Stars', s: 'consult', k: 'sevenstar' },
