@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.36 — Ask Oracle: Ask, Shape and Cast
+Version folder 10.36.0 (versionCode 103), copied from 10.35.1.
+- Strategy › Oracle is now a three-step flow. Ask: type the question; the app says which reading method it reads as,
+  and "Reframe my question" is still there. Shape: the reading method, the subject (suggested from the question),
+  what must be protected, the timeframe (3, 6 or 12 months, or a date), the area and the moment of casting.
+  Cast: a review of everything, then Lock and cast.
+- Five reading methods: Prediction, Diagnosis, Pathway Insight, Development and General Survey. The method is picked
+  from the wording and can be changed. It shapes the guided read: Diagnosis names what holds the matter back,
+  Development what to grow into, and General Survey where your attention belongs.
+- Twelve areas, up from four: career, business, money, property, love, family, health, legal, contracts, exams,
+  travel and competition, each with its own Qimen symbols. The area is suggested from the question.
+- What must be protected is read against the chart: if the chart shows strain, the read says not to trade it away.
+  The review date shows on the reading.
+- Each reading has three levels: Simple (the answer and what to do), Deep Dive (the guided read, what is happening,
+  why, and your notes) and Technical (the Flying Palace chart and the Minute Oracle board).
+- Cast readings are saved on the device and listed under Your readings. The same question can be cast again only
+  after 15 days; until then, the app opens the earlier reading.
+
 ### 10.35.1 — Minute Oracle: the 庚戌 rule, settled
 Version folder 10.35.1 (versionCode 102), copied from 10.35.0.
 - The minute 庚戌 in the :24–:47 block takes its own hexagram (lower trigram up 3) only on 申, 酉 and 戌 days,

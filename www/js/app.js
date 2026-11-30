@@ -3991,128 +3991,240 @@
     }
   }
 
-  /* ---------------- QiMen Oracle ---------------- */
-  var oracleLast = null;
+  /* ---------------- QiMen Oracle: Ask, Shape, Cast ---------------- */
+  var OR_READS = 'qipath.oracle.readings', OR_NOTES = 'qipath.oracle.notes', OR_LOCK_DAYS = 15;
+  var orFlow = null;
+  function orLoad() { try { return JSON.parse(localStorage.getItem(OR_READS)) || []; } catch (e) { return []; } }
+  function orSave(list) { try { localStorage.setItem(OR_READS, JSON.stringify(list.slice(-60))); } catch (e) { /* storage full or blocked */ } }
+  function orNorm(q) { return String(q || '').toLowerCase().replace(/[^a-z0-9一-鿿]+/g, ' ').trim(); }
   function renderOracle(host) {
-    var O = window.QPOracle, t = now(), iso = function (w) { return w.y + '-' + ('0' + w.m).slice(-2) + '-' + ('0' + w.d).slice(-2) + 'T' + ('0' + w.hour).slice(-2) + ':' + ('0' + w.min).slice(-2); };
-    var last = oracleLast && oracleLast.key === user.id ? oracleLast : null;
-    host.innerHTML =
-      '<div class="hint" style="margin-top:0">A quick answer to one question, read from the Flying Palace chart for the moment you ask. Works offline, with no AI key.</div>' +
-      block('QiMen Oracle', 'what, why and what to do',
-        '<div class="panel"><label for="orTopic">What is it about?</label><select id="orTopic">' + Object.keys(O.TOPICS).map(function (k) {
-          return '<option value="' + k + '"' + (last && last.r.topic === k ? ' selected' : '') + '>' + O.TOPICS[k].label + ' · ' + O.TOPICS[k].cn + '</option>'; }).join('') + '</select>' +
-        '<label for="orQ">Your question</label><input id="orQ" type="text" placeholder="One specific question, in plain words" value="' + (last ? esc(last.q) : '') + '">' +
-        '<button class="btn ghost" id="orReframe" style="margin-top:6px">Reframe my question</button><div id="orRef"></div>' +
-        '<label for="orWhen">Moment of asking (to the minute)</label><input id="orWhen" type="datetime-local" step="60" value="' + iso(last ? last.r.when : t) + '">' +
-        '<div class="mo-nudge" style="grid-template-columns:repeat(3,1fr)"><button class="btn ghost" data-orshift="-4">◀ 4 min</button><button class="btn ghost" id="orNow">Now</button><button class="btn ghost" data-orshift="4">4 min ▶</button></div>' +
-        '<div class="hint" id="orMinute"></div>' +
-        '<button class="btn" id="orGo">Ask the Oracle</button></div>') +
-      '<div id="orOut"></div>';
+    var O = window.QPOracle, pad = function (n) { return ('0' + n).slice(-2); };
+    var iso = function (w) { return w.y + '-' + pad(w.m) + '-' + pad(w.d) + 'T' + pad(w.hour) + ':' + pad(w.min); };
     var whenOf = function (v) { return { y: +v.slice(0, 4), m: +v.slice(5, 7), d: +v.slice(8, 10), hour: +v.slice(11, 13), min: +v.slice(14, 16) }; };
-    var paintMinute = function () {
-      var v = $('orWhen').value; if (!v) { $('orMinute').textContent = ''; return; }
-      try {
-        var mp = moParts(whenOf(v));
-        $('orMinute').innerHTML = 'Minute pillar <b>' + mp.at.minute.cn + '</b> · step ' + mp.stepLabel + ' · ' + mp.P.hour.cn + ' double-hour' +
-          (mp.pred.ok ? ' · <b>' + mp.pred.cn + '</b> ' + esc(mp.pred.en) : ' · minute hexagram not yet known');
-      } catch (e) { $('orMinute').textContent = ''; }
+    var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var fmtD = function (d) { return d.getDate() + ' ' + MONS[d.getMonth()] + ' ' + d.getFullYear(); };
+    if (!orFlow || orFlow.user !== user.id) orFlow = { user: user.id, step: 'ask', q: '', method: '', subject: '', protect: '', tf: '6', date: '', area: '', when: null, level: 'simple', id: null };
+    var F = orFlow;
+    var reviewDate = function () {
+      if (F.tf === 'date' && F.date) return new Date(+F.date.slice(0, 4), +F.date.slice(5, 7) - 1, +F.date.slice(8, 10));
+      var w = F.when || now(), d = new Date(w.y, w.m - 1, w.d); d.setMonth(d.getMonth() + (+F.tf || 6)); return d;
     };
-    $('orWhen').onchange = paintMinute; $('orWhen').oninput = paintMinute; paintMinute();
-    host.querySelectorAll('[data-orshift]').forEach(function (b) {
-      b.onclick = function () {
-        var v = $('orWhen').value; if (!v) return;
-        var w0 = whenOf(v), dt = new Date(new Date(w0.y, w0.m - 1, w0.d, w0.hour, w0.min).getTime() + (+b.dataset.orshift) * 60000);
-        $('orWhen').value = iso({ y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hour: dt.getHours(), min: dt.getMinutes() }); paintMinute();
-      };
-    });
-    $('orNow').onclick = function () { $('orWhen').value = iso(now()); paintMinute(); };
-    $('orReframe').onclick = function () {
-      var v = $('orWhen').value, r = O.reframe($('orQ').value, $('orTopic').value, v ? whenOf(v) : now());
-      if (!r.ok) { $('orRef').innerHTML = '<div class="notice">' + esc(r.tips[0]) + '</div>'; return; }
-      var use = function (q, topic) { $('orQ').value = q; if (topic) $('orTopic').value = topic; $('orRef').innerHTML = ''; };
-      $('orRef').innerHTML = '<div class="panel" style="margin-top:8px">' +
-        '<div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">A more useful question · ' + O.TOPICS[r.topic].label + '</div>' +
-        '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(r.question) + '</div>' +
-        r.tips.map(function (s) { return '<div class="hint" style="margin:2px 0">' + esc(s) + '</div>'; }).join('') +
-        '<button class="btn" id="orUse">Use this question</button>' +
-        r.alternatives.map(function (a, i) { return '<button class="btn ghost" data-oralt="' + i + '" style="text-align:left;font-size:.85rem;font-weight:400">' + esc(a) + '</button>'; }).join('') +
-        (aiReady() ? '<button class="btn ghost" id="orAI">Sharpen further with AI</button>' : '') + '</div>';
-      $('orUse').onclick = function () { use(r.question, r.topic); };
-      $('orRef').querySelectorAll('[data-oralt]').forEach(function (b) { b.onclick = function () { use(r.alternatives[+b.dataset.oralt], r.topic); }; });
-      if ($('orAI')) $('orAI').onclick = function () {
-        var tt = new Date(), today = tt.getFullYear() + '-' + pad2(tt.getMonth() + 1) + '-' + pad2(tt.getDate());
-        $('orAI').disabled = true; $('orAI').textContent = 'Sharpening…';
-        window.QPAI.sharpenQuestion(loadAI(), r.question, window.QPQimen.SCENARIOS, user, today, window.QPQimen.METHODS).then(function (o) {
-          $('orRef').innerHTML = '<div class="panel" style="margin-top:8px"><div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">Sharpened by AI</div>' +
-            '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(o.question) + '</div>' +
-            (o.why ? '<div class="hint">' + esc(o.why) + '</div>' : '') + '<button class="btn" id="orUseAI">Use this question</button></div>';
-          $('orUseAI').onclick = function () { use(o.question, r.topic); };
-        }, function (e) { $('orAI').disabled = false; $('orAI').textContent = 'Sharpen further with AI'; $('orRef').insertAdjacentHTML('beforeend', '<div class="notice">' + esc(e && e.message || 'AI request failed') + '</div>'); });
-      };
+    var tfLabel = function () { return F.tf === 'date' ? (F.date ? 'Until ' + fmtD(reviewDate()) : 'Pick a date') : 'Next ' + F.tf + ' months'; };
+    var steps = function (cur) {
+      var names = [['ask', 'Ask'], ['shape', 'Shape'], ['review', 'Cast']], idx = { ask: 0, shape: 1, review: 2, result: 3 }[cur];
+      return '<div class="or-steps">' + names.map(function (s, i) {
+        return '<div class="or-stp' + (i === idx ? ' on' : '') + (i < idx ? ' done' : '') + '"><span>' + (i < idx ? '✓' : i + 1) + '</span>' + s[1] + '</div>'; }).join('') + '</div>';
     };
-    var OR_NOTES = 'qipath.oracle.notes';
-    function loadNotes() { try { return JSON.parse(localStorage.getItem(OR_NOTES)) || {}; } catch (e) { return {}; } }
-    function noteKey(r, q) { return user.id + '|' + iso(r.when) + '|' + r.topic + '|' + (q || ''); }
-    function guidedBlock(r, q) {
-      var mp = moParts(r.when), g = O.guide(r, q, { cn: mp.at.minute.cn, i: mp.at.minute.i });
-      var chip = function (c) { return '<span class="or-chip">' + esc(c) + '</span>'; };
-      return block('Guided read', 'where to look, and what each part tells you',
-        (q ? '<div class="or-q">' + esc(q) + '</div>' : '') +
-        g.steps.map(function (s, i) {
-          return '<div class="or-step"><div class="or-n">' + (i + 1) + '</div><div><b>Look at: ' + esc(s.title) + '</b>' + (s.sub ? ' <small class="hint">(' + esc(s.sub) + ')</small>' : '') +
-            '<div class="or-chips"><small>We read:</small> ' + s.chips.map(chip).join('') + '</div>' +
-            '<div class="plain"><small>What it tells you:</small> ' + esc(s.text) + '</div></div></div>'; }).join('') +
-        '<div class="find good" style="margin-top:10px"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' +
-        '<label for="orNotes">Your notes</label><textarea id="orNotes" rows="3" placeholder="Your interpretation goes here. Saved on this device with this reading."></textarea>');
+    var chip = function (c) { return '<span class="or-chip">' + esc(c) + '</span>'; };
+    var go = function (step) { F.step = step; renderOracle(host); host.scrollIntoView ? window.scrollTo(0, host.getBoundingClientRect().top + window.scrollY - 80) : 0; };
+
+    /* ---- 1. Ask ---- */
+    if (F.step === 'ask') {
+      var mine = orLoad().filter(function (x) { return x.user === user.id; }).slice(-8).reverse();
+      host.innerHTML = steps('ask') +
+        '<div class="hint" style="margin-top:0">Ask one question in plain words. The Oracle reads the Flying Palace chart for the moment you cast, plus the Minute Oracle board. Works offline, with no AI key.</div>' +
+        block('Your question', 'one matter at a time',
+          '<div class="panel"><textarea id="orQ" rows="3" placeholder="For example: What may be holding back my promotion before July 2027?">' + esc(F.q) + '</textarea>' +
+          '<div class="hint" id="orReads"></div>' +
+          '<button class="btn ghost" id="orReframe">Reframe my question</button><div id="orRef"></div>' +
+          '<button class="btn" id="orNext">Shape my question</button></div>') +
+        (mine.length ? block('Your readings', 'tap to open', mine.map(function (x) {
+          var d = new Date(x.castAt);
+          return '<button class="btn ghost or-past" data-id="' + esc(x.id) + '" style="text-align:left;font-weight:400">' + esc(x.q) + '<small style="display:block;color:var(--muted)">' +
+            esc((O.TOPICS[x.area] || {}).label || '') + ' · ' + esc((O.METHODS[x.method] || {}).label || '') + ' · cast ' + fmtD(d) + '</small></button>'; }).join('')) : '');
+      var paintReads = function () {
+        var q = $('orQ').value.trim();
+        if (q.length < 4) { $('orReads').innerHTML = ''; return; }
+        var m = O.methodOf(q);
+        $('orReads').innerHTML = 'This reads as <b>' + O.METHODS[m].label + '</b>. ' + esc(O.METHODS[m].blurb) + ' You can change it in the next step.';
+      };
+      $('orQ').oninput = paintReads; paintReads();
+      $('orReframe').onclick = function () {
+        var r = O.reframe($('orQ').value, F.area || 'career', now());
+        if (!r.ok) { $('orRef').innerHTML = '<div class="notice">' + esc(r.tips[0]) + '</div>'; return; }
+        var use = function (q, topic) { $('orQ').value = q; if (topic) F.area = topic; $('orRef').innerHTML = ''; paintReads(); };
+        $('orRef').innerHTML = '<div class="panel" style="margin-top:8px">' +
+          '<div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">A more useful question · ' + esc(O.TOPICS[r.topic].label) + '</div>' +
+          '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(r.question) + '</div>' +
+          r.tips.map(function (s) { return '<div class="hint" style="margin:2px 0">' + esc(s) + '</div>'; }).join('') +
+          '<button class="btn" id="orUse">Use this question</button>' +
+          r.alternatives.map(function (a, i) { return '<button class="btn ghost" data-oralt="' + i + '" style="text-align:left;font-size:.85rem;font-weight:400">' + esc(a) + '</button>'; }).join('') +
+          (aiReady() ? '<button class="btn ghost" id="orAI">Sharpen further with AI</button>' : '') + '</div>';
+        $('orUse').onclick = function () { use(r.question, r.topic); };
+        $('orRef').querySelectorAll('[data-oralt]').forEach(function (b) { b.onclick = function () { use(r.alternatives[+b.dataset.oralt], r.topic); }; });
+        if ($('orAI')) $('orAI').onclick = function () {
+          var tt = new Date(), today = tt.getFullYear() + '-' + pad2(tt.getMonth() + 1) + '-' + pad2(tt.getDate());
+          $('orAI').disabled = true; $('orAI').textContent = 'Sharpening…';
+          window.QPAI.sharpenQuestion(loadAI(), r.question, window.QPQimen.SCENARIOS, user, today, window.QPQimen.METHODS).then(function (o) {
+            $('orRef').innerHTML = '<div class="panel" style="margin-top:8px"><div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">Sharpened by AI</div>' +
+              '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(o.question) + '</div>' +
+              (o.why ? '<div class="hint">' + esc(o.why) + '</div>' : '') + '<button class="btn" id="orUseAI">Use this question</button></div>';
+            $('orUseAI').onclick = function () { use(o.question, r.topic); };
+          }, function (e) { $('orAI').disabled = false; $('orAI').textContent = 'Sharpen further with AI'; $('orRef').insertAdjacentHTML('beforeend', '<div class="notice">' + esc(e && e.message || 'AI request failed') + '</div>'); });
+        };
+      };
+      $('orNext').onclick = function () {
+        var q = $('orQ').value.trim();
+        if (q.length < 6) { $('orRef').innerHTML = '<div class="notice">Type your question first, in plain words.</div>'; return; }
+        if (q !== F.q) { F.method = O.methodOf(q); F.subject = O.subjectOf(q); F.area = O.areaOf(q) || F.area || 'career'; }
+        F.q = q; if (!F.method) F.method = O.methodOf(q); if (!F.area) F.area = 'career';
+        go('shape');
+      };
+      host.querySelectorAll('.or-past').forEach(function (b) {
+        b.onclick = function () {
+          var x = orLoad().filter(function (y) { return y.id === b.dataset.id; })[0]; if (!x) return;
+          F.q = x.q; F.method = x.method; F.subject = x.subject; F.protect = x.protect; F.tf = x.tf; F.date = x.date; F.area = x.area; F.when = x.when; F.id = x.id; F.level = 'simple';
+          go('result');
+        };
+      });
+      return;
     }
-    function minuteBlock(w) {
-      var mp = moParts(w), M = mp.M, pred = mp.pred, mean = pred.ok ? M.MEAN[pred.key] : null;
-      return block('Minute Oracle', mp.at.minute.cn + ' minute · step ' + mp.stepLabel,
-        (pred.ok ? '<div class="find good"><b>' + pred.cn + ' · ' + esc(pred.en) + '</b><span>' + M.TRI_IMG[pred.upper] + ' over ' + M.TRI_IMG[pred.lower] +
-            (mean ? '. The minute points to ' + esc(mean[0]) + '. ' + esc(mean[1]) : '') + '</span></div>'
-          : '<div class="notice">The minute hexagram is not yet known for the ' + mp.P.hour.cn + ' double-hour. Record one of Joey\'s charts from that double-hour in the Minute Oracle to unlock it.</div>') +
-        mp.pils + mp.board +
-        '<div class="hint">The hour chart above answers the matter. The minute board shows how the very moment of asking leans, and changes every 4 minutes.</div>' +
-        '<button class="btn ghost" id="orOpenMO">Open in the Minute Oracle</button>');
+
+    /* ---- 2. Shape ---- */
+    if (F.step === 'shape') {
+      if (!F.when) F.when = now();
+      var suggest = O.subjectOf(F.q);
+      host.innerHTML = steps('shape') +
+        block('Shape your question', '<a href="#" id="orEditQ">Edit</a>',
+          '<div class="or-q">' + esc(F.q) + '</div>' +
+          '<div class="panel">' +
+          '<label for="orMethod">Read as</label><select id="orMethod">' + Object.keys(O.METHODS).map(function (k) {
+            return '<option value="' + k + '"' + (F.method === k ? ' selected' : '') + '>' + O.METHODS[k].label + '</option>'; }).join('') + '</select>' +
+          '<div class="hint" id="orMethodNote" style="margin-top:4px">' + esc(O.METHODS[F.method].blurb) + '</div>' +
+          '<label for="orSubject">Subject <small class="hint">what the reading is about</small></label><input id="orSubject" type="text" value="' + esc(F.subject) + '" placeholder="For example: my promotion">' +
+          (suggest && suggest !== F.subject ? '<button class="btn ghost" id="orSug" style="margin-top:4px;font-weight:400">Suggested: ' + esc(suggest) + '</button>' : '') +
+          '<label for="orProtect">What must be protected? <small class="hint">optional, in your own words</small></label><input id="orProtect" type="text" value="' + esc(F.protect) + '" placeholder="For example: my family time">' +
+          '<label>Timeframe <small class="hint">the window the counsel covers</small></label>' +
+          '<div class="or-tf">' + [['3', 'Next 3 months'], ['6', 'Next 6 months'], ['12', 'Next 12 months'], ['date', 'Pick a date']].map(function (t) {
+            return '<button class="btn ghost' + (F.tf === t[0] ? ' on' : '') + '" data-tf="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+          (F.tf === 'date' ? '<input id="orDate" type="date" value="' + esc(F.date) + '">' : '') +
+          '<label>Which area is this about?</label><div class="or-areas">' + O.AREAS.map(function (k) {
+            return '<button class="btn ghost' + (F.area === k ? ' on' : '') + '" data-area="' + k + '">' + esc(O.TOPICS[k].label) + '</button>'; }).join('') + '</div>' +
+          '<label for="orWhen">Moment of casting (to the minute)</label><input id="orWhen" type="datetime-local" step="60" value="' + iso(F.when) + '">' +
+          '<div class="mo-nudge" style="grid-template-columns:repeat(3,1fr)"><button class="btn ghost" data-orshift="-4">◀ 4 min</button><button class="btn ghost" id="orNow">Now</button><button class="btn ghost" data-orshift="4">4 min ▶</button></div>' +
+          '<div class="hint" id="orMinute"></div>' +
+          '<button class="btn" id="orReview">Review my question</button></div>');
+      var keep = function () {
+        F.method = $('orMethod').value; F.subject = $('orSubject').value.trim(); F.protect = $('orProtect').value.trim();
+        if ($('orDate')) F.date = $('orDate').value;
+        var v = $('orWhen').value; if (v) F.when = whenOf(v);
+      };
+      var paintMinute = function () {
+        var v = $('orWhen').value; if (!v) { $('orMinute').textContent = ''; return; }
+        try {
+          var mp = moParts(whenOf(v));
+          $('orMinute').innerHTML = 'Minute pillar <b>' + mp.at.minute.cn + '</b> · step ' + mp.stepLabel + ' · ' + mp.P.hour.cn + ' double-hour' +
+            (mp.pred.ok ? ' · <b>' + mp.pred.cn + '</b> ' + esc(mp.pred.en) : ' · minute hexagram not yet known');
+        } catch (e) { $('orMinute').textContent = ''; }
+      };
+      $('orWhen').onchange = paintMinute; $('orWhen').oninput = paintMinute; paintMinute();
+      $('orMethod').onchange = function () { $('orMethodNote').textContent = O.METHODS[$('orMethod').value].blurb; };
+      if ($('orSug')) $('orSug').onclick = function () { $('orSubject').value = suggest; };
+      $('orEditQ').onclick = function (e) { e.preventDefault(); keep(); go('ask'); };
+      host.querySelectorAll('[data-tf]').forEach(function (b) { b.onclick = function () { keep(); F.tf = b.dataset.tf; renderOracle(host); }; });
+      host.querySelectorAll('[data-area]').forEach(function (b) { b.onclick = function () { keep(); F.area = b.dataset.area; renderOracle(host); }; });
+      host.querySelectorAll('[data-orshift]').forEach(function (b) {
+        b.onclick = function () {
+          var v = $('orWhen').value; if (!v) return;
+          var w0 = whenOf(v), dt = new Date(new Date(w0.y, w0.m - 1, w0.d, w0.hour, w0.min).getTime() + (+b.dataset.orshift) * 60000);
+          $('orWhen').value = iso({ y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hour: dt.getHours(), min: dt.getMinutes() }); paintMinute();
+        };
+      });
+      $('orNow').onclick = function () { $('orWhen').value = iso(now()); paintMinute(); };
+      $('orReview').onclick = function () {
+        keep();
+        if (F.tf === 'date' && !F.date) { $('orMinute').insertAdjacentHTML('afterend', '<div class="notice">Pick the review date, or choose 3, 6 or 12 months.</div>'); return; }
+        go('review');
+      };
+      return;
     }
-    function show(r, q) {
-      var list = function (a) { return a.map(function (s) { return '<div class="plain" style="margin-bottom:6px">' + esc(s) + '</div>'; }).join(''); };
-      var cls = r.score >= 0.75 ? 'good-t' : r.score <= -0.75 ? 'bad-t' : 'mid-t';
-      $('orOut').innerHTML =
-        block(r.label + ' · ' + r.cn, esc(r.whenText),
-          (q ? '<div class="hint" style="margin:0 0 8px">' + esc(q) + '</div>' : '') +
-          '<div style="font-size:1.25rem;margin-bottom:2px" class="' + cls + '">' + r.verdict + '</div>' +
-          '<div class="hint" style="margin:0 0 4px">' + esc(r.clarity) + '</div>' +
-          (r.care ? '<div class="find ' + toneCls('neutral') + '" style="margin-top:10px"><b>' + esc(r.care.label) + '</b><span>' + esc(r.care.text) + '</span></div>' : '') +
-          (r.disharmony ? [r.disharmony] : []).concat(r.graves || []).map(function (w) { return '<div class="find ' + toneCls('danger') + '" style="margin-top:10px"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('')) +
-        guidedBlock(r, q) +
-        block('What is happening', '', list(r.what)) +
-        block('Why', '', list(r.why)) +
-        block('What to do', '', list(r.todo) + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '')) +
-        block('Flying Palace chart', r.chart.dun + ' ' + r.chart.ju + '局 · ' + r.p.hour.cn + ' hour', '<div class="fly">' + plateHtml(r.chart, null, r.hits) + '</div>' +
+
+    /* ---- 3. Review and cast ---- */
+    if (F.step === 'review') {
+      var rv = reviewDate(), lockMs = OR_LOCK_DAYS * 864e5;
+      var prev = orLoad().filter(function (x) { return x.user === user.id && orNorm(x.q) === orNorm(F.q) && Date.now() - x.castAt < lockMs; }).pop();
+      var card = function (k, v) { return '<div class="or-card"><small>' + k + '</small><b>' + esc(v || '—') + '</b></div>'; };
+      host.innerHTML = steps('review') +
+        block('Review your question', 'is this your question?',
+          '<div class="or-q">' + esc(F.q) + '</div>' +
+          '<div class="or-cards">' + card('Reading method', O.METHODS[F.method].label) + card('Subject', F.subject) + card('Timeframe', tfLabel()) +
+          card('Review by', fmtD(rv)) + card('Area', O.TOPICS[F.area].label) + card('Cast at', iso(F.when).replace('T', ' ')) +
+          (F.protect ? card('What must be protected', F.protect) : '') + '</div>' +
+          (prev ? '<div class="notice">You cast this question on ' + fmtD(new Date(prev.castAt)) + '. Asking the same question again within ' + OR_LOCK_DAYS + ' days only muddies the answer, so it can be cast again from ' +
+              fmtD(new Date(prev.castAt + lockMs)) + '. Open the earlier reading instead.</div><button class="btn" id="orPrev">Open the earlier reading</button>'
+            : '<div class="hint">Once cast, the question is locked with this reading, and the same question can be cast again in ' + OR_LOCK_DAYS + ' days (from ' + fmtD(new Date(Date.now() + lockMs)) + ').</div>' +
+              '<button class="btn" id="orCast">Lock and cast</button>') +
+          '<button class="btn ghost" id="orBack">Edit</button>');
+      $('orBack').onclick = function () { go('shape'); };
+      if ($('orPrev')) $('orPrev').onclick = function () {
+        F.q = prev.q; F.method = prev.method; F.subject = prev.subject; F.protect = prev.protect; F.tf = prev.tf; F.date = prev.date; F.area = prev.area; F.when = prev.when; F.id = prev.id; F.level = 'simple';
+        go('result');
+      };
+      if ($('orCast')) $('orCast').onclick = function () {
+        var rec = { id: 'or' + Date.now().toString(36), user: user.id, q: F.q, method: F.method, subject: F.subject, protect: F.protect, tf: F.tf, date: F.date, area: F.area, when: F.when, castAt: Date.now() };
+        var list = orLoad(); list.push(rec); orSave(list);
+        F.id = rec.id; F.level = 'simple'; go('result');
+      };
+      return;
+    }
+
+    /* ---- Result: three levels ---- */
+    var r;
+    try { r = O.cast(user, F.area, F.when); } catch (e) { host.innerHTML = steps('result') + '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var rvd = fmtD(reviewDate()), mp = moParts(F.when);
+    var g = O.guide(r, F.q, { cn: mp.at.minute.cn, i: mp.at.minute.i }, { method: F.method, protect: F.protect, reviewBy: rvd });
+    var list = function (a) { return a.map(function (s) { return '<div class="plain" style="margin-bottom:6px">' + esc(s) + '</div>'; }).join(''); };
+    var cls = r.score >= 0.75 ? 'good-t' : r.score <= -0.75 ? 'bad-t' : 'mid-t';
+    var head = block(r.label + ' · ' + r.cn, esc(r.whenText) + ' · ' + esc(O.METHODS[F.method].label),
+      '<div class="or-q">' + esc(F.q) + '</div>' +
+      '<div style="font-size:1.25rem;margin-bottom:2px" class="' + cls + '">' + r.verdict + '</div>' +
+      '<div class="hint" style="margin:0 0 4px">' + esc(r.clarity) + (F.subject ? ' Subject: ' + esc(F.subject) + '.' : '') + ' Review by ' + rvd + '.</div>') +
+      '<div class="or-levels">' + [['simple', 'Simple', 'The answer'], ['deep', 'Deep Dive', 'Step by step'], ['tech', 'Technical', 'How the chart got there']].map(function (l) {
+        return '<button class="or-lvl' + (F.level === l[0] ? ' on' : '') + '" data-lvl="' + l[0] + '"><b>' + l[1] + '</b><small>' + l[2] + '</small></button>'; }).join('') + '</div>';
+    var warn = (r.care ? '<div class="find ' + toneCls('neutral') + '" style="margin-top:10px"><b>' + esc(r.care.label) + '</b><span>' + esc(r.care.text) + '</span></div>' : '') +
+      (r.disharmony ? [r.disharmony] : []).concat(r.graves || []).map(function (w) { return '<div class="find ' + toneCls('danger') + '" style="margin-top:10px"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('');
+    var body;
+    if (F.level === 'simple') {
+      body = block('The answer', '', '<div class="find good"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' + warn) +
+        block('What to do', '', list(r.todo) + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : ''));
+    } else if (F.level === 'deep') {
+      body = block('Guided read', 'where to look, and what each part tells you',
+          g.steps.map(function (s, i) {
+            return '<div class="or-step"><div class="or-n">' + (i + 1) + '</div><div><b>Look at: ' + esc(s.title) + '</b>' + (s.sub ? ' <small class="hint">(' + esc(s.sub) + ')</small>' : '') +
+              '<div class="or-chips"><small>We read:</small> ' + s.chips.map(chip).join('') + '</div>' +
+              '<div class="plain"><small>What it tells you:</small> ' + esc(s.text) + '</div></div></div>'; }).join('') +
+          '<div class="find good" style="margin-top:10px"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' + warn +
+          '<label for="orNotes">Your notes</label><textarea id="orNotes" rows="3" placeholder="Your interpretation goes here. Saved on this device with this reading."></textarea>') +
+        block('What is happening', '', list(r.what)) + block('Why', '', list(r.why));
+    } else {
+      var M = mp.M, pred = mp.pred, mean = pred.ok ? M.MEAN[pred.key] : null;
+      body = block('Flying Palace chart', r.chart.dun + ' ' + r.chart.ju + '局 · ' + r.p.hour.cn + ' hour', '<div class="fly">' + plateHtml(r.chart, null, r.hits) + '</div>' +
           postureHtml(r.p, r.chart) +
-          (r.p.solar ? '<div class="hint">Read at true solar time ' + ('0' + r.p.solar.hour).slice(-2) + ':' + ('0' + r.p.solar.min).slice(-2) + '.</div>' : '') +
-          '<div class="hint">Highlighted: your palace and the symbols for this topic. This chart has nine doors and nine deities, with 中门 and 太常 added, and uses the centre palace. Treat a reading as prompts for thinking, not as a prediction.</div>') +
-        minuteBlock(r.when);
-      $('orOpenMO').onclick = function () { moWhen = r.when; moFollow = false; switchConsult('moracle'); };
-      var nk = noteKey(r, q), notes = loadNotes();
-      $('orNotes').value = notes[nk] || '';
+          (r.p.solar ? '<div class="hint">Read at true solar time ' + pad(r.p.solar.hour) + ':' + pad(r.p.solar.min) + '.</div>' : '') +
+          '<div class="hint">Highlighted: your palace and the symbols for this area. This chart has nine doors and nine deities, with 中门 and 太常 added, and uses the centre palace. Treat a reading as prompts for thinking, not as a prediction.</div>') +
+        block('Minute Oracle', mp.at.minute.cn + ' minute · step ' + mp.stepLabel,
+          (pred.ok ? '<div class="find good"><b>' + pred.cn + ' · ' + esc(pred.en) + '</b><span>' + M.TRI_IMG[pred.upper] + ' over ' + M.TRI_IMG[pred.lower] +
+              (mean ? '. The minute points to ' + esc(mean[0]) + '. ' + esc(mean[1]) : '') + '</span></div>'
+            : '<div class="notice">The minute hexagram is not yet known for the ' + mp.P.hour.cn + ' double-hour. Record one of Joey\'s charts from that double-hour in the Minute Oracle to unlock it.</div>') +
+          mp.pils + mp.board +
+          '<div class="hint">The hour chart answers the matter. The minute board shows how the moment of casting leans, and changes every 4 minutes.</div>' +
+          '<button class="btn ghost" id="orOpenMO">Open in the Minute Oracle</button>');
+    }
+    host.innerHTML = steps('result') + head + body +
+      '<div class="hint">The Oracle shows the pattern and gives counsel. It does not replace your own judgement.</div>' +
+      '<button class="btn ghost" id="orNew">Ask another question</button>';
+    host.querySelectorAll('[data-lvl]').forEach(function (b) { b.onclick = function () { F.level = b.dataset.lvl; renderOracle(host); }; });
+    $('orNew').onclick = function () { orFlow = null; renderOracle(host); };
+    if ($('orOpenMO')) $('orOpenMO').onclick = function () { moWhen = F.when; moFollow = false; switchConsult('moracle'); };
+    if ($('orNotes')) {
+      var loadN = function () { try { return JSON.parse(localStorage.getItem(OR_NOTES)) || {}; } catch (e) { return {}; } };
+      var nk = user.id + '|' + (F.id || iso(F.when) + '|' + F.area + '|' + F.q);
+      $('orNotes').value = loadN()[nk] || '';
       $('orNotes').oninput = function () {
-        var all = loadNotes(); if ($('orNotes').value.trim()) all[nk] = $('orNotes').value; else delete all[nk];
+        var all = loadN(); if ($('orNotes').value.trim()) all[nk] = $('orNotes').value; else delete all[nk];
         try { localStorage.setItem(OR_NOTES, JSON.stringify(all)); } catch (e) { /* storage blocked */ }
       };
     }
-    $('orGo').onclick = function () {
-      var v = $('orWhen').value, q = $('orQ').value.trim(), topic = $('orTopic').value;
-      if (!v) { $('orOut').innerHTML = '<div class="notice">Please choose a moment.</div>'; return; }
-      try {
-        var w = whenOf(v);
-        var r = O.cast(user, topic, w);
-        oracleLast = { key: user.id, r: r, q: q };
-        show(r, q);
-      } catch (e) { $('orOut').innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; }
-    };
-    if (last) show(last.r, last.q);
   }
 
   /* ---------------- Warcraft: Sun Tzu on the hour plate ---------------- */

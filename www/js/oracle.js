@@ -41,8 +41,22 @@
       note: 'This is for reflection. It is not financial advice.' },
     relationships: { label: 'Relationships', cn: '感情', symbols: function (user) {
       var M = user.gender === 'M';
-      return [['deity', '六合', 'Harmony (六合)', 'the match and the relationship', 1], ['stem', M ? '乙' : '庚', M ? 'Yi (乙)' : 'Geng (庚)', 'your partner', 1], ['stem', '丙', 'Bing (丙)', 'warmth and attraction', 1]]; } }
+      return [['deity', '六合', 'Harmony (六合)', 'the match and the relationship', 1], ['stem', M ? '乙' : '庚', M ? 'Yi (乙)' : 'Geng (庚)', 'your partner', 1], ['stem', '丙', 'Bing (丙)', 'warmth and attraction', 1]]; } },
+    money: { label: 'Money & investment', cn: '財富', symbols: function () { return [['door', '生门', 'the Life Door (生门)', 'the return', 1], ['stem', '戊', 'Wu (戊)', 'your capital', 1], ['stem', '庚', 'Geng (庚)', 'risk and loss', -1]]; },
+      note: 'This is for reflection. It is not financial advice.' },
+    property: { label: 'Property & home', cn: '房產', symbols: function () { return [['door', '生门', 'the Life Door (生门)', 'the property', 1], ['deity', '九地', 'Earth (九地)', 'land and buildings', 1], ['stem', '戊', 'Wu (戊)', 'the funds', 1]]; },
+      note: 'This is for reflection. It is not financial or legal advice.' },
+    family: { label: 'Family', cn: '家庭', symbols: function () { return [['deity', '六合', 'Harmony (六合)', 'family harmony', 1], ['deity', '太阴', 'the Moon (太阴)', 'quiet support at home', 1], ['star', '天任', 'the Ren star (天任)', 'the elders and the home', 1]]; } },
+    legal: { label: 'Legal & disputes', cn: '官非', symbols: function () { return [['door', '开门', 'the Open Door (开门)', 'the court or the authority', 1], ['door', '惊门', 'the Fear Door (惊门)', 'the dispute', -1], ['deity', '勾陈', 'the Hook (勾陈)', 'legal entanglement', -1]]; },
+      note: 'This is for reflection. It is not legal advice.' },
+    contracts: { label: 'Contracts & documents', cn: '文書', symbols: function () { return [['door', '景门', 'the Scenery Door (景门)', 'the documents', 1], ['deity', '六合', 'Harmony (六合)', 'the agreement', 1], ['stem', '丁', 'Ding (丁)', 'the signature and the news', 1]]; } },
+    exams: { label: 'Exams & study', cn: '考試', symbols: function () { return [['star', '天辅', 'the Assistant star (天辅)', 'study and the examiner', 1], ['stem', '丁', 'Ding (丁)', 'the result', 1], ['door', '景门', 'the Scenery Door (景门)', 'the paper or the test', 1]]; } },
+    travel: { label: 'Travel', cn: '出行', symbols: function () { return [['deity', '九天', 'Heaven (九天)', 'the journey', 1], ['door', '开门', 'the Open Door (开门)', 'the departure', 1], ['door', '休门', 'the Rest Door (休门)', 'a safe return', 1]]; } },
+    competition: { label: 'Competition & rivals', cn: '競爭', symbols: function () { return [['stem', '庚', 'Geng (庚)', 'the rival', -1], ['deity', '值符', 'the Chief (值符)', 'the judges or those in authority', 1], ['door', '伤门', 'the Harm Door (伤门)', 'the contest itself', -1]]; } }
   };
+  // Display order and names in the Ask flow.
+  var AREAS = ['career', 'business', 'money', 'property', 'relationships', 'family', 'health', 'legal', 'contracts', 'exams', 'travel', 'competition'];
+  TOPICS.career.label = 'Career & job'; TOPICS.business.label = 'Business & deals'; TOPICS.relationships.label = 'Love & marriage';
 
   function locate(ch, kind, c) {
     return ALL.filter(function (n) {
@@ -65,7 +79,7 @@
   var HARM_V = { feeds: -1, same: -0.5, yields: 2, drains: -1, presses: -2 };
   var HARM_T = { feeds: 'is being fed, so it may linger', same: 'is level with you, so it will not shift without effort', yields: 'is under your control, so it can be overcome', drains: 'is drawing on your energy', presses: 'presses on you, so take it seriously' };
 
-  var ORACLE_RULES = { health: 'health', career: 'career', business: 'wealth', relationships: 'marriage' };
+  var ORACLE_RULES = { health: 'health', career: 'career', business: 'wealth', relationships: 'marriage', money: 'wealth', property: 'wealth', contracts: 'deal' };
   function read(user, topic, when) {
     var p = C.fourPillars(when.y, when.m, when.d, when.hour, when.min), ch = S.flyingQimen(p), P = ch.palacesByNumber;
     var T = TOPICS[topic], askerStem = stemOf(p.day), matterStem = stemOf(p.hour);
@@ -142,12 +156,22 @@
       matter: r.matter, clarity: pull && push ? 'The signs are mixed.' : 'The signs mostly agree.', what: what, why: r.why, todo: todo, hits: r.hits, seat: r.seat, symbols: r.symbols, better: best, disharmony: S.disharmony(r.p.day.stem, r.p.hour.stem, r.p.hour.branch), graves: r.graves, care: topic === 'health' ? S.HEALTH_CARE : null, note: TOPICS[topic].note || null };
   }
   /* ---- Reframe a raw question into one the chart can answer (offline, rule based) ---- */
+  // Checked in this order, so the more specific areas win over the broad ones.
   var TOPIC_WORDS = {
     health: /\b(health|ill|illness|sick|doctor|surgery|operation|treatment|recover|pain|hospital|diagnos|medic|sleep|weight)\w*/i,
+    exams: /\b(exam|test|study|studies|school|university|degree|course|grade|scholarship|certif)\w*/i,
+    legal: /\b(court|lawsuit|sue|legal|lawyer|dispute|claim|police|case|judge|litigat)\w*/i,
+    contracts: /\b(contract|sign|signing|agreement|document|paperwork|lease|visa|permit|licen[cs]e)\w*/i,
+    property: /\b(house|home|flat|apartment|condo|property|properties|rent|renovat|mortgage|land|move house|moving)\w*/i,
+    travel: /\b(travel|trip|journey|flight|fly|holiday|vacation|overseas|abroad|relocat)\w*/i,
+    competition: /\b(compet|rival|contest|match|tournament|race|win against|opponent|bid against)\w*/i,
+    family: /\b(family|parent|mother|father|mum|mom|dad|son|daughter|child|children|kid|sibling|brother|sister|in-law)\w*/i,
+    money: /\b(money|invest|stock|shares|crypto|savings|fund|loan|debt|income|wealth|finance|financial)\w*/i,
     career: /\b(job|career|boss|promot|interview|work|office|resign|quit|employ|hire|hired|salary|raise|manager|colleague|position|role|offer|employer)\w*/i,
-    business: /\b(business|deal|client|customer|sale|sales|profit|invest|money|contract|tender|startup|shop|revenue|loan|partner(ship)? in)\w*/i,
+    business: /\b(business|deal|client|customer|sale|sales|profit|tender|startup|shop|revenue|partner(ship)? in|bakery|restaurant|company)\w*/i,
     relationships: /\b(love|relationship|partner|boyfriend|girlfriend|husband|wife|marry|marriage|date|dating|crush|ex|divorce|romance|spouse)\w*/i
   };
+  function areaOf(q) { var hit = null; Object.keys(TOPIC_WORDS).forEach(function (k) { if (!hit && TOPIC_WORDS[k].test(q || '')) hit = k; }); return hit; }
   function fmtDate(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
   function reframe(raw, topic, when) {
     var q = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '');
@@ -172,7 +196,8 @@
     if (/^(will|would|does|is) (he|she|they|my (boss|partner|ex|husband|wife|client))\b/i.test(q)) tips.push('The chart reads your side best. Ask what you can expect, or what you can do, rather than what someone else will decide.');
     var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
     var body = q, m, main;
-    var area = { health: 'my health', career: 'my career', business: 'the business', relationships: 'the relationship' }[useTopic];
+    var area = { health: 'my health', career: 'my career', business: 'the business', relationships: 'the relationship', money: 'my money', property: 'the property',
+      family: 'my family', legal: 'the dispute', contracts: 'the agreement', exams: 'the exam', travel: 'the trip', competition: 'the contest' }[useTopic] || 'the matter';
     if ((m = q.match(/^should i (.+?) or (.+)$/i))) {
       main = 'Which brings the better result for ' + area + by + ': ' + m[1] + ', or ' + m[2] + '?';
       alts.push('If I ' + m[1] + ', how will it turn out' + by + '?', 'If I ' + m[2] + ', how will it turn out' + by + '?');
@@ -219,6 +244,29 @@
     why: ['A why question', 'We look for the cause first, then what can still be changed.'],
     open: ['An open question', 'We describe the situation, then what to do about it.']
   };
+  // The five reading methods of the Ask flow, and which one the wording points to.
+  var METHODS = {
+    prediction: { label: 'Prediction', blurb: 'How will this matter play out? Best when you want to see what is coming.', read: 'We judge where the matter is heading, and what helps or hinders it.' },
+    diagnosis: { label: 'Diagnosis', blurb: 'What sits behind a problem? Best when something is not working and you need the root.', read: 'We look for what is holding things back, palace by palace.' },
+    pathway: { label: 'Pathway Insight', blurb: 'What does each path ask and offer? Best when you are choosing between options.', read: 'We weigh whether to act, and what the path asks of you.' },
+    development: { label: 'Development', blurb: 'What must you grow into? Best for personal or team growth.', read: 'We look at your own palace and strength, and what you need to grow into.' },
+    survey: { label: 'General Survey', blurb: 'A wide scan of where your attention belongs right now.', read: 'We scan the whole chart for where your attention belongs.' }
+  };
+  function methodOf(q) {
+    q = String(q || '').trim();
+    var k = kindOf(q);
+    if (k === 'choice' || k === 'should') return 'pathway';
+    if (k === 'why' || /\b(holding (me |it )?back|blocking|stuck|not working|problem|wrong|keeps? failing|what is behind|root cause)\b/i.test(q)) return 'diagnosis';
+    if (/\b(grow|growth|improve|develop|become|learn|skill|strengthen|better (leader|person|manager))\b/i.test(q)) return 'development';
+    if (k === 'will' || /^(how will|how likely|when will|what will happen|if i)\b/i.test(q)) return 'prediction';
+    return 'survey';
+  }
+  // A short subject for the reading, from the question.
+  function subjectOf(q) {
+    var re = /\b(my|the|our) ([a-z][a-z'-]*(?: [a-z][a-z'-]*)?)(?=\s+(in|by|before|within|for|with|to|at|on|and|or|this|next|is|are|be|being|get|go|will|would|should|from|after)\b|[?.,]|$)/ig, m, last = null;
+    while ((m = re.exec(String(q || '')))) last = m;
+    return last ? (last[1].toLowerCase() + ' ' + last[2].trim()) : '';
+  }
   var DEITY_EN = { 值符: 'Chief', 腾蛇: 'Snake', 太阴: 'Moon', 六合: 'Harmony', 勾陈: 'Hook', 太常: 'Constancy', 朱雀: 'Phoenix', 九地: 'Earth', 九天: 'Heaven', 白虎: 'Tiger', 玄武: 'Tortoise' };
   function doorWord(pa) { return pa.gateRank === 2 ? 'good' : pa.gateRank === 0 ? 'hard' : 'neutral'; }
   function chipsOf(pa) {
@@ -226,11 +274,13 @@
     if (pa.isEmpty) c.push('空 Void');
     return c.map(function (s) { return s.trim(); });
   }
-  /** r: a cast result; q: the question; minute: { cn, i } for the minute pillar (optional). */
-  function guide(r, q, minute) {
+  /** r: a cast result; q: the question; minute: { cn, i } for the minute pillar (optional);
+   *  opts: { method, protect, reviewBy (text) } from the Shape step (optional). */
+  function guide(r, q, minute, opts) {
+    opts = opts || {};
     var P = r.chart.palacesByNumber, me = P[r.seat], mat = P[r.matter], steps = [];
-    var kind = kindOf(q), kt = KIND_TXT[kind];
-    steps.push({ title: 'Read as', chips: [kt[0]], text: kt[1] });
+    var kind = kindOf(q), kt = KIND_TXT[kind], method = METHODS[opts.method] ? opts.method : null;
+    steps.push({ title: 'Read as', chips: method ? [METHODS[method].label].concat(kind !== 'open' ? [kt[0]] : []) : [kt[0]], text: method ? METHODS[method].read : kt[1] });
     // 2. The asker's palace (Day Stem).
     var meDoor = doorWord(me), stance = meDoor === 'good' ? 'Pursue' : meDoor === 'hard' ? 'Hold' : 'Steady';
     steps.push({ title: 'Your palace', sub: (me.dir || 'Centre') + ' · ' + (me.element || ''), chips: chipsOf(me),
@@ -262,16 +312,24 @@
     steps.push({ title: 'Strength', chips: [dsI + ' ' + (STEM_IMG[dsI] || ''), (str.cn || '') + ' ' + str.en, enough ? '足 Enough' : '不足 Not enough'],
       text: str.rank >= 4 ? 'You have the strength to carry this.' : enough ? 'Enough, if you stay focused on this one matter.' : 'You are not wrong, just under-powered now. Build support or resources first.' });
     // 6. Limits of the question itself.
-    var lim = [], hasTime = /\b(by|before|within|until|today|tomorrow|week|month|year|20\d\d|\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b/i.test(q || '');
-    var hasCond = /\b(without|while keeping|as long as|provided|at least|minimum|unless|so that|keep(ing)?)\b/i.test(q || '');
+    var lim = [], hasTime = !!opts.reviewBy || /\b(by|before|within|until|today|tomorrow|week|month|year|20\d\d|\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b/i.test(q || '');
+    var protect = String(opts.protect || '').trim();
+    var hasCond = !!protect || /\b(without|while keeping|as long as|provided|at least|minimum|unless|so that|keep(ing)?)\b/i.test(q || '');
+    if (protect) lim.push('Protect: ' + protect);
+    if (opts.reviewBy) lim.push('Review by ' + opts.reviewBy);
     if (!hasTime) lim.push('No time frame');
     if (!hasCond) lim.push('No success condition set');
-    steps.push({ title: 'Limits', chips: lim.length ? lim : ['Time frame and condition set'],
-      text: lim.length ? (!hasCond ? 'Name what must be protected or achieved (for example, keeping a steady income) before casting, for a sharper read.' : '') + (!hasTime ? ' Add an end date, so the reading has a window.' : '')
-        : 'The question sets its own limits, so the reading can be judged against them.' });
+    var protectHit = protect && (mDoor === 'hard' || mat.isEmpty || /works against you|draws on your energy/.test(rel || '') || !enough);
+    var limText = protect
+      ? (protectHit ? 'Weigh any yes against ' + protect + ': this chart shows strain, so do not trade it away to push the matter through.'
+        : 'Nothing in the chart says ' + protect + ' must be given up, as long as you keep it as a condition.') + (opts.reviewBy ? ' Look back at this reading by ' + opts.reviewBy + '.' : '')
+      : ((!hasCond ? 'Name what must be protected or achieved (for example, keeping a steady income) before casting, for a sharper read.' : '') + (!hasTime ? ' Add an end date, so the reading has a window.' : '')).trim() ||
+        'The question sets its own limits, so the reading can be judged against them.';
+    steps.push({ title: 'Limits', chips: lim.length ? lim : ['Time frame and condition set'], text: limText });
     // Put it together.
     var verdict, relBad = !!rel && /works against you|draws on your energy/.test(rel);
-    if (mDoor === 'hard' || mat.isEmpty) verdict = 'A not-yet: the matter itself is blocked or hollow. Wait, or change the approach.';
+    if ((mDoor === 'hard' || mat.isEmpty) && r.score >= 0.75) verdict = 'Not yet, rather than no: the matter itself is blocked or hollow for now, but the wider chart leans your way. Prepare, and move when it opens.';
+    else if (mDoor === 'hard' || mat.isEmpty) verdict = 'A not-yet: the matter itself is blocked or hollow. Wait, or change the approach.';
     else if (relBad) verdict = kind === 'should' ? 'The matter can move, but it pushes against you: a not-yet to acting on it alone. Secure support and terms first.'
       : 'The matter can move, but it pushes against you, so expect resistance and line up help first.';
     else if (mDoor === 'good' && enough) verdict = kind === 'should' ? 'A yes to the matter, and you are strong enough to act.' : 'The matter can move, and you have the strength to carry it.';
@@ -280,8 +338,21 @@
     verdict = 'Overall ' + r.verdict.toLowerCase() + '. ' + verdict;
     if (stance === 'Hold' && mDoor !== 'hard') verdict += ' Your hesitation is real, but it is yours, not the matter\'s.';
     if (outN && outN !== r.seat && outN !== r.matter) verdict += ' The outcome palace reads ' + doorWord(P[outN]) + '.';
-    return { kind: kind, steps: steps, together: verdict };
+    if (method === 'diagnosis') {
+      var weak = [['your own palace', me], ['the matter itself', mat]].concat(outN ? [['the outcome palace', P[outN]]] : [])
+        .map(function (x) { return { n: x[0], pa: x[1], s: (x[1].gateRank || 0) - (x[1].isEmpty ? 1.5 : 0) - (HOSTILE.indexOf(x[1].spirit) >= 0 ? 1 : 0) }; })
+        .sort(function (a, b) { return a.s - b.s; })[0];
+      verdict += ' What holds it back sits in ' + weak.n + ' (' + (weak.pa.dir || 'Centre') + ', ' + weak.pa.gate + ': ' + (DOOR[weak.pa.gate] ? DOOR[weak.pa.gate][0] : '') + ').';
+    } else if (method === 'development') {
+      verdict += ' To grow into this: ' + (DOOR[me.gate] ? DOOR[me.gate][1] : '') + (enough ? '' : ' Build your strength first: the chart says you are under-powered, not wrong.');
+    } else if (method === 'survey') {
+      var score = function (pa) { return (pa.gateRank || 0) + (KIND.indexOf(pa.spirit) >= 0 ? 1 : 0); };
+      var best = [1, 2, 3, 4, 6, 7, 8, 9].map(function (n) { return P[n]; }).filter(function (pa) { return !pa.isEmpty; })
+        .sort(function (a, b) { return score(b) - score(a); })[0];
+      if (best) verdict += ' Your attention belongs in the ' + best.dir + ' (' + best.gate + ': ' + (DOOR[best.gate] ? DOOR[best.gate][0] : '') + ').';
+    }
+    return { kind: kind, method: method, steps: steps, together: verdict };
   }
 
-  global.QPOracle = { cast: cast, TOPICS: TOPICS, verdictOf: verdictOf, reframe: reframe, guide: guide, kindOf: kindOf };
+  global.QPOracle = { cast: cast, TOPICS: TOPICS, AREAS: AREAS, METHODS: METHODS, verdictOf: verdictOf, reframe: reframe, guide: guide, kindOf: kindOf, methodOf: methodOf, areaOf: areaOf, subjectOf: subjectOf };
 })(typeof window !== 'undefined' ? window : globalThis);
