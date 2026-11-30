@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.36.1 — Minute Oracle: 甲戌 checks
+Version folder 10.36.1 (versionCode 104), copied from 10.36.0.
+- Ten more of Joey Yap's charts (222 in all, no conflicts): 甲戌 :16/:40 pairs on 6 Dec (甲寅), 10 Dec (戊午) and
+  14 Dec (壬戌). Each pair shows the same hexagram, so 甲戌 has no :40 twin on 寅, 午 or 戌 days. The :40 twin stays
+  specific to 庚戌 on 申, 酉 and 戌 days.
+
 ### 10.36 — Ask Oracle: Ask, Shape and Cast
 Version folder 10.36.0 (versionCode 103), copied from 10.35.1.
 - Strategy › Oracle is now a three-step flow. Ask: type the question; the app says which reading method it reads as,
