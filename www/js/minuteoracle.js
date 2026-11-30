@@ -142,7 +142,7 @@
     '2026-11-29 23:12 癸卯 否|2026-11-29 23:16 甲辰 明夷|2026-11-29 23:20 乙巳 謙|' +
     '2026-11-30 00:32 壬寅 觀|2026-11-30 00:36 癸卯 解|2026-11-30 00:40 甲辰 大有|2026-11-30 00:44 乙巳 鼎|' +
     '2026-11-30 00:48 庚子 臨|2026-11-30 00:52 辛丑 同人|' +
-    // 30 Nov and 1 Dec 2026. 庚戌 at :40 (20:40 謙, 06:40 蹇) runs on its own base; see pillarsAt.
+    // 30 Nov – 13 Dec 2026, with 庚戌 :16/:40 pairs that fix the 申酉戌-day rule in pillarsAt.
     '2026-11-30 06:36 乙酉 隨|2026-11-30 06:40 丙戌 井|2026-11-30 06:44 丁亥 夬|2026-11-30 06:48 壬午 恆|2026-11-30 06:52 癸未 歸妹|2026-11-30 06:56 甲申 謙|' +
     '2026-11-30 07:00 戊子 大有|2026-11-30 07:04 己丑 歸妹|2026-11-30 07:08 庚寅 漸|2026-11-30 07:20 癸巳 震|2026-11-30 08:00 甲午 師|2026-11-30 08:04 乙未 豐|' +
     '2026-11-30 08:08 丙申 家人|2026-11-30 08:12 丁酉 蠱|2026-11-30 08:16 戊戌 睽|2026-11-30 08:20 己亥 大壯|2026-11-30 09:00 庚子 巽|2026-11-30 09:04 辛丑 坎|' +
@@ -154,7 +154,12 @@
     '2026-11-30 17:56 庚寅 震|2026-11-30 18:00 甲午 賁|2026-11-30 18:04 乙未 晉|2026-11-30 18:16 戊戌 咸|2026-11-30 18:20 己亥 未濟|2026-11-30 20:32 戊申 中孚|' +
     '2026-11-30 20:36 己酉 井|2026-11-30 20:44 辛亥 訟|2026-11-30 21:36 乙卯 否|2026-11-30 21:40 丙辰 大畜|2026-11-30 21:44 丁巳 蠱|2026-11-30 22:16 壬戌 革|' +
     '2026-11-30 22:20 癸亥 損|2026-11-30 22:48 戊午 旅|2026-11-30 22:52 己未 震|2026-11-30 22:56 庚申 巽|2026-11-30 23:00 甲子 履|2026-11-30 23:16 戊辰 大壯|' +
-    '2026-11-30 23:20 己巳 小畜|2026-11-30 23:28 乙丑 損|2026-12-01 05:28 辛丑 頤|2026-12-01 06:16 庚戌 屯|2026-11-30 20:40 庚戌 謙|2026-12-01 06:40 庚戌 蹇|2026-12-01 20:16 甲戌 小過').split('|');
+    '2026-11-30 23:20 己巳 小畜|2026-11-30 23:28 乙丑 損|2026-12-01 05:28 辛丑 頤|2026-12-01 06:16 庚戌 屯|2026-11-30 20:40 庚戌 謙|2026-12-01 06:40 庚戌 蹇|2026-12-01 20:16 甲戌 小過|2026-12-01 15:00 庚子 否|2026-12-01 15:28 辛丑 夬|2026-12-01 16:00 丙午 鼎|2026-12-01 16:16 庚戌 乾|2026-12-01 16:20 辛亥 革|2026-12-01 16:40 庚戌 無妄|' +
+    '2026-12-01 20:40 甲戌 小過|2026-12-02 02:16 庚戌 小畜|2026-12-02 02:40 庚戌 益|2026-12-02 12:16 庚戌 睽|2026-12-02 12:40 庚戌 鼎|2026-12-02 22:16 庚戌 訟|' +
+    '2026-12-02 22:40 庚戌 乾|2026-12-03 08:16 庚戌 豐|2026-12-03 08:40 庚戌 豐|2026-12-04 14:16 庚戌 巽|2026-12-04 14:40 庚戌 巽|2026-12-05 20:16 庚戌 乾|' +
+    '2026-12-05 20:40 庚戌 乾|2026-12-06 06:16 庚戌 晉|2026-12-06 06:40 庚戌 晉|2026-12-07 12:16 庚戌 謙|2026-12-07 12:40 庚戌 謙|2026-12-10 10:16 庚戌 頤|' +
+    '2026-12-10 10:40 庚戌 頤|2026-12-11 06:16 庚戌 復|2026-12-11 06:40 庚戌 復|2026-12-12 12:16 庚戌 震|2026-12-12 12:40 庚戌 小過|2026-12-13 08:16 庚戌 益|' +
+    '2026-12-13 08:40 庚戌 漸').split('|');
 
   function idx60(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; }
   function name60(i) { return STEMS[i % 10] + BR[i % 12]; }
@@ -170,9 +175,11 @@
     // 子–巳 sequence again (checked 30 Nov 00:35 and 00:37).
     if (w.hour === 0) { mb = step; ms = ((hs % 5) * 2 + mb) % 10; }
     var mi = idx60(ms, mb), slot = mi;
-    // 庚戌 in the :24–:47 block runs on its own hexagram base: 1 Dec 06:16 gave 屯 but 06:40 gave 蹇 on the same
-    // board, and 30 Nov 20:40 gave 謙 where the :16 base said 復. Every other pillar repeats across the blocks.
-    if (mi === idx60(6, 10) && Math.floor(w.min / 24) === 1) slot = 60;
+    // 庚戌 in the :24–:47 block, on a 申, 酉 or 戌 day (the metal branches joined), runs on its own hexagram base:
+    // the lower trigram moves up 3 (1 Dec 06:16 屯 but 06:40 蹇). Checked on 戊申 己酉 庚戌 庚申 辛酉 days (shift) and
+    // 辛亥 壬子 癸丑 甲寅 乙卯 戊午 己未 days (no shift), 30 Nov–13 Dec 2026. Every other pillar repeats across the blocks.
+    var dayBr = p.day.branch === undefined ? BR.indexOf(p.day.cn[1]) : p.day.branch;
+    if (mi === idx60(6, 10) && Math.floor(w.min / 24) === 1 && dayBr >= 8 && dayBr <= 10) slot = 60;
     var start = new Date(w.y, w.m - 1, w.d, w.hour, Math.floor(w.min / 4) * 4);
     var end = new Date(start.getTime() + 4 * 60000);
     // The double-hour this moment belongs to. In the 子 hour, 23:xx and 00:xx each have their own hexagram offset
@@ -283,8 +290,8 @@
       for (var k = 0; k < 6; k++) {
         var mins = [k * 4, 24 + k * 4]; if (k < 3) mins.push(48 + k * 4);
         var a = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: k * 4 });
-        if (a.minute.i === idx60(6, 10)) {   // 庚戌 at :24–:47 has its own base, so it gets its own row
-          var b2 = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: 24 + k * 4 });
+        var b2 = a.minute.i === idx60(6, 10) ? pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: 24 + k * 4 }) : null;
+        if (b2 && b2.minute.alt) {   // 庚戌 at :24–:47 on a 申酉戌 day has its own base, so it gets its own row
           out.push({ i: a.minute.i, cn: a.minute.cn, joey: a.minute.joey, hour: hr, mins: mins.filter(function (x) { return x < 24 || x >= 48; }), key: a.dhKey });
           out.push({ i: b2.minute.i, cn: b2.minute.cn + '′', joey: b2.minute.joey + '′', hour: hr, mins: [24 + k * 4], key: b2.dhKey });
           continue;

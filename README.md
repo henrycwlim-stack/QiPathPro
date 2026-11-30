@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.35.1 — Minute Oracle: the 庚戌 rule, settled
+Version folder 10.35.1 (versionCode 102), copied from 10.35.0.
+- The minute 庚戌 in the :24–:47 block takes its own hexagram (lower trigram up 3) only on 申, 酉 and 戌 days,
+  when the metal branches join. 10.35.0 applied it every day, which was wrong on other days. Settled from
+  :16/:40 pairs on twelve days, 30 Nov–13 Dec 2026: the shift showed on 戊申, 己酉, 庚戌, 庚申 and 辛酉 days, and not on
+  辛亥, 壬子, 癸丑, 甲寅, 乙卯, 戊午 or 己未 days.
+- The step table shows a separate 庚戌′ row only on those days.
+- 31 more of Joey Yap's charts from 1–13 Dec 2026 (212 in all, no conflicts).
+
 ### 10.35 — Ask Oracle: guided read, question reframing and the minute chart
 Version folder 10.35.0 (versionCode 101), copied from 10.34.1.
 - Strategy › Oracle now gives a guided read in six steps, in the order a practitioner reads the chart: what kind of
