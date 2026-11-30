@@ -139,7 +139,149 @@
     if (best && best.score >= r.score + 1 && topic !== 'health') todo.push('If you can wait, ' + best.label + ' reads better for this (' + best.verdict.toLowerCase() + ').');
     var pull = r.symbols.filter(function (s) { return s.value > 0; }).length, push = r.symbols.filter(function (s) { return s.value < 0; }).length;
     return { topic: topic, label: TOPICS[topic].label, cn: TOPICS[topic].cn, when: when, whenText: whenLabel(when), p: r.p, chart: ch, score: r.score, verdict: verdictOf(r.score),
-      clarity: pull && push ? 'The signs are mixed.' : 'The signs mostly agree.', what: what, why: r.why, todo: todo, hits: r.hits, seat: r.seat, symbols: r.symbols, better: best, disharmony: S.disharmony(r.p.day.stem, r.p.hour.stem, r.p.hour.branch), graves: r.graves, care: topic === 'health' ? S.HEALTH_CARE : null, note: TOPICS[topic].note || null };
+      matter: r.matter, clarity: pull && push ? 'The signs are mixed.' : 'The signs mostly agree.', what: what, why: r.why, todo: todo, hits: r.hits, seat: r.seat, symbols: r.symbols, better: best, disharmony: S.disharmony(r.p.day.stem, r.p.hour.stem, r.p.hour.branch), graves: r.graves, care: topic === 'health' ? S.HEALTH_CARE : null, note: TOPICS[topic].note || null };
   }
-  global.QPOracle = { cast: cast, TOPICS: TOPICS, verdictOf: verdictOf };
+  /* ---- Reframe a raw question into one the chart can answer (offline, rule based) ---- */
+  var TOPIC_WORDS = {
+    health: /\b(health|ill|illness|sick|doctor|surgery|operation|treatment|recover|pain|hospital|diagnos|medic|sleep|weight)\w*/i,
+    career: /\b(job|career|boss|promot|interview|work|office|resign|quit|employ|hire|hired|salary|raise|manager|colleague|position|role|offer|employer)\w*/i,
+    business: /\b(business|deal|client|customer|sale|sales|profit|invest|money|contract|tender|startup|shop|revenue|loan|partner(ship)? in)\w*/i,
+    relationships: /\b(love|relationship|partner|boyfriend|girlfriend|husband|wife|marry|marriage|date|dating|crush|ex|divorce|romance|spouse)\w*/i
+  };
+  function fmtDate(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+  function reframe(raw, topic, when) {
+    var q = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '');
+    var tips = [], alts = [];
+    if (q.length < 4) return { ok: false, tips: ['Type your question first, in plain words.'] };
+    var detected = null;
+    Object.keys(TOPIC_WORDS).forEach(function (k) { if (!detected && TOPIC_WORDS[k].test(q)) detected = k; });
+    var useTopic = detected || topic;
+    if (detected && detected !== topic) tips.push('This sounds like a ' + TOPICS[detected].label.toLowerCase() + ' question, so the topic is switched to ' + TOPICS[detected].label + '.');
+    // One matter at a time.
+    var parts = String(raw).split('?').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (parts.length > 1) { tips.push('You asked ' + parts.length + ' questions. The chart answers one at a time, so this uses the first. Ask the others separately.'); q = parts[0].replace(/[.!]+$/, ''); }
+    // A time frame with an end date.
+    var hasTime = /\b(by|before|within|until|(this|next|coming) (week|weekend|month|quarter|year|spring|summer|autumn|winter)|in \d+|today|tonight|tomorrow|week|month|year|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|20\d\d)\b/i.test(q);
+    var base = when ? new Date(when.y, when.m - 1, when.d) : new Date();
+    var end = new Date(base.getFullYear(), base.getMonth() + 3, base.getDate());
+    var by = hasTime ? '' : ' by ' + fmtDate(end);
+    if (!hasTime) tips.push('No time frame was given, so it now ends on ' + fmtDate(end) + ' (three months). Change it if you mean a different date.');
+    // Vague words.
+    if (/\b(things|everything|my life|the future|in general|anything)\b/i.test(q)) tips.push('Name the one matter you mean. "Things" or "my life" is too broad for a single chart.');
+    // Other people's choices.
+    if (/^(will|would|does|is) (he|she|they|my (boss|partner|ex|husband|wife|client))\b/i.test(q)) tips.push('The chart reads your side best. Ask what you can expect, or what you can do, rather than what someone else will decide.');
+    var lower = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+    var body = q, m, main;
+    var area = { health: 'my health', career: 'my career', business: 'the business', relationships: 'the relationship' }[useTopic];
+    if ((m = q.match(/^should i (.+?) or (.+)$/i))) {
+      main = 'Which brings the better result for ' + area + by + ': ' + m[1] + ', or ' + m[2] + '?';
+      alts.push('If I ' + m[1] + ', how will it turn out' + by + '?', 'If I ' + m[2] + ', how will it turn out' + by + '?');
+      tips.push('A choice works best as two real options. Each option can also be asked on its own, below.');
+    } else if ((m = q.match(/^(should|shall|can|could) i (.+)$/i))) {
+      main = 'If I ' + m[2] + ', how will it turn out' + by + ', and what should I watch for?';
+      alts.push('What is the best way for me to ' + m[2] + by + '?', 'What stands in the way if I ' + m[2] + '?');
+      tips.push('"Should I" asks the chart to decide for you. It answers better when asked what happens if you do.');
+    } else if ((m = q.match(/^(will|would) (i|he|she|they|we|it|my \S+|the \S+|\S+) (.+)$/i))) {
+      var subj = m[2].toLowerCase() === 'i' ? 'I' : lower(m[2]);
+      main = 'How likely is it that ' + subj + ' will ' + m[3] + by + ', and what can I do to help it?';
+      alts.push('What is most likely to get in the way, and how do I handle it?');
+      tips.push('A yes-or-no question gets a yes-or-no answer. Asking how likely, and what helps, gives you something to act on.');
+    } else if (/^(is|am|are|does|do|did|has|have|can) /i.test(q)) {
+      main = 'What is the outlook' + by + ' on this: ' + lower(q) + '? And what can I do about it?';
+      tips.push('A yes-or-no question gets a yes-or-no answer. Asking for the outlook, and what to do, gives you something to act on.');
+    } else if ((m = q.match(/^why (.+)$/i))) {
+      main = 'Why ' + m[1] + ', and what can I change' + by + '?';
+      tips.push('"Why" looks backwards. Adding what you can change makes the answer usable.');
+    } else if ((m = q.match(/^(how|what|when|where|which|who) (.+)$/i))) {
+      main = q + by + '?';
+    } else {
+      main = 'What should I know about ' + lower(body) + by + ', and what should I do?';
+      tips.push('Phrased as a statement, so it is turned into a question about what to know and do.');
+    }
+    if (!tips.length) tips.push('The question is already clear: one matter, with a time frame.');
+    return { ok: true, question: main.replace(/\s+/g, ' ').replace(/\?\?$/, '?'), topic: useTopic, tips: tips, alternatives: alts };
+  }
+
+  /* ---- Guided read: the chart taken step by step, in the order a practitioner reads it ---- */
+  var STEM_IMG = { 甲: 'Tree', 乙: 'Flower', 丙: 'Sun', 丁: 'Candle', 戊: 'Mountain', 己: 'Field', 庚: 'Axe', 辛: 'Jewel', 壬: 'Ocean', 癸: 'Rain' };
+  function kindOf(q) {
+    q = String(q || '').trim();
+    if (/^(should|shall) i .+ or .+/i.test(q) || /^which (brings|is better|option)/i.test(q) || /\bor\b.*\?$/i.test(q) && /^(should|which|do i)/i.test(q)) return 'choice';
+    if (/^(should|shall|can|could) i\b/i.test(q) || /^if i\b/i.test(q)) return 'should';
+    if (/^(will|would|is|am|are|does|do|did|has|have)\b/i.test(q) || /^how likely/i.test(q)) return 'will';
+    if (/^why\b/i.test(q)) return 'why';
+    return 'open';
+  }
+  var KIND_TXT = {
+    choice: ['A choice between two options', 'We compare the options and look for the one the chart favours.'],
+    should: ['A should-I question', 'We weigh whether to act, not just whether it will happen.'],
+    will: ['A will-it-happen question', 'We judge how likely it is, and what would help it along.'],
+    why: ['A why question', 'We look for the cause first, then what can still be changed.'],
+    open: ['An open question', 'We describe the situation, then what to do about it.']
+  };
+  var DEITY_EN = { 值符: 'Chief', 腾蛇: 'Snake', 太阴: 'Moon', 六合: 'Harmony', 勾陈: 'Hook', 太常: 'Constancy', 朱雀: 'Phoenix', 九地: 'Earth', 九天: 'Heaven', 白虎: 'Tiger', 玄武: 'Tortoise' };
+  function doorWord(pa) { return pa.gateRank === 2 ? 'good' : pa.gateRank === 0 ? 'hard' : 'neutral'; }
+  function chipsOf(pa) {
+    var c = [pa.gate + ' ' + (pa.gateEn || ''), pa.starCn + ' ' + (pa.starEn || ''), pa.spirit + ' ' + (DEITY_EN[pa.spirit] || '')];
+    if (pa.isEmpty) c.push('空 Void');
+    return c.map(function (s) { return s.trim(); });
+  }
+  /** r: a cast result; q: the question; minute: { cn, i } for the minute pillar (optional). */
+  function guide(r, q, minute) {
+    var P = r.chart.palacesByNumber, me = P[r.seat], mat = P[r.matter], steps = [];
+    var kind = kindOf(q), kt = KIND_TXT[kind];
+    steps.push({ title: 'Read as', chips: [kt[0]], text: kt[1] });
+    // 2. The asker's palace (Day Stem).
+    var meDoor = doorWord(me), stance = meDoor === 'good' ? 'Pursue' : meDoor === 'hard' ? 'Hold' : 'Steady';
+    steps.push({ title: 'Your palace', sub: (me.dir || 'Centre') + ' · ' + (me.element || ''), chips: chipsOf(me),
+      text: (meDoor === 'good' ? 'Your own palace carries a good door, so the stance is to pursue.'
+        : meDoor === 'hard' ? 'Your own palace carries a hard door. Read it as your own alarm, not the chart saying no: the stance is to hold.'
+        : 'Your own palace is steady rather than open, so move carefully.') + (me.isEmpty ? ' It is void, so you may be less committed than you think.' : '') });
+    // 3. The matter (Hour Stem).
+    var mDoor = doorWord(mat), same = r.matter === r.seat;
+    var rel = r.why.filter(function (s) { return /^The matter itself|You and the matter share/.test(s); })[0];
+    steps.push({ title: 'Matter palace', sub: (mat.dir || 'Centre') + ' · ' + (mat.element || ''), chips: same ? ['Same palace as yours'] : chipsOf(mat),
+      text: (mDoor === 'good' ? 'The matter has an open door: it can move.' : mDoor === 'hard' ? 'The matter sits with a hard door: it is blocked or costly for now.' : 'The matter can move, but slowly.') +
+        (mat.isEmpty ? ' It is void, so it is promised but hollow for now.' : '') + (rel ? ' ' + rel : '') });
+    // 4. The outcome (Minute Stem).
+    var outN = null;
+    if (minute && minute.cn) {
+      var st = minute.cn[0] === '甲' ? YI[Math.floor(minute.i / 10) % 6] : minute.cn[0];
+      outN = locate(r.chart, 'stem', st);
+      if (outN) {
+        var out = P[outN], oDoor = doorWord(out);
+        steps.push({ title: 'Outcome palace', sub: 'the Minute Stem ' + minute.cn[0] + (minute.cn[0] === '甲' ? ' (hidden under ' + st + ')' : '') + ' · ' + (out.dir || 'Centre'),
+          chips: outN === r.seat ? ['Same palace as yours'] : outN === r.matter ? ['Same palace as the matter'] : chipsOf(out),
+          text: outN === r.seat ? 'The outcome rests on your own position.' : outN === r.matter ? 'The outcome follows the matter itself.'
+            : 'The outcome lands in the ' + out.dir + ' with ' + out.gate + ', a ' + oDoor + ' door' + (out.isEmpty ? ', and it is void' : '') + '.' });
+      }
+    }
+    // 5. Strength of the asker's stem in its palace.
+    var ds = r.p.day.cn[0], dsI = ds === '甲' ? YI[Math.floor(r.p.day.i / 10) % 6] : ds, str = me.heavenStemStrength || { rank: 3, cn: '', en: 'Even' };
+    var enough = str.rank >= 3;
+    steps.push({ title: 'Strength', chips: [dsI + ' ' + (STEM_IMG[dsI] || ''), (str.cn || '') + ' ' + str.en, enough ? '足 Enough' : '不足 Not enough'],
+      text: str.rank >= 4 ? 'You have the strength to carry this.' : enough ? 'Enough, if you stay focused on this one matter.' : 'You are not wrong, just under-powered now. Build support or resources first.' });
+    // 6. Limits of the question itself.
+    var lim = [], hasTime = /\b(by|before|within|until|today|tomorrow|week|month|year|20\d\d|\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b/i.test(q || '');
+    var hasCond = /\b(without|while keeping|as long as|provided|at least|minimum|unless|so that|keep(ing)?)\b/i.test(q || '');
+    if (!hasTime) lim.push('No time frame');
+    if (!hasCond) lim.push('No success condition set');
+    steps.push({ title: 'Limits', chips: lim.length ? lim : ['Time frame and condition set'],
+      text: lim.length ? (!hasCond ? 'Name what must be protected or achieved (for example, keeping a steady income) before casting, for a sharper read.' : '') + (!hasTime ? ' Add an end date, so the reading has a window.' : '')
+        : 'The question sets its own limits, so the reading can be judged against them.' });
+    // Put it together.
+    var verdict, relBad = !!rel && /works against you|draws on your energy/.test(rel);
+    if (mDoor === 'hard' || mat.isEmpty) verdict = 'A not-yet: the matter itself is blocked or hollow. Wait, or change the approach.';
+    else if (relBad) verdict = kind === 'should' ? 'The matter can move, but it pushes against you: a not-yet to acting on it alone. Secure support and terms first.'
+      : 'The matter can move, but it pushes against you, so expect resistance and line up help first.';
+    else if (mDoor === 'good' && enough) verdict = kind === 'should' ? 'A yes to the matter, and you are strong enough to act.' : 'The matter can move, and you have the strength to carry it.';
+    else if (mDoor === 'good') verdict = kind === 'should' ? 'A yes to the matter, a not-yet to acting on it alone: secure your support first.' : 'The matter can move, but you are under-powered: line up help first.';
+    else verdict = enough ? 'Possible with effort: move step by step.' : 'Possible, but slow and costly: build strength before you commit.';
+    verdict = 'Overall ' + r.verdict.toLowerCase() + '. ' + verdict;
+    if (stance === 'Hold' && mDoor !== 'hard') verdict += ' Your hesitation is real, but it is yours, not the matter\'s.';
+    if (outN && outN !== r.seat && outN !== r.matter) verdict += ' The outcome palace reads ' + doorWord(P[outN]) + '.';
+    return { kind: kind, steps: steps, together: verdict };
+  }
+
+  global.QPOracle = { cast: cast, TOPICS: TOPICS, verdictOf: verdictOf, reframe: reframe, guide: guide, kindOf: kindOf };
 })(typeof window !== 'undefined' ? window : globalThis);

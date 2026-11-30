@@ -1013,3 +1013,10 @@ a[data-la]{color:inherit;text-decoration:underline dotted;text-underline-offset:
 .mo-when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mo-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .mo-nudge .btn{padding:8px 2px;font-size:.8rem;min-height:0}
+
+/* Ask Oracle: guided read */
+.or-q { font-style: italic; border-left: 3px solid var(--brass); padding: 4px 10px; margin: 0 0 10px; }
+.or-step { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
+.or-n { flex: 0 0 24px; height: 24px; border-radius: 50%; background: var(--panel2, rgba(200,140,60,.15)); color: var(--brass); display: flex; align-items: center; justify-content: center; font-size: .8rem; }
+.or-chips { margin: 6px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.or-chip { border: 1px solid var(--brass); border-radius: 999px; padding: 2px 10px; font-size: .82rem; }

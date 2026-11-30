@@ -32,19 +32,86 @@
   var TRI_IMG = { 乾: '天', 兌: '澤', 離: '火', 震: '雷', 巽: '風', 坎: '水', 艮: '山', 坤: '地' };
   // name, English (Joey's wording where seen). Keyed upper+lower.
   var HEX = {
-    乾乾: ['乾為天', 'Heaven'], 坤坤: ['坤為地', 'Earth'], 坎震: ['水雷屯', 'Difficult Beginning'], 艮坎: ['山水蒙', 'Bliss'], 坎乾: ['水天需', 'Waiting'],
-    乾坎: ['天水訟', 'Conflict'], 坤坎: ['地水師', 'Officer'], 坎坤: ['水地比', 'Alliance'], 巽乾: ['風天小畜', 'Small Taming'], 乾兌: ['天澤履', 'Tread'],
+    乾乾: ['乾為天', 'Heaven'], 坤坤: ['坤為地', 'Earth'], 坎震: ['水雷屯', 'Beginning'], 艮坎: ['山水蒙', 'Bliss'], 坎乾: ['水天需', 'Waiting'],
+    乾坎: ['天水訟', 'Conflict'], 坤坎: ['地水師', 'Officer'], 坎坤: ['水地比', 'Alliance'], 巽乾: ['風天小畜', 'Small Livestock'], 乾兌: ['天澤履', 'Tread'],
     坤乾: ['地天泰', 'Unity'], 乾坤: ['天地否', 'Stagnation'], 乾離: ['天火同人', 'Fellowship'], 離乾: ['火天大有', 'Great Reward'], 坤艮: ['地山謙', 'Humility'],
     震坤: ['雷地豫', 'Delight'], 兌震: ['澤雷隨', 'Following'], 艮巽: ['山風蠱', 'Poison'], 坤兌: ['地澤臨', 'Arriving'], 巽坤: ['風地觀', 'Observation'],
     離震: ['火雷噬嗑', 'Biting Through'], 艮離: ['山火賁', 'Beauty'], 艮坤: ['山地剝', 'Splitting Apart'], 坤震: ['地雷復', 'Returning'], 乾震: ['天雷無妄', 'Without Wrongdoing'],
-    艮乾: ['山天大畜', 'Great Taming'], 艮震: ['山雷頤', 'Nourish'], 兌巽: ['澤風大過', 'Great Exceeding'], 坎坎: ['坎為水', 'Water'], 離離: ['離為火', 'Fire'],
+    艮乾: ['山天大畜', 'Big Livestock'], 艮震: ['山雷頤', 'Nourish'], 兌巽: ['澤風大過', 'Great Exceeding'], 坎坎: ['坎為水', 'Water'], 離離: ['離為火', 'Fire'],
     兌艮: ['澤山咸', 'Influence'], 震巽: ['雷風恆', 'Consistency'], 乾艮: ['天山遯', 'Retreat'], 震乾: ['雷天大壯', 'Great Strength'], 離坤: ['火地晉', 'Advancement'],
     坤離: ['地火明夷', 'Dimming Light'], 巽離: ['風火家人', 'Family'], 離兌: ['火澤睽', 'Opposition'], 坎艮: ['水山蹇', 'Obstruction'], 震坎: ['雷水解', 'Relief'],
     艮兌: ['山澤損', 'Decreasing'], 巽震: ['風雷益', 'Increasing'], 兌乾: ['澤天夬', 'Breakthrough'], 乾巽: ['天風姤', 'Meeting'], 兌坤: ['澤地萃', 'Gathering'],
     坤巽: ['地風升', 'Ascending'], 兌坎: ['澤水困', 'Trap'], 坎巽: ['水風井', 'Well'], 兌離: ['澤火革', 'Reform'], 離巽: ['火風鼎', 'The Cauldron'],
     震震: ['震為雷', 'Thunder'], 艮艮: ['艮為山', 'Mountain'], 巽艮: ['風山漸', 'Gradual Progress'], 震兌: ['雷澤歸妹', 'Marrying Maiden'], 震離: ['雷火豐', 'Abundance'],
     離艮: ['火山旅', 'Travelling'], 巽巽: ['巽為風', 'Wind'], 兌兌: ['兌為澤', 'Marsh'], 巽坎: ['風水渙', 'Dispersing'], 坎兌: ['水澤節', 'Regulate'],
-    巽兌: ['風澤中孚', 'Inner Truth'], 震艮: ['雷山小過', 'Small Exceeding'], 坎離: ['水火既濟', 'Accomplished'], 離坎: ['火水未濟', 'Not Yet Accomplished']
+    巽兌: ['風澤中孚', 'Inner Truth'], 震艮: ['雷山小過', 'Lesser Exceeding'], 坎離: ['水火既濟', 'Accomplished'], 離坎: ['火水未濟', 'Not Yet Accomplished']
+  };
+  // What each hexagram says about the moment, and what to do: [theme, advice].
+  var MEAN = {
+    乾乾: ['strong, creative drive', 'Take the lead with steady effort, and stop short of overreaching.'],
+    坤坤: ['receptive support', 'Follow a good lead, stay patient and be dependable rather than forcing.'],
+    坎震: ['a messy beginning', 'Get help and organise before pushing. Early chaos is normal.'],
+    艮坎: ['inexperience', 'Learn first. Ask someone who knows, and ask the question once.'],
+    坎乾: ['timing not yet ripe', 'Prepare and wait calmly. Acting now would be premature.'],
+    乾坎: ['dispute', 'Avoid a fight to the finish. Settle early or bring in a mediator.'],
+    坤坎: ['discipline and leadership', 'Organise people well and act under proper authority.'],
+    坎坤: ['joining together', 'Choose allies sincerely and join early rather than late.'],
+    巽乾: ['small hold-ups', 'Move in small steps and persuade gently. Big moves stall now.'],
+    乾兌: ['treading carefully', 'Mind your manners near power. Careful conduct keeps you safe.'],
+    坤乾: ['harmony and flow', 'A good time to cooperate and move ahead. Keep the balance.'],
+    乾坤: ['blockage', 'Hold back, conserve, and keep away from the wrong company.'],
+    乾離: ['fellowship', 'Work openly with others towards a shared goal.'],
+    離乾: ['plenty in hand', 'Share generously and stay modest about it.'],
+    坤艮: ['humility', 'Keep a low profile. Modesty wins more than display.'],
+    震坤: ['enthusiasm', 'Rally support while spirits are high, but do not get complacent.'],
+    兌震: ['following', 'Adapt to the right lead and keep your integrity.'],
+    艮巽: ['something spoiled', 'Repair what went wrong and take responsibility for it.'],
+    坤兌: ['growth arriving', 'Act while the window is open. It will not stay open.'],
+    巽坤: ['observation', 'Step back and study the situation before you act.'],
+    離震: ['an obstacle to bite through', 'Be decisive and set clear rules.'],
+    艮離: ['presentation', 'Polish how it looks, but substance matters more.'],
+    艮坤: ['erosion', 'Do not start anything. Protect the foundations and wait it out.'],
+    坤震: ['a turning point', 'Recover and restart small. Go back to basics.'],
+    乾震: ['the unexpected', 'Act sincerely and without scheming. Plans may be upset.'],
+    艮乾: ['building reserves', 'Hold back, accumulate and study. Strength is being stored.'],
+    艮震: ['nourishment', 'Watch what you take in and what you say.'],
+    兌巽: ['overload', 'Something is carrying too much. Act boldly to relieve the pressure.'],
+    坎坎: ['repeated danger', 'Stay sincere and keep moving. Learn the pattern.'],
+    離離: ['clarity', 'Rely on what is right and bring things into the light.'],
+    兌艮: ['mutual attraction', 'Be open and receptive. Influence works both ways.'],
+    震巽: ['endurance', 'Keep a steady course and stay committed.'],
+    乾艮: ['retreat', 'Step back to keep your strength. It is not defeat.'],
+    震乾: ['great strength', 'Use the power rightly and do not push recklessly.'],
+    離坤: ['advancement', 'Good for promotion and being seen. Step forward.'],
+    坤離: ['light dimmed', 'Keep your head down and protect yourself for now.'],
+    巽離: ['roles at home or in the team', 'Set clear roles and put your own house in order.'],
+    離兌: ['opposition', 'Only small matters succeed. Look for common ground.'],
+    坎艮: ['obstruction', 'Turn back, seek help and rethink the route.'],
+    震坎: ['release', 'Resolve it quickly, forgive and move on.'],
+    艮兌: ['decrease', 'Cut the excess. A sacrifice now pays later.'],
+    巽震: ['increase', 'Act and help others. Grow while things favour you.'],
+    兌乾: ['breakthrough', 'Speak openly and act firmly, but fairly.'],
+    乾巽: ['an unexpected encounter', 'Be careful what, and whom, you let in.'],
+    兌坤: ['gathering', 'Bring people and resources together, and prepare.'],
+    坤巽: ['a steady rise', 'Climb step by step and seek a mentor.'],
+    兌坎: ['being hemmed in', 'Stay true. Words carry little weight now, so act instead.'],
+    坎巽: ['a steady resource', 'Maintain and renew what keeps things running.'],
+    兌離: ['change', 'The time is right for change. Line up support first.'],
+    離巽: ['a new order', 'Refine and establish. Good for setting things up properly.'],
+    震震: ['shock', 'Stay calm and let it wake you up.'],
+    艮艮: ['stillness', 'Stop and reflect. Do not push.'],
+    巽艮: ['gradual progress', 'Take the proper steps in order. Slow is fine.'],
+    震兌: ['a junior position', 'Act within your limits and avoid rash moves.'],
+    震離: ['a peak', 'Use the abundance now. It will not last.'],
+    離艮: ['travelling', 'Be cautious and courteous. Arrangements are temporary.'],
+    巽巽: ['gentle influence', 'Persist gently. Quiet influence gets through.'],
+    兌兌: ['joy and talk', 'Talk it through and share, sincerely.'],
+    巽坎: ['dispersal', 'Clear the blockage and bring people back together.'],
+    坎兌: ['limits', 'Set boundaries and a budget. Moderation wins.'],
+    巽兌: ['inner truth', 'Honesty earns the trust you need.'],
+    震艮: ['small steps only', 'Stay low and careful. Small matters succeed, big ones do not.'],
+    坎離: ['done', 'It is accomplished. Guard against complacency.'],
+    離坎: ['nearly there', 'Finish carefully and do not rush the last step.']
   };
   var BY_SHORT = {};   // short name (e.g. 恆) -> key
   Object.keys(HEX).forEach(function (k) {
@@ -74,7 +141,20 @@
     '2026-11-29 22:56 丙申 乾|2026-11-29 23:00 庚子 益|2026-11-29 23:04 辛丑 井|2026-11-29 23:08 壬寅 兌|' +
     '2026-11-29 23:12 癸卯 否|2026-11-29 23:16 甲辰 明夷|2026-11-29 23:20 乙巳 謙|' +
     '2026-11-30 00:32 壬寅 觀|2026-11-30 00:36 癸卯 解|2026-11-30 00:40 甲辰 大有|2026-11-30 00:44 乙巳 鼎|' +
-    '2026-11-30 00:48 庚子 臨|2026-11-30 00:52 辛丑 同人').split('|');
+    '2026-11-30 00:48 庚子 臨|2026-11-30 00:52 辛丑 同人|' +
+    // 30 Nov and 1 Dec 2026. 庚戌 at :40 (20:40 謙, 06:40 蹇) runs on its own base; see pillarsAt.
+    '2026-11-30 06:36 乙酉 隨|2026-11-30 06:40 丙戌 井|2026-11-30 06:44 丁亥 夬|2026-11-30 06:48 壬午 恆|2026-11-30 06:52 癸未 歸妹|2026-11-30 06:56 甲申 謙|' +
+    '2026-11-30 07:00 戊子 大有|2026-11-30 07:04 己丑 歸妹|2026-11-30 07:08 庚寅 漸|2026-11-30 07:20 癸巳 震|2026-11-30 08:00 甲午 師|2026-11-30 08:04 乙未 豐|' +
+    '2026-11-30 08:08 丙申 家人|2026-11-30 08:12 丁酉 蠱|2026-11-30 08:16 戊戌 睽|2026-11-30 08:20 己亥 大壯|2026-11-30 09:00 庚子 巽|2026-11-30 09:04 辛丑 坎|' +
+    '2026-11-30 09:12 癸卯 乾|2026-11-30 09:16 甲辰 復|2026-11-30 09:32 壬寅 革|2026-11-30 09:36 癸卯 乾|2026-11-30 10:08 戊申 隨|2026-11-30 10:12 己酉 旅|' +
+    '2026-11-30 10:24 丙午 損|2026-11-30 10:44 辛亥 比|2026-11-30 11:12 乙卯 巽|2026-11-30 11:20 丁巳 睽|2026-11-30 11:56 甲寅 恆|2026-11-30 12:00 戊午 頤|' +
+    '2026-11-30 12:04 己未 泰|2026-11-30 12:36 辛酉 革|2026-11-30 13:32 丙寅 解|2026-11-30 13:36 丁卯 歸妹|2026-11-30 13:48 甲子 益|2026-11-30 14:00 庚午 夬|' +
+    '2026-11-30 14:04 辛未 未濟|2026-11-30 14:16 甲戌 井|2026-11-30 14:36 癸酉 蹇|2026-11-30 14:48 庚午 夬|2026-11-30 14:52 辛未 未濟|2026-11-30 14:56 壬申 艮|' +
+    '2026-11-30 15:00 丙子 損|2026-11-30 15:04 丁丑 夬|2026-11-30 15:08 戊寅 同人|2026-11-30 15:12 己卯 革|2026-11-30 15:20 辛巳 歸妹|2026-11-30 17:52 己丑 旅|' +
+    '2026-11-30 17:56 庚寅 震|2026-11-30 18:00 甲午 賁|2026-11-30 18:04 乙未 晉|2026-11-30 18:16 戊戌 咸|2026-11-30 18:20 己亥 未濟|2026-11-30 20:32 戊申 中孚|' +
+    '2026-11-30 20:36 己酉 井|2026-11-30 20:44 辛亥 訟|2026-11-30 21:36 乙卯 否|2026-11-30 21:40 丙辰 大畜|2026-11-30 21:44 丁巳 蠱|2026-11-30 22:16 壬戌 革|' +
+    '2026-11-30 22:20 癸亥 損|2026-11-30 22:48 戊午 旅|2026-11-30 22:52 己未 震|2026-11-30 22:56 庚申 巽|2026-11-30 23:00 甲子 履|2026-11-30 23:16 戊辰 大壯|' +
+    '2026-11-30 23:20 己巳 小畜|2026-11-30 23:28 乙丑 損|2026-12-01 05:28 辛丑 頤|2026-12-01 06:16 庚戌 屯|2026-11-30 20:40 庚戌 謙|2026-12-01 06:40 庚戌 蹇|2026-12-01 20:16 甲戌 小過').split('|');
 
   function idx60(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i; return -1; }
   function name60(i) { return STEMS[i % 10] + BR[i % 12]; }
@@ -89,7 +169,10 @@
     // 00:00–00:59: Joey's board turns with the second-hour branch (午–亥), but his label and the hexagram run the
     // 子–巳 sequence again (checked 30 Nov 00:35 and 00:37).
     if (w.hour === 0) { mb = step; ms = ((hs % 5) * 2 + mb) % 10; }
-    var mi = idx60(ms, mb);
+    var mi = idx60(ms, mb), slot = mi;
+    // 庚戌 in the :24–:47 block runs on its own hexagram base: 1 Dec 06:16 gave 屯 but 06:40 gave 蹇 on the same
+    // board, and 30 Nov 20:40 gave 謙 where the :16 base said 復. Every other pillar repeats across the blocks.
+    if (mi === idx60(6, 10) && Math.floor(w.min / 24) === 1) slot = 60;
     var start = new Date(w.y, w.m - 1, w.d, w.hour, Math.floor(w.min / 4) * 4);
     var end = new Date(start.getTime() + 4 * 60000);
     // The double-hour this moment belongs to. In the 子 hour, 23:xx and 00:xx each have their own hexagram offset
@@ -99,7 +182,7 @@
     if (w.hour === 23) { dh = new Date(w.y, w.m - 1, w.d + 1, 23); tag = ' 23h'; }
     if (w.hour === 0) { dh = new Date(w.y, w.m - 1, w.d, 0); tag = ' 00h'; }
     var key = dh.getFullYear() + '-' + ('0' + (dh.getMonth() + 1)).slice(-2) + '-' + ('0' + dh.getDate()).slice(-2) + ' ' + p.hour.cn + tag;
-    return { p: p, minute: { i: mi, cn: name60(mi), stem: ms, branch: mb, board: boardBranch, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
+    return { p: p, minute: { i: slot, cn: name60(mi), alt: slot === 60, stem: ms, branch: mb, board: boardBranch, joey: mi === idx60(1, 7) ? '己未' : name60(mi) },
       step: step, first: first, stepStart: start, stepEnd: end, dhKey: key, hourStem: hs };
   }
 
@@ -200,6 +283,12 @@
       for (var k = 0; k < 6; k++) {
         var mins = [k * 4, 24 + k * 4]; if (k < 3) mins.push(48 + k * 4);
         var a = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: k * 4 });
+        if (a.minute.i === idx60(6, 10)) {   // 庚戌 at :24–:47 has its own base, so it gets its own row
+          var b2 = pillarsAt({ y: day.getFullYear(), m: day.getMonth() + 1, d: day.getDate(), hour: hr, min: 24 + k * 4 });
+          out.push({ i: a.minute.i, cn: a.minute.cn, joey: a.minute.joey, hour: hr, mins: mins.filter(function (x) { return x < 24 || x >= 48; }), key: a.dhKey });
+          out.push({ i: b2.minute.i, cn: b2.minute.cn + '′', joey: b2.minute.joey + '′', hour: hr, mins: [24 + k * 4], key: b2.dhKey });
+          continue;
+        }
         out.push({ i: a.minute.i, cn: a.minute.cn, joey: a.minute.joey, hour: hr, mins: mins, key: a.dhKey });
       }
     }
@@ -207,7 +296,7 @@
   }
 
   global.QPMinuteOracle = {
-    STEMS: STEMS, BR: BR, PALACE: PALACE, RING: RING, HEX: HEX, TRI: TRI, TRI_IMG: TRI_IMG, LOG: LOG,
+    STEMS: STEMS, BR: BR, PALACE: PALACE, RING: RING, HEX: HEX, MEAN: MEAN, TRI: TRI, TRI_IMG: TRI_IMG, LOG: LOG,
     pillarsAt: pillarsAt, board: board, model: model, predict: predict, stepsOf: stepsOf, hexOf: hexOf, parseLog: parseLog, BY_SHORT: BY_SHORT
   };
 })(typeof window !== 'undefined' ? window : globalThis);

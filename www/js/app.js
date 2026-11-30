@@ -3866,14 +3866,41 @@
     }
     return out + '</div>';
   }
+  // The minute board for a moment: pillars, the nine palaces and the centre hexagram.
+  function moParts(w) {
+    var M = window.QPMinuteOracle, pad = function (n) { return ('0' + n).slice(-2); };
+    var mine = moLoad(), model = M.model(mine), at = M.pillarsAt(w), bd = M.board(at.minute.board);
+    var pred = M.predict(model, at.minute.i, at.dhKey);
+    var cell = function (n) {
+      var c = bd.cells[n], pa = M.PALACE[n];
+      var gods = c.gods.map(function (g) {
+        return '<span class="mo-god ' + (g.good ? 'good-t' : 'bad-t') + '">' + g.cn + '<small>' + g.en + '</small><em>' + M.BR[g.branch] + '</em></span>'; }).join('');
+      var hor = c.hor.map(function (h) { return '<span class="mo-hor">' + h.cn + '<small>' + h.en + '</small></span>'; }).join('');
+      var openDoor = ['開', '休', '生'].indexOf(c.door.cn) >= 0;
+      return '<div class="mo-cell"><div class="mo-dir">' + pa[0] + ' ' + pa[1] + ' <small>' + pa[3] + ' ' + pa[4] + '</small></div>' +
+        '<div class="mo-gods">' + gods + '</div><div class="mo-hors">' + hor + '</div>' +
+        '<div class="mo-door' + (openDoor ? ' open' : '') + '">' + c.door.cn + '<small>' + c.door.en + '</small></div>' +
+        '<div class="mo-stem">' + M.STEMS[c.stem] + '</div></div>';
+    };
+    var centre = '<div class="mo-cell mo-centre">' +
+      (pred.ok ? moHexHtml(pred, true) + '<div class="mo-hexname">' + pred.cn + '</div><div class="hint" style="margin:0">' + esc(pred.en) + '</div>'
+        : '<div class="mo-unknown">?</div><div class="hint" style="margin:0">Hexagram not yet known for this double-hour</div>') +
+      '<div class="mo-stem">' + M.STEMS[bd.centre[0]] + ' ' + M.STEMS[bd.centre[1]] + '</div></div>';
+    var col = function (lab, cn) { return '<div class="mo-pil"><small>' + lab + '</small><b>' + cn[0] + '</b><b>' + cn[1] + '</b></div>'; };
+    var P = at.p;
+    return { M: M, mine: mine, model: model, at: at, bd: bd, pred: pred, P: P,
+      stepLabel: pad(at.stepStart.getHours()) + ':' + pad(at.stepStart.getMinutes()) + '–' + pad(at.stepEnd.getHours()) + ':' + pad(at.stepEnd.getMinutes()),
+      pils: '<div class="mo-pils">' + col('Minute', at.minute.cn) + col('Hour', P.hour.cn) + col('Day', P.day.cn) + col('Month', P.month.cn) + col('Year', P.year.cn) + '</div>',
+      board: '<div class="mo-board">' + cell(4) + cell(9) + cell(2) + cell(3) + centre + cell(7) + cell(8) + cell(1) + cell(6) + '</div>' };
+  }
   function renderMinuteOracle(host) {
     var M = window.QPMinuteOracle;
     if (moTimer) { clearInterval(moTimer); moTimer = null; }
     var pad = function (n) { return ('0' + n).slice(-2); };
     var w = moFollow || !moWhen ? now() : moWhen;
     var iso = w.y + '-' + pad(w.m) + '-' + pad(w.d) + 'T' + pad(w.hour) + ':' + pad(w.min);
-    var mine = moLoad(), model = M.model(mine), at = M.pillarsAt(w), bd = M.board(at.minute.board);
-    var pred = M.predict(model, at.minute.i, at.dhKey), P = at.p;
+    var parts = moParts(w), mine = parts.mine, model = parts.model, at = parts.at, bd = parts.bd;
+    var pred = parts.pred, P = at.p;
     var conflictsMine = model.conflicts.filter(function (o) { return mine.some(function (r) { return r.indexOf(o.w.y + '-' + pad(o.w.m) + '-' + pad(o.w.d) + ' ' + pad(o.w.hour) + ':' + pad(o.w.min)) === 0; }); });
     var col = function (lab, cn) {
       return '<div class="mo-pil"><small>' + lab + '</small><b>' + cn[0] + '</b><b>' + cn[1] + '</b></div>'; };
@@ -3975,9 +4002,79 @@
         '<div class="panel"><label for="orTopic">What is it about?</label><select id="orTopic">' + Object.keys(O.TOPICS).map(function (k) {
           return '<option value="' + k + '"' + (last && last.r.topic === k ? ' selected' : '') + '>' + O.TOPICS[k].label + ' · ' + O.TOPICS[k].cn + '</option>'; }).join('') + '</select>' +
         '<label for="orQ">Your question</label><input id="orQ" type="text" placeholder="One specific question, in plain words" value="' + (last ? esc(last.q) : '') + '">' +
-        '<label for="orWhen">Moment of asking</label><input id="orWhen" type="datetime-local" value="' + iso(last ? last.r.when : t) + '">' +
+        '<button class="btn ghost" id="orReframe" style="margin-top:6px">Reframe my question</button><div id="orRef"></div>' +
+        '<label for="orWhen">Moment of asking (to the minute)</label><input id="orWhen" type="datetime-local" step="60" value="' + iso(last ? last.r.when : t) + '">' +
+        '<div class="mo-nudge" style="grid-template-columns:repeat(3,1fr)"><button class="btn ghost" data-orshift="-4">◀ 4 min</button><button class="btn ghost" id="orNow">Now</button><button class="btn ghost" data-orshift="4">4 min ▶</button></div>' +
+        '<div class="hint" id="orMinute"></div>' +
         '<button class="btn" id="orGo">Ask the Oracle</button></div>') +
       '<div id="orOut"></div>';
+    var whenOf = function (v) { return { y: +v.slice(0, 4), m: +v.slice(5, 7), d: +v.slice(8, 10), hour: +v.slice(11, 13), min: +v.slice(14, 16) }; };
+    var paintMinute = function () {
+      var v = $('orWhen').value; if (!v) { $('orMinute').textContent = ''; return; }
+      try {
+        var mp = moParts(whenOf(v));
+        $('orMinute').innerHTML = 'Minute pillar <b>' + mp.at.minute.cn + '</b> · step ' + mp.stepLabel + ' · ' + mp.P.hour.cn + ' double-hour' +
+          (mp.pred.ok ? ' · <b>' + mp.pred.cn + '</b> ' + esc(mp.pred.en) : ' · minute hexagram not yet known');
+      } catch (e) { $('orMinute').textContent = ''; }
+    };
+    $('orWhen').onchange = paintMinute; $('orWhen').oninput = paintMinute; paintMinute();
+    host.querySelectorAll('[data-orshift]').forEach(function (b) {
+      b.onclick = function () {
+        var v = $('orWhen').value; if (!v) return;
+        var w0 = whenOf(v), dt = new Date(new Date(w0.y, w0.m - 1, w0.d, w0.hour, w0.min).getTime() + (+b.dataset.orshift) * 60000);
+        $('orWhen').value = iso({ y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hour: dt.getHours(), min: dt.getMinutes() }); paintMinute();
+      };
+    });
+    $('orNow').onclick = function () { $('orWhen').value = iso(now()); paintMinute(); };
+    $('orReframe').onclick = function () {
+      var v = $('orWhen').value, r = O.reframe($('orQ').value, $('orTopic').value, v ? whenOf(v) : now());
+      if (!r.ok) { $('orRef').innerHTML = '<div class="notice">' + esc(r.tips[0]) + '</div>'; return; }
+      var use = function (q, topic) { $('orQ').value = q; if (topic) $('orTopic').value = topic; $('orRef').innerHTML = ''; };
+      $('orRef').innerHTML = '<div class="panel" style="margin-top:8px">' +
+        '<div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">A more useful question · ' + O.TOPICS[r.topic].label + '</div>' +
+        '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(r.question) + '</div>' +
+        r.tips.map(function (s) { return '<div class="hint" style="margin:2px 0">' + esc(s) + '</div>'; }).join('') +
+        '<button class="btn" id="orUse">Use this question</button>' +
+        r.alternatives.map(function (a, i) { return '<button class="btn ghost" data-oralt="' + i + '" style="text-align:left;font-size:.85rem;font-weight:400">' + esc(a) + '</button>'; }).join('') +
+        (aiReady() ? '<button class="btn ghost" id="orAI">Sharpen further with AI</button>' : '') + '</div>';
+      $('orUse').onclick = function () { use(r.question, r.topic); };
+      $('orRef').querySelectorAll('[data-oralt]').forEach(function (b) { b.onclick = function () { use(r.alternatives[+b.dataset.oralt], r.topic); }; });
+      if ($('orAI')) $('orAI').onclick = function () {
+        var tt = new Date(), today = tt.getFullYear() + '-' + pad2(tt.getMonth() + 1) + '-' + pad2(tt.getDate());
+        $('orAI').disabled = true; $('orAI').textContent = 'Sharpening…';
+        window.QPAI.sharpenQuestion(loadAI(), r.question, window.QPQimen.SCENARIOS, user, today, window.QPQimen.METHODS).then(function (o) {
+          $('orRef').innerHTML = '<div class="panel" style="margin-top:8px"><div style="font-size:.82rem;color:var(--brass);margin-bottom:6px">Sharpened by AI</div>' +
+            '<div style="font-size:1rem;line-height:1.6;margin-bottom:6px">' + esc(o.question) + '</div>' +
+            (o.why ? '<div class="hint">' + esc(o.why) + '</div>' : '') + '<button class="btn" id="orUseAI">Use this question</button></div>';
+          $('orUseAI').onclick = function () { use(o.question, r.topic); };
+        }, function (e) { $('orAI').disabled = false; $('orAI').textContent = 'Sharpen further with AI'; $('orRef').insertAdjacentHTML('beforeend', '<div class="notice">' + esc(e && e.message || 'AI request failed') + '</div>'); });
+      };
+    };
+    var OR_NOTES = 'qipath.oracle.notes';
+    function loadNotes() { try { return JSON.parse(localStorage.getItem(OR_NOTES)) || {}; } catch (e) { return {}; } }
+    function noteKey(r, q) { return user.id + '|' + iso(r.when) + '|' + r.topic + '|' + (q || ''); }
+    function guidedBlock(r, q) {
+      var mp = moParts(r.when), g = O.guide(r, q, { cn: mp.at.minute.cn, i: mp.at.minute.i });
+      var chip = function (c) { return '<span class="or-chip">' + esc(c) + '</span>'; };
+      return block('Guided read', 'where to look, and what each part tells you',
+        (q ? '<div class="or-q">' + esc(q) + '</div>' : '') +
+        g.steps.map(function (s, i) {
+          return '<div class="or-step"><div class="or-n">' + (i + 1) + '</div><div><b>Look at: ' + esc(s.title) + '</b>' + (s.sub ? ' <small class="hint">(' + esc(s.sub) + ')</small>' : '') +
+            '<div class="or-chips"><small>We read:</small> ' + s.chips.map(chip).join('') + '</div>' +
+            '<div class="plain"><small>What it tells you:</small> ' + esc(s.text) + '</div></div></div>'; }).join('') +
+        '<div class="find good" style="margin-top:10px"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' +
+        '<label for="orNotes">Your notes</label><textarea id="orNotes" rows="3" placeholder="Your interpretation goes here. Saved on this device with this reading."></textarea>');
+    }
+    function minuteBlock(w) {
+      var mp = moParts(w), M = mp.M, pred = mp.pred, mean = pred.ok ? M.MEAN[pred.key] : null;
+      return block('Minute Oracle', mp.at.minute.cn + ' minute · step ' + mp.stepLabel,
+        (pred.ok ? '<div class="find good"><b>' + pred.cn + ' · ' + esc(pred.en) + '</b><span>' + M.TRI_IMG[pred.upper] + ' over ' + M.TRI_IMG[pred.lower] +
+            (mean ? '. The minute points to ' + esc(mean[0]) + '. ' + esc(mean[1]) : '') + '</span></div>'
+          : '<div class="notice">The minute hexagram is not yet known for the ' + mp.P.hour.cn + ' double-hour. Record one of Joey\'s charts from that double-hour in the Minute Oracle to unlock it.</div>') +
+        mp.pils + mp.board +
+        '<div class="hint">The hour chart above answers the matter. The minute board shows how the very moment of asking leans, and changes every 4 minutes.</div>' +
+        '<button class="btn ghost" id="orOpenMO">Open in the Minute Oracle</button>');
+    }
     function show(r, q) {
       var list = function (a) { return a.map(function (s) { return '<div class="plain" style="margin-bottom:6px">' + esc(s) + '</div>'; }).join(''); };
       var cls = r.score >= 0.75 ? 'good-t' : r.score <= -0.75 ? 'bad-t' : 'mid-t';
@@ -3988,19 +4085,28 @@
           '<div class="hint" style="margin:0 0 4px">' + esc(r.clarity) + '</div>' +
           (r.care ? '<div class="find ' + toneCls('neutral') + '" style="margin-top:10px"><b>' + esc(r.care.label) + '</b><span>' + esc(r.care.text) + '</span></div>' : '') +
           (r.disharmony ? [r.disharmony] : []).concat(r.graves || []).map(function (w) { return '<div class="find ' + toneCls('danger') + '" style="margin-top:10px"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('')) +
+        guidedBlock(r, q) +
         block('What is happening', '', list(r.what)) +
         block('Why', '', list(r.why)) +
         block('What to do', '', list(r.todo) + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '')) +
         block('Flying Palace chart', r.chart.dun + ' ' + r.chart.ju + '局 · ' + r.p.hour.cn + ' hour', '<div class="fly">' + plateHtml(r.chart, null, r.hits) + '</div>' +
           postureHtml(r.p, r.chart) +
           (r.p.solar ? '<div class="hint">Read at true solar time ' + ('0' + r.p.solar.hour).slice(-2) + ':' + ('0' + r.p.solar.min).slice(-2) + '.</div>' : '') +
-          '<div class="hint">Highlighted: your palace and the symbols for this topic. This chart has nine doors and nine deities, with 中门 and 太常 added, and uses the centre palace. Treat a reading as prompts for thinking, not as a prediction.</div>');
+          '<div class="hint">Highlighted: your palace and the symbols for this topic. This chart has nine doors and nine deities, with 中门 and 太常 added, and uses the centre palace. Treat a reading as prompts for thinking, not as a prediction.</div>') +
+        minuteBlock(r.when);
+      $('orOpenMO').onclick = function () { moWhen = r.when; moFollow = false; switchConsult('moracle'); };
+      var nk = noteKey(r, q), notes = loadNotes();
+      $('orNotes').value = notes[nk] || '';
+      $('orNotes').oninput = function () {
+        var all = loadNotes(); if ($('orNotes').value.trim()) all[nk] = $('orNotes').value; else delete all[nk];
+        try { localStorage.setItem(OR_NOTES, JSON.stringify(all)); } catch (e) { /* storage blocked */ }
+      };
     }
     $('orGo').onclick = function () {
       var v = $('orWhen').value, q = $('orQ').value.trim(), topic = $('orTopic').value;
       if (!v) { $('orOut').innerHTML = '<div class="notice">Please choose a moment.</div>'; return; }
       try {
-        var w = { y: +v.slice(0, 4), m: +v.slice(5, 7), d: +v.slice(8, 10), hour: +v.slice(11, 13), min: +v.slice(14, 16) };
+        var w = whenOf(v);
         var r = O.cast(user, topic, w);
         oracleLast = { key: user.id, r: r, q: q };
         show(r, q);

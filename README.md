@@ -49,6 +49,26 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.35 — Ask Oracle: guided read, question reframing and the minute chart
+Version folder 10.35.0 (versionCode 101), copied from 10.34.1.
+- Strategy › Oracle now gives a guided read in six steps, in the order a practitioner reads the chart: what kind of
+  question it is, your palace (Day Stem), the matter palace (Hour Stem), the outcome palace (Minute Stem), your
+  strength, and the limits of the question. Then "Put it together", which agrees with the overall verdict, and a
+  notes box saved on the device with that reading.
+- "Reframe my question" turns a raw question into one the chart can answer, offline: one matter at a time, an end
+  date (three months if none is given), "should I" turned into "if I…, how will it turn out", a choice split into its
+  two options, and the topic picked from the wording. With an AI key, it can be sharpened further.
+- The moment of asking is set to the minute, with ◀ 4 min, Now and 4 min ▶ buttons. The minute pillar, its 4-minute
+  step and the minute hexagram show as you change it.
+- Each reading ends with the Minute Oracle board for that minute: the hexagram, what it points to and what to do
+  (meanings for all 64), and a button to open it in the Minute Oracle.
+- Minute Oracle: 73 more of Joey Yap's charts from 30 Nov and 1 Dec 2026 (181 in all, no conflicts). They cover every
+  double-hour from 05:00 to midnight, including the Late Rat hour (23:00–23:59).
+- 庚戌 at :24–:47 runs on its own hexagram base: 1 Dec 06:16 gave 水雷屯 but 06:40 gave 水山蹇 on the same board, and
+  30 Nov 20:40 gave 地山謙. Predicting 06:40 from 30 Nov 20:40 alone gave 水山蹇, as Joey shows. The step table lists it
+  as its own row (庚戌′).
+- Joey's English names: 屯 Beginning, 小畜 Small Livestock, 大畜 Big Livestock, 小過 Lesser Exceeding.
+
 ### 10.34.1 — Qimen destiny chart: Source, and Karmic in the centre case
 Version folder 10.34.1 (versionCode 100), copied from 10.34.0.
 - Adds Joey Yap's Source (元辰) tag: the palace of the day's hidden 甲, i.e. the yi leading the day pillar's xun.
