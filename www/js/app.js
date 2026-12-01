@@ -4227,6 +4227,129 @@
     }
   }
 
+  /* ---------------- Qimen Planner: the ten protocols and the Seven Star path, as calendar events ---------------- */
+  var qpState = null, QP_NOTIFY_BASE = 7000;
+  function qpKey() { return 'qipath.qplanner.' + user.id; }
+  function qpEvents() { try { return JSON.parse(localStorage.getItem(qpKey()) || '[]'); } catch (e) { return []; } }
+  function qpSaveEvents(list) { try { localStorage.setItem(qpKey(), JSON.stringify(list)); } catch (e) { /* storage full or blocked */ } }
+  function qpNotifyId(ev) { var h = 0; for (var i = 0; i < ev.id.length; i++) h = (h * 31 + ev.id.charCodeAt(i)) % 900; return QP_NOTIFY_BASE + h; }
+  // One local notification per event, at the alert time. Resolves with a short status line.
+  function qpSchedule(ev) {
+    var LN = capPlugin('LocalNotifications');
+    if (!LN) return Promise.resolve('Saved. Alerts ring in the Android app; in a browser, add it to your calendar instead.');
+    var at = new Date(ev.start - (ev.alert || 0) * 60000);
+    if (at.getTime() <= Date.now()) return Promise.resolve('Saved. The alert time has already passed.');
+    return LN.requestPermissions().then(function (perm) {
+      if (perm && perm.display && perm.display !== 'granted') return 'Saved, but notifications are blocked for QiPath Pro in Android settings.';
+      return LN.schedule({ notifications: [{ id: qpNotifyId(ev), title: ev.title, body: ev.range + ' · ' + ev.where + (ev.alert ? ' · starts in ' + ev.alert + ' min' : ''),
+        schedule: { at: at, allowWhileIdle: true }, extra: { link: 'qipath://qplanner' } }] }).then(function () { return 'Saved, with an alert ' + (ev.alert ? ev.alert + ' minutes before.' : 'at the start.'); });
+    }).catch(function (e) { return 'Saved, but the alert could not be set: ' + (e && e.message || e); });
+  }
+  function qpUnschedule(ev) { var LN = capPlugin('LocalNotifications'); if (LN) LN.cancel({ notifications: [{ id: qpNotifyId(ev) }] }).catch(function () {}); }
+  function qpExportIcs(events, name) {
+    var text = window.QPPlanner2.ics(events), bytes = new TextEncoder().encode(text);
+    return plannerSave({ bytes: bytes, name: name || 'qipath-qimen-plan.ics', title: 'Add to your calendar' });
+  }
+
+  function renderQPlanner(host) {
+    var P = window.QPPlanner2, t = now(), pad = function (n) { return ('0' + n).slice(-2); };
+    var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var fmtD = function (y, m, d) { var dt = new Date(y, m - 1, d); return DAYS[dt.getDay()] + ' ' + d + ' ' + MONS[m - 1]; };
+    if (!qpState || qpState.user !== user.id) qpState = { user: user.id, start: t.y + '-' + pad(t.m) + '-' + pad(t.d), days: 14, daytime: true, picked: P.PROTOCOLS.map(function (p) { return p.key; }), res: null, open: null };
+    var Sx = qpState, evs = qpEvents().filter(function (e) { return e.end > Date.now() - 864e5; });
+    var fav = user.deep ? user.deep.favourable : null;
+    var run = function () {
+      var s = Sx.start.split('-').map(Number);
+      Sx.res = P.scan(user, { y: s[0], m: s[1], d: s[2] }, { days: Sx.days, daytime: Sx.daytime, fav: fav, protocols: Sx.picked, per: 3 });
+    };
+    if (!Sx.res) run();
+    var R = Sx.res, tags = R.tags;
+    var planned = function (prop) { return evs.some(function (e) { return e.start === new Date(prop.y, prop.m - 1, prop.d, prop.sh, prop.sm).getTime() && (e.protocol || 'seven') === (prop.protocol || 'seven'); }); };
+    var propId = function (prop) { return (prop.protocol || 'seven') + '|' + prop.y + '-' + prop.m + '-' + prop.d + '|' + prop.b; };
+    var card = function (prop) {
+      var id = propId(prop), on = planned(prop);
+      var head = '<b>' + fmtD(prop.y, prop.m, prop.d) + ' · ' + esc(prop.range) + '</b> <small class="hint">' + esc(prop.hourPillar) + ' hour</small>';
+      var body = prop.kind === 'protocol'
+        ? '<div class="plain">Back to <b>' + esc(prop.back) + '</b>, facing ' + esc(prop.face) + ' · ' + esc(prop.door) + ' · ' + esc(prop.star) + ' · ' + esc(prop.deity) + ' · <span class="' + (prop.fit >= 85 ? 'good-t' : 'mid-t') + '">' + prop.grade + ' (' + prop.fit + ')</span></div>' +
+          (prop.formations.length ? '<div class="hint" style="margin:2px 0">Formations: ' + prop.formations.map(function (f) { return esc(f.name); }).join('、') + '</div>' : '') +
+          '<div class="hint" style="margin:2px 0">' + esc(prop.why.slice(0, 4).join(' · ')) + '</div>' + (prop.warn.length ? '<div class="hint" style="margin:2px 0;color:var(--cinnabar)">' + esc(prop.warn.join(' · ')) + '</div>' : '')
+        : '<div class="plain">Route: ' + prop.route.map(function (s) { return esc(s.dipper) + ' ' + esc(s.dir || 'Centre') + (s.isEmpty ? ' (void)' : ''); }).join(' → ') + '</div>' +
+          (prop.strongest ? '<div class="hint" style="margin:2px 0">State the intention at ' + esc(prop.strongest.dir) + ' (' + esc(prop.strongest.dipper) + '), the strongest step.' + (prop.voidSteps ? ' One step is void: pass it quickly.' : '') + '</div>' : '');
+      return '<div class="qp-card' + (on ? ' on' : '') + '">' + head + body +
+        (on ? '<div class="hint" style="margin:6px 0 0">✓ In your plan</div>' : '<button class="btn ghost qp-add" data-p="' + esc(id) + '">Add to calendar</button>') +
+        (Sx.open === id ? qpForm(prop) : '') + '</div>';
+    };
+    var qpForm = function (prop) {
+      var script = P.scriptFor(prop, user);
+      return '<div class="panel" style="margin-top:8px"><label for="qpAlert">Alert</label><select id="qpAlert">' +
+        [[0, 'At the start'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [120, '2 hours before']].map(function (a) {
+          return '<option value="' + a[0] + '"' + (a[0] === 15 ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select>' +
+        '<label for="qpScript">Manifestation script <small class="hint">edit it to your own words</small></label><textarea id="qpScript" rows="10">' + esc(script) + '</textarea>' +
+        '<button class="btn" id="qpSave">Save to my plan</button><button class="btn ghost" id="qpCancel">Cancel</button><div id="qpMsg"></div></div>';
+    };
+    var findProp = function (id) {
+      var all = [].concat.apply(R.seven.slice(), R.protocols.map(function (x) { return x.list; }));
+      return all.filter(function (p) { return propId(p) === id; })[0] || null;
+    };
+    var tagLine = ['destiny', 'wealth', 'relationships', 'reputation', 'wellness', 'karmic'].filter(function (k) { return tags[k]; })
+      .map(function (k) { return tags[k].en + ' ' + tags[k].dir; }).join(' · ');
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">A Qimen planner for the weeks ahead. It reads every hour chart for ten manifesting protocols and for the Seven Star path, and ranks the hours for you: an hour scores higher when its best palace is one of your own destiny palaces. Turn any proposal into a calendar event with an alert and a script.</div>' +
+      block('Plan', tagLine ? 'your destiny palaces: ' + esc(tagLine) : 'add your birth time for destiny weighting',
+        '<div class="panel"><div class="qp-row"><div><label for="qpStart">From</label><input id="qpStart" type="date" value="' + esc(Sx.start) + '"></div>' +
+        '<div><label for="qpDays">For</label><select id="qpDays">' + [7, 14, 30].map(function (n) { return '<option value="' + n + '"' + (Sx.days === n ? ' selected' : '') + '>' + n + ' days</option>'; }).join('') + '</select></div></div>' +
+        '<label class="qp-check"><input type="checkbox" id="qpDay"' + (Sx.daytime ? ' checked' : '') + '> Daytime only (leave out 23:00–04:59)</label>' +
+        '<label>Protocols</label><div class="qp-protos">' + P.PROTOCOLS.map(function (p) {
+          return '<button class="btn ghost' + (Sx.picked.indexOf(p.key) >= 0 ? ' on' : '') + '" data-pk="' + p.key + '"><span>' + p.icon + '</span> ' + p.n + '. ' + esc(p.label) + '</button>'; }).join('') + '</div>' +
+        '<button class="btn" id="qpRun">Find the hours</button></div>') +
+      R.protocols.map(function (x) {
+        var pr = x.protocol, t2 = tags[pr.life];
+        return block('Protocol ' + pr.n + ' · ' + esc(pr.label) + ' ' + pr.cn, t2 ? 'leans on your ' + esc(t2.en) + ' palace, ' + esc(t2.dir) : '',
+          '<div class="hint" style="margin-top:0">' + esc(pr.what) + '</div>' +
+          (x.list.length ? x.list.map(card).join('') : '<div class="hint">No hour fits well enough in this range. Try a longer range or turn off Daytime only.</div>'));
+      }).join('') +
+      block('Seven Star path 七星', 'hours when the Dipper route runs clean',
+        '<div class="hint" style="margin-top:0">Walk the seven Dipper stars in order across the plate, from 貪狼 to 破軍, and state your intention at the strongest step. Hours with a 反吟 or 伏吟 plate are left out, as are hours with more than one void step.</div>' +
+        (R.seven.length ? R.seven.map(card).join('') : '<div class="hint">No clean Seven Star hour in this range.</div>')) +
+      block('My plan', evs.length + ' event' + (evs.length === 1 ? '' : 's'),
+        (evs.length ? evs.sort(function (a, b) { return a.start - b.start; }).map(function (e) {
+          var d = new Date(e.start);
+          return '<div class="qp-ev"><b>' + fmtD(d.getFullYear(), d.getMonth() + 1, d.getDate()) + ' · ' + esc(e.range) + '</b> ' + esc(e.title) +
+            '<div class="hint" style="margin:2px 0">' + esc(e.where) + ' · alert ' + (e.alert ? e.alert + ' min before' : 'at the start') + '</div>' +
+            '<details><summary class="hint">Script</summary><pre class="qp-script">' + esc(e.script) + '</pre></details>' +
+            '<button class="btn ghost qp-ics" data-id="' + esc(e.id) + '">Add to phone calendar</button><button class="btn ghost qp-del" data-id="' + esc(e.id) + '">Remove</button></div>'; }).join('') +
+          '<button class="btn" id="qpIcsAll">Add all to phone calendar (.ics)</button><div id="qpPlanMsg"></div>'
+          : '<div class="hint">Nothing planned yet. Tap Add to calendar on any hour above.</div>')) +
+      '<div class="hint">The protocols follow the themes of Joey Yap\'s QiMen Manifesting Academy; how each is read on the chart is QiPath\'s own. Treat the plan as timing support, not a promise.</div>';
+    $('qpStart').onchange = function () { Sx.start = $('qpStart').value || Sx.start; };
+    $('qpDays').onchange = function () { Sx.days = +$('qpDays').value; };
+    $('qpDay').onchange = function () { Sx.daytime = $('qpDay').checked; };
+    host.querySelectorAll('[data-pk]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.pk, i = Sx.picked.indexOf(k);
+        if (i >= 0) { if (Sx.picked.length > 1) Sx.picked.splice(i, 1); } else Sx.picked.push(k);
+        b.classList.toggle('on', Sx.picked.indexOf(k) >= 0);
+      };
+    });
+    $('qpRun').onclick = function () { $('qpRun').disabled = true; $('qpRun').textContent = 'Reading the hour charts…'; setTimeout(function () { run(); Sx.open = null; renderQPlanner(host); }, 30); };
+    host.querySelectorAll('.qp-add').forEach(function (b) { b.onclick = function () { Sx.open = b.dataset.p; renderQPlanner(host); var f = $('qpScript'); if (f) f.scrollIntoView({ block: 'center' }); }; });
+    if ($('qpCancel')) $('qpCancel').onclick = function () { Sx.open = null; renderQPlanner(host); };
+    if ($('qpSave')) $('qpSave').onclick = function () {
+      var prop = findProp(Sx.open); if (!prop) return;
+      var ev = P.eventFrom(prop, user, +$('qpAlert').value); ev.script = $('qpScript').value;
+      var list = qpEvents().filter(function (e) { return e.id !== ev.id; }); list.push(ev); qpSaveEvents(list);
+      $('qpSave').disabled = true;
+      qpSchedule(ev).then(function (msg) { Sx.open = null; renderQPlanner(host); if ($('qpPlanMsg')) $('qpPlanMsg').innerHTML = '<div class="hint">' + esc(msg) + '</div>'; });
+    };
+    host.querySelectorAll('.qp-del').forEach(function (b) {
+      b.onclick = function () { var list = qpEvents(), ev = list.filter(function (e) { return e.id === b.dataset.id; })[0]; if (ev) qpUnschedule(ev); qpSaveEvents(list.filter(function (e) { return e.id !== b.dataset.id; })); renderQPlanner(host); };
+    });
+    host.querySelectorAll('.qp-ics').forEach(function (b) {
+      b.onclick = function () { var ev = qpEvents().filter(function (e) { return e.id === b.dataset.id; })[0]; if (ev) qpExportIcs([ev], 'qipath-' + ev.id + '.ics').catch(function (e) { if ($('qpPlanMsg')) $('qpPlanMsg').innerHTML = '<div class="notice">' + esc(e && e.message || e) + '</div>'; }); };
+    });
+    if ($('qpIcsAll')) $('qpIcsAll').onclick = function () { qpExportIcs(qpEvents().filter(function (e) { return e.end > Date.now(); })).catch(function (e) { $('qpPlanMsg').innerHTML = '<div class="notice">' + esc(e && e.message || e) + '</div>'; }); };
+  }
+
   /* ---------------- Warcraft: Sun Tzu on the hour plate ---------------- */
   var warLast = null;
   function renderWar(host) {
@@ -4838,8 +4961,9 @@
       openManifestFor({ dt: dt, palace: { num: parseInt(l.q.p, 10) || null }, formations: form ? [form] : [] });
       return;
     }
-    consultK = 'structures';
-    $('segConsult').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.k === 'structures')); });
+    var target = l.kind === 'qplanner' ? 'qplanner' : 'structures';
+    consultK = target;
+    $('segConsult').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.k === target)); });
     show('consult');
   }
   (function listenForLinks() {
@@ -5274,6 +5398,7 @@
     if (consultK === 'chartpdf') { renderChartPdf(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
     if (consultK === 'moracle') { renderMinuteOracle(host); return; }
+    if (consultK === 'qplanner') { renderQPlanner(host); return; }
     if (consultK === 'liuyao') { renderLiuYao(host); return; }
     if (consultK === 'crisis') { renderCrisis(host); return; }
     if (consultK === 'invest') { renderInvest(host); return; }
@@ -11231,7 +11356,7 @@
       { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
-      { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' }, { label: 'Minute Oracle', s: 'consult', k: 'moracle' },
+      { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' }, { label: 'Minute Oracle', s: 'consult', k: 'moracle' }, { label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
       { label: 'Date Selection', s: 'consult', k: 'plan' }, { label: 'Formations', s: 'consult', k: 'search' }, { label: 'Structures', s: 'consult', k: 'structures' },
       { label: 'Windows', s: 'consult', k: 'strategy' }, { label: 'San Cai', s: 'consult', k: 'sancai' }, { label: 'Execution', s: 'consult', k: 'execution' },
       { label: 'Warcraft', s: 'consult', k: 'warcraft' }, { label: 'Counter', s: 'consult', k: 'counter' }, { label: '7 Stars', s: 'consult', k: 'sevenstar' },

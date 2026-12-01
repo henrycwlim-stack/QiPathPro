@@ -2398,7 +2398,7 @@
     stemDynamics: stemDynamics, CATEGORIES: CATEGORIES, SCENARIOS: SCENARIOS, SEARCH_FIELDS: SEARCH_FIELDS, qimenAnnual: qimenAnnual, threatBridge: threatBridge, THREATS: THREATS, threatMonths: threatMonths, threatMonthText: threatMonthText, threatMonthTextFull: threatMonthTextFull, monthJiazi: monthJiazi,
     METHODS: METHODS, nianMingPalace: nianMingPalace, symbolFor: symbolFor,
     forecast: forecast, searchWindows: searchWindows, manifestPlan: manifestPlan,
-    MANIFEST_GOALS: MANIFEST_GOALS, MANIFEST_STAGES: MANIFEST_STAGES, manifestRank: manifestRank, searchManifest: searchManifest, OPPOSITE_DIR: OPPOSITE_DIR, spokenScript: spokenScript, destinyProfile: destinyProfile,
+    MANIFEST_GOALS: MANIFEST_GOALS, MANIFEST_STAGES: MANIFEST_STAGES, manifestRank: manifestRank, manifestScore: manifestScore, goalOf: goalOf, stageOf: stageOf, searchManifest: searchManifest, OPPOSITE_DIR: OPPOSITE_DIR, spokenScript: spokenScript, destinyProfile: destinyProfile,
     findPalace: findPalace, askerPalace: askerPalace, rel: rel, REL_LABEL: REL_LABEL
   };
 })(typeof window !== 'undefined' ? window : globalThis);

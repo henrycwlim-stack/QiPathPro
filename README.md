@@ -49,6 +49,25 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.37 — Qimen Planner: ten protocols and the Seven Star path, as calendar events
+Version folder 10.37.0 (versionCode 105), copied from 10.36.1.
+- Strategy › Qimen Planner (new) reads every hour chart for the next 7, 14 or 30 days and proposes the best hours for ten
+  manifesting protocols, the themes of Joey Yap's QiMen Manifesting Academy: Cleansing & Consecration, Spirituality,
+  Health, Emotions & Relationships, Support, Protection, Luck, Wisdom, Wealth and Visibility. Each protocol is read
+  through one of the app's manifestation goals (release, intuition, health, relationships, noble help, protection,
+  opportunity, wisdom, wealth and recognition), in the Activation stage.
+- Proposals follow your Qimen destiny chart: an hour scores higher when its best palace is the destiny palace that
+  protocol leans on (Wealth for Wealth, Reputation for Visibility, Karmic for Spirituality, Wellness for Health, and so
+  on), and a little higher on your Destiny palace. Each card shows where to sit, the door, star and deity, the
+  auspicious formations in that palace, and the fit. Five Disharmony hours are left out, and at most one proposal per
+  day per protocol is shown.
+- Seven Star path: hours when the Dipper route (貪狼 to 破軍) runs clean, with no 反吟 or 伏吟 plate, at most one void
+  step and a clean strongest step, where the intention is stated.
+- Add to calendar turns any proposal into an event with an alert (at the start, or 10 minutes to 2 hours before) and a
+  manifestation script you can edit. Protocol scripts come from the Manifest script engine for that hour and palace;
+  Seven Star scripts list the route in order. Events are kept under My plan, ring as local notifications in the
+  Android app (tapping one opens the Planner), and export to the phone's calendar as an .ics file with an alarm each.
+
 ### 10.36.1 — Minute Oracle: 甲戌 checks
 Version folder 10.36.1 (versionCode 104), copied from 10.36.0.
 - Ten more of Joey Yap's charts (222 in all, no conflicts): 甲戌 :16/:40 pairs on 6 Dec (甲寅), 10 Dec (戊午) and

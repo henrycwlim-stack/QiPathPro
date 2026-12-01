@@ -1043,3 +1043,16 @@ a[data-la]{color:inherit;text-decoration:underline dotted;text-underline-offset:
 @media (max-width: 420px) { .or-tf { grid-template-columns: repeat(2, 1fr); } }
 
 .block h2 em a { color: var(--brass); text-decoration: none; }
+
+/* Qimen Planner */
+.qp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qp-check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: .9rem; }
+.qp-check input { width: auto; margin: 0; }
+.qp-protos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 4px 0 10px; }
+.qp-protos .btn { margin: 0; padding: 8px 6px; font-size: .82rem; font-weight: 400; text-align: left; min-height: 0; }
+.qp-protos .btn.on { border-color: var(--brass); color: var(--brass); background: rgba(200,140,60,.12); }
+.qp-protos .btn span { display: inline-block; width: 1.2em; text-align: center; }
+.qp-card, .qp-ev { border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.qp-card.on { border-color: var(--brass); }
+.qp-card .btn, .qp-ev .btn { margin-top: 6px; }
+.qp-script { white-space: pre-wrap; font: inherit; font-size: .85rem; line-height: 1.5; margin: 6px 0; }
