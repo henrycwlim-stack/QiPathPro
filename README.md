@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.40 — Hour chart: Joey Yap's Forecaster direction rows
+Version folder 10.40.0 (versionCode 108), copied from 10.39.0.
+- Strategy › Qimen, Hourly chart, now lists five more directions, as Joey Yap's Forecaster does:
+  - Heavenly Yi 天乙: where the hour stem sits on the heaven plate (a 甲 hour under its xun's yi).
+  - Divine Blessing 本命九天: the palace of the 九天 deity.
+  - Divine Force 本命生門: the palace of the 生門 door.
+  - Heavenly Three Gates 天三門: the hour branch, its opposite and the branch eight on.
+  - Earthly Four Doors 地四戶: the month's 建 set on the hour branch; 除, 定, 危 and 開 give the four doors.
+- All five match nine of Joey's Forecaster charts for 1–3 Dec 2026 (9 of 9 each). The Three Gates rule is not the
+  classical 太冲 小吉 從魁 one and is so far checked only for December.
+
 ### 10.39 — Day chart: the daily Ju, as Joey Yap casts it
 Version folder 10.39.0 (versionCode 107), copied from 10.38.0.
 - The Day chart (日家奇门) now takes its Ju from the day's Purple-White star (日紫白): one Ju a day, restarting on each

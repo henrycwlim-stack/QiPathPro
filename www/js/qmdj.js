@@ -1174,6 +1174,29 @@
     return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' from the 甲子 day nearest ' + best.name + ', ' + k + ' day' + (k === 1 ? '' : 's') + ' on' };
   }
 
+  /*
+   * The direction rows of Joey Yap's Forecaster, for an hour chart. Checked on nine of his charts (1–3 Dec 2026), 9 of 9:
+   *  Heavenly Yi 天乙: where the hour stem sits on the heaven plate (a 甲 hour under its xun's yi), his 時 marker.
+   *  Divine Blessing 本命九天: the palace of the 九天 deity.  Divine Force 本命生門: the palace of the 生門 door.
+   *  Earthly Four Doors 地四戶: the month's 建 set on the hour branch; 除, 定, 危 and 開 land on the four doors.
+   *  Heavenly Three Gates 天三門: the hour branch, its opposite and the branch eight on. This matches Joey for December;
+   *  it is not the classical 太冲 小吉 從魁 rule, so other months are not yet confirmed.
+   */
+  var FC_BP = { 0: 'N', 1: 'NE', 2: 'NE', 3: 'E', 4: 'SE', 5: 'SE', 6: 'S', 7: 'SW', 8: 'SW', 9: 'W', 10: 'NW', 11: 'NW' };
+  function forecasterRows(res) {
+    var ch = res.chart, P = ch.palacesByNumber, hp = res.basis.hour, YIS = ['戊', '己', '庚', '辛', '壬', '癸'];
+    var hs = hp.stem === 0 ? YIS[Math.floor((hp.i - hp.i % 10) / 10) % 6] : C.STEMS[hp.stem];
+    var find = function (f) { var hit = null; [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) { if (!hit && f(P[n])) hit = P[n].dir; }); return hit || 'Centre'; };
+    var hb = res.pillars.hour.branch, mb = res.pillars.month.branch, off = hb - mb;
+    return {
+      yi: find(function (pa) { return pa.heavenStemCn === hs || pa.heavenStem2Cn === hs; }),
+      blessing: find(function (pa) { return pa.spirit === '九天'; }),
+      force: find(function (pa) { return pa.gate === '生门'; }),
+      three: [0, 6, 8].map(function (k) { return FC_BP[(hb + k) % 12]; }),
+      four: [1, 4, 7, 10].map(function (k) { return FC_BP[mod(mb + k + off, 12)]; })
+    };
+  }
+
   function chartFor(type, dt, birth) {
     var when = dt, isBirth = type === 'destiny';
     if (type === 'destiny') {
@@ -2423,7 +2446,7 @@
     formationCatalogue: formationCatalogue, searchFormations: searchFormations,
     stemDynamics: stemDynamics, CATEGORIES: CATEGORIES, SCENARIOS: SCENARIOS, SEARCH_FIELDS: SEARCH_FIELDS, qimenAnnual: qimenAnnual, threatBridge: threatBridge, THREATS: THREATS, threatMonths: threatMonths, threatMonthText: threatMonthText, threatMonthTextFull: threatMonthTextFull, monthJiazi: monthJiazi,
     METHODS: METHODS, nianMingPalace: nianMingPalace, symbolFor: symbolFor,
-    forecast: forecast, searchWindows: searchWindows, manifestPlan: manifestPlan,
+    forecast: forecast, searchWindows: searchWindows, manifestPlan: manifestPlan, forecasterRows: forecasterRows,
     MANIFEST_GOALS: MANIFEST_GOALS, MANIFEST_STAGES: MANIFEST_STAGES, manifestRank: manifestRank, manifestScore: manifestScore, goalOf: goalOf, stageOf: stageOf, searchManifest: searchManifest, OPPOSITE_DIR: OPPOSITE_DIR, spokenScript: spokenScript, destinyProfile: destinyProfile,
     findPalace: findPalace, askerPalace: askerPalace, rel: rel, REL_LABEL: REL_LABEL
   };

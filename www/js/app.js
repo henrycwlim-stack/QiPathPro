@@ -6761,12 +6761,16 @@
               ['Chief star 值符', ch.chief + ' <small>' + ch.chiefEn + '</small>'],
               ['Envoy gate 值使', ch.envoy + ' <small>palace ' + ch.envoyPalace + '</small>'],
               ['Constellation 宿', ch.mansion.cn + ' <small>' + ch.mansion.en + '</small>'],
-              ['Void 空亡', qmVoidLabel(ch)],
+              ['Void 空亡', qmVoidLabel(ch)]].concat(type === 'hour' ? (function () {
+                var fr = Q.forecasterRows(res);
+                return [['Heavenly Yi 天乙', fr.yi + ' <small>the hour stem</small>'], ['Divine Blessing 本命九天', fr.blessing + ' <small>九天 deity</small>'],
+                  ['Divine Force 本命生門', fr.force + ' <small>生門 door</small>'], ['Heavenly Three Gates 天三門', fr.three.join(', ')], ['Earthly Four Doors 地四戶', fr.four.join(', ')]];
+              })() : []).concat([
               ['Structures', '<span style="color:var(--celadon)">+' +
                 res.formations.filter(function (f) { return f.category === 'auspicious'; }).length +
                 '</span> / <span style="color:var(--cinnabar)">−' +
                 res.formations.filter(function (f) { return f.category === 'hostile'; }).length + '</span>']
-            ]))) +
+            ])))) +
           xiuChartHtml(res, type) +
           '<div id="qtPlanets"></div>' +
           '<div id="qtSky"></div>' +
