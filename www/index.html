@@ -59,6 +59,12 @@
   </div>
 </div>
 
+<!-- ============ SPLIT VIEW (unfolded inner display) ============ -->
+<div id="splitHost" class="splithost" hidden>
+  <div class="splitbar"><button id="splitRatio" title="Change the split">◧</button><button id="splitSwap" title="Open the same screen here">⇆</button><button id="splitClose" title="Close the second pane">✕</button></div>
+  <iframe id="splitFrame" title="Second pane"></iframe>
+</div>
+
 <!-- ============ APP ============ -->
 <div id="app" class="app" hidden>
 
@@ -69,6 +75,7 @@
     </div>
     <div class="who" id="who"></div>
     <div class="topacts" id="topActs">
+      <button id="splitBtn" class="splitbtn" aria-label="Split view" title="Split view" hidden>⧉</button>
       <button data-s="now" aria-label="Now">時</button>
       <button data-s="learn" aria-label="Learn">學</button>
       <button data-s="profile" aria-label="Profile">人</button>

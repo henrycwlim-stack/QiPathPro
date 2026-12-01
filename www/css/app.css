@@ -1071,3 +1071,25 @@ a[data-la]{color:inherit;text-decoration:underline dotted;text-underline-offset:
 .fsg.good { border-left: 4px solid var(--celadon); }
 .fsg.bad { border-left: 4px solid var(--cinnabar); }
 .fsg.warn { border-left: 4px solid var(--brass); }
+
+
+/* ---------- foldables: wider single view and split view ---------- */
+.splitbtn{font-size:1.15rem;color:var(--brass)}
+.splitbtn[aria-pressed="true"]{color:var(--cinnabar)}
+/* Unfolded, one screen: use more of the near-square display. */
+@media (min-width:760px){
+  body:not(.split):not(.pane) .app{max-width:920px}
+  body:not(.split):not(.pane) .sheet{max-width:760px}
+}
+/* Split: this copy takes the left part, the second pane the rest. */
+body.split .app{max-width:none;width:var(--split,50%);margin:0}
+body.split .tabs{right:auto;width:var(--split,50%)}
+body.split .sheet-bg{right:auto;width:var(--split,50%)}
+.splithost{position:fixed;top:0;bottom:0;right:0;left:var(--split,50%);z-index:30;border-left:1px solid var(--line);background:var(--lacquer);display:flex;flex-direction:column}
+.splithost iframe{flex:1;width:100%;border:0;background:var(--lacquer)}
+.splitbar{display:flex;justify-content:flex-end;gap:2px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px;border-bottom:1px solid var(--line)}
+.splitbar button{color:var(--muted);font-size:1rem;padding:4px 10px;border-radius:8px}
+.splitbar button:hover{color:var(--brass)}
+/* The second pane: a compact header. */
+body.pane .topbar .brand h1{display:none}
+body.pane .topbar{padding-top:10px}

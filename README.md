@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.42 — Foldables: split view on the inner display
+Version folder 10.42.0 (versionCode 112), copied from 10.41.0.
+- On a wide screen (760 px and up, such as a foldable's unfolded inner display) the top bar shows ⧉ Split view. It
+  opens a second, fully working copy of the app beside the first, signed in as the same profile, so two screens can
+  be used at once: for example the Oracle and the Minute Oracle, a chart and its reading, or the Planner and the
+  Day chart.
+- The second pane has its own navigation and remembers its last screen. Its small bar has ◧ (cycle the split
+  50/50, 58/42, 42/58), ⇆ (open what the left side shows, to compare at another date or setting) and ✕ (close).
+- Folding to the cover display hides the second pane and the button; unfolding brings the pane back as it was.
+  Signing out closes it. Without split view, the unfolded screen now uses up to 920 px of width instead of 640.
+
 ### 10.41 — Feng Shui in plain English
 Version folder 10.41.0 (versionCode 111), copied from 10.40.2.
 - Space › Feng Shui opens with a three-question setup when no home is saved: what you call it, when it was built or

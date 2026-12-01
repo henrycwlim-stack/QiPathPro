@@ -113,6 +113,9 @@
     $('gate').hidden = true; $('app').hidden = false;
     boot();
   }
+  // Split view: the second pane is this app in an iframe. It signs in as whoever is signed in here,
+  // without asking for the PIN again, and only while this window holds the session.
+  window.QP_PANE_USER = function () { return user ? user.id : null; };
 
   function createProfile() {
     var name = $('nName').value.trim();
@@ -10745,6 +10748,7 @@
       var c = loadAI(); c.key = ''; saveAI(c); renderProfile();
     };
     $('pfSwitch').onclick = function () {
+      splitOpen(false);
       user = null; $('app').hidden = true; $('gate').hidden = false; showList();
     };
     $('pfDelete').onclick = function () {
@@ -11471,6 +11475,7 @@
     return hit;
   }
   function navOpen(item) {
+    if (IS_PANE) { try { localStorage.setItem('qipath.pane.nav', JSON.stringify({ s: item.s, k: item.k })); } catch (e) {} }
     if (item.s === 'chart') chartK = item.k;
     if (item.s === 'consult') consultK = item.k;
     if (item.s === 'journal') journalK = item.k;
@@ -11498,6 +11503,43 @@
     });
     var sel = bar.querySelector('[aria-selected="true"]');
     if (sel) sel.parentNode.scrollLeft = Math.max(0, sel.offsetLeft - sel.parentNode.offsetLeft - 24);
+  }
+
+  /* ---------------- split view for foldables ----------------
+   * On a wide screen (the unfolded inner display, about 840 px and up) the top bar shows ⧉. It opens a second, fully
+   * working copy of the app beside this one, so two screens can be used at once: a chart and its reading, the Oracle
+   * and the Minute Oracle, the Planner and the Day chart. The split ratio and the pane's last screen are remembered.
+   * Folding to the cover display (narrow) hides the pane automatically; unfolding brings it back.
+   */
+  var IS_PANE = /[?&]pane=1\b/.test(location.search) && window.parent !== window;
+  var SPLIT_KEY = 'qipath.split', SPLIT_MIN = 760, SPLIT_RATIOS = [50, 58, 42];
+  function splitPrefs() { try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function splitSave(p) { try { localStorage.setItem(SPLIT_KEY, JSON.stringify(p)); } catch (e) {} }
+  function splitWide() { return window.innerWidth >= SPLIT_MIN; }
+  function splitApply() {
+    var p = splitPrefs(), on = !!p.on && splitWide() && !!user;
+    document.body.classList.toggle('split', on);
+    document.documentElement.style.setProperty('--split', (p.ratio || 50) + '%');
+    $('splitHost').hidden = !on;
+    if ($('splitBtn')) { $('splitBtn').hidden = IS_PANE || !splitWide(); $('splitBtn').setAttribute('aria-pressed', String(on)); }
+    if (on && !$('splitFrame').getAttribute('src')) $('splitFrame').setAttribute('src', location.pathname + '?pane=1');
+  }
+  function splitOpen(on) { var p = splitPrefs(); p.on = on; splitSave(p); if (!on) $('splitFrame').removeAttribute('src'); splitApply(); }
+  function splitSetup() {
+    if (IS_PANE) { document.body.classList.add('pane'); if ($('splitBtn')) $('splitBtn').hidden = true; return; }
+    $('splitBtn').onclick = function () { splitOpen(!splitPrefs().on); };
+    $('splitClose').onclick = function () { splitOpen(false); };
+    $('splitRatio').onclick = function () {
+      var p = splitPrefs(), i = SPLIT_RATIOS.indexOf(p.ratio || 50); p.ratio = SPLIT_RATIOS[(i + 1) % SPLIT_RATIOS.length]; splitSave(p); splitApply();
+    };
+    // Open whatever this side is showing in the second pane too, so it can be compared at another date or setting.
+    $('splitSwap').onclick = function () {
+      var hit = navFind(current, navKey(current));
+      try { localStorage.setItem('qipath.pane.nav', JSON.stringify(hit ? { s: hit.item.s, k: hit.item.k } : { s: current })); } catch (e) {}
+      $('splitFrame').removeAttribute('src'); splitApply();
+    };
+    window.addEventListener('resize', splitApply);
+    splitApply();
   }
 
   function show(name) {
@@ -11543,6 +11585,12 @@
       b.onclick = function () { show(b.dataset.s); };
     });
     show('now');
+    splitSetup();
+    if (IS_PANE) {
+      var pn = null; try { pn = JSON.parse(localStorage.getItem('qipath.pane.nav') || 'null'); } catch (e) { pn = null; }
+      var hitP = pn ? navFind(pn.s, pn.k || '') : null;
+      if (hitP) navOpen(hitP.item); else if (pn && pn.s) show(pn.s);
+    }
     if (pendingLink) applyLink(pendingLink);
     // Keep the rolling notification window current; the scan runs after the first screen has drawn.
     if (digestPrefs().notify) setTimeout(function () { scheduleDigest(true); }, 1500);
@@ -11608,6 +11656,12 @@
       document.body.innerHTML = '<div style="padding:20px;color:#C8452F;font-family:serif">' +
         'Review render failed: ' + e.message + '</div>';
     }
+  } else if (IS_PANE) {
+    var pu = null;
+    try { pu = window.parent.QP_PANE_USER && window.parent.QP_PANE_USER(); } catch (e) { pu = null; }
+    var pp = pu ? loadProfiles().filter(function (x) { return x.id === pu; })[0] : null;
+    if (pp) { user = enrich(pp); $('gate').hidden = true; $('app').hidden = false; boot(); }
+    else document.body.innerHTML = '<div class="empty" style="padding:24px">Sign in on the main screen first.</div>';
   } else {
     renderGate();
   }
