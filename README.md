@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.38 — Qimen Planner: Joey Yap's 7 Star levels, entered by hand
+Version folder 10.38.0 (versionCode 106), copied from 10.37.0.
+- The 7 Star levels can't be calculated: tests on 19 of Joey's Forecaster charts found no link to doors, stars,
+  deities, stems, mansions, Luo Shu order or pillar-number seeds. So the planner now takes them by hand.
+- Strategy › Qimen Planner › Joey's 7 Star levels: choose a date and double-hour (or tap the button on any proposal),
+  then set each outer palace on a 3x3 board in Joey's layout, 1 to 7, with 0 for the palace that has no star. Levels
+  are kept on the device per double-hour.
+- With levels entered, each protocol proposal favours high-level palaces (5 to 7, strong Deity backing) and avoids
+  low ones and the starless palace, and its card shows the level. The Seven Star path states the intention at the
+  highest-level clean step, and its card lists the level at each step of the route.
+
 ### 10.37 — Qimen Planner: ten protocols and the Seven Star path, as calendar events
 Version folder 10.37.0 (versionCode 105), copied from 10.36.1.
 - Strategy › Qimen Planner (new) reads every hour chart for the next 7, 14 or 30 days and proposes the best hours for ten

@@ -1056,3 +1056,9 @@ a[data-la]{color:inherit;text-decoration:underline dotted;text-underline-offset:
 .qp-card.on { border-color: var(--brass); }
 .qp-card .btn, .qp-ev .btn { margin-top: 6px; }
 .qp-script { white-space: pre-wrap; font: inherit; font-size: .85rem; line-height: 1.5; margin: 6px 0; }
+.qp-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.qp-cell { border: 1px solid var(--line, rgba(128,128,128,.3)); border-radius: 10px; padding: 6px; text-align: center; margin: 0; }
+.qp-cell small { display: block; color: var(--brass); font-size: .75rem; margin-bottom: 2px; }
+.qp-cell select { margin: 0; padding: 4px; text-align: center; }
+.qp-cell.centre { border-style: dashed; opacity: .4; }
+.qp-lv { color: var(--brass); font-size: .85rem; margin: 2px 0; }

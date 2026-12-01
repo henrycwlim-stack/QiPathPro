@@ -4232,6 +4232,11 @@
   function qpKey() { return 'qipath.qplanner.' + user.id; }
   function qpEvents() { try { return JSON.parse(localStorage.getItem(qpKey()) || '[]'); } catch (e) { return []; } }
   function qpSaveEvents(list) { try { localStorage.setItem(qpKey(), JSON.stringify(list)); } catch (e) { /* storage full or blocked */ } }
+  // Joey Yap's 7 Star levels, entered by hand per double-hour: { 'YYYY-MM-DD|b': { palace: level } }.
+  function qpLvKey() { return 'qipath.qplanner.levels.' + user.id; }
+  function qpLevels() { try { return JSON.parse(localStorage.getItem(qpLvKey()) || '{}') || {}; } catch (e) { return {}; } }
+  function qpSaveLevels(all) { try { localStorage.setItem(qpLvKey(), JSON.stringify(all)); } catch (e) { /* storage full or blocked */ } }
+  function qpLvSlot(y, m, d, b) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) + '|' + b; }
   function qpNotifyId(ev) { var h = 0; for (var i = 0; i < ev.id.length; i++) h = (h * 31 + ev.id.charCodeAt(i)) % 900; return QP_NOTIFY_BASE + h; }
   // One local notification per event, at the alert time. Resolves with a short status line.
   function qpSchedule(ev) {
@@ -4255,16 +4260,19 @@
     var P = window.QPPlanner2, t = now(), pad = function (n) { return ('0' + n).slice(-2); };
     var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     var fmtD = function (y, m, d) { var dt = new Date(y, m - 1, d); return DAYS[dt.getDay()] + ' ' + d + ' ' + MONS[m - 1]; };
-    if (!qpState || qpState.user !== user.id) qpState = { user: user.id, start: t.y + '-' + pad(t.m) + '-' + pad(t.d), days: 14, daytime: true, picked: P.PROTOCOLS.map(function (p) { return p.key; }), res: null, open: null };
+    if (!qpState || qpState.user !== user.id) qpState = { user: user.id, start: t.y + '-' + pad(t.m) + '-' + pad(t.d), days: 14, daytime: true, picked: P.PROTOCOLS.map(function (p) { return p.key; }), res: null, open: null, lvDate: t.y + '-' + pad(t.m) + '-' + pad(t.d), lvB: null };
     var Sx = qpState, evs = qpEvents().filter(function (e) { return e.end > Date.now() - 864e5; });
     var fav = user.deep ? user.deep.favourable : null;
     var run = function () {
       var s = Sx.start.split('-').map(Number);
-      Sx.res = P.scan(user, { y: s[0], m: s[1], d: s[2] }, { days: Sx.days, daytime: Sx.daytime, fav: fav, protocols: Sx.picked, per: 3 });
+      var all = qpLevels();
+      Sx.res = P.scan(user, { y: s[0], m: s[1], d: s[2] }, { days: Sx.days, daytime: Sx.daytime, fav: fav, protocols: Sx.picked, per: 3,
+        levels: function (y, m, d, b) { return all[qpLvSlot(y, m, d, b)] || null; } });
     };
     if (!Sx.res) run();
     var R = Sx.res, tags = R.tags;
     var planned = function (prop) { return evs.some(function (e) { return e.start === new Date(prop.y, prop.m - 1, prop.d, prop.sh, prop.sm).getTime() && (e.protocol || 'seven') === (prop.protocol || 'seven'); }); };
+    var lvAll = qpLevels(), hasLv = function (prop) { return !!lvAll[qpLvSlot(prop.y, prop.m, prop.d, prop.b)]; };
     var propId = function (prop) { return (prop.protocol || 'seven') + '|' + prop.y + '-' + prop.m + '-' + prop.d + '|' + prop.b; };
     var card = function (prop) {
       var id = propId(prop), on = planned(prop);
@@ -4272,11 +4280,14 @@
       var body = prop.kind === 'protocol'
         ? '<div class="plain">Back to <b>' + esc(prop.back) + '</b>, facing ' + esc(prop.face) + ' · ' + esc(prop.door) + ' · ' + esc(prop.star) + ' · ' + esc(prop.deity) + ' · <span class="' + (prop.fit >= 85 ? 'good-t' : 'mid-t') + '">' + prop.grade + ' (' + prop.fit + ')</span></div>' +
           (prop.formations.length ? '<div class="hint" style="margin:2px 0">Formations: ' + prop.formations.map(function (f) { return esc(f.name); }).join('、') + '</div>' : '') +
+          (prop.level !== null && prop.level !== undefined ? '<div class="qp-lv">Joey\'s 7 Star level ' + prop.level + '</div>' : '') +
           '<div class="hint" style="margin:2px 0">' + esc(prop.why.slice(0, 4).join(' · ')) + '</div>' + (prop.warn.length ? '<div class="hint" style="margin:2px 0;color:var(--cinnabar)">' + esc(prop.warn.join(' · ')) + '</div>' : '')
         : '<div class="plain">Route: ' + prop.route.map(function (s) { return esc(s.dipper) + ' ' + esc(s.dir || 'Centre') + (s.isEmpty ? ' (void)' : ''); }).join(' → ') + '</div>' +
-          (prop.strongest ? '<div class="hint" style="margin:2px 0">State the intention at ' + esc(prop.strongest.dir) + ' (' + esc(prop.strongest.dipper) + '), the strongest step.' + (prop.voidSteps ? ' One step is void: pass it quickly.' : '') + '</div>' : '');
+          (prop.levels ? '<div class="qp-lv">With Joey\'s levels: ' + prop.route.map(function (s) { return esc(s.dir || 'Centre') + ' ' + (s.num && prop.levels[s.num] !== undefined ? prop.levels[s.num] : '–'); }).join(' · ') + '</div>' : '') +
+          (prop.strongest ? '<div class="hint" style="margin:2px 0">State the intention at ' + esc(prop.strongest.dir) + ' (' + esc(prop.strongest.dipper) + '), the ' + (prop.levels ? 'highest-level clean step.' : 'strongest step.') + (prop.voidSteps ? ' One step is void: pass it quickly.' : '') + '</div>' : '');
       return '<div class="qp-card' + (on ? ' on' : '') + '">' + head + body +
         (on ? '<div class="hint" style="margin:6px 0 0">✓ In your plan</div>' : '<button class="btn ghost qp-add" data-p="' + esc(id) + '">Add to calendar</button>') +
+        '<button class="btn ghost qp-lvbtn" data-d="' + prop.y + '-' + pad(prop.m) + '-' + pad(prop.d) + '" data-b="' + prop.b + '">' + (hasLv(prop) ? 'Edit 7 Star levels' : 'Enter Joey\'s 7 Star levels') + '</button>' +
         (Sx.open === id ? qpForm(prop) : '') + '</div>';
     };
     var qpForm = function (prop) {
@@ -4293,6 +4304,23 @@
     };
     var tagLine = ['destiny', 'wealth', 'relationships', 'reputation', 'wellness', 'karmic'].filter(function (k) { return tags[k]; })
       .map(function (k) { return tags[k].en + ' ' + tags[k].dir; }).join(' · ');
+
+    // Level entry: a 3x3 board in Joey's layout (South at the top), one select per outer palace.
+    var BOARD = [[4, 'SE'], [9, 'S'], [2, 'SW'], [3, 'E'], [5, ''], [7, 'W'], [8, 'NE'], [1, 'N'], [6, 'NW']];
+    var lvSlot = Sx.lvB === null ? null : (function () { var a = Sx.lvDate.split('-').map(Number); return qpLvSlot(a[0], a[1], a[2], Sx.lvB); })();
+    var cur = lvSlot ? lvAll[lvSlot] || {} : {};
+    var HRS = ['23:00 子', '01:00 丑', '03:00 寅', '05:00 卯', '07:00 辰', '09:00 巳', '11:00 午', '13:00 未', '15:00 申', '17:00 酉', '19:00 戌', '21:00 亥'];
+    var lvCount = Object.keys(lvAll).length;
+    var lvPanel = block('Joey\'s 7 Star levels', lvCount ? lvCount + ' double-hour' + (lvCount === 1 ? '' : 's') + ' entered' : 'optional',
+      '<div class="hint" style="margin-top:0">The 7 Star levels can\'t be calculated: they are not derived from any symbol on the chart. If Joey Yap\'s Forecaster shows them for an hour you are planning, enter them here: 1 to 7 per palace, and 0 for the palace with no star. The planner then favours high-level palaces (5 to 7 mean strong Deity backing) and states the Seven Star intention at the highest-level clean step. Levels hold for the whole double-hour.</div>' +
+      '<div class="panel"><div class="qp-row"><div><label for="qpLvDate">Date</label><input id="qpLvDate" type="date" value="' + esc(Sx.lvDate) + '"></div>' +
+      '<div><label for="qpLvB">Double-hour</label><select id="qpLvB"><option value="">Choose…</option>' + HRS.map(function (h, b) { return '<option value="' + b + '"' + (Sx.lvB === b ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select></div></div>' +
+      (lvSlot ? '<div class="qp-board">' + BOARD.map(function (c) {
+          if (!c[1]) return '<div class="qp-cell centre"></div>';
+          return '<label class="qp-cell"><small>' + c[1] + '</small><select data-lvn="' + c[0] + '"><option value="">–</option>' +
+            [0, 1, 2, 3, 4, 5, 6, 7].map(function (v) { return '<option value="' + v + '"' + (cur[c[0]] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></label>'; }).join('') + '</div>' +
+        '<button class="btn" id="qpLvSave">Save levels</button>' + (lvAll[lvSlot] ? '<button class="btn ghost" id="qpLvClear">Clear levels for this hour</button>' : '') + '<div id="qpLvMsg"></div>'
+        : '<div class="hint">Choose a date and double-hour, or tap Enter Joey\'s 7 Star levels on a proposal below.</div>') + '</div>');
     host.innerHTML =
       '<div class="hint" style="margin-top:0">A Qimen planner for the weeks ahead. It reads every hour chart for ten manifesting protocols and for the Seven Star path, and ranks the hours for you: an hour scores higher when its best palace is one of your own destiny palaces. Turn any proposal into a calendar event with an alert and a script.</div>' +
       block('Plan', tagLine ? 'your destiny palaces: ' + esc(tagLine) : 'add your birth time for destiny weighting',
@@ -4301,7 +4329,7 @@
         '<label class="qp-check"><input type="checkbox" id="qpDay"' + (Sx.daytime ? ' checked' : '') + '> Daytime only (leave out 23:00–04:59)</label>' +
         '<label>Protocols</label><div class="qp-protos">' + P.PROTOCOLS.map(function (p) {
           return '<button class="btn ghost' + (Sx.picked.indexOf(p.key) >= 0 ? ' on' : '') + '" data-pk="' + p.key + '"><span>' + p.icon + '</span> ' + p.n + '. ' + esc(p.label) + '</button>'; }).join('') + '</div>' +
-        '<button class="btn" id="qpRun">Find the hours</button></div>') +
+        '<button class="btn" id="qpRun">Find the hours</button></div>') + lvPanel +
       R.protocols.map(function (x) {
         var pr = x.protocol, t2 = tags[pr.life];
         return block('Protocol ' + pr.n + ' · ' + esc(pr.label) + ' ' + pr.cn, t2 ? 'leans on your ' + esc(t2.en) + ' palace, ' + esc(t2.dir) : '',
@@ -4322,6 +4350,20 @@
           : '<div class="hint">Nothing planned yet. Tap Add to calendar on any hour above.</div>')) +
       '<div class="hint">The protocols follow the themes of Joey Yap\'s QiMen Manifesting Academy; how each is read on the chart is QiPath\'s own. Treat the plan as timing support, not a promise.</div>';
     $('qpStart').onchange = function () { Sx.start = $('qpStart').value || Sx.start; };
+    $('qpLvDate').onchange = function () { Sx.lvDate = $('qpLvDate').value || Sx.lvDate; if (Sx.lvB !== null) renderQPlanner(host); };
+    $('qpLvB').onchange = function () { Sx.lvB = $('qpLvB').value === '' ? null : +$('qpLvB').value; renderQPlanner(host); };
+    if ($('qpLvSave')) $('qpLvSave').onclick = function () {
+      var vals = {}, seen = {}, dup = false, n = 0;
+      host.querySelectorAll('[data-lvn]').forEach(function (sel) { if (sel.value === '') return; var v = +sel.value; if (seen[v] && v !== 0) dup = true; seen[v] = 1; vals[sel.dataset.lvn] = v; n++; });
+      if (!n) { $('qpLvMsg').innerHTML = '<div class="notice">Enter at least one level.</div>'; return; }
+      var all = qpLevels(); all[lvSlot] = vals; qpSaveLevels(all);
+      run(); renderQPlanner(host);
+      if ($('qpLvMsg')) $('qpLvMsg').innerHTML = '<div class="hint">Saved, and the plan is re-ranked.' + (dup ? ' Note: a level appears twice; Joey shows each of 1 to 7 once.' : '') + '</div>';
+    };
+    if ($('qpLvClear')) $('qpLvClear').onclick = function () { var all = qpLevels(); delete all[lvSlot]; qpSaveLevels(all); run(); renderQPlanner(host); };
+    host.querySelectorAll('.qp-lvbtn').forEach(function (b) {
+      b.onclick = function () { Sx.lvDate = b.dataset.d; Sx.lvB = +b.dataset.b; renderQPlanner(host); var x = $('qpLvDate'); if (x) x.scrollIntoView({ block: 'center' }); };
+    });
     $('qpDays').onchange = function () { Sx.days = +$('qpDays').value; };
     $('qpDay').onchange = function () { Sx.daytime = $('qpDay').checked; };
     host.querySelectorAll('[data-pk]').forEach(function (b) {

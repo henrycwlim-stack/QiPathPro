@@ -75,6 +75,8 @@
       if (endMs < now) return;                                             // hours already gone
       if (S.disharmony(h.p.day.stem, h.p.hour.stem, h.p.hour.branch)) return;  // Five Disharmony hours are left out
       var chart = S.qimen(h.p), forms = S.formations(h.p, h.m);
+      // Joey Yap's 7 Star levels for this double-hour, if the person entered them: { palaceNumber: 0..7 }, 0 = no star.
+      var lv = opts.levels ? opts.levels(h.y, h.m, h.d, h.b) : null;
       chosen.forEach(function (pr) {
         var goal = Q.goalOf(pr.goal), best = null;
         OUTER.forEach(function (n) {
@@ -84,12 +86,14 @@
           var t = tags[pr.life];
           if (t && t.palace === n) { bonus += 2; mine.push('your ' + t.en + ' palace (' + t.cn + ')'); }
           if (tags.destiny && tags.destiny.palace === n && pr.life !== 'destiny') { bonus += 1; mine.push('your Destiny palace (命宮)'); }
+          // A high 7 Star level means strong Deity backing; level 0 (no Dipper star) or a low level means more friction.
+          if (lv && lv[n] !== undefined) { bonus += (lv[n] - 3.5) * 0.8; mine.unshift('Joey\'s 7 Star level ' + lv[n] + (lv[n] >= 5 ? ' (strong backing)' : lv[n] <= 2 ? ' (weak backing)' : '')); }
           var s = r.score + bonus;
           if (!best || s > best.s) best = { s: s, r: r, mine: mine };
         });
         if (!best || best.r.fit < 60) return;
         var good = forms.filter(function (f) { return f.category === 'auspicious' && (f.palaces || []).indexOf(best.r.num) >= 0; });
-        byP[pr.key].push({ kind: 'protocol', protocol: pr.key, y: h.y, m: h.m, d: h.d, b: h.b, hour: h.hour, range: h.range, sh: h.sh, sm: h.sm, eh: h.eh, em: h.em,
+        byP[pr.key].push({ kind: 'protocol', protocol: pr.key, level: lv ? lv[best.r.num] : null, y: h.y, m: h.m, d: h.d, b: h.b, hour: h.hour, range: h.range, sh: h.sh, sm: h.sm, eh: h.eh, em: h.em,
           dayPillar: h.p.day.cn, hourPillar: h.p.hour.cn, num: best.r.num, back: best.r.back, face: best.r.face, door: best.r.palace.gate, star: best.r.palace.starCn,
           deity: best.r.palace.spirit, stem: best.r.palace.heavenStemCn, fit: best.r.fit, grade: best.r.grade, score: Math.round(best.s * 10) / 10,
           why: best.mine.concat(best.r.why), warn: best.r.warn, formations: good.map(function (f) { return { id: f.id, name: f.name, en: f.en || '' }; }) });
@@ -100,12 +104,19 @@
         // Hostile structures touch most palaces of most hours, so they cost points rather than rule an hour out. At most one
         // step may be void, and the strongest step, where the intention is stated, must be clean.
         var isHostile = function (n) { return forms.some(function (f) { return f.category === 'hostile' && (f.palaces || []).indexOf(n) >= 0; }); };
-        if (sv.blocked <= 1 && sv.strongest && !isHostile(sv.strongest.num)) {
+        // With Joey's levels entered, the intention is stated at the clean step with the highest level instead.
+        var strongest = sv.strongest, lvBonus = 0;
+        if (lv) {
+          var top = sv.steps.filter(function (x) { return x.num && x.num !== 5 && !x.isEmpty && !isHostile(x.num) && lv[x.num] !== undefined; })
+            .sort(function (a, b) { return lv[b.num] - lv[a.num] || b.quality - a.quality; })[0];
+          if (top) { strongest = top; lvBonus = (lv[top.num] - 3.5) * 0.6; }
+        }
+        if (sv.blocked <= 1 && strongest && !isHostile(strongest.num)) {
           var steps = sv.steps.filter(function (x) { return x.num && x.num !== 5; }), avg = steps.reduce(function (a, x) { return a + x.quality; }, 0) / Math.max(1, steps.length);
           var hostile = steps.filter(function (x) { return isHostile(x.num); }).length;
           seven.push({ kind: 'seven', y: h.y, m: h.m, d: h.d, b: h.b, hour: h.hour, range: h.range, sh: h.sh, sm: h.sm, eh: h.eh, em: h.em,
-            dayPillar: h.p.day.cn, hourPillar: h.p.hour.cn, route: sv.steps, strongest: sv.strongest, voidSteps: sv.blocked, hostileSteps: hostile,
-            score: Math.round((avg - 1.5 * sv.blocked - 0.3 * hostile) * 10) / 10 });
+            dayPillar: h.p.day.cn, hourPillar: h.p.hour.cn, route: sv.steps, strongest: strongest, voidSteps: sv.blocked, hostileSteps: hostile,
+            levels: lv || null, score: Math.round((avg - 1.5 * sv.blocked - 0.3 * hostile + lvBonus) * 10) / 10 });
         }
       }
     });
