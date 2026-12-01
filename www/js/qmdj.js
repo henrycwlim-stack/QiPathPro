@@ -1169,9 +1169,16 @@
     }
     if (!best) return null;
     var s = DAY_START[best.name];
-    if (best.name === '冬至' && B < best.jd - 0.5) s = [1, 6];   // the 甲子 before 冬至 stays in 陰遁
+    // When the block's 甲子 falls before a solstice, the days before it keep the previous half's last segment (陰6 before
+    // 冬至, 陽4 before 夏至), restarted on the 甲子; from the solstice day the new half runs from the same 甲子. Joey's
+    // charts: 16–20 Dec 2026 陰6 counting down, 25–30 Dec 陽1 counting up from 16 Dec.
+    var PREV = { '冬至': [1, 6], '夏至': [0, 4] };
+    if (PREV[best.name] && B < best.jd - 0.5) {
+      var tl = A.jdToLocal(best.jd), termDay = C.fourPillars(tl.y, tl.m, Math.floor(tl.d), 12, 0).dayJDN;
+      if (p.dayJDN < termDay) s = PREV[best.name];
+    }
     var yin = s[0] === 1, ju = yin ? mod(s[1] - 1 - k, 9) + 1 : mod(s[1] - 1 + k, 9) + 1;
-    return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' from the 甲子 day nearest ' + best.name + ', ' + k + ' day' + (k === 1 ? '' : 's') + ' on' };
+    return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' from the 甲子 day ' + (s === DAY_START[best.name] ? 'nearest ' + best.name : 'before ' + best.name + ', which has not yet arrived') + ', ' + k + ' day' + (k === 1 ? '' : 's') + ' on' };
   }
 
   /*

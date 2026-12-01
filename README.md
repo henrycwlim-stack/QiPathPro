@@ -49,6 +49,16 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.40.1 — Day chart: the switch to 陽遁 at the winter solstice
+Version folder 10.40.1 (versionCode 109), copied from 10.40.0.
+- Joey Yap's Day Charts for 25, 28 and 30 Dec 2026 show 陽遁 1, 4 and 6: from the solstice the plate counts up from
+  1, starting from the 甲子 of 16 Dec, while 16–20 Dec stayed in 陰遁 6 counting down. 10.39 kept the whole block in
+  陰遁, so it was wrong from 22 Dec until the next 甲子.
+- The Day chart now switches on the solstice day itself: in a block whose 甲子 falls before 冬至, the days before it
+  keep 陰6 and the days from it run 陽1. The same applies at 夏至 with 陽4 before it.
+- Checked against all 23 of Joey's Day Charts (1–20, 25, 28 and 30 Dec 2026): 23 of 23. The 夏至 switch mirrors the
+  winter one and is not yet checked.
+
 ### 10.40 — Hour chart: Joey Yap's Forecaster direction rows
 Version folder 10.40.0 (versionCode 108), copied from 10.39.0.
 - Strategy › Qimen, Hourly chart, now lists five more directions, as Joey Yap's Forecaster does:
