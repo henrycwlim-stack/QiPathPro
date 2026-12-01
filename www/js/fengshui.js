@@ -1041,10 +1041,63 @@
     return { target: target, dates: out.slice(0, 5) };
   }
 
+
+  /* ================= plain-English home guide =================
+   * Turns the natal chart, this year's stars and the person's Gua into short advice a layman can act on:
+   * where money and opportunity sit, where to rest, what to keep quiet, this year's warnings, and the person's own
+   * directions, plus whether the person and the house belong to the same Eight Mansions group.
+   * Stars are judged against the CURRENT period, as Flying Star practice does, not the period the house was built in.
+   */
+  var GUIDE_DIR = { N: 'North', NE: 'Northeast', E: 'East', SE: 'Southeast', S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest' };
+  var EAST_GROUP = [1, 3, 4, 9];
+  var STAR_PLAIN = { 1: 'career and new opportunities', 2: 'illness', 3: 'arguments', 4: 'study and romance', 5: 'misfortune',
+    6: 'authority and mentors', 7: 'loss and gossip', 8: 'wealth and property', 9: 'celebration and recognition' };
+  function homeGuide(natal, layers, mansions, aff, nowPeriod) {
+    var timely = TIMELY[nowPeriod] || [nowPeriod], prime = nowPeriod;
+    var money = [], rest = [], quiet = [], year = [], tips = [];
+    layers.forEach(function (L) {
+      var d = GUIDE_DIR[L.dir] || L.dir, m = L.natalMountain, w = L.natalWater;
+      var wGood = timely.indexOf(w) >= 0, mGood = timely.indexOf(m) >= 0;
+      var bad = m === 5 || w === 5 || ([2, 3, 7].indexOf(m) >= 0 && [2, 3, 7].indexOf(w) >= 0);
+      if (wGood) money.push({ dir: L.dir, name: d, star: w, strong: w === prime, text: d + ': water star ' + w + (w === prime ? ', the strongest wealth star of this period' : ', a supportive wealth star') + '.' });
+      if (mGood) rest.push({ dir: L.dir, name: d, star: m, strong: m === prime, text: d + ': mountain star ' + m + (m === prime ? ', the strongest health and people star of this period' : ', a supportive health star') + '.' });
+      if (bad && !wGood && !mGood) quiet.push({ dir: L.dir, name: d, text: d + ': stars ' + m + ' and ' + w + ' (' + STAR_PLAIN[m === 5 || w === 5 ? 5 : m] + '). Keep it calm: a storeroom, a toilet or a little-used corner. No renovation here.' });
+      if (L.annual === 5) year.push({ dir: L.dir, text: d + ' has this year\'s Five Yellow (misfortune). Do not renovate or drill there; keep it quiet and place something heavy and metal, like brass.' });
+      if (L.annual === 2) year.push({ dir: L.dir, text: d + ' has this year\'s Illness star 2. Avoid sleeping there if you can; a brass item or a metal wind chime helps.' });
+      if (L.annual === 3) year.push({ dir: L.dir, text: d + ' has this year\'s Argument star 3. Keep it calm; a red item or a lamp eases it.' });
+      if (L.annual === 9 || L.annual === 8 || L.annual === 1) { if (wGood) tips.push(d + ' is doubly good this year: its wealth star is joined by the year\'s star ' + L.annual + '. A good spot for your desk or to spend active time.'); }
+    });
+    money.sort(function (a, b) { return b.strong - a.strong; });
+    rest.sort(function (a, b) { return b.strong - a.strong; });
+    // Person against house: Eight Mansions groups.
+    var housePal = natal.sitting && natal.sitting.palace ? natal.sitting.palace : (natal.sittingPal || null);
+    var houseGroup = housePal ? (EAST_GROUP.indexOf(housePal) >= 0 ? 'East' : 'West') : null;
+    var match = mansions && houseGroup ? mansions.group === houseGroup : null;
+    var you = mansions ? {
+      best: GUIDE_DIR[mansions.best] || mansions.best,
+      good: (mansions.good || []).map(function (x) { return GUIDE_DIR[x] || x; }),
+      avoid: (mansions.avoid || []).map(function (x) { return GUIDE_DIR[x] || x; }),
+      match: match, houseGroup: houseGroup, group: mansions.group,
+      text: match === null ? '' : match
+        ? 'You and this home are both ' + houseGroup + ' group, so the home\'s strong sectors also suit you.'
+        : 'This is a ' + houseGroup + ' group home and you are ' + mansions.group + ' group, so the sectors that are good for the home are mostly weaker for you. Use the home\'s good sectors for shared activity, and set your bed and desk to face your own good directions.'
+    } : null;
+    // A one-line verdict on the chart type.
+    var verdict = {
+      '旺山旺向': 'A well-balanced home: the strongest stars sit where they help most, health at the back and wealth at the front.',
+      '雙星到向': 'Both strong stars sit at the front (the facing side). Good for wealth if the front is open and active; support health by keeping something solid and calm at the back.',
+      '雙星到坐': 'Both strong stars sit at the back. Good for health and people; to bring in wealth, keep the back open, bright and active, ideally with water there.',
+      '上山下水': 'The strong stars sit the wrong way round. It can be improved: put water or activity at the back and something solid and still at the front.'
+    }[natal.type] || natal.typeNote || '';
+    if (natal.period !== nowPeriod) tips.unshift('This home was set up in Period ' + natal.period + ' and we are now in Period ' + nowPeriod + '. Its stars are judged by today\'s period. A major renovation (new main door, full refit) would renew it as a Period ' + nowPeriod + ' home.');
+    return { verdict: verdict, money: money.slice(0, 3), rest: rest.slice(0, 3), quiet: quiet, year: year, tips: tips, you: you,
+      affText: aff ? { five: GUIDE_DIR[aff.fiveYellow.dir] || aff.fiveYellow.dirFull, taiSui: aff.taiSui.dirFull, breaker: aff.yearBreaker.dirFull, killings: aff.threeKillings.dirs.map(function (x) { return GUIDE_DIR[x] || x; }) } : null };
+  }
+
   global.QPFengShui = {
     auditProperty: auditProperty, cureFor: cureFor, classifyRoom: classifyRoom,
     PERIOD_INFO: PERIOD_INFO, MOUNTAINS: MOUNTAINS, STAR: STAR, COMBOS: COMBOS,
-    PAL_DIR: PAL_DIR, PAL_NAME: PAL_NAME, PAL_FULL: PAL_FULL, ROOM_TYPES: ROOM_TYPES,
+    PAL_DIR: PAL_DIR, homeGuide: homeGuide, PAL_NAME: PAL_NAME, PAL_FULL: PAL_FULL, ROOM_TYPES: ROOM_TYPES,
     periodFor: periodFor, currentPeriod: currentPeriod,
     mountainFor: mountainFor, mountainIndex: mountainIndex, boundaryDistance: boundaryDistance,
     natalChart: natalChart, comboFor: comboFor,

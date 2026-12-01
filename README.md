@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.41 — Feng Shui in plain English
+Version folder 10.41.0 (versionCode 111), copied from 10.40.2.
+- Space › Feng Shui opens with a three-question setup when no home is saved: what you call it, when it was built or
+  you moved in (which sets the period), and which way it faces, either a direction picked from a list or the exact
+  compass reading, with a button to the phone compass.
+- Your home at a glance: a one-line verdict on the chart type, then cards for Money and opportunity (where to put the
+  door, living room and desk), Rest and health (bedrooms), what to keep calm, this year's warnings in plain words,
+  and your own Eight Mansions directions, including whether you and the home are in the same group. Stars are judged
+  against the current period, with a note when the home was set up in an earlier one.
+- The flying star grid, 24 Mountain and Luopan readings, annual afflictions, shape and room placement are unchanged,
+  folded under Technical charts for practitioners.
+
 ### 10.40.2 — Hour chart: Three Gates by the Month General
 Version folder 10.40.2 (versionCode 110), copied from 10.40.1.
 - Heavenly Three Gates 天三門 now uses the classical 太冲 卯, 小吉 未 and 從魁 酉, placed by the Month General (月將) and

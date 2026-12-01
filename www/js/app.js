@@ -2483,29 +2483,14 @@
       lastSavedId = null; currentAI = null;
 
       if (!natal) {
-        host.innerHTML =
-          block('Feng Shui', 'Period ' + per.period + ' \u00b7 ' + per.info.trigram + ' ' +
-            per.info.en + ' \u00b7 ' + per.startYear + '\u2013' + per.endYear,
-            '<div class="panel" style="font-size:.9rem;line-height:1.7">' +
-            (prop ? '<b>' + esc(prop.name) + '</b> has no facing bearing yet. A flying star chart ' +
-              'is a chart of a building, and the facing is the measurement everything else follows ' +
-              'from.<br><br>Take it on the <b>Compass</b> tab standing at the main door facing out, ' +
-              'or type a bearing on the <b>Property</b> tab.'
-             : 'No property saved yet. Add one on the <b>Property</b> tab, then take its facing ' +
-               'bearing on the <b>Compass</b> tab.') + '</div>' +
-            '<div class="two"><button class="btn" id="fsGoComp">Compass</button>' +
-            '<button class="btn ghost" id="fsGoProp">Property</button></div>') +
-          block('Your Eight Mansions', 'Gua ' + em.gua + ' ' + em.guaCn + ' \u00b7 ' + em.group + ' group',
+        host.innerHTML = fsSetupHtml(prop, per) +
+          block('Your own directions', 'Gua ' + em.gua + ' ' + em.guaCn + ' · ' + em.group + ' group',
             rows([
-              ['Best direction', '<b style="color:var(--celadon)">' + em.best + '</b>' +
-                '<small>face your desk and bed head this way</small>'],
-              ['Supportive', em.good.join(' \u00b7 ')],
-              ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' \u00b7 ') + '</b>']
-            ])) +
-          block('This year', sy + ' \u00b7 ' + aff.zodiac,
-            starGrid(S.flyingStars(aff.annualStar)));
-        $('fsGoComp').onclick = function () { switchChart('compass'); };
-        $('fsGoProp').onclick = function () { switchChart('property'); };
+              ['Best direction', '<b style="color:var(--celadon)">' + em.best + '</b><small>face your desk and bed head this way</small>'],
+              ['Also good', em.good.slice(1).join(' · ')],
+              ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' · ') + '</b>']
+            ]));
+        fsWireSetup(prop, function () { renderChart(); });
         return;
       }
 
@@ -2543,7 +2528,9 @@
         }).join('');
       }).join('') + '</div>';
 
-      host.innerHTML =
+      var fsG = FS.homeGuide(natal, layers, em, aff, per.period);
+      host.innerHTML = fsGuideHtml(fsG, natal, prop) +
+        '<details class="tech"><summary><b>Technical charts</b> for practitioners: flying stars, 24 mountains, luopan</summary><div style="margin-top:8px">' +
         block(esc(prop.name), 'Period ' + natal.period + ' \u00b7 ' + natal.facing.char +
           ' facing ' + natal.facing.dirFull,
           rows([
@@ -2613,11 +2600,15 @@
             ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' \u00b7 ') + '</b>']
           ])) +
 
-        block('AI reading of the property', '', '<div id="aiFS"></div>');
+        '</div></details>' + block('AI reading of the property', '', '<div id="aiFS"></div>');
 
       host.querySelectorAll('[data-fsd]').forEach(function (cell) {
         cell.onclick = function () { openSector(byDir[cell.dataset.fsd], natal, prop); };
       });
+      $('fsEditHome').onclick = function () {
+        host.innerHTML = fsSetupHtml(prop, per);
+        fsWireSetup(prop, function () { renderChart(); });
+      };
       function paintPlace() {
         var rt = $('fsRoom').value;
         var ranked = FS.placementFor(natal, sy, pN.month.branch, em, rt);
@@ -8691,6 +8682,60 @@
     if (!prop || prop.facingDegrees === undefined || prop.facingDegrees === null) return null;
     try { return FS.natalChart(prop.period, prop.facingDegrees, prop.fiveMode || 'period'); }
     catch (e) { return null; }
+  }
+
+  /* ---------------- feng shui for everyone: setup and the plain-English guide ---------------- */
+  var FS_DIRS = [['N', 'North', 0], ['NE', 'Northeast', 45], ['E', 'East', 90], ['SE', 'Southeast', 135],
+    ['S', 'South', 180], ['SW', 'Southwest', 225], ['W', 'West', 270], ['NW', 'Northwest', 315]];
+  function fsSetupHtml(prop, per) {
+    var hasDate = prop && prop.completionDate;
+    return block('Set up your home', 'three quick questions',
+      '<div class="panel">' +
+      '<label for="fsuName">1. What do you call it?</label><input id="fsuName" type="text" value="' + esc(prop ? prop.name : 'Home') + '">' +
+      '<label for="fsuDate">2. When was it built, or when did you move in?</label><input id="fsuDate" type="date" value="' + esc(hasDate ? prop.completionDate : '') + '">' +
+      '<div class="hint">This decides which 20-year period the home belongs to. Before 4 Feb 2024 is Period 8; after it is Period 9. A major renovation, such as a new main door or a full refit, counts as a fresh start.</div>' +
+      '<label for="fsuFace">3. Which way does the home face?</label>' +
+      '<div class="hint" style="margin-top:0">Stand at the main balcony or the main door, look straight out, and read the compass. If you only know the rough direction, pick it here.</div>' +
+      '<select id="fsuFace"><option value="">Choose a direction…</option>' + FS_DIRS.map(function (d) { return '<option value="' + d[2] + '">' + d[1] + ' (about ' + d[2] + '°)</option>'; }).join('') + '</select>' +
+      '<label for="fsuDeg">…or the exact compass reading in degrees (better)</label><input id="fsuDeg" type="number" min="0" max="359.9" step="0.1" placeholder="for example 30" value="' + (prop && prop.facingDegrees !== undefined ? prop.facingDegrees : '') + '">' +
+      '<button class="btn ghost" id="fsuComp">Use the phone compass</button>' +
+      '<div class="err" id="fsuMsg"></div><button class="btn" id="fsuSave">Show my home\'s feng shui</button></div>' +
+      '<div class="hint">We are in Period ' + per.period + ' (' + per.startYear + '–' + per.endYear + '). An exact reading matters: a few degrees can change the chart.</div>');
+  }
+  function fsWireSetup(prop, done) {
+    $('fsuComp').onclick = function () { switchChart('compass'); };
+    $('fsuFace').onchange = function () { if ($('fsuFace').value) $('fsuDeg').value = $('fsuFace').value; };
+    $('fsuSave').onclick = function () {
+      var msg = function (t) { $('fsuMsg').style.color = 'var(--cinnabar)'; $('fsuMsg').textContent = t; };
+      var dv = $('fsuDate').value, deg = parseFloat($('fsuDeg').value);
+      if (!dv) return msg('Add when the home was built or when you moved in.');
+      if (isNaN(deg) || deg < 0 || deg >= 360) return msg('Pick the direction the home faces, or type the compass reading.');
+      var d = fromISO(dv), pr = prop || { type: 'home', fiveMode: 'period' };
+      pr.name = $('fsuName').value.trim() || 'Home'; pr.completionDate = dv; pr.period = FS.periodFor(d.y, d.m, d.d).period;
+      pr.facingDegrees = deg; pr.facingMountain = FS.mountainFor(deg).char;
+      PR.save(user.id, pr); done();
+    };
+  }
+  function fsGuideHtml(g, natal, prop) {
+    var li = function (a) { return a.map(function (x) { return '<li>' + esc(x.text || x) + '</li>'; }).join(''); };
+    var card = function (cls, title, sub, body) { return '<div class="fsg ' + cls + '"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + body + '</div>'; };
+    var y = g.you;
+    return block('Your home at a glance', esc(prop.name) + ' · faces ' + esc(natal.facing.dirFull) + ' · Period ' + natal.period,
+      '<div class="plain" style="margin-bottom:10px">' + esc(g.verdict) + '</div>' +
+      (g.tips.length ? '<div class="hint" style="margin:0 0 10px">' + esc(g.tips[0]) + '</div>' : '') +
+      card('good', '💰 Money and opportunity', 'put the front door, living room, desk or anything busy here',
+        g.money.length ? '<ul>' + li(g.money) + '</ul>' : '<div class="hint">No strong wealth sector. Keep the facing side open and bright.</div>') +
+      card('good', '🛏 Rest and health', 'best for bedrooms and quiet study',
+        g.rest.length ? '<ul>' + li(g.rest) + '</ul>' : '<div class="hint">No strong health sector. Keep the back of the home solid and calm.</div>') +
+      (g.quiet.length ? card('bad', '🤫 Keep these calm', 'storeroom, toilet or little-used space', '<ul>' + li(g.quiet) + '</ul>') : '') +
+      card('warn', '📅 This year (' + now().y + ')', 'temporary, changes every Chinese new year',
+        '<ul>' + li(g.year) + (g.affText ? '<li>Do not sit with your back to ' + esc(g.affText.killings.join(', ')) + ' (Three Killings), and avoid facing ' + esc(g.affText.breaker) + ' for important work.</li>' : '') + '</ul>' +
+        (g.tips.slice(1).length ? '<ul>' + li(g.tips.slice(1)) + '</ul>' : '')) +
+      (y ? card(y.match ? 'good' : 'warn', '🧭 Your own directions', 'from your birth year and gender (Gua ' + user.mansions.gua + ', ' + y.group + ' group)',
+        '<ul><li>Best: face <b>' + esc(y.best) + '</b> at your desk, and sleep with your head pointing there.</li>' +
+        '<li>Also good: ' + esc(y.good.slice(1).join(', ')) + '.</li><li>Avoid facing: ' + esc(y.avoid.join(', ')) + '.</li>' +
+        (y.text ? '<li>' + esc(y.text) + '</li>' : '') + '</ul>') : '') +
+      '<button class="btn ghost" id="fsEditHome">Change the home\'s details</button>');
   }
 
   /* ---------------- Xuan Kong: 24 Mountain and Luopan (Da Gua) readings ---------------- */
