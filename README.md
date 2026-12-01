@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.39 — Day chart: the daily Ju, as Joey Yap casts it
+Version folder 10.39.0 (versionCode 107), copied from 10.38.0.
+- The Day chart (日家奇门) now takes its Ju from the day's Purple-White star (日紫白): one Ju a day, restarting on each
+  甲子 day. A 甲子 day starts from the nearest of six terms: 夏至 陰9, 处暑 陰3 and 霜降 陰6 (counting down), 冬至 陽1,
+  雨水 陽7 and 谷雨 陽4 (counting up). Before, it held one Ju for a whole solar term, which matched Joey on only
+  3 of 8 checked days.
+- Joey's charts show that the 甲子 just before 冬至 (16 Dec 2026) keeps 陰6, so the switch to 陽遁 waits for a 甲子 on
+  or after 冬至. The app follows that.
+- Checked against Joey's Day Charts for 1–20 Dec 2026: the Ju matches on all 20 days, and the doors on all 8 days
+  compared. The 陽遁 half of the year is not yet checked against his charts.
+
 ### 10.38 — Qimen Planner: Joey Yap's 7 Star levels, entered by hand
 Version folder 10.38.0 (versionCode 106), copied from 10.37.0.
 - The 7 Star levels can't be calculated: tests on 19 of Joey's Forecaster charts found no link to doors, stars,

@@ -1144,8 +1144,34 @@
       return { yin: true, ju: ju, yuan: oldRule ? (ju === 1 ? 0 : ju === 7 ? 1 : 2) : (ju === 1 ? 0 : ju === 4 ? 1 : 2), voidIdx: p.month.i,
                basis: '符头 ' + C.STEMS[p.year.stem - (p.year.stem % 5)] + C.BRANCHES[fb] + ' year' };
     }
+    var dj = dayJu(p);
+    if (dj) return { yin: dj.yin, ju: dj.ju, voidIdx: p.day.i, basis: dj.basis };
     var d = DAY_JU[p.term.name] || [0, 1];
     return { yin: d[0] === 1, ju: d[1], voidIdx: p.day.i, basis: 'solar term ' + p.term.name };
+  }
+
+  /*
+   * The day plate's Ju, as Joey Yap's Day Charts use it: the day's Purple-White star (日紫白), one Ju a day, restarting on
+   * each 甲子 day. A 甲子 day takes its start from the nearest of six terms: 夏至 陰9, 处暑 陰3, 霜降 陰6 (counting down),
+   * 冬至 陽1, 雨水 陽7, 谷雨 陽4 (counting up). Joey's charts show one exception: the 甲子 just before 冬至 (16 Dec 2026)
+   * keeps 陰6, so the switch to 陽遁 waits for a 甲子 on or after 冬至. Checked on his Day Charts for 1–20 Dec 2026 (20 of 20).
+   */
+  var DAY_START = { '夏至': [1, 9], '处暑': [1, 3], '霜降': [1, 6], '冬至': [0, 1], '雨水': [0, 7], '谷雨': [0, 4] };
+  function dayJu(p) {
+    if (!p || !p.day || p.dayJDN === undefined) return null;
+    var k = p.day.i, B = p.dayJDN - k, best = null;        // B: the most recent 甲子 day
+    for (var off = -50; off <= 50; off += 10) {
+      var g = A.jdToGreg(B + off), q;
+      try { q = C.fourPillars(g.y, g.m, Math.floor(g.d), 12, 0); } catch (e) { continue; }
+      var t = q.term; if (!t || !DAY_START[t.name]) continue;
+      var dist = Math.abs(t.jd - B);
+      if (!best || dist < best.dist) best = { name: t.name, jd: t.jd, dist: dist };
+    }
+    if (!best) return null;
+    var s = DAY_START[best.name];
+    if (best.name === '冬至' && B < best.jd - 0.5) s = [1, 6];   // the 甲子 before 冬至 stays in 陰遁
+    var yin = s[0] === 1, ju = yin ? mod(s[1] - 1 - k, 9) + 1 : mod(s[1] - 1 + k, 9) + 1;
+    return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' from the 甲子 day nearest ' + best.name + ', ' + k + ' day' + (k === 1 ? '' : 's') + ' on' };
   }
 
   function chartFor(type, dt, birth) {
