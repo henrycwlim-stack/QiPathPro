@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.40.2 — Hour chart: Three Gates by the Month General
+Version folder 10.40.2 (versionCode 110), copied from 10.40.1.
+- Heavenly Three Gates 天三門 now uses the classical 太冲 卯, 小吉 未 and 從魁 酉, placed by the Month General (月將) and
+  counted the opposite way round, as Joey Yap's Forecaster does. 10.40.0's rule fitted early December only and was
+  wrong after the winter solstice, when the General changes. The row also shows the General used.
+- Joey's General follows the standard table after 冬至 (丑) but uses 卯 rather than 寅 in 小雪, so 小雪 and 大雪 use 卯.
+- Checked on 12 of Joey's Forecaster charts (1–3 and 23–28 Dec 2026): Heavenly Yi, Divine Blessing, Divine Force,
+  Three Gates and Four Doors all 12 of 12. 大雪 (7–21 Dec) and the other months' Generals are not yet checked.
+
 ### 10.40.1 — Day chart: the switch to 陽遁 at the winter solstice
 Version folder 10.40.1 (versionCode 109), copied from 10.40.0.
 - Joey Yap's Day Charts for 25, 28 and 30 Dec 2026 show 陽遁 1, 4 and 6: from the solstice the plate counts up from

@@ -6764,7 +6764,7 @@
               ['Void 空亡', qmVoidLabel(ch)]].concat(type === 'hour' ? (function () {
                 var fr = Q.forecasterRows(res);
                 return [['Heavenly Yi 天乙', fr.yi + ' <small>the hour stem</small>'], ['Divine Blessing 本命九天', fr.blessing + ' <small>九天 deity</small>'],
-                  ['Divine Force 本命生門', fr.force + ' <small>生門 door</small>'], ['Heavenly Three Gates 天三門', fr.three.join(', ')], ['Earthly Four Doors 地四戶', fr.four.join(', ')]];
+                  ['Divine Force 本命生門', fr.force + ' <small>生門 door</small>'], ['Heavenly Three Gates 天三門', fr.three.join(', ') + (fr.general ? ' <small>Month General ' + fr.general + '</small>' : '')], ['Earthly Four Doors 地四戶', fr.four.join(', ')]];
               })() : []).concat([
               ['Structures', '<span style="color:var(--celadon)">+' +
                 res.formations.filter(function (f) { return f.category === 'auspicious'; }).length +

@@ -1186,9 +1186,13 @@
    *  Heavenly Yi 天乙: where the hour stem sits on the heaven plate (a 甲 hour under its xun's yi), his 時 marker.
    *  Divine Blessing 本命九天: the palace of the 九天 deity.  Divine Force 本命生門: the palace of the 生門 door.
    *  Earthly Four Doors 地四戶: the month's 建 set on the hour branch; 除, 定, 危 and 開 land on the four doors.
-   *  Heavenly Three Gates 天三門: the hour branch, its opposite and the branch eight on. This matches Joey for December;
-   *  it is not the classical 太冲 小吉 從魁 rule, so other months are not yet confirmed.
+   *  Heavenly Three Gates 天三門: the classical 太冲 卯, 小吉 未 and 從魁 酉, placed by the Month General (月將) and counted
+   *  the opposite way round: a gate lands on hour branch + General − gate. Joey's General follows the standard table
+   *  after 冬至 (丑, 23–28 Dec 2026, 3 of 3) but is 卯 rather than 寅 in 小雪 (1–3 Dec, 9 of 9), so 小雪 and 大雪 use 卯.
    */
+  var MONTH_GENERAL = { '冬至': 1, '小寒': 1, '大寒': 0, '立春': 0, '雨水': 11, '惊蛰': 11, '春分': 10, '清明': 10, '谷雨': 9, '立夏': 9,
+    '小满': 8, '芒种': 8, '夏至': 7, '小暑': 7, '大暑': 6, '立秋': 6, '处暑': 5, '白露': 5, '秋分': 4, '寒露': 4, '霜降': 3, '立冬': 3,
+    '小雪': 3, '大雪': 3 };
   var FC_BP = { 0: 'N', 1: 'NE', 2: 'NE', 3: 'E', 4: 'SE', 5: 'SE', 6: 'S', 7: 'SW', 8: 'SW', 9: 'W', 10: 'NW', 11: 'NW' };
   function forecasterRows(res) {
     var ch = res.chart, P = ch.palacesByNumber, hp = res.basis.hour, YIS = ['戊', '己', '庚', '辛', '壬', '癸'];
@@ -1199,7 +1203,9 @@
       yi: find(function (pa) { return pa.heavenStemCn === hs || pa.heavenStem2Cn === hs; }),
       blessing: find(function (pa) { return pa.spirit === '九天'; }),
       force: find(function (pa) { return pa.gate === '生门'; }),
-      three: [0, 6, 8].map(function (k) { return FC_BP[(hb + k) % 12]; }),
+      three: (function () { var G = MONTH_GENERAL[res.pillars.term && res.pillars.term.name]; if (G === undefined) G = 1;
+        return [3, 7, 9].map(function (g) { return FC_BP[mod(hb + G - g, 12)]; }); })(),
+      general: (function () { var G = MONTH_GENERAL[res.pillars.term && res.pillars.term.name]; return G === undefined ? null : C.BRANCHES[G]; })(),
       four: [1, 4, 7, 10].map(function (k) { return FC_BP[mod(mb + k + off, 12)]; })
     };
   }
