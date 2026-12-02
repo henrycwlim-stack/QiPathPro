@@ -49,6 +49,21 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.49 — Qimen event timing (應期) in the Oracle
+Version folder 10.49.0 (versionCode 119), copied from 10.48.0.
+- Strategy › Oracle: every answer now has a "When it may happen 應期" block, in the Simple and Deep Dive levels
+  (js/qmtiming.js). It is read from the palace of the topic's main symbol (用神) and of the matter (Hour Stem):
+  - a void filled (填實) or clashed (沖空);
+  - the Travelling Horse (驛馬, from the hour) on its branch or clashed into motion, at full weight when it sits in
+    the matter's palace;
+  - a stem in its grave clashed open (沖墓);
+  - the palace's own branches and their six-union partners, and days of the matter's own stem.
+- Speed sets the horizon: 反吟 or the Horse in the matter's palace means days (30-day window); 伏吟, a void useful
+  palace or a stem in its grave means months (up to a year); otherwise weeks (90 days). Month branches add weight for
+  slower matters, so they settle on the right month.
+- Shows the speed and why, the most likely period (the month the strongest days share), the earliest day it could
+  move, and the three strongest days with their reasons. The weights are the app's own; schools differ.
+
 ### 10.48 — Zi Wei flying transformations and 化忌 collisions
 Version folder 10.48.0 (versionCode 118), copied from 10.47.0.
 - Seasons › Zi Wei Flying (new; js/zwfly.js):

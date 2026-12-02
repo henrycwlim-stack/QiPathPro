@@ -4405,10 +4405,19 @@
         return '<button class="or-lvl' + (F.level === l[0] ? ' on' : '') + '" data-lvl="' + l[0] + '"><b>' + l[1] + '</b><small>' + l[2] + '</small></button>'; }).join('') + '</div>';
     var warn = (r.care ? '<div class="find ' + toneCls('neutral') + '" style="margin-top:10px"><b>' + esc(r.care.label) + '</b><span>' + esc(r.care.text) + '</span></div>' : '') +
       (r.disharmony ? [r.disharmony] : []).concat(r.graves || []).map(function (w) { return '<div class="find ' + toneCls('danger') + '" style="margin-top:10px"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('');
+    // 應期: when the matter is likely to come to a head (js/qmtiming.js).
+    var yq = null; try { yq = window.QPYingQi ? window.QPYingQi.timing(r) : null; } catch (e) { yq = null; }
+    var whenBlock = !yq || !yq.windows.length ? '' : block('When it may happen 應期', yq.speedText,
+      '<div class="plain">' + esc(yq.why.join(' ')) + '</div>' +
+      (yq.period ? '<div class="find good" style="margin-top:8px"><b>Most likely' + (yq.period.days > 1 ? ' period' : ' day') + '</b><span>' +
+        (yq.period.days > 1 ? esc(yq.period.from) + ' to ' + esc(yq.period.to) : esc(yq.period.from)) + ' (' + yq.period.monthPillar + ' month)</span></div>' : '') +
+      (yq.earliest ? '<div class="plain" style="margin-top:6px">Earliest it could move: <b>' + esc(yq.earliest.label) + '</b> <small>' + yq.earliest.dayPillar + ' · ' + esc(yq.earliest.reasons.join('; ')) + '</small></div>' : '') +
+      rows(yq.windows.map(function (w) { return [esc(w.label) + ' <small>' + w.dayPillar + ' day</small>', '<small>' + esc(w.reasons.join('; ')) + '</small>']; })) +
+      '<div class="hint">Read from the classical timing keys: a void filled or clashed (填實, 沖空), the Travelling Horse (驛馬), a grave clashed open (沖墓), and the branches of the palace the matter sits in. Treat these as the days to watch, not promises; schools weigh the keys differently.</div>');
     var body;
     if (F.level === 'simple') {
       body = block('The answer', '', '<div class="find good"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' + warn) +
-        block('What to do', '', list(r.todo) + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : ''));
+        block('What to do', '', list(r.todo) + (r.note ? '<div class="hint">' + esc(r.note) + '</div>' : '')) + whenBlock;
     } else if (F.level === 'deep') {
       body = block('Guided read', 'where to look, and what each part tells you',
           g.steps.map(function (s, i) {
@@ -4417,7 +4426,7 @@
               '<div class="plain"><small>What it tells you:</small> ' + esc(s.text) + '</div></div></div>'; }).join('') +
           '<div class="find good" style="margin-top:10px"><b>Put it together</b><span>' + esc(g.together) + '</span></div>' + warn +
           '<label for="orNotes">Your notes</label><textarea id="orNotes" rows="3" placeholder="Your interpretation goes here. Saved on this device with this reading."></textarea>') +
-        block('What is happening', '', list(r.what)) + block('Why', '', list(r.why));
+        block('What is happening', '', list(r.what)) + block('Why', '', list(r.why)) + whenBlock;
     } else {
       var M = mp.M, pred = mp.pred, mean = pred.ok ? M.MEAN[pred.key] : null;
       body = block('Flying Palace chart', r.chart.dun + ' ' + r.chart.ju + '局 · ' + r.p.hour.cn + ' hour', '<div class="fly">' + plateHtml(r.chart, null, r.hits) + '</div>' +
