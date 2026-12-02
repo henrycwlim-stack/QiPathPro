@@ -1296,6 +1296,71 @@
     return r;
   }
 
+  /* ---------------- Destiny › Birth Time: rectification from life events (定時) ---------------- */
+  var rectLast = null;
+  function rectKey() { return 'qipath.rectify.' + user.id; }
+  function rectEvents() { try { return JSON.parse(localStorage.getItem(rectKey()) || '[]') || []; } catch (e) { return []; } }
+  function rectSave(list) { try { localStorage.setItem(rectKey(), JSON.stringify(list)); } catch (e) { /* storage blocked */ } }
+  function renderRectify(host) {
+    var R = window.QPRectify, evs = rectEvents(), pad = function (n) { return ('0' + n).slice(-2); };
+    var b = user.birth, curTime = pad(b.hour) + ':' + pad(b.min || 0);
+    var res = rectLast && rectLast.user === user.id && rectLast.n === evs.length ? rectLast.res : null;
+    var kindOpts = Object.keys(R.EVENTS).map(function (k) { return '<option value="' + k + '">' + esc(R.EVENTS[k].label) + '</option>'; }).join('');
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">Not sure of your birth time, or born near the edge of a double-hour? Past events can narrow it down. Each of the 13 possible double-hours is cast in full (BaZi and Zi Wei) and scored by how well it explains your events. Zi Wei carries most weight, because the Life Palace and every palace move with the hour.</div>' +
+      block('Your life events', evs.length + ' entered · 5 or more works best',
+        (evs.length ? rows(evs.map(function (e, i) {
+          return [esc(e.date), esc(R.EVENTS[e.kind] ? R.EVENTS[e.kind].label : e.kind) + (e.note ? ' <small>' + esc(e.note) + '</small>' : '') +
+            ' <button class="btn ghost rc-del" data-i="' + i + '" style="width:auto;display:inline-block;padding:2px 10px;margin:0 0 0 6px">Remove</button>']; }))
+          : '<div class="hint">No events yet. Use dated events you are sure of, and mix the kinds: relationships, work, money, moves, health, children, parents.</div>') +
+        '<div class="panel" style="margin-top:8px"><label for="rcKind">What happened</label><select id="rcKind">' + kindOpts + '</select>' +
+        '<label for="rcDate">When (the month is enough; pick any day in it)</label><input id="rcDate" type="date">' +
+        '<label for="rcNote">Note (optional)</label><input id="rcNote" type="text" placeholder="for example: married in Singapore">' +
+        '<div class="err" id="rcMsg"></div><button class="btn ghost" id="rcAdd">Add this event</button>' +
+        '<button class="btn" id="rcRun"' + (evs.length < 4 ? ' disabled' : '') + '>Find my birth time</button></div>') +
+      (res ? (function () {
+        var top = res.top, cur = res.current, cls = res.confidence === 'Clear' ? 'good-t' : res.confidence === 'Likely' ? 'mid-t' : 'bad-t';
+        return block('Result', res.events + ' events · confidence <span class="' + cls + '">' + res.confidence + '</span>',
+          '<div class="plain">' + (res.confidence === 'Uncertain' || res.confidence === 'Too few events'
+              ? 'The events do not single out one time yet. Add more events of different kinds, especially relationships, children and career turning points.'
+              : 'Best fit: <b>' + top.range + ' (' + top.branch + ')</b>, hour pillar ' + top.hourPillar + ', Zi Wei Life Palace ' + top.ming + '.') +
+            ' Your profile has ' + curTime + ', which ranks <b>' + res.currentRank + '</b> of 13.</div>' +
+          rows(res.ranked.slice(0, 6).map(function (x, k) {
+            return [(k + 1) + '. ' + x.range + ' <small>' + x.branch + ' · ' + x.hourPillar + (x === cur ? ' · your current time' : '') + '</small>',
+              '<b>' + x.total + '</b> <small>Life Palace ' + x.ming + ' · ' + x.ju + ' · ' + (x.strong ? 'strong' : 'weak') + ' Day Master</small>']; })) +
+          '<details class="tech"><summary>Why ' + top.range + ' fits, event by event</summary>' +
+          evs.map(function (e, i) { var w = top.per[i] || { score: 0, why: [] };
+            return '<div class="plain" style="margin:4px 0"><b>' + esc(e.date) + ' ' + esc(R.EVENTS[e.kind].label) + '</b> · ' + w.score + '<br><small>' + esc(w.why.join(' · ') || 'no strong signal') + '</small></div>'; }).join('') + '</details>' +
+          (top !== cur && res.confidence !== 'Uncertain' && res.confidence !== 'Too few events'
+            ? '<button class="btn" id="rcApply">Use ' + top.range + ' as my birth time</button><div class="hint">This changes your profile\'s birth time to ' + pad(top.hour) + ':' + pad(top.min) + ' (the middle of that double-hour), and every chart in the app recalculates. You can change it back on the Profile screen.</div>' : '') +
+          '<div class="hint">Treat this as evidence, not proof. A recorded birth time from a certificate beats any rectification; use this when the time is unknown or close to a boundary.</div>');
+      })() : '');
+
+    host.querySelectorAll('.rc-del').forEach(function (bt) { bt.onclick = function () { var l = rectEvents(); l.splice(+bt.dataset.i, 1); rectSave(l); rectLast = null; renderRectify(host); }; });
+    $('rcAdd').onclick = function () {
+      var dv = $('rcDate').value; if (!dv) { $('rcMsg').style.color = 'var(--cinnabar)'; $('rcMsg').textContent = 'Pick the date (or any day in the month).'; return; }
+      var l = rectEvents(); l.push({ kind: $('rcKind').value, date: dv, note: $('rcNote').value.trim() });
+      l.sort(function (x, y) { return x.date < y.date ? -1 : 1; }); rectSave(l); rectLast = null; renderRectify(host);
+    };
+    $('rcRun').onclick = function () {
+      $('rcRun').disabled = true; $('rcRun').textContent = 'Casting 13 charts…';
+      setTimeout(function () {
+        try { rectLast = { user: user.id, n: evs.length, res: R.rectify(user.birth, user.gender, evs) }; }
+        catch (e) { $('rcMsg').style.color = 'var(--cinnabar)'; $('rcMsg').textContent = e.message; return; }
+        renderRectify(host);
+      }, 30);
+    };
+    if ($('rcApply')) $('rcApply').onclick = function () {
+      var top = res.top;
+      if (!window.confirm('Change your birth time from ' + curTime + ' to ' + pad(top.hour) + ':' + pad(top.min) + '? All charts will recalculate.')) return;
+      var list = loadProfiles(), me = list.filter(function (x) { return x.id === user.id; })[0]; if (!me) return;
+      me.birth.hour = top.hour; me.birth.min = top.min; me.birthRectified = { at: new Date().toISOString(), from: curTime, events: evs.length, confidence: res.confidence };
+      saveProfiles(list); user = enrich(me); rectLast = null;
+      structCache = null; tgRomCache = {}; plannerState = null; monthlyState = null;
+      renderRectify(host);
+    };
+  }
+
   /* ---------------- the dynamic year reading (行運實盤) ---------------- */
   function dynYearHtml(year) {
     var r; try { r = window.QPBaziDyn.dynamicYear(user, year); } catch (e) { return ''; }
@@ -2275,6 +2340,7 @@
     else if (chartK === 'property') { renderProperty(); }
     else if (chartK === 'plan') { renderPlan(); }
     else if (chartK === 'ask') { renderAsk(host); }
+    else if (chartK === 'rectify') { renderRectify(host); }
 
     else if (chartK === 'destiny') {
       var Q2 = window.QPQimen;
@@ -11481,7 +11547,7 @@
     { id: 'destiny', ic: '命', en: 'Destiny', cn: '命運', items: [
       { label: 'Life Areas', s: 'chart', k: 'areas' }, { label: 'BaZi', s: 'chart', k: 'bazi' }, { label: 'Elements', s: 'chart', k: 'elements' }, { label: 'Relations', s: 'chart', k: 'relations' },
       { label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
-      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }] },
+      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
     { id: 'seasons', ic: '時', en: 'Seasons', cn: '時運', items: [
       { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },

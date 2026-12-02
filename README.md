@@ -49,6 +49,20 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.46 — Birth-time rectification (定時)
+Version folder 10.46.0 (versionCode 116), copied from 10.45.0.
+- Destiny › Birth Time (new; js/rectify.js): enter dated life events (14 kinds, from marriage and children to job
+  changes, moves, property, illness and a parent's death). Each of the 13 possible double-hours (early and late 子
+  apart) is cast in full and scored by how well it explains the events.
+- Zi Wei carries most weight, as the most hour-sensitive layer: the year's 化忌 (hard events) or 化祿/權/科 (good
+  ones) landing in the event's palace or its opposite, the year's own palace (流年命宮) on or around that palace,
+  and the decade (大限) running at the time. BaZi adds whether the year was favourable for that chart against the
+  event's tone, and triggers on the hour pillar, the children and later-life palace.
+- The result ranks the times, shows where the profile's current time ranks, and gives a confidence from how far the
+  best time stands out (a z-score across all 13): Clear, Likely or Uncertain. Calibrated so random events come out
+  Uncertain or at most Likely, never Clear; with events that fit a known hour, it ranked the true hour first in
+  23 of 24 tests. A Clear or Likely result can be applied to the profile, recording when and from what it changed.
+
 ### 10.45 — BaZi: the ruling hidden stem of the month (人元司令)
 Version folder 10.45.0 (versionCode 115), copied from 10.44.0.
 - The birth month's thirty days are handed in turn to its hidden stems (子平真詮's spans, for example 申: 戊7 壬7
