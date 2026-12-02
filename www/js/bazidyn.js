@@ -93,10 +93,27 @@
     var dm = p.day.stem, de = C.STEM_ELEM[dm], mb = p.month.branch;
     var natal = [p.year, p.month, p.day, p.hour].map(function (q) { return pil(q.stem, q.branch); });
     var Y = pil(a.pillar.stem, a.pillar.branch), L = a.luck ? pil(a.luck.pillar.stem, a.luck.pillar.branch) : null;
+    // 交運: the stem leads the first five years of a luck pillar and the branch the last five. Find the half in force
+    // at mid-year, and any handover or stem-to-branch switch that falls inside this solar year.
+    var timeline = [], half = null, halfFrom = null, halfTo = null, changes = [];
+    try { timeline = global.QPFib.bazi(user).luck || []; } catch (e) { timeline = []; }
+    var midIso = (a.months && a.months[6] ? a.months[6].start : year + '-08-01');
+    timeline.forEach(function (x, k) {
+      var midSwitch = x.marks && x.marks[1] ? x.marks[1].date : null;
+      if (x.start <= midIso && midIso < x.end) {
+        half = midSwitch && midIso >= midSwitch ? 'branch' : 'stem';
+        halfFrom = half === 'stem' ? x.start : midSwitch; halfTo = half === 'stem' ? midSwitch : x.end;
+      }
+      if (x.start >= a.lichun && x.start <= a.ends && k > 0) changes.push({ kind: 'handover', date: x.start, from: timeline[k - 1].pillar.cn, to: x.pillar.cn,
+        text: 'Your luck pillar changes on ' + x.start + ', from ' + timeline[k - 1].pillar.cn + ' to ' + x.pillar.cn + ' (交運). A new ten-year chapter starts; the months around the date often bring the turn.' });
+      if (midSwitch && midSwitch >= a.lichun && midSwitch <= a.ends) changes.push({ kind: 'half', date: midSwitch, pillar: x.pillar.cn,
+        text: 'On ' + midSwitch + ' your luck pillar ' + x.pillar.cn + ' passes from its stem ' + x.pillar.cn.charAt(0) + ' to its branch ' + x.pillar.cn.charAt(1) + ': the second five years of the decade begin, and the branch now sets the tone.' });
+    });
     var list = natal.map(function (q, i) { return { stem: q.stem, branch: q.branch, w: i === 1 ? 1.3 : 1, tag: PALACE[i].key + ' pillar' }; });
     if (L) list.push({ stem: L.stem, branch: L.branch, w: 1, tag: 'luck pillar' });
     list.push({ stem: Y.stem, branch: Y.branch, w: 1, tag: 'this year' });
     var stemW = list.map(function () { return 1; }), branchW = list.map(function () { return 1; }), bonus = [0, 0, 0, 0, 0], notes = [];
+    if (L && half) { var li = 4; stemW[li] = half === 'stem' ? 1 : 0.5; branchW[li] = half === 'stem' ? 0.5 : 1; }
     var monthElem = BRANCH_ELEM[mb];
     var outside = list.map(function (q, i) { return i >= 4; });
 
@@ -167,7 +184,12 @@
 
     // Triggers from the luck pillar, the year pillar, and the year meeting the luck pillar.
     var trig = [];
-    if (L) trig = trig.concat(triggersOf(L, natal, 'The luck pillar', dm));
+    if (L) trig = trig.concat(triggersOf(L, natal, 'The luck pillar', dm).map(function (t) {
+      // A stem-only trigger matters most in the stem years, a branch trigger in the branch years.
+      var stemOnly = t.kind === 'stemclash', branchOnly = t.kind === 'clash' || t.kind === 'store' || t.kind === 'spouseunion';
+      if (half && ((half === 'stem' && branchOnly) || (half === 'branch' && stemOnly))) { t.weight = Math.max(0, t.weight - 1); t.text += ' It is muted now, while the ' + half + ' of your luck pillar leads.'; }
+      return t;
+    }));
     trig = trig.concat(triggersOf(Y, natal, 'The year', dm));
     if (L && L.stem === Y.stem && L.branch === Y.branch) trig.unshift({ kind: 'suiyun', cn: '歲運並臨', en: 'Year and luck pillar coincide', palace: null, weight: 4, src: 'The year',
       text: 'The year pillar ' + Y.cn + ' is the same as your luck pillar (歲運並臨): whatever the luck pillar brings is doubled this year — a decisive, eventful year, for better or worse.' });
@@ -190,6 +212,7 @@
     var tot = counts.reduce(function (s, v) { return s + v; }, 0) || 1, ntot = natalCounts.reduce(function (s, v) { return s + v; }, 0) || 1;
     return {
       year: year, yearPillar: Y.cn, luckPillar: L ? L.cn : null, luckSpan: a.luck ? a.luck.start + ' → ' + a.luck.end : '',
+      luckHalf: half, luckHalfFrom: halfFrom, luckHalfTo: halfTo, luckChanges: changes,
       natalShare: Math.round(s0 * 100), dynShare: Math.round(s1 * 100), shift: r2(shift),
       natalStrong: natalStrong, dynStrong: dynStrong, flipped: flipped, following: following, strengthText: strengthText,
       shares: counts.map(function (v) { return Math.round(v / tot * 100); }), natalShares: natalCounts.map(function (v) { return Math.round(v / ntot * 100); }),

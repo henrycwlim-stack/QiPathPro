@@ -49,6 +49,16 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.44 — BaZi: the luck pillar's two halves and its changeover (交運)
+Version folder 10.44.0 (versionCode 114), copied from 10.43.0.
+- The dynamic year reading now uses the half of the luck pillar in force: its stem leads the first five years and
+  its branch the last five, switching on the exact date from the luck timeline. The leading half counts in full
+  and the other half at half weight when the chart is recounted.
+- Luck-pillar triggers follow the half: a branch clash, an opened storage or a spouse-palace union from the luck
+  pillar is muted in its stem years, and a stem clash in its branch years.
+- A new row shows the phase (stem or branch years, with dates). When the luck pillar changes (交運) or passes
+  from stem to branch during the year, a card names the date and what turns.
+
 ### 10.43 — BaZi: the dynamic year reading (行運實盤)
 Version folder 10.43.0 (versionCode 113), copied from 10.42.0.
 - Seasons › BaZi Luck now reads each year with the luck pillar and the year pillar added to the natal chart, as

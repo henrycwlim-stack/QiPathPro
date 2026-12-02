@@ -1306,8 +1306,11 @@
     var head = r.flipped ? '<b class="' + (r.dynStrong ? 'good' : 'bad') + '-t">This year changes your advice.</b> ' : '';
     return '<div style="font-size:.85rem;color:var(--brass);margin:12px 0 4px">Your chart in ' + r.year + ' · the dynamic reading 行運實盤</div>' +
       '<div class="plain" style="margin-bottom:6px">' + head + esc(r.strengthText) + '</div>' +
+      (r.luckChanges || []).map(function (c) { return '<div class="dyn ' + (c.kind === 'handover' ? 'bad' : 'warn') + '"><b>' + (c.kind === 'handover' ? '交運 · Your luck pillar changes' : 'Luck pillar: stem to branch') + '</b><small>' + esc(c.date) + '</small><span>' + esc(c.text) + '</span></div>'; }).join('') +
       rows([
         ['Pillars in play', 'Year ' + r.yearPillar + (r.luckPillar ? ' · luck ' + r.luckPillar + ' <small>' + esc(r.luckSpan) + '</small>' : '')],
+        ['Luck pillar phase 交運', r.luckHalf ? (r.luckHalf === 'stem' ? 'Stem years: ' + r.luckPillar.charAt(0) + ' leads' : 'Branch years: ' + r.luckPillar.charAt(1) + ' leads') +
+          ' <small>' + esc(r.luckHalfFrom || '') + ' → ' + esc(r.luckHalfTo || '') + '. The stem sets the first five years of a luck pillar, the branch the last five.</small>' : '—'],
         ['Support for you', r.natalShare + '% at birth → <b>' + r.dynShare + '%</b> this year <small>your own element and what feeds it, as a share of the chart</small>'],
         ['Helps you this year', '<b class="good-t">' + r.favourableEn.join(', ') + '</b>' + (r.flipped ? ' <small>changed from your natal ' + user.deep.favourableEn.join(', ') + '</small>' : '')],
         ['Element balance', ELN.map(function (e, i) { return e + ' ' + r.natalShares[i] + '→' + r.shares[i] + '%'; }).join(' · ')]
