@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.43 — BaZi: the dynamic year reading (行運實盤)
+Version folder 10.43.0 (versionCode 113), copied from 10.42.0.
+- Seasons › BaZi Luck now reads each year with the luck pillar and the year pillar added to the natal chart, as
+  practitioners do, instead of scoring the year against a fixed natal verdict (new file js/bazidyn.js).
+- Stem combinations with the luck or year stem transform (化) only when the month or a full three-branch frame
+  supports the new element; otherwise they bind (合絆) and both stems work at half strength. The Day Master never
+  transforms; a combination with it reads as being drawn into a commitment. Branch unions bind, frames completed
+  by the luck or year branch add their element, and clashes shake both branches, noting a lost Day Master root.
+- The Day Master's support is recounted (shown as a share at birth and this year). When it crosses from weak to
+  strong or back, the year's favourable elements flip and the screen says the usual advice changes. Following
+  charts (從格) keep their structure.
+- Triggers name the palace they hit (Year: parents and roots; Month: career and peers; Day: self and spouse; Hour:
+  children and projects): 伏吟, 天剋地沖 (反吟), 歲運並臨, the year clashing the luck pillar, storage branches
+  (辰戌丑未) clashed open with the ten god released, branch clashes, stem clashes, and unions with the spouse palace.
+- The same checks run on the twelve month pillars; months that repeat a palace the year or luck pillar hits are
+  listed as the months when it comes to a head.
+- Tested on 40 sample charts over five years each: no errors, about one year in nine flips weak/strong.
+
 ### 10.42 — Foldables: split view on the inner display
 Version folder 10.42.0 (versionCode 112), copied from 10.41.0.
 - On a wide screen (760 px and up, such as a foldable's unfolded inner display) the top bar shows ⧉ Split view. It

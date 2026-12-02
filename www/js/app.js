@@ -1296,6 +1296,32 @@
     return r;
   }
 
+  /* ---------------- the dynamic year reading (行運實盤) ---------------- */
+  function dynYearHtml(year) {
+    var r; try { r = window.QPBaziDyn.dynamicYear(user, year); } catch (e) { return ''; }
+    var ELN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var fd = function (iso) { var x = String(iso || '').split('-'); return x.length === 3 ? +x[2] + ' ' + MON[+x[1] - 1] : iso; };
+    var tone = function (t) { return t.weight >= 3 ? 'bad' : t.weight >= 2 ? 'warn' : ''; };
+    var head = r.flipped ? '<b class="' + (r.dynStrong ? 'good' : 'bad') + '-t">This year changes your advice.</b> ' : '';
+    return '<div style="font-size:.85rem;color:var(--brass);margin:12px 0 4px">Your chart in ' + r.year + ' · the dynamic reading 行運實盤</div>' +
+      '<div class="plain" style="margin-bottom:6px">' + head + esc(r.strengthText) + '</div>' +
+      rows([
+        ['Pillars in play', 'Year ' + r.yearPillar + (r.luckPillar ? ' · luck ' + r.luckPillar + ' <small>' + esc(r.luckSpan) + '</small>' : '')],
+        ['Support for you', r.natalShare + '% at birth → <b>' + r.dynShare + '%</b> this year <small>your own element and what feeds it, as a share of the chart</small>'],
+        ['Helps you this year', '<b class="good-t">' + r.favourableEn.join(', ') + '</b>' + (r.flipped ? ' <small>changed from your natal ' + user.deep.favourableEn.join(', ') + '</small>' : '')],
+        ['Element balance', ELN.map(function (e, i) { return e + ' ' + r.natalShares[i] + '→' + r.shares[i] + '%'; }).join(' · ')]
+      ]) +
+      (r.triggers.length ? '<div class="dyn-list">' + r.triggers.map(function (t) {
+        return '<div class="dyn ' + tone(t) + '"><b>' + t.cn + ' · ' + esc(t.en) + '</b>' + (t.palace ? '<small>' + t.palace + ' pillar</small>' : '') + '<span>' + esc(t.text) + '</span></div>'; }).join('') + '</div>'
+        : '<div class="hint">No strong trigger against your pillars this year: a steadier year, read by the scores above.</div>') +
+      (r.peaks.length ? '<div class="plain" style="margin-top:8px"><b>Months when it comes to a head:</b></div>' + rows(r.peaks.map(function (m) {
+        return [m.pillar + '<small>' + fd(m.start) + ' → ' + fd(m.end) + '</small>', m.triggers.map(function (t) { return '<b>' + t.cn + '</b>' + (t.palace ? ' ' + t.palace : ''); }).join(', ') +
+          (m.echoes.length ? '<small>repeats what the year or luck pillar does to your ' + m.echoes.join(' and ') + ' pillar</small>' : '')]; })) : '') +
+      (r.notes.length ? '<details class="tech"><summary>How the year and luck pillars interact with your chart</summary>' +
+        r.notes.map(function (n) { return '<div class="plain" style="margin:4px 0">' + esc(n.text) + '</div>'; }).join('') + '</details>' : '');
+  }
+
   /* ---------------- Seasons › BaZi Luck: personalised annual forecast ---------------- */
   var annualYear = new Date().getFullYear();
   function renderAnnual(year) {
@@ -1333,6 +1359,7 @@
           (a.qimenYear.gate || '—') + ', ' + (a.qimenYear.star || '—') + ', ' + (a.qimenYear.deity || '—') + ' &middot; best ' + a.qimenYear.bestDirs.join(', ') +
           ' &middot; avoid ' + a.qimenYear.worstDirs.join(', ') + '</small>' : '—']
       ]) +
+      dynYearHtml(year) +
       (function () { var ar = areasSafe(function () { return window.QPBazi.areasYear(user, a); });
         return ar ? lifeAreasHtml(ar, 'Life areas in ' + a.year, a.pillarCn + ' year against your chart') : ''; })() +
       '<div style="font-size:.85rem;color:var(--brass);margin:12px 0 4px">Month by month &middot; Bazi and Qimen</div>' +
