@@ -19,7 +19,8 @@
   // Each system's own centre, measured over 12 random charts (8,640 area-months, 4,320 area-years): Qimen's plate reads
   // sit about 0.4 below zero (Weak 35% of the time, Strong 17%), BaZi and Zi Wei are close to zero. Re-centring keeps
   // Qimen from tilting every period towards caution. Calls use the same ±1 thresholds as each system's own screens.
-  var CENTRE = { bz: 0, zw: 0, qm: -0.4 };
+  // From 10.48, Zi Wei also carries the 化忌 collision cut, which moves its centre to about -0.15.
+  var CENTRE = { bz: 0, zw: -0.15, qm: -0.4 };
   function callOf(x, sys) { var v = Math.round((x.score - CENTRE[sys]) * 10) / 10; return { score: v, dir: v >= 1 ? 1 : v <= -1 ? -1 : 0 }; }
   // Which areas each life-event kind speaks to (keys of QPBazi.AREAS). Moves (tone 0) say a year was eventful, not
   // whether it was good, so they are not used for calibration.
@@ -48,9 +49,29 @@
     var B = global.QPBazi, F = global.QPFib, Q = global.QPQimen;
     return (c.y[year] = {
       bz: byKey(safe(function () { return B.areasYear(user, B.annualForecast(user, year)); })),
-      zw: byKey(safe(function () { return F.zwdsAreasYear(user, F.zwdsAnnual(user, year)); })),
+      zw: pressed(byKey(safe(function () { return F.zwdsAreasYear(user, F.zwdsAnnual(user, year)); })), collisionsFor(user, year), null),
       qm: byKey(safe(function () { return Q.areasYearPlate(user, year); }))
     });
+  }
+  /* 化忌 collisions (js/zwfly.js) on the natal palace an area leans on: a palace under 雙忌 or 忌沖忌 for the year lowers
+     the Zi Wei call by half its severity (at most 1.5); in a month, the 流月忌 rejoining it lowers it by a further 0.75. */
+  function collisionsFor(user, year) {
+    var c = cacheFor(user); c.col = c.col || {};
+    if (!(year in c.col)) c.col[year] = global.QPZwFly ? safe(function () { return global.QPZwFly.yearCollisions(user, year, { days: false }); }) : null;
+    return c.col[year];
+  }
+  function pressed(reads, yc, lunarNum) {
+    if (!yc) return reads;
+    var mp = lunarNum ? global.QPZwFly.monthPressure(null, yc, lunarNum) : null, out = {};
+    Object.keys(reads).forEach(function (k) {
+      var x = reads[k], sev = yc.areaPressure[k] || 0, cut = sev >= 2 ? Math.min(1.5, sev / 2) : 0, note = [];
+      if (cut) note.push('化忌 collision on the ' + global.QPZwFly.EN[global.QPZwFly.AREA_PALACE[k]] + ' palace this year');
+      if (mp && mp[k] && cut) { cut += 0.75; note.push("the month's 化忌 rejoins it"); }
+      if (!cut) { out[k] = x; return; }
+      var sc = Math.round(Math.max(-3, x.score - cut) * 10) / 10;
+      out[k] = { key: x.key, label: x.label, score: sc, level: sc >= 1 ? 'Strong' : sc <= -1 ? 'Weak' : 'Steady', plain: x.plain + ' ' + note.join(', and ') + '.' };
+    });
+    return out;
   }
   /** The month around the 20th of Gregorian month m (1-12): by then the BaZi month (from the 節 near the 6th) has begun. */
   function monthReads(user, y, m) {
@@ -62,7 +83,7 @@
     return (c.m[key] = {
       pillar: mp.cn, lunar: (lun.leap ? '闰' : '') + lun.month + '月',
       bz: byKey(safe(function () { return B.areasMonth(user, mp); })),
-      zw: byKey(safe(function () { return F.zwdsAreasMonth(user, ly, lun.month); })),
+      zw: pressed(byKey(safe(function () { return F.zwdsAreasMonth(user, ly, lun.month); })), collisionsFor(user, ly), lun.month),
       qm: byKey(safe(function () {
         var res = Q.chartFor('month', { y: y, m: m, d: 20, hour: 12, min: 0 });
         return Q.areasOnPlate(res, user, Q.natalSeat(res.chart, user).num, false);

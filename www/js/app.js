@@ -1296,6 +1296,48 @@
     return r;
   }
 
+  /* ---------------- Seasons › Zi Wei Flying: 飛化, 化忌 collisions, 小限, 流月 and 流日 ---------------- */
+  var zwflyYear = null;
+  function renderZwFly(host) {
+    var Z = window.QPZwFly, y = zwflyYear || solarYearNow(), c, fl;
+    try { c = Z.yearCollisions(user, y); fl = Z.flying(user.zwds); } catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var palName = function (b) { return b === null || b === undefined ? 'off the board' : Z.EN[user.zwds.palaces[b].name] + ' ' + user.zwds.palaces[b].name; };
+    var LV = { 'Crisis marker': 'bad-t', 'Under pressure': 'bad-t', 'Touched': '' };
+    var fmt = function (d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1]; };
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">Every palace has its own stem, and that stem sends 化祿 (prosperity) and 化忌 (obstruction) into other palaces. In a given year 化忌 arrives in layers: from your birth year, your current decade and the year itself. Where two layers\' 化忌 meet in one palace (雙忌), or one lands opposite another (忌沖忌), that area is under the classic crisis marker for the year. The months and days when the 化忌 returns to it are the ones to watch.</div>' +
+      '<div class="seg" style="margin:0 0 10px"><button id="zfPrev">◀ ' + (y - 1) + '</button><button aria-selected="true">' + y + '</button><button id="zfNext">' + (y + 1) + ' ▶</button></div>' +
+      block('化忌 layers in ' + y, 'age ' + c.age + (c.decade ? ' · decade ' + c.decade.from + '–' + c.decade.to : ''),
+        rows(c.layers.map(function (l) {
+          return [l.cn + ' ' + l.layer + ' <small>stem ' + l.stem + '</small>', l.jiStar + '化忌 → ' + palName(l.ji) + ' <small>' + l.luStar + '化祿 → ' + palName(l.lu) + '</small>']; })
+          .concat([['小限 Minor limit', palName(c.xiao.branch) + ' <small>the palace this year of age falls on</small>']]))) +
+      block('Palaces under pressure', c.hot.length ? c.hot.length + ' this year' : 'none this year',
+        c.hot.length ? c.hot.map(function (o) {
+          return '<div class="plain" style="margin:6px 0"><b class="' + (LV[o.level] || '') + '">' + o.en + ' ' + o.name + ' — ' + o.level + '</b> <small>severity ' + o.severity + '</small><br>' +
+            'This palace covers ' + esc(o.means) + '. ' + esc(o.notes.join('; ')) + '.</div>'; }).join('') +
+          '<div class="hint">Pressure means friction, delay or loss around that area, most of all in the months below. It is a time to protect it: avoid big new commitments there, check paperwork, and keep reserves.</div>'
+          : '<div class="plain">No two 化忌 meet or clash in one palace this year, so there is no collision marker.' +
+            (c.palaces.filter(function (o) { return o.severity >= 1; }).length ? ' Touched lightly: ' + c.palaces.filter(function (o) { return o.severity >= 1; }).map(function (o) { return o.en; }).join(', ') + '.' : '') + '</div>') +
+      (c.hot.length ? block('Months and days to watch', c.watchMonths.length + ' of ' + c.months.length + ' lunar months',
+        c.watchMonths.length ? rows(c.watchMonths.map(function (m) {
+          return ['Lunar ' + m.label + ' <small>' + fmt(m.start) + ' – ' + fmt(m.end) + ' · stem ' + m.stem + '</small>',
+            m.jiStar + '化忌 ' + m.hits.map(function (h) { return h.how + ' ' + h.en; }).join(', ') +
+            (m.days.length ? '<small>days: ' + m.days.map(function (d) { return fmt(d.date) + ' ' + d.pillar; }).join(', ') + '</small>' : '')]; })) +
+          '<div class="hint">A month is listed when its own stem\'s 化忌 lands on or opposite a pressured palace; the days are those whose day stem sends 化忌 into it.</div>'
+          : '<div class="plain">No lunar month\'s 化忌 returns to the pressured palaces, so the pressure stays in the background.</div>') : '') +
+      block('How your palaces act on each other 飛化', 'from the birth chart',
+        (fl.flags.length ? fl.flags.map(function (f) {
+          return '<div class="plain" style="margin:4px 0"><b class="' + (f.tone < 0 ? 'bad-t' : 'good-t') + '">' + f.tag + '</b> ' + esc(f.text) + '</div>'; }).join('')
+          : '<div class="plain">No self-transformations, and nothing flies 祿 or 忌 into your Life palace.</div>') +
+        '<details class="tech"><summary>All twelve palaces: where each one\'s 四化 fly</summary>' +
+        rows(fl.rows.map(function (r) {
+          return [r.en + ' ' + r.name + ' <small>stem ' + r.stem + (r.isMing ? ' · your Life palace' : '') + '</small>',
+            r.fly.map(function (f) { return f.star + f.hua.slice(1) + ' → ' + f.toEn; }).join('<br>')]; })) + '</details>') +
+      '<div class="hint">Uses the common 中州 四化 table (庚 has variants between schools) and the usual 小限 rule (by your year branch\'s triad, men clockwise, women anticlockwise). Severity is the app\'s own weighing. Destiny › Convergence lowers the Zi Wei call for the areas on pressured palaces.</div>';
+    $('zfPrev').onclick = function () { zwflyYear = y - 1; renderZwFly(host); };
+    $('zfNext').onclick = function () { zwflyYear = y + 1; renderZwFly(host); };
+  }
+
   /* ---------------- Destiny › Convergence: BaZi, Zi Wei and Qimen together, calibrated on your outcomes ---------------- */
   function renderConverge(host) {
     var V = window.QPConverge, B;
@@ -2425,6 +2467,7 @@
     else if (chartK === 'ask') { renderAsk(host); }
     else if (chartK === 'rectify') { renderRectify(host); }
     else if (chartK === 'converge') { renderConverge(host); }
+    else if (chartK === 'zwfly') { renderZwFly(host); }
 
     else if (chartK === 'destiny') {
       var Q2 = window.QPQimen;
@@ -11633,7 +11676,7 @@
       { label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
       { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }, { label: 'Convergence', s: 'chart', k: 'converge' }] },
     { id: 'seasons', ic: '時', en: 'Seasons', cn: '時運', items: [
-      { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' },
+      { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' }, { label: 'Zi Wei Flying', s: 'chart', k: 'zwfly' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
       { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' }, { label: 'Minute Oracle', s: 'consult', k: 'moracle' }, { label: 'Qimen Planner', s: 'consult', k: 'qplanner' },

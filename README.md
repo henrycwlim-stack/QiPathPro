@@ -49,6 +49,22 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.48 — Zi Wei flying transformations and 化忌 collisions
+Version folder 10.48.0 (versionCode 118), copied from 10.47.0.
+- Seasons › Zi Wei Flying (new; js/zwfly.js):
+  - 飛化: where each palace's own stem sends its 祿 權 科 忌, with the classical flags read in plain words:
+    自化祿/權/科/忌, 忌入命, 忌沖命, 祿入命, and where the Life palace sends its own 祿 and 忌.
+  - 化忌 layers for any year (birth 生年, decade 大限, year 流年) and the 小限 (minor limit, one palace per year of
+    age, by the year branch's triad; men clockwise, women anticlockwise).
+  - Collisions: 雙忌 (two 化忌 in one palace), 忌沖忌 (one opposite another), three 化忌, and plain 忌沖, with a
+    severity (the app's own weighing; +1 when the 小限 sits there, softened by a 化祿 from the same layers). About 9%
+    of years carry a crisis marker on some palace across test charts.
+  - Months and days to watch: the lunar months whose 流月忌 lands on or opposite a pressured palace, and within them the
+    days whose 流日忌 lands in it (about three a month).
+- Destiny › Convergence: a pressured palace lowers the Zi Wei call for the area that leans on it (by half the
+  severity, at most 1.5), and a month whose 化忌 rejoins it by a further 0.75. Zi Wei's convergence centre moves to
+  -0.15 so that, across test charts, it still calls Strong and Weak about equally often (30% each).
+
 ### 10.47 — Convergence across systems, calibrated on your outcomes
 Version folder 10.47.0 (versionCode 117), copied from 10.46.0.
 - Destiny › Convergence (new; js/converge.js): for each of the twelve life areas, BaZi, Zi Wei and Qimen each read
