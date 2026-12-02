@@ -1121,6 +1121,45 @@
 
   /* ================= entry point ================= */
 
+  /* ================= 人元司令 — the hidden stem in command of the birth month =================
+   * Each month branch hands its thirty days in turn to its hidden stems. The stem ruling on the birth day is the
+   * month's true commander: it weighs most in the month's element count and decides the structure when nothing in
+   * the month branch shows on a stem. Day spans after the month's solar term (節), as in 子平真詮.
+   */
+  var COMMAND = {
+    0: [[8, 10], [9, 20]],                 // 子 壬10 癸20
+    1: [[9, 9], [7, 3], [5, 18]],          // 丑 癸9 辛3 己18
+    2: [[4, 7], [2, 7], [0, 16]],          // 寅 戊7 丙7 甲16
+    3: [[0, 10], [1, 20]],                 // 卯 甲10 乙20
+    4: [[1, 9], [9, 3], [4, 18]],          // 辰 乙9 癸3 戊18
+    5: [[4, 5], [6, 9], [2, 16]],          // 巳 戊5 庚9 丙16
+    6: [[2, 10], [5, 9], [3, 11]],         // 午 丙10 己9 丁11
+    7: [[3, 9], [1, 3], [5, 18]],          // 未 丁9 乙3 己18
+    8: [[4, 7], [8, 7], [6, 16]],          // 申 戊7 壬7 庚16
+    9: [[6, 10], [7, 20]],                 // 酉 庚10 辛20
+    10: [[7, 9], [3, 3], [4, 18]],         // 戌 辛9 丁3 戊18
+    11: [[4, 7], [0, 5], [8, 18]]          // 亥 戊7 甲5 壬18
+  };
+  function monthCommander(p) {
+    if (!p || !p.term || p.dayJDN === undefined) return null;
+    var A = global.QPAstro, jie = p.term.jd;
+    if (p.termIndex % 2 === 1) {             // a 中氣 term: step back to the 節 that opened the month
+      jie = p.term.jd - 15.2;
+      try {
+        var yrs = [p.solarYear - 1, p.solarYear, p.solarYear + 1], best = null;
+        yrs.forEach(function (y) { A.termsForYear(y).forEach(function (t) { if (t.index === p.termIndex - 1 && t.jd < p.term.jd && (!best || t.jd > best)) best = t.jd; }); });
+        if (best) jie = best;
+      } catch (e) { /* keep the estimate */ }
+    }
+    var day = Math.max(0, Math.floor(p.dayJDN - jie + 0.5)), mb = p.month.branch, spans = COMMAND[mb], acc = 0, pick = spans[spans.length - 1];
+    for (var i = 0; i < spans.length; i++) { acc += spans[i][1]; if (day < acc) { pick = spans[i]; break; } }
+    var from = 0; for (i = 0; i < spans.length && spans[i] !== pick; i++) from += spans[i][1];
+    var main = C.HIDDEN[mb][0];
+    return { stem: pick[0], stemCn: C.STEMS[pick[0]], elem: C.STEM_ELEM[pick[0]], day: day + 1, from: from + 1, to: from + pick[1],
+      isMain: pick[0] === main, mainCn: C.STEMS[main],
+      spans: spans.map(function (x) { return C.STEMS[x[0]] + x[1]; }).join(' ') };
+  }
+
   function analyse(p, gender) {
     var dm = p.day.stem, de = C.STEM_ELEM[dm];
 
@@ -1136,6 +1175,23 @@
     });
 
     var strength = assessStrength(p);
+    // 人元司令: the commanding hidden stem takes the main-qi weight in the month; when it is not the main qi, the
+    // strength reading shifts with how it treats the Day Master.
+    var cmd = monthCommander(p);
+    if (cmd) {
+      var mh = C.HIDDEN[p.month.branch], baseW = [0.9, 0.45, 0.25], order = [cmd.stem].concat(mh.filter(function (h) { return h !== cmd.stem; }));
+      mh.forEach(function (h, hi) { counts[C.STEM_ELEM[h]] -= 1.3 * baseW[hi]; });
+      order.forEach(function (h, k) { counts[C.STEM_ELEM[h]] += 1.3 * baseW[k]; });
+      cmd.effect = 0;
+      if (!cmd.isMain) {
+        var ce = cmd.elem, resE = mod(de - 1, 5);
+        cmd.effect = ce === de ? 0.6 : ce === resE ? 0.4 : mod(ce + 2, 5) === de ? -0.4 : mod(de + 2, 5) === ce ? -0.2 : -0.1;
+        strength.score = Math.round((strength.score + cmd.effect) * 10) / 10;
+        strength.strong = strength.score >= 3.0;
+        strength.extreme = strength.score >= 6.2 ? 'very strong' : strength.score <= 1.2 ? 'very weak' : null;
+      }
+      strength.commander = cmd;
+    }
     var following = checkFollowing(p, strength, counts);
     var diag = diagnose(counts, de, strength);
     var stars = findStars(p, gender);
@@ -1194,7 +1250,7 @@
       favourable: fav, unfavourable: unfav,
       favourableCn: fav.map(function (e) { return C.ELEM[e]; }),
       favourableEn: fav.map(function (e) { return C.ELEM_EN[e]; }),
-      stars: stars, relations: rel, domains: domains,
+      stars: stars, relations: rel, domains: domains, commander: cmd,
       stages: ['Year','Month','Day','Hour'].map(function (lab, i) {
         var q = [p.year, p.month, p.day, p.hour][i];
         var st = stageOf(dm, q.branch);
@@ -2071,7 +2127,7 @@
     compatibility: compatibility, AREAS: AREAS, AREA_ADVICE: AREA_ADVICE, AREA_ADVICE_NATAL: AREA_ADVICE_NATAL, areaResults: areaResults, areaLevel: areaLevel,
     areasNatal: areasNatal, areasYear: areasYear, areasMonth: areasMonth, branchStars: branchStars, SIX_UNION: SIX_UNION, STEM_UNION: STEM_UNION, areasRelations: areasRelations, areasTogether: areasTogether,
     analyse: analyse, stageOf: stageOf, findStars: findStars, activeStars: activeStars, starsOnBranch: starsOnBranch, STAR_USE: STAR_USE, findRelations: findRelations,
-    assessStrength: assessStrength, diagnose: diagnose,
+    assessStrength: assessStrength, diagnose: diagnose, monthCommander: monthCommander, COMMAND: COMMAND,
     STAGES: STAGES, STAR_META: STAR_META, DOMAIN_DEF: DOMAIN_DEF, TIAO_HOU: TIAO_HOU,
     SIX_DESTRUCTION: SIX_DESTRUCTION, HARM_KIND: HARM_KIND, fourHarms: fourHarms, timingHarms: timingHarms,
     annualForecast: annualForecast, nayinAssessment: nayinAssessment, nayinText: nayinText, nayinMatch: nayinMatch,

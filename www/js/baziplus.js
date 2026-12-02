@@ -436,7 +436,10 @@
     if (pick !== null) how = QI_ROLE[pick] + ' ' + C.STEMS[hs[pick]] + ' shows on a heavenly stem';
     else { var nonComp = []; for (var k2 = 1; k2 < hs.length; k2++) if (!companion(k2)) nonComp.push(k2);
       pick = companion(0) && nonComp.length && !(PROSPERITY_BRANCH[dm] === mb || BLADE_BRANCH[dm] === mb) ? nonComp[0] : 0;
-      how = 'nothing in the month branch shows on a stem, so its ' + QI_ROLE[pick].split(' ')[0].toLowerCase() + ' qi ' + C.STEMS[hs[pick]] + ' sets it'; }
+      how = 'nothing in the month branch shows on a stem, so its ' + QI_ROLE[pick].split(' ')[0].toLowerCase() + ' qi ' + C.STEMS[hs[pick]] + ' sets it';
+      // 人元司令: when nothing shows, the hidden stem in command on the birth day sets the structure, unless it is a companion.
+      var cmd = global.QPBazi && global.QPBazi.monthCommander ? global.QPBazi.monthCommander(p) : null, ck = cmd ? hs.indexOf(cmd.stem) : -1;
+      if (ck >= 0 && ck !== pick && !companion(ck)) { pick = ck; how = 'nothing in the month branch shows on a stem, so ' + C.STEMS[hs[pick]] + ', in command of the month on the birth day (人元司令, days ' + cmd.from + '–' + cmd.to + '), sets it'; } }
     var g = C.tenGod(dm, hs[pick]);
     if (g.i === 0 || g.i === 1) {
       var special = PROSPERITY_BRANCH[dm] === mb ? { cn: '建祿格', en: 'Established Prosperity', text: 'The Day Master sits on its own prosperity in the month: self-made, independent and capable, best when it has wealth or authority to work on.' }

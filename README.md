@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.45 — BaZi: the ruling hidden stem of the month (人元司令)
+Version folder 10.45.0 (versionCode 115), copied from 10.44.0.
+- The birth month's thirty days are handed in turn to its hidden stems (子平真詮's spans, for example 申: 戊7 壬7
+  庚16). The stem ruling on the birth day, counted from the month's solar term, is now the month's commander.
+- It takes the main-qi weight in the month's element count. When it is not the main qi, the strength score shifts
+  by how it treats the Day Master (same element +0.6, resource +0.4, officer −0.4, wealth −0.2, output −0.1), which
+  feeds the favourable elements, the dynamic year reading and the reports. In 400 sample charts this changed the
+  strong/weak call in 6.
+- When nothing in the month branch shows on a stem, the commander now sets the month structure (unless it is a
+  companion of the Day Master); about 6 in 100 charts take their structure this way.
+- Destiny › BaZi shows a new row, Ruling hidden stem 人元司令: the birth day within the month, the commander's span,
+  and its effect on strength.
+
 ### 10.44 — BaZi: the luck pillar's two halves and its changeover (交運)
 Version folder 10.44.0 (versionCode 114), copied from 10.43.0.
 - The dynamic year reading now uses the half of the luck pillar in force: its stem leads the first five years and

@@ -1758,6 +1758,11 @@
               user.deep.strength.verdict + ' · score ' + user.deep.strength.score + '</small>'],
             ['Month command 得令', user.deep.strength.season.cn + ' <small>' +
               user.deep.strength.season.en + (user.deep.strength.commanding ? ' — commands' : ' — does not command') + '</small>'],
+            ['Ruling hidden stem 人元司令', user.deep.commander ? '<b>' + user.deep.commander.stemCn + '</b> ' + C.ELEM_EN[user.deep.commander.elem] +
+              ' <small>born on day ' + user.deep.commander.day + ' of the ' + C.BRANCHES[user.pillars.month.branch] + ' month; ' + user.deep.commander.stemCn + ' rules days ' +
+              user.deep.commander.from + '–' + user.deep.commander.to + ' (' + user.deep.commander.spans + ')' +
+              (user.deep.commander.isMain ? '. It is the main qi, so the usual reading holds.' : '. Not the main qi ' + user.deep.commander.mainCn + ': this shifts your strength by ' +
+                (user.deep.commander.effect > 0 ? '+' : '') + user.deep.commander.effect + ' and weighs most in the month.') + '</small>' : '—'],
             ['Favourable elements', user.deep.favourableCn.join(' ') + ' <small>' +
               user.deep.favourableEn.join(', ') + '</small>'],
             ['Void branches', b.voids.join(' ')],
