@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.50 — Promise, activation, trigger (命·運·歲)
+Version folder 10.50.0 (versionCode 120), copied from 10.49.0.
+- Destiny › Convergence gains a "Promise, activation, trigger" block (js/layers.js). An event is called only when:
+  - Promise: the birth charts allow it (the area's BaZi, Zi Wei and Qimen Destiny natal readings, averaged);
+  - Activation: the current period switches it on (the BaZi luck pillar and the Zi Wei decade, each read for the area
+    as its own chart; js/fibonacci.js zwdsAreasDecade is new);
+  - Trigger: the year, then the month, sets it off (the Convergence call, with calibration weights).
+- Each year and month call is Predicted (promise and period both behind it, and two or three systems agree),
+  Possible (nothing against it), or Discounted (the birth chart or the period leans the other way at -1 or more, or
+  the year points the other way). One system alone is never more than Possible. Across 10 test charts, of month
+  calls where two or three systems agreed, 18% came out Predicted, 48% Possible and 34% Discounted.
+- Shows the predicted areas per year and month, every call with its reason, and the promise and period per area.
+
 ### 10.49 — Qimen event timing (應期) in the Oracle
 Version folder 10.49.0 (versionCode 119), copied from 10.48.0.
 - Strategy › Oracle: every answer now has a "When it may happen 應期" block, in the Simple and Deep Dive levels

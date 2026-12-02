@@ -573,6 +573,16 @@
     ZW_FLOW.forEach(function (f) { var sc = S.zwdsPeriod(z, mod(mb - f[0], 12), mStem, natalStem); pal[f[1]] = { score: sc.score, notes: sc.notes }; });
     return zwAreas(pal, 4.6, false);
   }
+  /** The decade (大限) a year falls in, read as its own chart: the decade palace as Life, the other palaces following it,
+   *  each scored with the decade palace's stem. Null when the year is outside the twelve decades. */
+  function zwdsAreasDecade(user, year) {
+    var z = user.zwds, natalStem = user.pillars.year.stem, age = year - user.pillars.solarYear + 1;
+    var d = S.zwdsDecades(z, natalStem, user.gender).decades.filter(function (x) { return age >= x.from && age <= x.to; })[0];
+    if (!d) return null;
+    var pal = {};
+    ZW_FLOW.forEach(function (f) { var sc = S.zwdsPeriod(z, mod(d.branch - f[0], 12), d.stemIdx, natalStem); pal[f[1]] = { score: sc.score, notes: sc.notes }; });
+    return zwAreas(pal, 4.6, false);
+  }
   function zwdsAnnual(user, year) {
     var z = user.zwds, natalStem = user.pillars.year.stem, birthYear = user.pillars.solarYear;
     var yp = yearPillar(year), age = year - birthYear + 1;
@@ -732,7 +742,7 @@
   }
 
   global.QPFib = {
-    zwdsAreasNatal: zwdsAreasNatal, zwdsAreasYear: zwdsAreasYear, zwdsAreasMonth: zwdsAreasMonth,
+    zwdsAreasNatal: zwdsAreasNatal, zwdsAreasYear: zwdsAreasYear, zwdsAreasMonth: zwdsAreasMonth, zwdsAreasDecade: zwdsAreasDecade,
     FIB: FIB, PHI: PHI, LEVELS: LEVELS, ZONE_LABEL: ZONE_LABEL,
     zeckendorf: zeckendorf, nearestFib: nearestFib, isFib: isFib,
     retrace: retrace, phiConsensus: phiConsensus,

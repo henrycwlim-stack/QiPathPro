@@ -1345,6 +1345,7 @@
     setTimeout(function () {
       if (chartK !== 'converge' || current !== 'chart') return;
       try { B = V.build(user); } catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+      var L = null; try { L = window.QPLayers ? window.QPLayers.apply(user, B) : null; } catch (e) { L = null; }
       var cal = B.cal, sign = function (v) { return (v > 0 ? '+' : '') + v; };
       var CLS = { 'Strong good': 'good-t', 'Leans good': 'good-t', 'Strong caution': 'bad-t', 'Leans caution': 'bad-t' };
       var tagOf = function (a) { return '<span class="' + (CLS[a.call] || '') + '">' + a.call + '</span>'; };
@@ -1383,6 +1384,31 @@
           }).join('') + '</details>';
       }).join('');
 
+      // Promise, activation, trigger: the layered rule for calling an event.
+      var dirWord = function (c) { return c.d > 0 ? 'good' : 'caution'; };
+      var layerHtml = !L ? '' : block('Promise, activation, trigger 命·運·歲', L.summary.predicted + ' predicted · ' + L.summary.discounted + ' discounted in 12 months',
+        '<div class="hint" style="margin-top:0">An event is called only when three layers line up: your <b>birth chart</b> allows it (promise), your current <b>luck period</b> switches it on (BaZi luck pillar and Zi Wei decade), and the <b>year or month</b> sets it off (the agreement above). A year or month call with the birth chart or the period against it is <b>discounted</b>: that is where most false alarms come from.</div>' +
+        L.years.map(function (Y) {
+          var pr = Y.calls.filter(function (c) { return c.status === 'Predicted'; }), dc = Y.calls.filter(function (c) { return c.status === 'Discounted'; });
+          return '<div class="plain" style="margin-top:8px"><b>' + Y.year + '</b> <small>luck pillar ' + (Y.luck || '—') + ' · Zi Wei decade ' + (Y.decade || '—') + '</small><br>' +
+            (pr.length ? 'Predicted: ' + pr.map(function (c) { return '<span class="' + (c.d > 0 ? 'good-t' : 'bad-t') + '">' + esc(c.label.toLowerCase()) + ' (' + dirWord(c) + ')</span>'; }).join(', ') + '.' : 'No area has all three layers lined up.') +
+            (dc.length ? ' Discounted: ' + dc.map(function (c) { return esc(c.label.toLowerCase()) + ' (' + dirWord(c) + ')'; }).join(', ') + '.' : '') + '</div>';
+        }).join('') +
+        rows(L.months.map(function (m) {
+          var pr = m.calls.filter(function (c) { return c.status === 'Predicted'; });
+          return [m.label + ' <small>' + m.pillar + '</small>', pr.length ? pr.map(function (c) { return '<span class="' + (c.d > 0 ? 'good-t' : 'bad-t') + '">' + esc(c.label) + (c.d > 0 ? ' +' : ' −') + '</span>'; }).join(', ') : '<small>nothing called</small>'];
+        })) +
+        '<details class="tech"><summary>Every call, with why it was predicted, kept possible or discounted</summary>' +
+        L.months.map(function (m) {
+          return m.calls.length ? '<div class="plain" style="margin-top:8px"><b>' + m.label + '</b></div>' + rows(m.calls.map(function (c) {
+            return [esc(c.label) + ' <small>' + dirWord(c) + ' · ' + c.state.toLowerCase() + '</small>',
+              '<span class="' + (c.status === 'Predicted' ? (c.d > 0 ? 'good-t' : 'bad-t') : '') + '">' + c.status + '</span> <small>' + esc(c.why.join('; ')) + ' · promise ' + (c.p > 0 ? '+' : '') + c.p + ', period ' + (c.a > 0 ? '+' : '') + c.a + '</small>']; })) : '';
+        }).join('') + '</details>' +
+        '<details class="tech"><summary>Your promise and activation by area</summary>' + rows(window.QPBazi.AREAS.map(function (A0) {
+          var p = L.promise[A0.key], a = L.years[0].activation[A0.key];
+          return [esc(A0.label), 'promise <b>' + (p.score > 0 ? '+' : '') + p.score + '</b> · period <b>' + (a.score > 0 ? '+' : '') + a.score + '</b> <small>' +
+            Object.keys(p.per).map(function (k) { return k + ' ' + p.per[k]; }).join(', ') + ' | ' + Object.keys(a.per).map(function (k) { return k + ' ' + a.per[k]; }).join(', ') + '</small>']; })) + '</details>' +
+        '<div class="hint">Promise averages your BaZi, Zi Wei and Qimen Destiny birth readings for the area; the period averages your luck pillar and Zi Wei decade read as their own charts. The thresholds (against at −1, behind it at +0.5) are the app\'s own.</div>');
       host.innerHTML =
         '<div class="hint" style="margin-top:0">Practitioners trust a call when independent systems agree. For each life area, BaZi, Zi Wei and Qimen each read the year and the month on their own. A call is <b>strong</b> only when all three point the same way; two of three <b>leans</b>; when they point opposite ways the area is <b>split</b> and depends more on what you do. The percentage is how firmly they lean together.</div>' +
         block('How much to trust each system for you', cal.on ? (B.used ? 'calibration on' : 'calibration off') : 'still learning',
@@ -1407,6 +1433,7 @@
               (m.strong.length ? m.strong.map(function (a) { return '<span class="' + (a.lean > 0 ? 'good-t' : 'bad-t') + '">' + esc(a.label) + (a.lean > 0 ? ' +' : ' −') + '</span>'; }).join(', ') : 'no strong call') +
               (two.length ? '<small>leans: ' + two.map(function (a) { return esc(a.label.toLowerCase()) + (a.lean > 0 ? ' +' : ' −'); }).join(', ') + '</small>' : '')]; })) +
           B.months.map(function (m) { return '<details class="tech"><summary>' + m.label + ', all areas</summary>' + rows(areaList(m.areas)) + '</details>'; }).join('')) +
+        layerHtml +
         block('How did it go?', 'month check-ins teach the weights',
           '<div class="hint" style="margin-top:0">For each past month, say how the areas the systems called actually went. Each answer is compared with what every system said at the time. "As usual" counts against a system that called a strong month. Tap an answer again to clear it.</div>' + checkHtml) +
         '<div class="hint">This weighing is the app\'s own; no classical text sets one. Agreement makes a call more likely to hold, not certain.</div>';
