@@ -8,13 +8,16 @@
  *    meta-analyses (smoking, body weight, activity, blood pressure, diabetes, alcohol, sleep, diet, heart disease,
  *    cancer, social connection, parental longevity). Ratios overlap, so their logs are summed at 85% weight, and the
  *    total is kept between 0.5 and 6. This is a population estimate: it says what happens on average to people with
- *    the same answers, not what will happen to one person, and it never gives a date.
+ *    the same answers, not what will happen to one person. Its estimated date is the day the curve crosses 50%.
  *
  * 2. The chart reading (traditional). Constitution (the BaZi Day Master's strength and the balance of the five
  *    elements, the health area across BaZi, Zi Wei and Qimen Destiny) and the years that ask for more care
  *    (化忌 collisions on the Health and Life palaces, the health area in each year's agreement, the luck pillar and
  *    decade). It points to when to be more careful and which body systems to watch, by the traditional element
  *    correspondences. It is never turned into percentages: there is no evidence base to do that honestly.
+ *
+ * 3. The chart lifespan reading (寿元, lifespan() below): each system's natal tendency and critical passes (关口),
+ *    combined into a chart date inside the window the survival curve allows. Traditional and unvalidated.
  */
 (function (global) {
   'use strict';
@@ -194,6 +197,108 @@
     return { years: out, flagged: flagged, decades: decades };
   }
 
+  /* ---------------- the chart lifespan reading (寿元) ----------------
+   * Each system reads, in its own traditional way, (a) how long-lived the birth chart is and (b) which years are the
+   * critical passes (关口). The combined chart date is the strongest pass inside the window where the survival curve
+   * says the end is plausible (from the 90% to the 10% crossing), weighted towards the age the natal tendency points
+   * to; then the month and day in that year that hit the Day pillar and the Zi Wei Life and Health palaces hardest.
+   *  BaZi: a rooted, balanced Day Master, a present Resource star (印, the classical 寿星) and a rooted useful element
+   *    are long-lived; extremes and a clashed Day branch are not. Passes: the year or luck pillar 天克地冲 the Day
+   *    pillar, 岁运并临 (year pillar = luck pillar), 伏吟 of the Day pillar, the Day Master's grave year (入墓), an
+   *    unfavourable luck pillar, and the year's health reading.
+   *  Zi Wei: natal health reading; passes are 化忌 pressure (雙忌, 忌沖忌, 三忌, with the 小限) on the 命宫, 疾厄 and
+   *    福德 (the palace of 寿) palaces, and the year's health reading.
+   *  Qimen: the Destiny chart's health reading; passes are years whose plate reads hard on health.
+   * The weights are the app's own. There is no study showing that any of this predicts a lifespan.
+   */
+  var DM_GRAVE = [7, 10, 10, 1, 4];                              // by element: Wood 未, Fire 戌, Earth 戌, Metal 丑, Water 辰
+  function stemClash(a, b) { return Math.abs(a - b) === 6 && Math.min(a, b) <= 3; }
+  function brClash(a, b) { return (a - b + 12) % 12 === 6; }
+  function tkdc(p, q) { return stemClash(p.stem, q.stem) && brClash(p.branch, q.branch); }   // 天克地冲
+
+  function natalLongevity(user) {
+    var D = user.deep || {}, st = D.strength || {}, sh = D.shares || [], P = user.pillars, dp = P.day;
+    var L = global.QPLayers, pr = L ? safe(function () { return L.promise(user).health; }) : null, per = pr ? pr.per : {};
+    var bz = 0, nb = [];
+    if (st.extreme) { bz -= 1; nb.push('the Day Master is ' + st.extreme + ', out of balance (−1)'); }
+    else { bz += 0.5; nb.push('the Day Master is not extreme (+0.5)'); }
+    if (st.rooted >= 1) { bz += 0.5; nb.push('the Day Master has a root (+0.5)'); } else { bz -= 0.5; nb.push('the Day Master has no root (−0.5)'); }
+    var res = (D.dayMasterElem + 4) % 5;
+    if (sh[res] >= 10) { bz += 0.5; nb.push('the Resource star 印 (the classical 寿星) is present at ' + sh[res] + '% (+0.5)'); }
+    else if (!sh[res]) { bz -= 0.5; nb.push('no Resource star 印 to protect the Day Master (−0.5)'); }
+    var use = (D.favourable || [])[0];
+    if (use !== undefined) { if (sh[use] >= 10) { bz += 0.5; nb.push('the useful element ' + ELEM[use] + ' is rooted (' + sh[use] + '%, +0.5)'); } else if (!sh[use]) { bz -= 0.5; nb.push('the useful element ' + ELEM[use] + ' is missing (−0.5)'); } }
+    ['year', 'month', 'hour'].forEach(function (k) { if (P[k] && brClash(P[k].branch, dp.branch)) { bz -= 0.5; nb.push('the ' + k + ' branch clashes the Day branch (−0.5)'); } });
+    if (per.BaZi !== undefined) { bz += per.BaZi / 2; nb.push('natal health reading ' + per.BaZi + ' (' + (per.BaZi >= 0 ? '+' : '') + r1(per.BaZi / 2) + ')'); }
+    var zw = per['Zi Wei'] !== undefined ? per['Zi Wei'] : 0, qm = per.Qimen !== undefined ? per.Qimen : 0;
+    var tilt = function (v) { return v >= 0.75 ? 'long-lived' : v <= -0.75 ? 'needs care' : 'average'; };
+    var t = clamp((clamp(bz / 2, -1.5, 1.5) + zw / 1.5 + qm / 1.5) / 3, -1, 1);
+    return { tendency: r1(t), label: t >= 0.35 ? 'Long-lived' : t <= -0.35 ? 'Needs care' : 'Average',
+      bz: { score: r1(bz), label: tilt(bz / 1.5), notes: nb }, zw: { score: zw, label: tilt(zw) }, qm: { score: qm, label: tilt(qm) } };
+  }
+
+  function lifespan(user, N) {
+    var C = global.QPCore, F = global.QPFib, V = global.QPConverge, Z = global.QPZwFly;
+    var b = user.birth, born = user.pillars.solarYear, dp = user.pillars.day, dmEl = (user.deep || {}).dayMasterElem;
+    var fitB = fit(N.e0), hr = N.hr, age = N.age;
+    var cross = function (p) { var lo = age, hi = MAX_AGE; if (surv(fitB, hi, hr, age) > p) return hi;
+      for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (surv(fitB, mid, hr, age) > p) lo = mid; else hi = mid; } return lo; };
+    var nat = natalLongevity(user);
+    var a90 = cross(0.9), a10 = cross(0.1), target = cross(clamp(0.5 - 0.2 * nat.tendency, 0.2, 0.8)), sd = Math.max(3, (cross(0.25) - cross(0.75)) / 2);
+    var bf = safe(function () { return F.bazi(user); }), luckOf = function (y) { var mid = y + '-07-01'; return bf ? bf.luck.filter(function (x) { return x.start <= mid && mid < x.end; })[0] : null; };
+    var y0 = Math.max(new Date().getFullYear(), Math.floor(b.y + a90)), y1 = Math.ceil(b.y + a10), years = [];
+    for (var y = y0; y <= y1; y++) {
+      var yp = C.fourPillars(y, 6, 15, 12, 0).year, lk = luckOf(y), lp = lk ? lk.pillar : null, bz = 0, zw = 0, qm = 0, why = { bz: [], zw: [], qm: [] };
+      if (tkdc(yp, dp)) { bz += 2; why.bz.push('year ' + yp.cn + ' 天克地冲 the Day pillar ' + dp.cn); }
+      else if (brClash(yp.branch, dp.branch)) { bz += 0.5; why.bz.push('year branch clashes the Day branch'); }
+      if (yp.i === dp.i) { bz += 1; why.bz.push('伏吟: the year repeats the Day pillar'); }
+      if (lp && yp.i === lp.i) { bz += 1.5; why.bz.push('岁运并临: year and luck pillar are both ' + yp.cn); }
+      if (lp && tkdc(lp, dp)) { bz += 1; why.bz.push('luck pillar ' + lp.cn + ' 天克地冲 the Day pillar'); }
+      if (lk && lk.score < 0) { bz += 0.5; why.bz.push('unfavourable luck pillar ' + lp.cn); }
+      if (dmEl !== undefined && yp.branch === DM_GRAVE[dmEl]) { bz += 0.5; why.bz.push('the Day Master enters its grave (入墓)'); }
+      var yr = V ? safe(function () { return V.yearReads(user, y); }) : null;
+      if (yr && yr.bz.health && yr.bz.health.score <= -1) { bz += 0.5; why.bz.push('the year reads hard on health'); }
+      var yc = Z ? safe(function () { return Z.yearCollisions(user, y, { days: false }); }) : null;
+      if (yc) [['命宫', 1, 'Life'], ['疾厄', 1, 'Health'], ['福德', 0.75, 'Fortune (寿)']].forEach(function (k) {
+        var o = yc.palaces.filter(function (x) { return x.name === k[0]; })[0];
+        if (o && o.severity >= 1) { zw += o.severity * k[1]; why.zw.push('化忌 ' + (o.patterns && o.patterns.length ? o.patterns.join(', ') + ' ' : '') + 'on the ' + k[2] + ' palace ' + k[0]); }
+      });
+      if (yr && yr.zw.health && yr.zw.health.score <= -1) { zw += 0.5; why.zw.push('the year reads hard on health'); }
+      if (yr && yr.qm.health && yr.qm.health.score < 0) { qm += Math.min(2, -yr.qm.health.score * 0.75); why.qm.push('the year plate reads ' + yr.qm.health.score + ' on health'); }
+      var n = { bz: Math.min(1, bz / 4), zw: Math.min(1, zw / 3), qm: Math.min(1, qm / 2) };
+      var agree = n.bz >= 0.4 && n.zw >= 0.4 && n.qm >= 0.4, comb = (n.bz + n.zw + n.qm) / 3 + (agree ? 0.25 : 0);
+      var a = y - b.y + 0.5, w = Math.exp(-Math.pow((a - target) / sd, 2) / 2);
+      years.push({ year: y, age: y - b.y, bz: r1(n.bz * 10) / 10, zw: r1(n.zw * 10) / 10, qm: r1(n.qm * 10) / 10, combined: Math.round(comb * 100) / 100, agree: agree, weight: w, why: why, pillar: yp.cn, luck: lp ? lp.cn : null });
+    }
+    var pick = function (key) { return years.slice().sort(function (p, q) { return q[key] * (0.4 + 0.6 * q.weight) - p[key] * (0.4 + 0.6 * p.weight); })[0] || null; };
+    var best = pick('combined'), sys = { bz: pick('bz'), zw: pick('zw'), qm: pick('qm') };
+    var passes = years.filter(function (x) { return x.combined >= 0.4; }).sort(function (p, q) { return q.combined - p.combined; }).slice(0, 5).sort(function (p, q) { return p.year - q.year; });
+    return { natal: nat, target: r1(target), window: { from: y0, to: y1 }, years: years, passes: passes, systems: sys, year: best, date: best ? dayIn(user, best.year) : null };
+  }
+
+  /** The day in a year that hits the Day pillar and the Zi Wei Life and Health palaces hardest. */
+  function dayIn(user, year) {
+    var C = global.QPCore, Z = global.QPZwFly, dp = user.pillars.day;
+    var yc = Z ? safe(function () { return Z.yearCollisions(user, year); }) : null, zwDays = {}, zwMonths = [];
+    if (yc) yc.months.forEach(function (m) {
+      var h = m.hits.filter(function (x) { return x.name === '命宫' || x.name === '疾厄' || x.name === '福德'; });
+      if (h.length) { zwMonths.push({ start: m.start, end: m.end, label: m.label, ji: m.jiName }); m.days.forEach(function (d) { zwDays[d.date] = 1; }); }
+    });
+    var best = null;
+    for (var t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += 86400000) {
+      var dt = new Date(t), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), iso = y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+      var q = C.fourPillars(y, m, d, 12, 0), sc = 0, why = [];
+      if (tkdc(q.month, dp)) { sc += 2; why.push('month ' + q.month.cn + ' 天克地冲 the Day pillar'); } else if (brClash(q.month.branch, dp.branch)) { sc += 1; why.push('month branch clashes the Day branch'); }
+      var zm = zwMonths.filter(function (x) { return x.start <= iso && iso <= x.end; })[0];
+      if (zm) { sc += 1; why.push('Zi Wei lunar month ' + zm.label + ': 流月忌 rejoins a palace under pressure'); }
+      if (tkdc(q.day, dp)) { sc += 1.5; why.push('day ' + q.day.cn + ' 天克地冲 the Day pillar'); } else if (brClash(q.day.branch, dp.branch)) { sc += 0.5; why.push('day branch clashes the Day branch'); }
+      if (q.day.i === dp.i) { sc += 0.5; why.push('伏吟 day'); }
+      if (zwDays[iso]) { sc += 1; why.push('流日忌 lands on a palace under pressure'); }
+      if (!best || sc > best.score) best = { y: y, m: m, d: d, score: sc, why: why, dayPillar: q.day.cn, monthPillar: q.month.cn, age: Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(user.birth.y, user.birth.m - 1, user.birth.d)) / (365.2425 * 86400000)) };
+    }
+    return best;
+  }
+
   /* ---------------- screening by age and sex (general guidance; follow your own doctor and national programme) ---------------- */
   function screening(age, sex, answers) {
     answers = answers || {};
@@ -215,5 +320,5 @@
   }
 
   global.QPLongevity = { COUNTRIES: COUNTRIES, ZONE_COUNTRY: ZONE_COUNTRY, RISKS: RISKS, DEFAULTS: DEFAULTS, MILESTONES: MILESTONES,
-    fit: fit, outlook: outlook, hazard: hazard, numbers: numbers, constitution: constitution, vigilance: vigilance, screening: screening };
+    fit: fit, outlook: outlook, hazard: hazard, numbers: numbers, constitution: constitution, vigilance: vigilance, screening: screening, natalLongevity: natalLongevity, lifespan: lifespan, dayIn: dayIn };
 })(typeof window !== 'undefined' ? window : globalThis);

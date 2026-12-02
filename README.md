@@ -49,6 +49,21 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.53 — Chart lifespan reading (寿元)
+Version folder 10.53.0 (versionCode 123), copied from 10.52.0.
+- Destiny › Health & Longevity gains "Chart lifespan reading 寿元" (js/longevity.js natalLongevity, lifespan, dayIn):
+  - Birth chart tendency per system. BaZi 寿元: a balanced, rooted Day Master, the Resource star 印 (寿星), a rooted
+    useful element, no clash on the Day branch, and the natal health reading. Zi Wei and Qimen Destiny: their natal
+    health readings. Combined into Long-lived, Average or Needs care.
+  - Critical passes (关口) per year. BaZi: year or luck pillar 天克地冲 the Day pillar, 岁运并临, 伏吟, the Day
+    Master's grave year, an unfavourable luck pillar, a hard health year. Zi Wei: 化忌 pressure on 命宫, 疾厄 and
+    福德. Qimen: the year plate's health reading. Each system names its own critical year.
+  - The combined chart date: the strongest pass inside the window the survival curve allows (90% to 10%), leaning
+    towards the age the birth-chart tendency points to; then the day in that year that hits the Day pillar (month and
+    day 天克地冲 or clash) and the Zi Wei 流月忌 and 流日忌 on the pressured palaces. Shown beside the statistical date,
+    closed until tapped, with the passes listed.
+- Labelled as traditional and unvalidated; the weights are the app's own.
+
 ### 10.52 — Estimated date on Health & Longevity
 Version folder 10.52.0 (versionCode 122), copied from 10.51.0.
 - Destiny › Health & Longevity gains an "Estimated date" block, closed until tapped: the day the person's survival

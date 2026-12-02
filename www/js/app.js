@@ -1493,7 +1493,7 @@
             ['Middle half', fmtD(N.dates.early) + ' to ' + fmtD(N.dates.late) + ' <small>a quarter do not reach the first date, a quarter live past the second</small>'],
             [esc(N.country) + ' average', fmtD(N.baseDates.median) + ' <small>for your age and sex</small>']].concat(
             N.allDates ? [['With every change', '<span class="good-t">' + fmtD(N.allDates.median) + '</span> <small>' + moved(N.dates.median, N.allDates.median) + '</small>']] : [])) +
-          '<div class="hint">This is the middle of a statistical curve, not a fixed fate and not a reading of your charts: no chart method in the app sets a date. It moves every time your answers change, and most people live well past or fall short of it by years. The changes under What to do push it back.</div>' +
+          '<div class="hint">This is the middle of a statistical curve, not a fixed fate. The chart reading gives its own date further down. It moves every time your answers change, and most people live well past or fall short of it by years. The changes under What to do push it back.</div>' +
           '</details>') : '') +
         block('What raises your risk', N.parts.length ? N.parts.length + ' factor' + (N.parts.length === 1 ? '' : 's') : 'none',
           N.parts.length ? rows(N.parts.slice().sort(function (a, b) { return b.hr - a.hr; }).map(function (p) {
@@ -1534,6 +1534,27 @@
       var K = null, G = null;
       try { K = LG.constitution(user); G = LG.vigilance(user, { from: solarYearNow() }); } catch (e) { el.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
       var LV = { Robust: 'good-t', Steady: 'mid-t', Delicate: 'bad-t' };
+      var LS = null, NN = null; try { NN = LG.numbers(user, ans, country, new Date()); LS = LG.lifespan(user, NN); } catch (e) { LS = null; }
+      var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], fd = function (d) { return d.d + ' ' + MO[d.m - 1] + ' ' + d.y; };
+      var SYSN = [['bz', 'BaZi 寿元'], ['zw', 'Zi Wei'], ['qm', 'Qimen Destiny']], TL = { 'Long-lived': 'good-t', 'long-lived': 'good-t', Average: 'mid-t', average: 'mid-t', 'Needs care': 'bad-t', 'needs care': 'bad-t' };
+      var whyAll = function (Y) { return SYSN.map(function (k) { return Y.why[k[0]].length ? ({ bz: 'BaZi', zw: 'Zi Wei', qm: 'Qimen' })[k[0]] + ': ' + Y.why[k[0]].join(', ') : ''; }).filter(Boolean).join(' · '); };
+      var lifeHtml = !LS || !LS.year ? '' : block('Chart lifespan reading 寿元', 'traditional',
+        '<div class="hint" style="margin-top:0">Each system reads, in its own traditional way, how long-lived the birth chart is and which years are its critical passes (关口). The chart date is the strongest pass inside the years your survival odds allow (' + LS.window.from + ' to ' + LS.window.to + ', from the 90% to the 10% point), leaning towards the age your birth charts point to, then the month and day in that year that strike your Day pillar and your Zi Wei Life and Health palaces hardest.</div>' +
+        '<div class="plain"><b>Birth chart tendency:</b> <span class="' + TL[LS.natal.label] + '">' + LS.natal.label + '</span> <small>the charts lean towards age ' + Math.round(LS.target) + '</small></div>' +
+        rows([['BaZi 寿元', '<span class="' + TL[LS.natal.bz.label] + '">' + LS.natal.bz.label + '</span> <small>' + (LS.natal.bz.score > 0 ? '+' : '') + LS.natal.bz.score + ': ' + esc(LS.natal.bz.notes.join('; ')) + '</small>'],
+          ['Zi Wei', '<span class="' + TL[LS.natal.zw.label] + '">' + LS.natal.zw.label + '</span> <small>health reading of the birth chart ' + LS.natal.zw.score + '</small>'],
+          ['Qimen Destiny', '<span class="' + TL[LS.natal.qm.label] + '">' + LS.natal.qm.label + '</span> <small>health reading of the Destiny chart ' + LS.natal.qm.score + '</small>']]) +
+        '<div class="plain" style="margin-top:8px"><b>Each system\'s critical year</b></div>' +
+        rows(SYSN.map(function (k) { var Y = LS.systems[k[0]]; return [k[1], Y ? Y.year + ' <small>turns ' + Y.age + ' · ' + esc(Y.why[k[0]].join(', ') || 'strongest of a quiet run') + '</small>' : '—']; })) +
+        '<details class="pp" style="margin-top:8px"><summary><span>Show the combined chart date</span><small>tap to open</small></summary>' +
+          '<div class="plain" style="margin-top:8px">Combined chart date: <b>' + fd(LS.date) + '</b> <small>age ' + LS.date.age + ' · ' + LS.date.monthPillar + ' month, ' + LS.date.dayPillar + ' day</small></div>' +
+          rows([['The year ' + LS.year.year, (LS.year.agree ? '<span class="bad-t">all three systems mark it</span> ' : '') + '<small>' + esc(whyAll(LS.year)) + '</small>'],
+            ['The day', '<small>' + esc(LS.date.why.join('; ') || 'no single day stands out') + '</small>'],
+            ['Statistical date', fd(NN.dates.median) + ' <small>from your health answers, under Your chances</small>']]) +
+          '<div class="hint">This is a traditional reading, not a prediction to act on. No study has shown that BaZi, Zi Wei or Qimen can time a death, schools disagree on the rules, and the weights here are the app\'s own. The same chart gives a different date if the birth time is off by one double-hour. The statistical date and the changes under What to do are the parts with evidence behind them.</div>' +
+        '</details>' +
+        (LS.passes.length ? '<details class="tech"><summary>Critical passes 关口 in that window</summary>' + rows(LS.passes.map(function (Y) {
+          return [Y.year + ' <small>turns ' + Y.age + (Y.luck ? ' · luck ' + Y.luck : '') + '</small>', (Y.agree ? '<span class="bad-t">all three</span> ' : '') + '<small>' + Y.combined + ' · ' + esc(whyAll(Y)) + '</small>']; })) + '</details>' : ''));
       var next = G.flagged.filter(function (x) { return x.year <= solarYearNow() + 10; });
       el.innerHTML =
         block('Constitution 先天', '<span class="' + LV[K.level] + '">' + K.level + '</span>',
@@ -1551,7 +1572,7 @@
             return ['Age ' + (d.from + 1) + '–' + (d.from + 10), d.watch ? d.watch + ' of ' + d.years + ' years to watch' + (d.high ? ' <small>' + d.high + ' high</small>' : '') : '<small>quiet</small>']; })) + '</details>' +
           '<details class="tech"><summary>Every flagged year, to age 95</summary>' + rows(G.flagged.map(function (x) {
             return [x.year + ' <small>age ' + x.age + '</small>', x.level + ' <small>score ' + x.score + ' · ' + esc(x.why.join('; ')) + '</small>']; })) + '</details>' +
-          '<div class="hint">The scoring is the app\'s own. Traditional texts read these signs as times to take care; none sets a lifespan, so the estimated date above comes only from the numbers.</div>');
+          '<div class="hint">The scoring is the app\'s own. Traditional texts read these signs as times to take care, not as illness.</div>') + lifeHtml;
     }, 30);
   }
 
