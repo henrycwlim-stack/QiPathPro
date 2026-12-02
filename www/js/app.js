@@ -1448,6 +1448,101 @@
     }, 30);
   }
 
+  /* ---------------- Destiny › Health & Longevity ---------------- */
+  // Two layers kept apart: the numbers (a national life table and the person's own health answers, scaled by published
+  // hazard ratios) and the chart reading (constitution and the years to watch, traditional and qualitative).
+  function healthKey() { return 'qipath.health.' + user.id; }
+  function healthLoad() { try { return JSON.parse(localStorage.getItem(healthKey()) || 'null'); } catch (e) { return null; } }
+  function healthSave(o) { try { localStorage.setItem(healthKey(), JSON.stringify(o)); } catch (e) { /* storage blocked */ } }
+  function renderLongevity(host) {
+    var LG = window.QPLongevity, st = healthLoad() || {}, ans = st.answers || {};
+    var country = st.country || LG.ZONE_COUNTRY[user.birth.zone] || 'XX';
+    var bar = function (v, cls) { return '<span style="display:inline-block;vertical-align:middle;height:8px;width:' + Math.max(2, v) + 'px;max-width:100px;border-radius:4px;background:var(' + (cls || '--celadon') + ');margin-right:6px"></span>'; };
+    var form = LG.RISKS.map(function (R) {
+      var v = ans[R.key] || LG.DEFAULTS[R.key];
+      return '<label for="lg_' + R.key + '">' + esc(R.label) + '</label><select id="lg_' + R.key + '">' +
+        R.opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    }).join('');
+    var countryOpts = Object.keys(LG.COUNTRIES).map(function (k) { return '<option value="' + k + '"' + (k === country ? ' selected' : '') + '>' + esc(LG.COUNTRIES[k][0]) + '</option>'; }).join('');
+    var care = window.QPSystems.HEALTH_CARE;
+
+    var numbersHtml = '';
+    if (st.shown) {
+      var N = LG.numbers(user, ans, country, new Date());
+      var ms = LG.MILESTONES.filter(function (m) { return N.mine.reach[m] !== undefined; });
+      var t = N.target, diff = N.mine.reach[t] - N.base.reach[t];
+      numbersHtml =
+        block('Your chances', 'from age ' + Math.floor(N.age) + ', ' + esc(N.country),
+          '<div class="plain">Of 100 people with your age, sex and answers, about <b>' + N.mine.reach[t] + '</b> reach ' + t +
+            ' (the ' + esc(N.country) + ' average for your age and sex is ' + N.base.reach[t] + ')' +
+            (diff ? ', so your answers ' + (diff > 0 ? '<span class="good-t">add ' + diff + ' points</span>' : '<span class="bad-t">take off ' + (-diff) + ' points</span>') : '') + '.</div>' +
+          rows(ms.map(function (m) {
+            return ['Reach ' + m, bar(N.mine.reach[m], N.mine.reach[m] >= N.base.reach[m] ? '--celadon' : '--cinnabar') + '<b>' + N.mine.reach[m] + '%</b> <small>average ' + N.base.reach[m] + '%' +
+              (N.allChanges ? ' · with every change ' + N.allChanges.reach[m] + '%' : '') + '</small>'];
+          })) +
+          rows([['Average age reached', '<b>' + N.mine.expected + '</b> <small>average ' + N.base.expected + (N.allChanges ? ' · with every change ' + N.allChanges.expected : '') + '</small>'],
+            ['Middle half of outcomes', N.mine.range[0] + ' to ' + N.mine.range[1] + ' <small>a quarter fall short of ' + N.mine.range[0] + ', a quarter pass ' + N.mine.range[1] + '</small>']]) +
+          '<div class="hint">These are population odds, not a forecast for you: they describe what happens on average to many people with the same answers. No one can tell the year a person dies, and this app never gives one.</div>') +
+        block('What raises your risk', N.parts.length ? N.parts.length + ' factor' + (N.parts.length === 1 ? '' : 's') : 'none',
+          N.parts.length ? rows(N.parts.slice().sort(function (a, b) { return b.hr - a.hr; }).map(function (p) {
+            return [esc(p.label), '<span class="' + (p.hr > 1 ? 'bad-t' : 'good-t') + '">' + esc(p.answer) + '</span> <small>risk ×' + p.hr + '</small>']; }))
+            : '<div class="plain">None of your answers raises your risk above a healthy baseline.</div>') +
+        block('What to do', N.counters.length ? 'best gain first' : 'keep it up',
+          (N.counters.length ? rows(N.counters.map(function (c) {
+            return ['<b>' + esc(c.label) + '</b><small>' + esc(c.from) + ' → ' + esc(c.to) + '</small>',
+              '<span class="good-t">+' + c.gain + ' points</span> <small>to reach ' + t + ' · about +' + c.years + ' years on average</small><div class="todo">' + esc(c.act) + '</div>']; })) +
+            (N.allChanges ? '<div class="plain" style="margin-top:8px">With every change together: <b>' + N.allChanges.reach[t] + '%</b> reach ' + t + ' (now ' + N.mine.reach[t] + '%), average age <b>' + N.allChanges.expected + '</b>.</div>' : '')
+            : '<div class="plain">Your habits are already where the evidence points. Keep them, and keep up the screening below.</div>') +
+          (N.fixed.length ? '<div class="plain" style="margin-top:8px"><b>Cannot be changed, but can be managed:</b></div>' + rows(N.fixed.map(function (f) { return [esc(f.label), '<small>' + esc(f.act) + '</small>']; })) : '') +
+          '<div class="hint">Each gain assumes the change is kept up. Most of the benefit comes within a few years of stopping smoking, getting active, or bringing blood pressure and blood sugar under control, at any age.</div>') +
+        block('Screening for your age', 'general guidance',
+          rows(LG.screening(N.age, user.gender, ans).map(function (s) { return [esc(s.what), esc(s.when) + (s.how ? ' <small>' + esc(s.how) + '</small>' : '')]; })) +
+          '<div class="hint">Follow your own doctor and your national screening programme where they differ.</div>');
+    }
+
+    host.innerHTML =
+      '<div class="notice"><b>' + esc(care.label) + '.</b> ' + esc(care.text) + '</div>' +
+      '<div class="hint">Two separate readings. <b>The numbers</b> come from your country\'s life tables and your health answers, scaled by risks measured in large medical studies. <b>The chart reading</b> (constitution and the years to watch) is traditional: it suggests when to take extra care, and adds no percentage.</div>' +
+      block('Your health answers', 'kept on this device',
+        '<div class="panel"><label for="lgCountry">Where you live</label><select id="lgCountry">' + countryOpts + '</select>' + form +
+        '<button class="btn" id="lgShow">' + (st.shown ? 'Update my numbers' : 'Show my numbers') + '</button></div>') +
+      numbersHtml +
+      '<div id="lgChart"><div class="empty">Reading your charts for constitution and the years to watch…</div></div>' +
+      '<div class="hint">If this reading worries you, talk to your doctor, or to someone you trust. Support lines are under the Coach tab.</div>';
+
+    $('lgShow').onclick = function () {
+      var a = {}; LG.RISKS.forEach(function (R) { a[R.key] = $('lg_' + R.key).value; });
+      healthSave({ answers: a, country: $('lgCountry').value, shown: true });
+      renderLongevity(host);
+    };
+
+    setTimeout(function () {
+      if (chartK !== 'longevity' || current !== 'chart') return;
+      var el = $('lgChart'); if (!el) return;
+      var K = null, G = null;
+      try { K = LG.constitution(user); G = LG.vigilance(user, { from: solarYearNow() }); } catch (e) { el.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+      var LV = { Robust: 'good-t', Steady: 'mid-t', Delicate: 'bad-t' };
+      var next = G.flagged.filter(function (x) { return x.year <= solarYearNow() + 10; });
+      el.innerHTML =
+        block('Constitution 先天', '<span class="' + LV[K.level] + '">' + K.level + '</span>',
+          K.notes.map(function (n) { return '<div class="plain">' + esc(n) + '</div>'; }).join('') +
+          (K.watch.length ? '<div class="plain" style="margin-top:8px"><b>Body systems to look after</b></div>' + rows(K.watch.map(function (w) {
+            return [esc(w.el) + '<small>' + esc(w.why) + '</small>', esc(w.organs) + '<div class="todo"><b>Care:</b> ' + esc(w.care) + '</div>']; })) : '') +
+          (K.support ? '<div class="plain" style="margin-top:8px">' + esc(K.support) + '</div>' : '') +
+          '<div class="hint">These are the traditional five-element correspondences. They point to where to be attentive, not to any illness.</div>') +
+        block('Years to watch 疾厄', next.length + ' in the next ten years',
+          '<div class="hint" style="margin-top:0">Years where the charts put pressure on health: 化忌 landing on the Zi Wei Health or Life palace, two or three systems reading the year hard on health, or a luck period that leans hard on it. Use a flagged year to book screening early, rest more and avoid needless risks. It is not a prediction of illness.</div>' +
+          (next.length ? rows(next.map(function (x) {
+            return [x.year + ' <small>age ' + x.age + '</small>', '<span class="' + (x.level === 'High watch' ? 'bad-t' : 'mid-t') + '">' + x.level + '</span> <small>' + esc(x.why.join('; ')) + '</small>']; }))
+            : '<div class="plain">No year in the next ten stands out.</div>') +
+          '<details class="tech"><summary>By decade of life, to age 95</summary>' + rows(G.decades.map(function (d) {
+            return ['Age ' + (d.from + 1) + '–' + (d.from + 10), d.watch ? d.watch + ' of ' + d.years + ' years to watch' + (d.high ? ' <small>' + d.high + ' high</small>' : '') : '<small>quiet</small>']; })) + '</details>' +
+          '<details class="tech"><summary>Every flagged year, to age 95</summary>' + rows(G.flagged.map(function (x) {
+            return [x.year + ' <small>age ' + x.age + '</small>', x.level + ' <small>score ' + x.score + ' · ' + esc(x.why.join('; ')) + '</small>']; })) + '</details>' +
+          '<div class="hint">The scoring is the app\'s own. Traditional texts read these signs as times to take care; none sets a lifespan, and this app does not.</div>');
+    }, 30);
+  }
+
   /* ---------------- Destiny › Birth Time: rectification from life events (定時) ---------------- */
   var rectLast = null;
   function rectKey() { return 'qipath.rectify.' + user.id; }
@@ -2494,6 +2589,7 @@
     else if (chartK === 'ask') { renderAsk(host); }
     else if (chartK === 'rectify') { renderRectify(host); }
     else if (chartK === 'converge') { renderConverge(host); }
+    else if (chartK === 'longevity') { renderLongevity(host); }
     else if (chartK === 'zwfly') { renderZwFly(host); }
 
     else if (chartK === 'destiny') {
@@ -11710,7 +11806,7 @@
     { id: 'destiny', ic: '命', en: 'Destiny', cn: '命運', items: [
       { label: 'Life Areas', s: 'chart', k: 'areas' }, { label: 'BaZi', s: 'chart', k: 'bazi' }, { label: 'Elements', s: 'chart', k: 'elements' }, { label: 'Relations', s: 'chart', k: 'relations' },
       { label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
-      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }, { label: 'Convergence', s: 'chart', k: 'converge' }] },
+      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }, { label: 'Convergence', s: 'chart', k: 'converge' }, { label: 'Health & Longevity', s: 'chart', k: 'longevity' }] },
     { id: 'seasons', ic: '時', en: 'Seasons', cn: '時運', items: [
       { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' }, { label: 'Zi Wei Flying', s: 'chart', k: 'zwfly' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },

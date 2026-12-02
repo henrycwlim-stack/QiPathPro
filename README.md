@@ -49,6 +49,25 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.51 — Health & Longevity
+Version folder 10.51.0 (versionCode 121), copied from 10.50.0.
+- New screen Destiny › Health & Longevity (js/longevity.js). Two readings, kept apart:
+  - The numbers: a Gompertz-Makeham survival curve fitted to the country's life expectancy at birth (16 countries
+    plus a world average; the country defaults from the birth zone), conditional on the person's current age, then
+    scaled by 12 health answers (smoking, BMI with Asian cut-offs, activity, blood pressure, blood sugar, alcohol,
+    sleep, diet, heart disease or stroke, cancer, social connection, parents' longevity) using published hazard ratios.
+    Ratios are taken relative to a typical person, so the default answers read close to the national average.
+    Answers are kept on the device (qipath.health.<id>).
+  - Shows the chances of reaching 70 to 100 against the national average, the average age reached and the middle
+    half of outcomes, the factors raising risk, and "What to do": each change the person can make, with its gain in
+    percentage points to 85 (or the next milestone) and in years, plus all changes together. Factors that cannot be
+    changed get advice on managing them. A screening checklist by age and sex follows.
+  - The chart reading (no percentages): constitution (Day Master strength, scarce or excessive elements and the body
+    systems they govern in tradition, with care for each) and the years to watch from now to age 95: 化忌 on the Zi
+    Wei Health or Life palace, two or three systems reading the year hard on health, or a luck period that leans hard
+    on it. The next ten years are listed with reasons, then a decade summary.
+- No death date or lifespan is ever given; the screen carries the health-care notice and points to support lines.
+
 ### 10.50 — Promise, activation, trigger (命·運·歲)
 Version folder 10.50.0 (versionCode 120), copied from 10.49.0.
 - Destiny › Convergence gains a "Promise, activation, trigger" block (js/layers.js). An event is called only when:
