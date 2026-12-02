@@ -564,6 +564,15 @@
     a.palaces.forEach(function (p) { pal[p.key] = p; });
     return zwAreas(pal, 4.6, false);
   }
+  /** A flow month's twelve areas: the 流月 palaces by 斗君 for lunar month num of the lunar year that starts in year,
+   *  each scored with the month stem's 四化 (五虎遁 from the year stem). A leap month uses the month it follows. */
+  function zwdsAreasMonth(user, year, num) {
+    var z = user.zwds, natalStem = user.pillars.year.stem, yp = yearPillar(year);
+    var douJun = mod(yp.branch - (user.lunar.month - 1) + user.pillars.hourBranch, 12), mb = mod(douJun + (num - 1), 12);
+    var mStem = mod((yp.stem % 5) * 2 + 2 + (num - 1), 10), pal = {};
+    ZW_FLOW.forEach(function (f) { var sc = S.zwdsPeriod(z, mod(mb - f[0], 12), mStem, natalStem); pal[f[1]] = { score: sc.score, notes: sc.notes }; });
+    return zwAreas(pal, 4.6, false);
+  }
   function zwdsAnnual(user, year) {
     var z = user.zwds, natalStem = user.pillars.year.stem, birthYear = user.pillars.solarYear;
     var yp = yearPillar(year), age = year - birthYear + 1;
@@ -723,7 +732,7 @@
   }
 
   global.QPFib = {
-    zwdsAreasNatal: zwdsAreasNatal, zwdsAreasYear: zwdsAreasYear,
+    zwdsAreasNatal: zwdsAreasNatal, zwdsAreasYear: zwdsAreasYear, zwdsAreasMonth: zwdsAreasMonth,
     FIB: FIB, PHI: PHI, LEVELS: LEVELS, ZONE_LABEL: ZONE_LABEL,
     zeckendorf: zeckendorf, nearestFib: nearestFib, isFib: isFib,
     retrace: retrace, phiConsensus: phiConsensus,

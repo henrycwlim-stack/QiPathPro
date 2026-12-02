@@ -49,6 +49,22 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.47 — Convergence across systems, calibrated on your outcomes
+Version folder 10.47.0 (versionCode 117), copied from 10.46.0.
+- Destiny › Convergence (new; js/converge.js): for each of the twelve life areas, BaZi, Zi Wei and Qimen each read
+  this year, next year and each of the next 12 months on their own (BaZi annual and month pillars, Zi Wei 流年 and
+  流月 by 斗君, Qimen year and month plates). A call is strong only when all three agree (about 4% of area-months);
+  two of three leans; opposite readings are split. Each area gets an agreement percentage.
+- Zi Wei month areas (js/fibonacci.js zwdsAreasMonth): the twelve 流月 palaces scored with the month stem's 四化.
+- Qimen's plate readings sit about 0.4 below zero (Weak 35%, Strong 17% over 8,640 area-months), so Convergence
+  re-centres them; all three systems now call Strong and Weak about equally often. The Qimen screens are unchanged.
+- Calibration: the dated life events from Destiny › Birth Time, plus month check-ins (Better, As usual, Worse) for the
+  last six months, are checked against what each system said for that area at the time. Weights run from ×0.4 to
+  ×1.8, per system and per system and area. Accuracy is balanced across good and hard outcomes, each event counts once
+  per system, estimates are shrunk towards chance, and weights stay at ×1 below 6 pieces of evidence. Tested: with 20
+  events that follow one system, that system rises to about ×1.5; with random events, weights mostly stay at ×0.8–1.2.
+  The calibration can be switched off.
+
 ### 10.46 — Birth-time rectification (定時)
 Version folder 10.46.0 (versionCode 116), copied from 10.45.0.
 - Destiny › Birth Time (new; js/rectify.js): enter dated life events (14 kinds, from marriage and children to job

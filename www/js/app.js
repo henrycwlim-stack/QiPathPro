@@ -1296,6 +1296,89 @@
     return r;
   }
 
+  /* ---------------- Destiny › Convergence: BaZi, Zi Wei and Qimen together, calibrated on your outcomes ---------------- */
+  function renderConverge(host) {
+    var V = window.QPConverge, B;
+    host.innerHTML = '<div class="empty">Reading three systems for every area and month…</div>';
+    setTimeout(function () {
+      if (chartK !== 'converge' || current !== 'chart') return;
+      try { B = V.build(user); } catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+      var cal = B.cal, sign = function (v) { return (v > 0 ? '+' : '') + v; };
+      var CLS = { 'Strong good': 'good-t', 'Leans good': 'good-t', 'Strong caution': 'bad-t', 'Leans caution': 'bad-t' };
+      var tagOf = function (a) { return '<span class="' + (CLS[a.call] || '') + '">' + a.call + '</span>'; };
+      var chips = function (a) {
+        return V.SYS.map(function (s0) { var x = a.per[s0[0]]; if (!x) return '';
+          return s0[1] + ' <b class="' + (x.dir > 0 ? 'good-t' : x.dir < 0 ? 'bad-t' : '') + '">' + sign(x.score) + '</b>' + (B.used && x.w !== 1 ? ' ×' + x.w : ''); }).filter(Boolean).join(' · ');
+      };
+      var areaList = function (areas) {
+        return areas.slice().sort(function (x, y) { return (y.strong - x.strong) || (y.confidence - x.confidence); }).map(function (a) {
+          return [esc(a.label) + ' <small>' + a.cn + '</small>', tagOf(a) + ' <small>' + a.confidence + '% · ' + chips(a) + '</small>'];
+        });
+      };
+      var trust = function (x) {
+        if (!cal.on) return 'not enough evidence yet';
+        var t = x.w >= 1.3 ? 'has earned trust for you' : x.w <= 0.7 ? 'has often been wrong for you' : 'about average for you';
+        return t + (cal.trials < 15 ? ' (early days, little evidence yet)' : '');
+      };
+      var areaName = function (k) { return ((window.QPBazi.AREAS.filter(function (A0) { return A0.key === k; })[0]) || { label: k }).label.toLowerCase(); };
+      var areaTrust = [];
+      if (cal.on) V.SYS.forEach(function (s0) { Object.keys(cal.area[s0[0]]).forEach(function (k) { var x = cal.area[s0[0]][k];
+        if (x.n >= 3 && (x.w >= 1.3 || x.w <= 0.7)) areaTrust.push([s0[1] + ' on ' + esc(areaName(k)), '×' + x.w + ' <small>right about ' + Math.round(x.hits) + ' of ' + Math.round(x.n) + '</small>']); }); });
+
+      // Check-ins for the last six months: the areas the systems called, topped up with the surest to make three.
+      var logged = {}; V.checkins(user.id).forEach(function (c) { logged[c.ym + '|' + c.area] = c.result; });
+      var RES = [[1, 'Better'], [0, 'As usual'], [-1, 'Worse']];
+      var checkHtml = B.past.slice().reverse().map(function (m) {
+        var pick = m.areas.filter(function (a) { return a.state === 'All three' || a.state === 'Two of three'; });
+        if (pick.length < 3) pick = pick.concat(m.areas.filter(function (a) { return pick.indexOf(a) < 0; }).sort(function (x, y) { return y.confidence - x.confidence; }).slice(0, 3 - pick.length));
+        pick = pick.slice(0, 4);
+        return '<details class="pp"><summary><span>' + m.label + ' <small>' + m.pillar + '</small></span><small>' +
+          pick.filter(function (a) { return logged[m.ym + '|' + a.key] !== undefined; }).length + ' of ' + pick.length + ' logged</small></summary>' +
+          pick.map(function (a) { var cur = logged[m.ym + '|' + a.key];
+            return '<div style="margin:8px 0"><b>' + esc(a.label) + '</b> <small>the systems said: ' + a.call.toLowerCase() + '</small>' +
+              '<div class="seg" style="margin:4px 0 0">' + RES.map(function (r) {
+                return '<button data-ck="' + m.ym + '|' + a.key + '|' + r[0] + '" aria-selected="' + (cur === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</div></div>';
+          }).join('') + '</details>';
+      }).join('');
+
+      host.innerHTML =
+        '<div class="hint" style="margin-top:0">Practitioners trust a call when independent systems agree. For each life area, BaZi, Zi Wei and Qimen each read the year and the month on their own. A call is <b>strong</b> only when all three point the same way; two of three <b>leans</b>; when they point opposite ways the area is <b>split</b> and depends more on what you do. The percentage is how firmly they lean together.</div>' +
+        block('How much to trust each system for you', cal.on ? (B.used ? 'calibration on' : 'calibration off') : 'still learning',
+          rows(V.SYS.map(function (s0) { var x = cal.sys[s0[0]];
+            return [s0[1], (cal.on ? '×' + x.w + ' ' : '') + '<small>' + trust(x) + (x.n ? ' · right about ' + Math.round(x.hits) + ' of ' + Math.round(x.n) : '') + '</small>']; }).concat(areaTrust)) +
+          '<div class="plain" style="margin-top:6px">' + (cal.on
+            ? 'Learnt from ' + cal.fromEvents + ' life event' + (cal.fromEvents === 1 ? '' : 's') + ' and ' + cal.fromCheckins + ' month check-in' + (cal.fromCheckins === 1 ? '' : 's') + '. Each system\'s weight scales its vote below: a system that keeps calling your outcomes right counts for more.'
+            : 'The weights start equal and begin to move after about ' + V.MIN_TRIALS + ' pieces of evidence (' + cal.need + ' more needed). Evidence comes from dated life events on the Birth Time screen and from the month check-ins below.') + '</div>' +
+          (cal.on ? '<div class="seg" style="margin:8px 0 0"><button id="cvOn" aria-selected="' + B.used + '">Use my calibration</button><button id="cvOff" aria-selected="' + !B.used + '">Equal weights</button></div>' : '') +
+          '<div class="hint">Weights stay between ×0.4 and ×1.8, and are pulled towards ×1 until the evidence is solid, so a few lucky calls do not swing them. Accuracy is balanced across good and hard outcomes, so a system that is gloomy about everything earns nothing from a run of hard events.</div>' +
+          '<button class="btn ghost" id="cvEvents">Add or edit life events</button>') +
+        B.years.map(function (Y) {
+          return block(Y.year + ' by area', 'agreement ' + Y.confidence + '%',
+            '<div class="plain">' + (Y.strong.length ? 'All three agree on <b>' + Y.strong.map(function (a) { return esc(a.label.toLowerCase()) + ' (' + (a.lean > 0 ? 'good' : 'caution') + ')'; }).join(', ') + '</b>.' : 'No area has all three systems agreeing in ' + Y.year + '.') +
+              (Y.split.length ? ' Split: ' + Y.split.map(function (a) { return esc(a.label.toLowerCase()); }).join(', ') + '.' : '') + '</div>' +
+            '<details class="tech"><summary>All twelve areas</summary>' + rows(areaList(Y.areas)) + '</details>');
+        }).join('') +
+        block('The next 12 months', 'a strong call needs all three',
+          rows(B.months.map(function (m) {
+            var two = m.areas.filter(function (a) { return a.state === 'Two of three'; });
+            return [m.label + ' <small>' + m.pillar + ' · lunar ' + m.lunar + '</small>',
+              (m.strong.length ? m.strong.map(function (a) { return '<span class="' + (a.lean > 0 ? 'good-t' : 'bad-t') + '">' + esc(a.label) + (a.lean > 0 ? ' +' : ' −') + '</span>'; }).join(', ') : 'no strong call') +
+              (two.length ? '<small>leans: ' + two.map(function (a) { return esc(a.label.toLowerCase()) + (a.lean > 0 ? ' +' : ' −'); }).join(', ') + '</small>' : '')]; })) +
+          B.months.map(function (m) { return '<details class="tech"><summary>' + m.label + ', all areas</summary>' + rows(areaList(m.areas)) + '</details>'; }).join('')) +
+        block('How did it go?', 'month check-ins teach the weights',
+          '<div class="hint" style="margin-top:0">For each past month, say how the areas the systems called actually went. Each answer is compared with what every system said at the time. "As usual" counts against a system that called a strong month. Tap an answer again to clear it.</div>' + checkHtml) +
+        '<div class="hint">This weighing is the app\'s own; no classical text sets one. Agreement makes a call more likely to hold, not certain.</div>';
+
+      host.querySelectorAll('[data-ck]').forEach(function (bt) {
+        bt.onclick = function () { var p = bt.dataset.ck.split('|'), r = +p[2];
+          V.setCheckin(user.id, p[0], p[1], logged[p[0] + '|' + p[1]] === r ? null : r); renderConverge(host); };
+      });
+      if ($('cvOn')) { $('cvOn').onclick = function () { V.useCalibration(user.id, true); renderConverge(host); };
+                       $('cvOff').onclick = function () { V.useCalibration(user.id, false); renderConverge(host); }; }
+      $('cvEvents').onclick = function () { navOpen({ s: 'chart', k: 'rectify' }); };
+    }, 30);
+  }
+
   /* ---------------- Destiny › Birth Time: rectification from life events (定時) ---------------- */
   var rectLast = null;
   function rectKey() { return 'qipath.rectify.' + user.id; }
@@ -1312,7 +1395,7 @@
         (evs.length ? rows(evs.map(function (e, i) {
           return [esc(e.date), esc(R.EVENTS[e.kind] ? R.EVENTS[e.kind].label : e.kind) + (e.note ? ' <small>' + esc(e.note) + '</small>' : '') +
             ' <button class="btn ghost rc-del" data-i="' + i + '" style="width:auto;display:inline-block;padding:2px 10px;margin:0 0 0 6px">Remove</button>']; }))
-          : '<div class="hint">No events yet. Use dated events you are sure of, and mix the kinds: relationships, work, money, moves, health, children, parents.</div>') +
+          : '<div class="hint">No events yet. Use dated events you are sure of, and mix the kinds: relationships, work, money, moves, health, children, parents. The same events also teach Destiny › Convergence which system reads you best.</div>') +
         '<div class="panel" style="margin-top:8px"><label for="rcKind">What happened</label><select id="rcKind">' + kindOpts + '</select>' +
         '<label for="rcDate">When (the month is enough; pick any day in it)</label><input id="rcDate" type="date">' +
         '<label for="rcNote">Note (optional)</label><input id="rcNote" type="text" placeholder="for example: married in Singapore">' +
@@ -2341,6 +2424,7 @@
     else if (chartK === 'plan') { renderPlan(); }
     else if (chartK === 'ask') { renderAsk(host); }
     else if (chartK === 'rectify') { renderRectify(host); }
+    else if (chartK === 'converge') { renderConverge(host); }
 
     else if (chartK === 'destiny') {
       var Q2 = window.QPQimen;
@@ -11547,7 +11631,7 @@
     { id: 'destiny', ic: '命', en: 'Destiny', cn: '命運', items: [
       { label: 'Life Areas', s: 'chart', k: 'areas' }, { label: 'BaZi', s: 'chart', k: 'bazi' }, { label: 'Elements', s: 'chart', k: 'elements' }, { label: 'Relations', s: 'chart', k: 'relations' },
       { label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
-      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
+      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }, { label: 'Convergence', s: 'chart', k: 'converge' }] },
     { id: 'seasons', ic: '時', en: 'Seasons', cn: '時運', items: [
       { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' },
       { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },
