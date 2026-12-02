@@ -1470,6 +1470,9 @@
     if (st.shown) {
       var N = LG.numbers(user, ans, country, new Date());
       var ms = LG.MILESTONES.filter(function (m) { return N.mine.reach[m] !== undefined; });
+      var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var fmtD = function (d) { return d.d + ' ' + MONS[d.m - 1] + ' ' + d.y; };
+      var moved = function (a, b) { var m = (b.y - a.y) * 12 + (b.m - a.m); return m > 0 ? 'about ' + (m >= 24 ? Math.round(m / 12) + ' years' : m + ' months') + ' later' : 'about the same'; };
       var t = N.target, diff = N.mine.reach[t] - N.base.reach[t];
       numbersHtml =
         block('Your chances', 'from age ' + Math.floor(N.age) + ', ' + esc(N.country),
@@ -1482,7 +1485,16 @@
           })) +
           rows([['Average age reached', '<b>' + N.mine.expected + '</b> <small>average ' + N.base.expected + (N.allChanges ? ' · with every change ' + N.allChanges.expected : '') + '</small>'],
             ['Middle half of outcomes', N.mine.range[0] + ' to ' + N.mine.range[1] + ' <small>a quarter fall short of ' + N.mine.range[0] + ', a quarter pass ' + N.mine.range[1] + '</small>']]) +
-          '<div class="hint">These are population odds, not a forecast for you: they describe what happens on average to many people with the same answers. No one can tell the year a person dies, and this app never gives one.</div>') +
+          '<div class="hint">These are population odds, not a forecast for you: they describe what happens on average to many people with the same answers. The estimated date below is read from the same odds.</div>') +
+        (N.dates ? block('Estimated date', 'statistical',
+          '<details class="pp"><summary><span>Show my estimated date</span><small>tap to open</small></summary>' +
+          '<div class="plain" style="margin-top:8px">Estimated date: <b>' + fmtD(N.dates.median) + '</b> <small>age ' + N.dates.median.age + '</small></div>' +
+          rows([['What it means', 'Half of people with your age, sex and answers live past this date, and half do not reach it.'],
+            ['Middle half', fmtD(N.dates.early) + ' to ' + fmtD(N.dates.late) + ' <small>a quarter do not reach the first date, a quarter live past the second</small>'],
+            [esc(N.country) + ' average', fmtD(N.baseDates.median) + ' <small>for your age and sex</small>']].concat(
+            N.allDates ? [['With every change', '<span class="good-t">' + fmtD(N.allDates.median) + '</span> <small>' + moved(N.dates.median, N.allDates.median) + '</small>']] : [])) +
+          '<div class="hint">This is the middle of a statistical curve, not a fixed fate and not a reading of your charts: no chart method in the app sets a date. It moves every time your answers change, and most people live well past or fall short of it by years. The changes under What to do push it back.</div>' +
+          '</details>') : '') +
         block('What raises your risk', N.parts.length ? N.parts.length + ' factor' + (N.parts.length === 1 ? '' : 's') : 'none',
           N.parts.length ? rows(N.parts.slice().sort(function (a, b) { return b.hr - a.hr; }).map(function (p) {
             return [esc(p.label), '<span class="' + (p.hr > 1 ? 'bad-t' : 'good-t') + '">' + esc(p.answer) + '</span> <small>risk ×' + p.hr + '</small>']; }))
@@ -1539,7 +1551,7 @@
             return ['Age ' + (d.from + 1) + '–' + (d.from + 10), d.watch ? d.watch + ' of ' + d.years + ' years to watch' + (d.high ? ' <small>' + d.high + ' high</small>' : '') : '<small>quiet</small>']; })) + '</details>' +
           '<details class="tech"><summary>Every flagged year, to age 95</summary>' + rows(G.flagged.map(function (x) {
             return [x.year + ' <small>age ' + x.age + '</small>', x.level + ' <small>score ' + x.score + ' · ' + esc(x.why.join('; ')) + '</small>']; })) + '</details>' +
-          '<div class="hint">The scoring is the app\'s own. Traditional texts read these signs as times to take care; none sets a lifespan, and this app does not.</div>');
+          '<div class="hint">The scoring is the app\'s own. Traditional texts read these signs as times to take care; none sets a lifespan, so the estimated date above comes only from the numbers.</div>');
     }, 30);
   }
 

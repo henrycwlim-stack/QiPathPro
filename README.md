@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.52 — Estimated date on Health & Longevity
+Version folder 10.52.0 (versionCode 122), copied from 10.51.0.
+- Destiny › Health & Longevity gains an "Estimated date" block, closed until tapped: the day the person's survival
+  curve from today crosses 50% (half of people with the same age, sex and answers live past it), with the middle half
+  (the 75% and 25% crossings), the national average date, and the date with every change made.
+- It comes from the numbers only (js/longevity.js outlook: exact crossings by bisection; numbers: dates, baseDates,
+  allDates). No chart method sets it. It moves whenever the answers change.
+
 ### 10.51 — Health & Longevity
 Version folder 10.51.0 (versionCode 121), copied from 10.50.0.
 - New screen Destiny › Health & Longevity (js/longevity.js). Two readings, kept apart:

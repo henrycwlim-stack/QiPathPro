@@ -102,6 +102,10 @@
       var s = surv(b, x + 0.125, hr, age); e += 0.25 * s;
       if (q75 === null && s <= 0.75) q75 = x; if (q50 === null && s <= 0.5) q50 = x; if (q25 === null && s <= 0.25) q25 = x;
     }
+    // Exact ages where survival crosses 75%, 50% and 25%, found by bisection (for the estimated dates).
+    var cross = function (p) { var lo = age, hi = MAX_AGE; if (surv(b, hi, hr, age) > p) return hi;
+      for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2; if (surv(b, mid, hr, age) > p) lo = mid; else hi = mid; } return lo; };
+    out.ages = { early: cross(0.75), median: cross(0.5), late: cross(0.25) };
     out.expected = r1(age + e); out.median = Math.round(q50 || MAX_AGE); out.range = [Math.round(q75 || MAX_AGE), Math.round(q25 || MAX_AGE)];
     return out;
   }
@@ -126,7 +130,12 @@
     counters.sort(function (a, b) { return b.gain - a.gain || b.years - a.years; });
     var best = counters.length ? outlook(e0, age, hazard(all, user.gender).hr) : null;
     var fixed = RISKS.filter(function (R) { return !R.better && (answers[R.key] || DEFAULTS[R.key]) !== R.opts[0][0]; }).map(function (R) { return { label: R.label, act: R.act }; });
-    return { country: c[0], e0: e0, age: age, hr: H.hr, parts: H.parts, base: base, mine: mine, target: target, counters: counters, allChanges: best, fixed: fixed };
+    // Estimated dates: the day the survival curve from today crosses 50% (half of people with these answers live past
+    // it), and the middle half either side. A statistical median, not a reading of the charts.
+    var born = Date.UTC(b.y, b.m - 1, b.d);
+    var dateAt = function (a) { var d = new Date(born + a * 365.2425 * 86400000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), age: Math.floor(a) }; };
+    var datesOf = function (o) { return o ? { median: dateAt(o.ages.median), early: dateAt(o.ages.early), late: dateAt(o.ages.late) } : null; };
+    return { dates: datesOf(mine), baseDates: datesOf(base), allDates: datesOf(best), country: c[0], e0: e0, age: age, hr: H.hr, parts: H.parts, base: base, mine: mine, target: target, counters: counters, allChanges: best, fixed: fixed };
   }
 
   /* ---------------- the chart reading ---------------- */
