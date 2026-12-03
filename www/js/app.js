@@ -63,7 +63,7 @@
     var deep = window.QPBazi.analyse(pillars, p.gender);
     return {
       deep: deep,
-      id: p.id, name: p.name, gender: p.gender, birth: b, salt: p.salt, pin: p.pin,
+      id: p.id, name: p.name, gender: p.gender, birth: b, salt: p.salt, pin: p.pin, country: p.country,
       pillars: pillars, bazi: bazi, lunar: lunar, luck: luck, zwds: zw, mansions: em,
       zodiacBranch: pillars.year.branch,
       favourable: deep.favourable, dayMasterElem: deep.dayMasterElem
@@ -130,7 +130,7 @@
     var salt = Math.random().toString(36).slice(2);
     var p = { id: 'p' + Date.now(), name: name, gender: $('nGender').value,
               birth: { y: dp[0], m: dp[1], d: dp[2], hour: tp[0], min: tp[1], zone: $('nZone').value || undefined },
-              salt: salt, pin: hashPin(pin, salt) };
+              country: ($('nCountry') && $('nCountry').value) || undefined, salt: salt, pin: hashPin(pin, salt) };
     var list = loadProfiles(); list.push(p); saveProfiles(list);
     pendingId = p.id;
     user = enrich(p);
@@ -1456,7 +1456,8 @@
   function healthSave(o) { try { localStorage.setItem(healthKey(), JSON.stringify(o)); } catch (e) { /* storage blocked */ } }
   function renderLongevity(host) {
     var LG = window.QPLongevity, st = healthLoad() || {}, ans = st.answers || {};
-    var country = st.country || LG.ZONE_COUNTRY[user.birth.zone] || 'XX';
+    var pc = window.QPCountry.of(user).code;
+    var country = (user.country && LG.COUNTRIES[user.country] ? user.country : null) || st.country || (LG.COUNTRIES[pc] ? pc : null) || 'XX';
     var bar = function (v, cls) { return '<span style="display:inline-block;vertical-align:middle;height:8px;width:' + Math.max(2, v) + 'px;max-width:100px;border-radius:4px;background:var(' + (cls || '--celadon') + ');margin-right:6px"></span>'; };
     var form = LG.RISKS.map(function (R) {
       var v = ans[R.key] || LG.DEFAULTS[R.key];
@@ -5669,6 +5670,7 @@
   function coachGet(k) { try { return JSON.parse(localStorage.getItem(coachKey(k)) || 'null'); } catch (e) { return null; } }
   function coachSet(k, v) { try { if (v === null) localStorage.removeItem(coachKey(k)); else localStorage.setItem(coachKey(k), JSON.stringify(v)); } catch (e) { /* storage blocked */ } }
   function coachCountry() {
+    if (user && user.country && window.QPCoach.HELPLINES[user.country]) return user.country;
     var c = null; try { c = localStorage.getItem('qipath.coach.country'); } catch (e) { c = null; }
     return c && window.QPCoach.HELPLINES[c] ? c : window.QPCoach.detectCountry();
   }
@@ -11178,8 +11180,14 @@
             user.pillars.day.cn + ' ' + user.pillars.hour.cn],
           ['Day master', user.bazi.dayMasterCn + ' <small>' + user.bazi.dayMasterEn + '</small>'],
           ['Animal sign', user.pillars.zodiac],
-          ['Gender', user.gender === 'M' ? 'Male' : 'Female']
+          ['Gender', user.gender === 'M' ? 'Male' : 'Female'],
+          ['Lives in', esc(window.QPCountry.of(user).name) + (user.country ? '' : ' <small>inferred</small>')]
         ])) +
+
+      block('Where you live', 'your country profile',
+        '<div class="panel"><label for="pfCountry">Country you live in</label><select id="pfCountry">' + window.QPCountry.options(window.QPCountry.of(user).code) + '</select>' +
+        '<div class="hint">' + (user.country ? '' : 'Not set yet, so it is inferred from ' + ({ birth: 'your time zone at birth', device: 'this device\'s time zone', none: 'nothing' })[window.QPCountry.of(user).source] + '. Choose it to confirm. ') +
+          'It sets your national life tables in Health &amp; Longevity, the helplines in Coaching, and the national turning points (' + window.QPCountry.events(window.QPCountry.of(user).code).length + ' for ' + esc(window.QPCountry.of(user).name) + ') that Destiny Insights compares with your own chart, alongside world' + (window.QPCountry.of(user).region === 'Asia' ? ' and Asian' : '') + ' events.</div></div>') +
 
       block('Relationship screen', 'Destiny › Together',
         '<div class="panel">' +
@@ -11284,6 +11292,12 @@
       try { localStorage.setItem(QM_OPTS_KEY, JSON.stringify(o)); } catch (e) {}
       applyQmOpts(o);
       structCache = null; tgRomCache = {}; plannerState = null; monthlyState = null;   // these were cast on the old plates
+    };
+    $('pfCountry').onchange = function () {
+      var list = loadProfiles(), me = list.filter(function (x) { return x.id === user.id; })[0];
+      if (!me) return;
+      me.country = $('pfCountry').value; saveProfiles(list); user.country = me.country;
+      renderProfile();
     };
     $('pfZone').onchange = $('pfBirthLon').onchange = function () {
       var list = loadProfiles(), me = list.filter(function (x) { return x.id === user.id; })[0];
@@ -12249,6 +12263,7 @@
   // from the device, otherwise boundaries land on the wrong civil day when travelling.
   A.setTimezone(-new Date().getTimezoneOffset() / 60);
   if ($('nZone')) $('nZone').innerHTML = zoneOptions('');
+  if ($('nCountry')) $('nCountry').innerHTML = window.QPCountry.options(window.QPCountry.device() || 'OTHER');
 
   // If an analysis had to switch models to succeed, remember the working one.
   // Every module prompt pulls the user's own notes through this hook.

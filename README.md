@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.56 — Country profile: where the user lives
+Version folder 10.56.0 (versionCode 126), copied from 10.55.0.
+- Each profile now keeps the country the user lives in: chosen when the profile is created, and in Profile › Where
+  you live. Until it is set, it is inferred from the time zone at birth, then from this device; the profile says so.
+  Profile › Your details shows it as "Lives in".
+- New js/country.js (QPCountry): 17 countries plus "Another country", their region, and well-documented national
+  turning points (booms, recessions, crises and disasters) for each.
+- One setting feeds every screen that needs a country: Health & Longevity's life tables (a choice made there still
+  applies until the profile has a country), the Coaching helplines, and Destiny Insights › Major life cycles, which
+  now compares the user's year scores with world events, Asian events for countries in Asia, and the national
+  turning points of their own country.
+
 ### 10.55 — Insights reports in two lenses (Client and Practitioner), with PDFs of every screen
 Version folder 10.55.0 (versionCode 125), copied from 10.54.0.
 - New js/insights.js (QPInsights) and a new Destiny › Insights section with three reports. Every finding has a

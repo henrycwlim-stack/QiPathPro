@@ -252,7 +252,10 @@
     cy.push(item('Karmic shifts (Zi Wei decades)', B.dec.slice(0, 9).map(function (d) {
         return 'Ages ' + d.from + '–' + d.to + ': the ' + d.palace.nameEn + ' decade' + (d.palace.stars.length ? ' (' + d.palace.stars.map(function (s) { return ZWS[s] ? ZWS[s][0].split(':')[0] : s; }).join('; ') + ')' : '') + (d === dnow ? ' ← you are here' : '') + '.';
       }), B.dec.slice(0, 9).map(function (d) { return d.from + '–' + d.to + ' 大限 ' + d.palace.name + ' ' + d.palace.stemCn + d.palace.branchCn + ': ' + (d.palace.stars.join(' ') || '(empty)') + (d.palace.minors && d.palace.minors.length ? ' + ' + d.palace.minors.join(' ') : '') + '; the decade stem ' + d.palace.stemCn + ' sets its four transformations.'; })));
-    var macroRows = MACRO.filter(function (m) { return m[0] >= user.birth.y + 16 && m[0] < y && (m[2] === 'World' || (user.birth.tz >= 5 && user.birth.tz <= 10)); });
+    var CO = global.QPCountry ? global.QPCountry.of(user) : { code: 'OTHER', name: '', region: user.birth.tz >= 5 && user.birth.tz <= 10 ? 'Asia' : '' };
+    var natl = global.QPCountry ? global.QPCountry.events(CO.code).map(function (e) { return [e.y, e.dir, CO.name, e.what]; }) : [];
+    var macroRows = MACRO.filter(function (m) { return m[2] === 'World' || (m[2] === 'Asia' && CO.region === 'Asia'); }).concat(natl)
+      .filter(function (m) { return m[0] >= user.birth.y + 16 && m[0] < y; }).sort(function (a, b) { return a[0] - b[0]; });
     var match = 0, rowsM = macroRows.map(function (m) {
       var r = years.filter(function (x) { return x.y === m[0]; })[0], s = r ? r.score : 0, same = m[1] < 0 ? s <= -0.3 : s >= 0.3, against = m[1] < 0 ? s >= 0.4 : s <= -0.4;
       if (same) match++;
@@ -260,12 +263,13 @@
     });
     var cur = PERIODS.filter(function (q) { return y >= q[1] && y <= q[2]; })[0], nextP = PERIODS[PERIODS.indexOf(cur) + 1];
     cy.push(item('Macro trends and you',
-      [macroRows.length ? 'Of ' + macroRows.length + ' big world' + (user.birth.tz >= 5 && user.birth.tz <= 10 ? ' and Asian' : '') + ' turning points in your adult life, your own chart moved with the world in ' + match + '. ' +
+      [macroRows.length ? 'Of ' + macroRows.length + ' big world' + (CO.region === 'Asia' ? ', Asian' : '') + (natl.length ? (CO.region === 'Asia' ? ' and ' : ' and ') + CO.name : '') + ' turning points in your adult life, your own chart moved with the world in ' + match + '. ' +
           (match / macroRows.length >= 0.55 ? 'You are someone who rides the wider tide: watch the economy, because your luck tends to move with it.' : match / macroRows.length >= 0.35 ? 'Your fortunes are partly tied to the wider economy, partly your own.' : 'Your fortunes run largely on their own clock: you can do well in bad times and need care in good ones.') : '',
        rowsM.filter(function (x) { return x.against; }).length ? 'Years you went against the tide: ' + rowsM.filter(function (x) { return x.against; }).map(function (x) { return x.m[0] + ' (' + x.m[3] + ', your chart read ' + (x.s > 0 ? 'well' : 'hard') + ')'; }).join('; ') + '.' : '',
        cur ? 'The 20-year Feng Shui cycle: we are in ' + cur[4].split(' (')[0] + ' (' + cur[1] + '–' + cur[2] + '), an era of ' + EL[cur[3]].en + ' — ' + EL[cur[3]].work.split(',').slice(0, 3).join(',') + '. ' +
           (fav.indexOf(cur[3]) >= 0 ? 'That element is good for you: this era is on your side.' : unf.indexOf(cur[3]) >= 0 ? 'That element is not one you need, so this era asks you to work with it rather than ride it.' : 'That element is neutral for you.') : '',
-       'The country you live in is not stored in the app, so national events are not listed; add any that shaped you as life events under Calibrate › Birth Time.'],
+       natl.length ? 'National events are for ' + CO.name + (CO.source === 'profile' ? '' : ' (inferred; set your country in Profile › Where you live)') + '. Add personal turning points as life events under Calibrate › Birth Time.'
+         : 'Set the country you live in under Profile › Where you live to add its national turning points here.'],
       rowsM.map(function (x) { return x.m[0] + ' ' + x.m[2] + ' — ' + x.m[3] + ' (' + (x.m[1] > 0 ? 'boom' : 'crisis') + '): your year score ' + x.s + (x.same ? ', moved with it' : x.against ? ', moved against it' : ', neutral'); })
         .concat(PERIODS.map(function (q) { return q[4] + ' ' + q[1] + '–' + q[2] + ': ruling element ' + EL[q[3]].en + ' — ' + (fav.indexOf(q[3]) >= 0 ? 'favourable' : unf.indexOf(q[3]) >= 0 ? 'unfavourable' : 'neutral') + ' for this chart.'; }))
         .concat(['Correlation is counted only as direction: a crisis year matches when the year score is −0.3 or lower, a boom year when it is +0.3 or higher. With a third of years reading even, chance alone matches about a third.'])));
