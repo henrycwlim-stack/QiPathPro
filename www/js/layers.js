@@ -20,7 +20,7 @@
   function mean(a) { return a.length ? a.reduce(function (s, v) { return s + v; }, 0) / a.length : 0; }
 
   var cache = { stamp: null, promise: null, act: {} };
-  function stampOf(user) { return user.id + '|' + JSON.stringify(user.birth) + user.gender; }
+  function stampOf(user) { return user.id + '|' + JSON.stringify(user.birth) + user.gender + (global.QPSources ? '|' + global.QPSources.stamp(user) : ''); }
 
   /** Natal promise per area: { key: { score, per: { BaZi, Zi Wei, Qimen } } }. */
   function promise(user) {
@@ -29,11 +29,14 @@
     var B = global.QPBazi, F = global.QPFib, Q = global.QPQimen;
     var src = [['BaZi', byKey(safe(function () { return B.areasNatal(user); }))], ['Zi Wei', byKey(safe(function () { return F.zwdsAreasNatal(user); }))],
       ['Qimen', byKey(safe(function () { return Q.areasDestiny(Q.chartFor('destiny', null, user.birth), user); }))]];
+    // Supporting sources (Qi Zheng, Feng Shui of the home, Face and Palm readings) join at their own lower weights.
+    var ex = global.QPSources ? safe(function () { return global.QPSources.natal(user); }) || {} : {};
     var out = {};
     B.AREAS.forEach(function (A) {
-      var per = {}, v = [];
-      src.forEach(function (s) { var x = s[1][A.key]; if (x) { per[s[0]] = x.score; v.push(x.score); } });
-      out[A.key] = { score: r1(mean(v)), per: per };
+      var per = {}, num = 0, den = 0, support = [];
+      src.forEach(function (s) { var x = s[1][A.key]; if (x) { per[s[0]] = x.score; num += x.score; den += 1; } });
+      (ex[A.key] || []).forEach(function (x) { num += x.w * x.score; den += x.w; support.push(x); });
+      out[A.key] = { score: r1(den ? num / den : 0), per: per, support: support };
     });
     return (cache.promise = out);
   }

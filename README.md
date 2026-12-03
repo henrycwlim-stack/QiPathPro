@@ -49,6 +49,33 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.54 — Life Areas on the Convergence engine; Calibrate module; regrouped tabs
+Version folder 10.54.0 (versionCode 124), copied from 10.53.0.
+- Destiny › Life Areas is rebuilt on the Convergence engine:
+  - Lifelong: the promise of each area from the BaZi, Zi Wei and Qimen Destiny birth charts, with supporting sources.
+  - The year: the Convergence call (re-centred, weighted by the user's calibration), checked against promise and luck
+    period (Predicted, Possible, Discounted), with the good and careful months for each area.
+  - Every area shows each system's read and weight, the supporting sources, and month by month in its details.
+  - The 29-area Combined reading (BaZi, Zi Wei, Qimen, Qi Zheng, He Luo) is now inside Life Areas as "The wider
+    picture"; the separate Combined tab is gone from the menu.
+- New js/sources.js (QPSources): supporting votes at lower weights that move a score but never decide agreement.
+  Qi Zheng (natal, ×0.6), He Luo current period (year, ×0.25), Feng Shui of the user's primary home (natal and year,
+  ×0.5: facing water and sitting mountain stars against the period, house type, the year's star at the front door
+  and bedroom from the Floor Plan rooms), and saved Face and Palm AI readings (×0.3 each, read for tone per area).
+  Used by Convergence years and by the promise layer (js/converge.js, js/layers.js).
+- Key concerns: saved Qimen Forecasts, Oracle questions, Yijing and Six Lines casts, Threat checks, Manifestation plans
+  and Coaching topics are matched to areas and weighted by recency (half-life about three months, more when a reading
+  came back difficult). The top areas become "your focus": listed first in Life Areas, read in more depth, with
+  the evidence shown. Focus areas, and areas where the year leans hard, link to Strategy (Oracle, Forecast, Date
+  Selection, Windows, Execution, and Threat check for legal matters).
+- New Calibrate module (校準) in the bottom bar: Sources (what feeds the readings, what could be added, the concerns
+  found), Accuracy (the Convergence screen) and Birth Time.
+- Destiny, Seasons and Strategy are regrouped into sections, shown as a row above the sub-tabs:
+  - Destiny: Overview (Life Areas, Health & Longevity, Ask), BaZi, Zi Wei & Qimen, More systems.
+  - Seasons: Life periods, Year and month, Day and hour.
+  - Strategy: Ask, Plan, Act, Protect.
+- The bottom bar fits nine modules on a phone.
+
 ### 10.53 — Chart lifespan reading (寿元)
 Version folder 10.53.0 (versionCode 123), copied from 10.52.0.
 - Destiny › Health & Longevity gains "Chart lifespan reading 寿元" (js/longevity.js natalLongevity, lifespan, dayIn):

@@ -154,8 +154,9 @@
   }
 
   /* ---------------- convergence of one area in one period ---------------- */
-  function converge(reads, key, cal) {
-    var per = {}, ups = [], downs = [], quiet = [], num = 0, den = 0;
+  // ex: supporting votes for this area (js/sources.js): [{ name, w, score, why }]. They move the score, never the state.
+  function converge(reads, key, cal, ex) {
+    var per = {}, ups = [], downs = [], quiet = [], num = 0, den = 0, support = [];
     SYS.forEach(function (s) {
       var x = reads[s[0]][key]; if (!x) return;
       var k = callOf(x, s[0]), dir = k.dir, v = clamp(k.score / 2, -1, 1), w = cal ? cal.weight(s[0], key) : 1;
@@ -163,6 +164,7 @@
       (dir > 0 ? ups : dir < 0 ? downs : quiet).push(s[1]);
       num += w * (dir ? dir * (0.5 + 0.5 * Math.abs(v)) : v * 0.3); den += w;
     });
+    (ex || []).forEach(function (x) { var v = clamp(x.score / 2, -1, 1); num += x.w * v * 0.8; den += x.w; support.push({ name: x.name, w: x.w, score: x.score, why: x.why }); });
     var c = den ? num / den : 0, n = Object.keys(per).length;
     var state = ups.length && downs.length ? 'Split'
       : ups.length === 3 || downs.length === 3 ? 'All three'
@@ -174,17 +176,18 @@
       : state === 'Two of three' ? (lean > 0 ? 'Leans good' : 'Leans caution')
       : state === 'Split' ? 'Systems split' : state === 'One system' ? 'Weak signal' : 'Quiet';
     return { key: key, per: per, n: n, state: state, lean: lean, score: r1(c * 3), confidence: Math.round(conf), call: call,
-      strong: state === 'All three', ups: ups, downs: downs, quiet: quiet };
+      strong: state === 'All three', ups: ups, downs: downs, quiet: quiet, support: support };
   }
 
-  function areasOf(reads, cal) {
+  function areasOf(reads, cal, ex) {
     return global.QPBazi.AREAS.map(function (A0) {
-      var r = converge(reads, A0.key, cal); r.label = A0.label; r.cn = A0.cn; return r;
+      var r = converge(reads, A0.key, cal, ex ? ex[A0.key] : null); r.label = A0.label; r.cn = A0.cn; return r;
     });
   }
   /** Convergence for a year, all twelve areas. */
   function forYear(user, year, cal) {
-    var areas = areasOf(yearReads(user, year), cal);
+    var S = global.QPSources, ex = S ? safe(function () { return S.year(user, year); }) : null;
+    var areas = areasOf(yearReads(user, year), cal, ex);
     return { year: year, areas: areas, strong: areas.filter(function (a) { return a.strong; }), split: areas.filter(function (a) { return a.state === 'Split'; }),
       confidence: Math.round(areas.reduce(function (s, a) { return s + a.confidence; }, 0) / areas.length) };
   }

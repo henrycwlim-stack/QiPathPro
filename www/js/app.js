@@ -2728,6 +2728,7 @@
     else if (chartK === 'qizheng') { renderQiZheng(host); }
     else if (chartK === 'heluo') { renderHeLuo(host); }
     else if (chartK === 'combined') { renderCombined(host); }
+    else if (chartK === 'sources') { renderSources(host); }
     else if (chartK === 'mobility') { renderMobility(host); }
     else if (chartK === 'palm' || chartK === 'face') { renderPhysio(host, chartK); }
     else if (chartK === 'qmseason') {
@@ -5182,39 +5183,132 @@
     }, 150);
   }
   function laBadge(lv) { return '<span class="la-badge ' + lv.toLowerCase() + '">' + lv + '</span>'; }
+  /* ---------------- Destiny › Life Areas: the combined reading, on the Convergence engine ----------------
+   * Lifelong: the promise of each area (BaZi, Zi Wei and Qimen Destiny birth charts, with Qi Zheng, the Feng Shui of the
+   * user's home and their saved Face and Palm readings as supporting votes). The year: the Convergence call (three core
+   * systems, re-centred and weighted by the user's calibration, with Feng Shui and He Luo as supporting votes), checked
+   * against promise and luck period (Predicted, Possible, Discounted), and each area's months. The user's key concerns,
+   * guessed from what they have asked, come first and are read in more depth. The 29-area Combined reading follows. */
+  var LA_STRAT = [['Ask the Oracle', 'consult', 'oracle'], ['Qimen Forecast', 'consult', 'forecast'], ['Pick the dates', 'consult', 'plan'], ['Best windows', 'consult', 'strategy'], ['Plan the execution', 'consult', 'execution']];
+  function cap(t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function laLevel(v) { return v >= 1 ? 'Strong' : v <= -1 ? 'Weak' : 'Steady'; }
   function renderLifeAreas(host) {
     var y0 = now().y; if (!laYear) laYear = y0;
-    var r = areasSafe(function () { return window.QPLifeAreas.compute(user, laYear); });
-    if (!r) { host.innerHTML = '<div class="notice">The life areas could not be worked out for this profile.</div>'; return; }
-    var links = [];
-    var linkBtns = function (ls) {
-      return '<div class="tech-links"><span>Technical details:</span> ' + ls.map(function (l) { links.push(l); return '<button class="chip" data-go="' + (links.length - 1) + '">' + esc(l.label) + '</button>'; }).join(' ') + '</div>';
-    };
-    var say = function (xs) { return xs.map(function (x) { return '<div class="plain" style="margin-bottom:6px"><b>' + esc(x.sys) + ':</b> ' + esc(x.text) + '</div>'; }).join(''); };
-    host.innerHTML =
-      block('Your life at a glance', 'all twelve areas, every system, in plain English',
-        '<div class="la-years">' + [y0, y0 + 1].map(function (y) { return '<button class="chip' + (y === laYear ? ' on' : '') + '" data-lay="' + y + '">' + y + '</button>'; }).join(' ') + '</div>' +
-        r.summary.map(function (t) { return '<div class="plain" style="margin-bottom:8px">' + esc(t) + '</div>'; }).join('') +
-        xkRows(r.areas.map(function (a) {
-          return ['<a href="#" data-la="' + a.key + '">' + esc(a.label) + '</a><small>' + a.cn + '</small>', 'Lifelong ' + laBadge(a.life) + ' &nbsp; ' + r.year + ' ' + laBadge(a.year)];
-        })) +
-        '<div class="hint">Lifelong combines BaZi, Zi Wei and Qimen from your birth chart, with your BaZi relations at half weight. The year combines BaZi, Zi Wei and Qimen for ' + r.year + '. ' +
-        'Each area below says where the systems agree, and links to the technical working.</div>') +
-      r.areas.map(function (a) {
-        return '<div id="la-' + a.key + '">' + block(esc(a.label) + ' ' + a.cn, 'lifelong ' + a.life.toLowerCase() + ' · ' + r.year + ' ' + a.year.toLowerCase(),
-          '<h3 style="margin:0 0 6px;font-size:.9rem">Over your life ' + laBadge(a.life) + '</h3>' +
-          '<div class="plain" style="margin-bottom:6px">' + esc(a.lifeLine) + ' ' + esc(a.lifeAgree) + '</div>' + say(a.natalSay) +
-          (a.extra ? '<div class="plain" style="margin-bottom:6px"><b>From your Ten Gods:</b> ' + esc(a.extra) + '</div>' : '') +
-          '<h3 style="margin:12px 0 6px;font-size:.9rem">In ' + r.year + ' ' + laBadge(a.year) + '</h3>' +
-          '<div class="plain" style="margin-bottom:6px">' + esc(a.yearLine) + ' ' + esc(a.yearAgree) + '</div>' + say(a.yearSay) +
-          '<div class="todo" style="margin-top:8px"><b>What to do over time:</b> ' + esc(a.doLife || '') + '</div>' +
-          '<div class="todo"><b>What to do in ' + r.year + ':</b> ' + esc(a.doYear || '') + '</div>' +
-          linkBtns(a.links)) + '</div>';
-      }).join('') +
-      '<div class="panel" style="font-size:.8rem;line-height:1.6;color:var(--muted)">These readings describe tendencies and timing for reflection. For health, money and legal matters they never replace a doctor, adviser or lawyer.</div>';
-    host.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { goTech(links[+b.dataset.go]); }; });
-    host.querySelectorAll('[data-la]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $('la-' + a.dataset.la); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
-    host.querySelectorAll('[data-lay]').forEach(function (b) { b.onclick = function () { laYear = +b.dataset.lay; renderLifeAreas(host); }; });
+    host.innerHTML = '<div class="empty">Reading every system for your twelve life areas…</div>';
+    window.QPEphem.load(function () { setTimeout(function () {
+      if (chartK !== 'areas' || current !== 'chart') return;
+      var r = areasSafe(function () { return window.QPLifeAreas.compute(user, laYear); });
+      var B = areasSafe(function () { return window.QPConverge.build(user); });
+      if (!r || !B) { host.innerHTML = '<div class="notice">The life areas could not be worked out for this profile.</div>'; return; }
+      var L = areasSafe(function () { return window.QPLayers.apply(user, B); }), CN = areasSafe(function () { return window.QPSources.concerns(user); }) || { top: [], keys: [], list: [] };
+      var inv = areasSafe(function () { return window.QPSources.inventory(user); }) || [];
+      var Y = B.years.filter(function (x) { return x.year === laYear; })[0] || B.years[0], yi = B.years.indexOf(Y);
+      var LY = L ? L.years[yi] : null, P = L ? L.promise : {};
+      var callOf = function (k) { return LY ? LY.calls.filter(function (c) { return c.key === k; })[0] : null; };
+      var conv = function (k) { return Y.areas.filter(function (a) { return a.key === k; })[0]; };
+      var text = function (k) { return r.areas.filter(function (a) { return a.key === k; })[0]; };
+      var sign = function (v) { return (v > 0 ? '+' : '') + v; };
+      var CLS = { 'Strong good': 'good-t', 'Leans good': 'good-t', 'Strong caution': 'bad-t', 'Leans caution': 'bad-t' };
+      var callTag = function (a) { return '<span class="' + (CLS[a.call] || '') + '">' + a.call + '</span>'; };
+      var stTag = function (c) { return c ? ' <small class="' + (c.status === 'Predicted' ? (c.d > 0 ? 'good-t' : 'bad-t') : '') + '">' + c.status.toLowerCase() + '</small>' : ''; };
+      var used = inv.filter(function (s) { return s.role === 'support' && s.on; }).map(function (s) { return s.name; });
+      var missing = inv.filter(function (s) { return s.role !== 'core' && !s.on && s.need; });
+      var focus = CN.keys, order = focus.concat(window.QPBazi.AREAS.map(function (A0) { return A0.key; }).filter(function (k) { return focus.indexOf(k) < 0; }));
+      var months = function (k) {
+        return B.months.map(function (m) { var a = m.areas.filter(function (x) { return x.key === k; })[0];
+          return { m: m, a: a, firm: a && (a.state === 'All three' || a.state === 'Two of three') }; });
+      };
+      var monthLine = function (k) {
+        var ms = months(k), g = ms.filter(function (x) { return x.firm && x.a.lean > 0; }), c = ms.filter(function (x) { return x.firm && x.a.lean < 0; });
+        var nm = function (l) { return l.map(function (x) { return x.m.label.replace(/ \d+$/, ''); }).join(', '); };
+        return (g.length ? '<span class="good-t">Good months: ' + nm(g) + '</span>' : '') + (g.length && c.length ? ' · ' : '') + (c.length ? '<span class="bad-t">Careful months: ' + nm(c) + '</span>' : '') || '<small>no month where two or more systems agree</small>';
+      };
+      var stratHtml = function (k, why) {
+        return '<div class="plain" style="margin-top:8px"><b>Use Strategy for this.</b> ' + esc(why) + '</div><div class="tech-links">' +
+          LA_STRAT.concat(k === 'legal' ? [['Threat check', 'consult', 'counter']] : []).map(function (s) { return '<button class="chip" data-st="' + s[1] + '|' + s[2] + '">' + s[0] + '</button>'; }).join(' ') + '</div>';
+      };
+      var links = [];
+      var linkBtns = function (ls) { return '<div class="tech-links"><span>Technical details:</span> ' + ls.map(function (l) { links.push(l); return '<button class="chip" data-go="' + (links.length - 1) + '">' + esc(l.label) + '</button>'; }).join(' ') + '</div>'; };
+      var say = function (xs) { return xs.map(function (x) { return '<div class="plain" style="margin-bottom:6px"><b>' + esc(x.sys) + ':</b> ' + esc(x.text) + '</div>'; }).join(''); };
+      var supportRows = function (list) { return (list || []).length ? rows(list.map(function (s) { return [esc(s.name) + ' <small>×' + s.w + '</small>', '<b class="' + (s.score > 0 ? 'good-t' : s.score < 0 ? 'bad-t' : '') + '">' + sign(s.score) + '</b> <small>' + esc(s.why || '') + '</small>']; })) : ''; };
+
+      var card = function (k) {
+        var t = text(k), a = conv(k), c = callOf(k), p = P[k] || { score: t.lifeScore, per: {}, support: [] }, life = laLevel(p.score), cn = CN.list.filter(function (o) { return o.key === k; })[0];
+        var isFocus = focus.indexOf(k) >= 0, caution = a.lean < 0 || (c && c.status !== 'Discounted' && c.d < 0);
+        var evid = cn ? '<div class="plain" style="margin-bottom:8px"><b>Why this is one of your concerns:</b> you have asked about it ' + cn.count + ' time' + (cn.count === 1 ? '' : 's') + (cn.worry ? ', and ' + cn.worry + ' of those readings came back difficult' : '') + '.</div>' +
+          '<ul style="margin:0 0 8px;padding-left:18px">' + cn.items.slice(0, 4).map(function (it) { return '<li class="plain" style="margin-bottom:4px"><b>' + esc(it.kind) + '</b> <small>' + esc(String(it.date || '').slice(0, 10)) + '</small><br>' + esc(String(it.title || '').slice(0, 140)) + '</li>'; }).join('') + '</ul>' : '';
+        var deep = '<div class="plain" style="margin-top:8px"><b>Month by month</b> <small>where two or more systems agree</small></div>' +
+          rows(months(k).map(function (x) { return [x.m.label + ' <small>' + x.m.pillar + '</small>', x.a ? callTag(x.a) + ' <small>' + x.a.confidence + '% · ' + x.a.state.toLowerCase() + '</small>' : '—']; })) +
+          (c ? '<div class="plain" style="margin-top:8px"><b>Birth chart, period and year:</b> promise ' + sign(c.p) + ', luck period ' + sign(c.a) + ' · ' + esc(c.why.join('; ')) + '.</div>' : '');
+        return '<div id="la-' + k + '">' + block(esc(t.label) + ' ' + t.cn + (isFocus ? ' <span class="la-badge" style="background:var(--brass);color:#17120E">your focus</span>' : ''), 'lifelong ' + life.toLowerCase() + ' · ' + Y.year + ' ' + a.call.toLowerCase(),
+          evid +
+          '<h3 style="margin:0 0 6px;font-size:.9rem">Over your life ' + laBadge(life) + ' <small>' + sign(p.score) + '</small></h3>' +
+          '<div class="plain" style="margin-bottom:6px">' + esc(t.label) + ' is ' + ({ Strong: 'a natural strength', Steady: 'steady, shaped more by your choices than by the chart', Weak: 'an area that needs more care than most' })[life] + ' for you. ' + esc(t.lifeAgree) + '</div>' + say(t.natalSay) +
+          (t.extra ? '<div class="plain" style="margin-bottom:6px"><b>From your Ten Gods:</b> ' + esc(t.extra) + '</div>' : '') +
+          '<details class="tech"><summary>Every birth-chart source</summary>' + rows(Object.keys(p.per).map(function (n) { return [n + ' <small>×1</small>', '<b>' + sign(p.per[n]) + '</b>']; })) + supportRows(p.support) + '</details>' +
+          '<h3 style="margin:12px 0 6px;font-size:.9rem">In ' + Y.year + ' ' + callTag(a) + stTag(c) + '</h3>' +
+          '<div class="plain" style="margin-bottom:6px">' + esc(a.state === 'All three' ? 'BaZi, Zi Wei and Qimen all point the same way: one of your firmest calls this year.' : a.state === 'Two of three' ? cap(a.ups.length > a.downs.length ? a.ups.join(' and ') : a.downs.join(' and ')) + ' agree; the third does not join in.' : a.state === 'Split' ? 'The systems point opposite ways, so this depends on what you do.' : a.state === 'One system' ? 'Only one system calls it, so hold it lightly.' : 'No system calls it strongly: an ordinary year for it.') +
+            ' ' + a.confidence + '% agreement.' + (c && c.status === 'Discounted' ? ' Discounted: ' + esc(c.why.join('; ')) + '.' : c && c.status === 'Predicted' ? ' Predicted: your birth chart and current period are both behind it.' : '') + '</div>' + say(t.yearSay) +
+          '<div class="plain" style="margin-bottom:6px">' + monthLine(k) + '</div>' +
+          '<details class="tech"' + (isFocus ? ' open' : '') + '><summary>Every system for ' + Y.year + ', and each month</summary>' +
+            rows(Object.keys(a.per).map(function (s) { var x = a.per[s]; return [x.name + ' <small>×' + x.w + '</small>', '<b class="' + (x.dir > 0 ? 'good-t' : x.dir < 0 ? 'bad-t' : '') + '">' + sign(x.score) + '</b> <small>' + esc(x.plain || '') + '</small>']; })) + supportRows(a.support) + deep + '</details>' +
+          '<div class="todo" style="margin-top:8px"><b>What to do over time:</b> ' + esc(t.doLife || '') + '</div>' +
+          '<div class="todo"><b>What to do in ' + Y.year + ':</b> ' + esc(t.doYear || '') + '</div>' +
+          (isFocus || caution ? stratHtml(k, isFocus && caution ? 'This is on your mind and the year leans hard here: ask the specific question, pick your timing and plan the moves.' : isFocus ? 'This is on your mind: ask the specific question and time your moves.' : 'The year leans hard here: check the specific matter before you act, and pick your timing.') : '') +
+          (k === 'health' ? '<div class="hint">' + esc(window.QPSystems.HEALTH_CARE.text) + '</div>' : '') +
+          linkBtns(t.links)) + '</div>';
+      };
+
+      var predicted = LY ? LY.calls.filter(function (c) { return c.status === 'Predicted'; }) : [];
+      host.innerHTML =
+        block('Your life at a glance', 'every system, weighed and checked',
+          '<div class="la-years">' + B.years.map(function (x) { return '<button class="chip' + (x.year === laYear ? ' on' : '') + '" data-lay="' + x.year + '">' + x.year + '</button>'; }).join(' ') + '</div>' +
+          (CN.top.length ? '<div class="plain" style="margin-bottom:8px"><b>Your focus:</b> ' + CN.top.map(function (o) { return '<a href="#" data-la="' + o.key + '">' + esc(o.label.toLowerCase()) + '</a>'; }).join(', ') + '. From what you have asked recently, these matter most to you, so they come first and are read in more depth.</div>' : '') +
+          '<div class="plain" style="margin-bottom:8px">' + (Y.strong.length ? 'In ' + Y.year + ' all three systems agree on <b>' + Y.strong.map(function (a) { return esc(a.label.toLowerCase()) + ' (' + (a.lean > 0 ? 'good' : 'caution') + ')'; }).join(', ') + '</b>.' : 'In ' + Y.year + ' no area has all three systems agreeing.') +
+            (predicted.length ? ' Birth chart, period and year line up on ' + predicted.map(function (c) { return '<span class="' + (c.d > 0 ? 'good-t' : 'bad-t') + '">' + esc(c.label.toLowerCase()) + '</span>'; }).join(', ') + '.' : '') + '</div>' +
+          '<div class="plain" style="margin-bottom:8px">' + esc(r.summary[0]) + ' ' + esc(r.summary[1]) + '</div>' +
+          xkRows(order.map(function (k) { var t = text(k), a = conv(k), p = P[k] || { score: t.lifeScore };
+            return ['<a href="#" data-la="' + k + '">' + esc(t.label) + '</a>' + (focus.indexOf(k) >= 0 ? ' <small style="color:var(--brass)">focus</small>' : '') + '<small>' + t.cn + '</small>', 'Lifelong ' + laBadge(laLevel(p.score)) + ' &nbsp; ' + Y.year + ' ' + callTag(a) + stTag(callOf(k))]; })) +
+          '<div class="hint">Lifelong reads your BaZi, Zi Wei and Qimen Destiny birth charts' + (used.length ? ', with ' + (used.length > 1 ? used.slice(0, -1).join(', ') + ' and ' + used[used.length - 1] : used[0]) + ' as supporting sources' : '') + '. The year is the Convergence call: the three systems re-centred, ' + (B.used ? 'weighted by how well each has read your own life' : 'at equal weight until your calibration has enough evidence') + ', then checked against your birth chart and luck period (predicted, possible or discounted).</div>' +
+          (missing.length ? '<div class="plain" style="margin-top:6px"><small>For more depth: ' + missing.slice(0, 3).map(function (s) { return esc(s.need); }).join('; ') + '.</small></div>' : '') +
+          '<button class="btn ghost" id="laCal">Improve accuracy (Calibrate)</button>') +
+        order.map(card).join('') +
+        block('The wider picture 合參', '29 areas across five systems', '<div id="laCombined"><div class="empty">Reading the five systems…</div></div>') +
+        '<div class="panel" style="font-size:.8rem;line-height:1.6;color:var(--muted)">These readings describe tendencies and timing for reflection. For health, money and legal matters they never replace a doctor, adviser or lawyer.</div>';
+      host.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { goTech(links[+b.dataset.go]); }; });
+      host.querySelectorAll('[data-la]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = $('la-' + a.dataset.la); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+      host.querySelectorAll('[data-lay]').forEach(function (b) { b.onclick = function () { laYear = +b.dataset.lay; renderLifeAreas(host); }; });
+      host.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { var p = b.dataset.st.split('|'); navOpen({ s: p[0], k: p[1] }); }; });
+      $('laCal').onclick = function () { navOpen({ s: 'chart', k: 'sources' }); };
+      renderCombined($('laCombined'), true);
+    }, 20); });
+  }
+
+  /* ---------------- Calibrate › Sources: what feeds the readings, and the concerns found ---------------- */
+  function renderSources(host) {
+    var S = window.QPSources;
+    host.innerHTML = '<div class="empty">Checking your sources…</div>';
+    window.QPEphem.load(function () {
+      if (chartK !== 'sources' || current !== 'chart') return;
+      var inv = S.inventory(user), CN = S.concerns(user), on = inv.filter(function (s) { return s.on; }).length;
+      var ROLE = { core: 'Core system', support: 'Supporting source', focus: 'Your focus', calibration: 'Calibration' };
+      host.innerHTML =
+        '<div class="hint" style="margin-top:0">Life Areas is one reading built from everything the app knows about you. The three core systems decide each call; supporting sources move the score at a lower weight; your questions decide which areas get the most depth; and your life events and check-ins teach the engine which systems read you best.</div>' +
+        block('What feeds your readings', on + ' of ' + inv.length + ' in use',
+          rows(inv.map(function (s, i) {
+            return [esc(s.name) + '<small>' + ROLE[s.role] + (s.w ? ' · weight ×' + s.w : s.role === 'core' ? ' · weight ×1' : '') + '</small>',
+              (s.on ? '<span class="good-t">In use</span> <small>' + esc(s.what) + '</small>' : '<span class="mid-t">Not yet</span> <small>' + esc(s.need || '') + '</small>' + (s.k ? ' <button class="chip" data-src="' + i + '">Add</button>' : ''))]; })) +
+          '<div class="hint">A supporting source can tip a score, never decide agreement. The weights are the app\'s own.</div>') +
+        block('Your concerns', CN.total + ' reading' + (CN.total === 1 ? '' : 's') + ' found',
+          (CN.list.length ? rows(CN.list.map(function (o) { return [esc(o.label) + (CN.keys.indexOf(o.key) >= 0 ? ' <small style="color:var(--brass)">focus</small>' : ''), 'weight ' + o.weight + ' <small>' + o.count + ' reading' + (o.count === 1 ? '' : 's') + (o.worry ? ', ' + o.worry + ' difficult' : '') + ' · latest: ' + esc(String(o.items[0].title || '').slice(0, 80)) + '</small>']; }))
+            : '<div class="plain">Nothing yet. When you ask the Oracle, or save a Qimen Forecast, a Yijing or Six Lines cast, a Threat check or a Manifestation plan, the areas they touch become your focus in Life Areas.</div>') +
+          '<div class="hint">Each reading counts for less as it ages (half as much after three months), and more when it came back difficult. The top three areas, at weight 0.4 or more, become your focus.</div>') +
+        '<div class="seg" style="margin-top:8px"><button id="srcAcc">Accuracy and check-ins</button><button id="srcBt">Birth Time and life events</button><button id="srcLa">Open Life Areas</button></div>';
+      host.querySelectorAll('[data-src]').forEach(function (b) { b.onclick = function () { navOpen(inv[+b.dataset.src].k); }; });
+      $('srcAcc').onclick = function () { navOpen({ s: 'chart', k: 'converge' }); };
+      $('srcBt').onclick = function () { navOpen({ s: 'chart', k: 'rectify' }); };
+      $('srcLa').onclick = function () { navOpen({ s: 'chart', k: 'areas' }); };
+    });
   }
 
   // Plain-English summaries for the main screens; every other screen gets the section index and the AI explanation.
@@ -5264,7 +5358,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, palm: 1, face: 1, compass: 1, coach: 1, crisis: 1, invest: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, palm: 1, face: 1, compass: 1, coach: 1, crisis: 1, invest: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -11227,10 +11321,10 @@
         '<div class="hint">Schools differ on small points, especially when a total reduces to 5. Yearly and monthly hexagrams are not included.</div>');
   }
 
-  function renderCombined(host) {
+  function renderCombined(host, embedded) {
     host.innerHTML = '<div class="empty">Reading the five systems…</div>';
     window.QPEphem.load(function (ok) {
-      if (chartK !== 'combined' || current !== 'chart') return;
+      if (chartK !== (embedded ? 'areas' : 'combined') || current !== 'chart' || !host.isConnected) return;
       lastSavedId = null; currentAI = null;
       var qz = null, y = solarYearNow(), M;
       try { qz = ok ? window.QPQiZheng.chart(user.birth, user.pillars.hourBranch) : null; } catch (e) { qz = null; }
@@ -11837,18 +11931,26 @@
   // The seven categories. Each item opens an existing screen; s is the screen and k its sub-view.
   var NAV = [
     { id: 'destiny', ic: '命', en: 'Destiny', cn: '命運', items: [
-      { label: 'Life Areas', s: 'chart', k: 'areas' }, { label: 'BaZi', s: 'chart', k: 'bazi' }, { label: 'Elements', s: 'chart', k: 'elements' }, { label: 'Relations', s: 'chart', k: 'relations' },
-      { label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
-      { label: 'Zi Wei', s: 'chart', k: 'zwds' }, { label: 'Qimen Destiny', s: 'chart', k: 'destiny' }, { label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { label: 'He Luo', s: 'chart', k: 'heluo' }, { label: 'Combined', s: 'chart', k: 'combined' }, { label: 'Palm Reading', s: 'chart', k: 'palm' }, { label: 'Face Reading', s: 'chart', k: 'face' }, { label: 'Ask', s: 'chart', k: 'ask' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }, { label: 'Convergence', s: 'chart', k: 'converge' }, { label: 'Health & Longevity', s: 'chart', k: 'longevity' }] },
+      { g: 'Overview', label: 'Life Areas', s: 'chart', k: 'areas' }, { g: 'Overview', label: 'Health & Longevity', s: 'chart', k: 'longevity' }, { g: 'Overview', label: 'Ask', s: 'chart', k: 'ask' },
+      { g: 'Overview', label: 'Combined', s: 'chart', k: 'combined', when: function () { return false; } },
+      { g: 'BaZi', label: 'BaZi', s: 'chart', k: 'bazi' }, { g: 'BaZi', label: 'Elements', s: 'chart', k: 'elements' }, { g: 'BaZi', label: 'Relations', s: 'chart', k: 'relations' },
+      { g: 'BaZi', label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
+      { g: 'Zi Wei & Qimen', label: 'Zi Wei', s: 'chart', k: 'zwds' }, { g: 'Zi Wei & Qimen', label: 'Qimen Destiny', s: 'chart', k: 'destiny' },
+      { g: 'More systems', label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { g: 'More systems', label: 'He Luo', s: 'chart', k: 'heluo' },
+      { g: 'More systems', label: 'Face Reading', s: 'chart', k: 'face' }, { g: 'More systems', label: 'Palm Reading', s: 'chart', k: 'palm' }] },
     { id: 'seasons', ic: '時', en: 'Seasons', cn: '時運', items: [
-      { label: 'BaZi Luck', s: 'chart', k: 'luck' }, { label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' }, { label: 'Zi Wei Flying', s: 'chart', k: 'zwfly' },
-      { label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { label: 'Zodiac', s: 'chart', k: 'zodiac' }, { label: 'Tong Shu', s: 'almanac', k: '' }] },
+      { g: 'Life periods', label: 'BaZi Luck', s: 'chart', k: 'luck' }, { g: 'Life periods', label: 'Zi Wei Periods', s: 'chart', k: 'zwperiods' }, { g: 'Life periods', label: 'Zi Wei Flying', s: 'chart', k: 'zwfly' },
+      { g: 'Year and month', label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { g: 'Year and month', label: 'Zodiac', s: 'chart', k: 'zodiac' },
+      { g: 'Day and hour', label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { g: 'Day and hour', label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
-      { label: 'Yijing', s: 'consult', k: 'yijing' }, { label: 'Six Lines', s: 'consult', k: 'liuyao' }, { label: 'Crisis', s: 'consult', k: 'crisis' }, { label: 'Forecast', s: 'consult', k: 'forecast' }, { label: 'Oracle', s: 'consult', k: 'oracle' }, { label: 'Minute Oracle', s: 'consult', k: 'moracle' }, { label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
-      { label: 'Date Selection', s: 'consult', k: 'plan' }, { label: 'Formations', s: 'consult', k: 'search' }, { label: 'Structures', s: 'consult', k: 'structures' },
-      { label: 'Windows', s: 'consult', k: 'strategy' }, { label: 'San Cai', s: 'consult', k: 'sancai' }, { label: 'Execution', s: 'consult', k: 'execution' },
-      { label: 'Warcraft', s: 'consult', k: 'warcraft' }, { label: 'Counter', s: 'consult', k: 'counter' }, { label: '7 Stars', s: 'consult', k: 'sevenstar' },
-      { label: 'Manifest', s: 'consult', k: 'manifest' }] },
+      { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
+      { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' },
+      { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
+      { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
+      { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
+      { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' }] },
+    { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
+      { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
     { id: 'space', ic: '风', en: 'Space', cn: '风水', items: [
       { label: 'Feng Shui', s: 'chart', k: 'fs' }, { label: 'Compass', s: 'chart', k: 'compass' }, { label: 'Property', s: 'chart', k: 'property' }, { label: 'Floor Plan', s: 'chart', k: 'plan' }, { label: 'Mobility', s: 'chart', k: 'mobility' }] },
     { id: 'reports', ic: '报', en: 'Reports', cn: '报告', items: [
@@ -11858,7 +11960,7 @@
     { id: 'journal', ic: '志', en: 'Journal', cn: '日志', items: [
       { label: 'Saved Readings', s: 'journal', k: 'saved' }, { label: 'Narrations', s: 'journal', k: 'audio' }, { label: 'Outcomes', s: 'journal', k: 'outcomes' }] }
   ];
-  var navLast = {};
+  var navLast = {}, navLastG = {};
 
   function navOn(item) { return !item.when || item.when(); }
   function navKey(name) { return name === 'chart' ? chartK : name === 'consult' ? consultK : name === 'journal' ? journalK : ''; }
@@ -11887,15 +11989,23 @@
       if (b.dataset.s === current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     bar.hidden = !hit;
     if (!hit) { bar.innerHTML = ''; return; }
-    var items = hit.cat.items.filter(navOn);
+    var items = hit.cat.items.filter(navOn), groups = [];
+    items.forEach(function (it) { if (it.g && groups.indexOf(it.g) < 0) groups.push(it.g); });
+    var curG = hit.item.g, shown = groups.length > 1 ? items.filter(function (it) { return it.g === curG; }) : items;
+    if (curG) navLastG[hit.cat.id + '|' + curG] = hit.item;
     bar.innerHTML = '<div class="cathd"><b>' + hit.cat.en + '</b><span>' + hit.cat.cn + '</span></div>' +
-      (items.length > 1 ? '<div class="seg scroll" role="tablist">' + items.map(function (it) {
+      (groups.length > 1 ? '<div class="seg scroll grp" role="tablist" aria-label="Sections">' + groups.map(function (g, gi) {
+        return '<button role="tab" aria-selected="' + (g === curG) + '" data-grp="' + gi + '">' + g + '</button>'; }).join('') + '</div>' : '') +
+      (shown.length > 1 ? '<div class="seg scroll" role="tablist">' + shown.map(function (it) {
         return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '');
     bar.querySelectorAll('[data-nav]').forEach(function (b) {
       b.onclick = function () { navOpen(hit.cat.items[+b.dataset.nav]); };
     });
-    var sel = bar.querySelector('[aria-selected="true"]');
-    if (sel) sel.parentNode.scrollLeft = Math.max(0, sel.offsetLeft - sel.parentNode.offsetLeft - 24);
+    bar.querySelectorAll('[data-grp]').forEach(function (b) {
+      b.onclick = function () { var g = groups[+b.dataset.grp], last = navLastG[hit.cat.id + '|' + g];
+        navOpen(last && navOn(last) ? last : items.filter(function (it) { return it.g === g; })[0]); };
+    });
+    bar.querySelectorAll('[aria-selected="true"]').forEach(function (sel) { sel.parentNode.scrollLeft = Math.max(0, sel.offsetLeft - sel.parentNode.offsetLeft - 24); });
   }
 
   /* ---------------- split view for foldables ----------------
