@@ -49,6 +49,33 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.59 — Office Feng Shui: main door, sub-office and desk
+Version folder 10.59.0 (versionCode 130), copied from 10.58.0.
+- New Space › Office screen (js/office.js, QPOffice) reading an office at three levels — the main office door
+  (Macro Tai Ji), the sub-office door and its palace (Meso), and the desk facing the monitors (Micro) — with Li Qi and
+  Luan Tou. Several offices and several desk presets each, stored only on this device.
+- Setup: build or renovation year → Xuan Kong period; door convention (inside looking out / outside looking in);
+  magnetic or true north, with the declination computed on the phone from Android's World Magnetic Model for the
+  office's location ("Use my location" or typed coordinates). Changing the reference moves every stored bearing.
+- Guided capture with gates: a live spirit level (±2°), the field strength (25–65 µT, and its variance), the
+  magnetometer's calibration, and ±0.5° steadiness over 2 s. After 10 s it offers a flagged capture, the parallel
+  offset method, or a bearing from a proper compass or from the floor plan and a satellite map.
+- Window sightlines: aim the camera (live video with a compass reticle and elevation) or enter a bearing, and tag Sha
+  Qi (天斬, 尖角, 壁刀, 光煞, 反弓, utility plant) or good forms (open Ming Tang, water, greenery). Sha in a sector where the
+  annual or monthly Five Yellow or Two Black sits is flagged high priority. Photos are optional and kept small.
+- Desk map: tap the eight zones around the chair to tag walls, cabinets, windows, the door, walkways, columns and
+  equipment; beam and AC draft. Stored with room bearings, so they move correctly when the desk turns.
+- Rules and score (0–100): workstation forms 30, Ming Gua (Ba Zhai) and 24 Mountains with 大/小空亡 void lines 25,
+  Xuan Kong natal chart from the main door plus annual and monthly stars 25, outside forms 20. Severe physical faults
+  cap the total (back to the door 55, beam 65, unshielded Tian Zhan Sha 60).
+- Remedies in order: the best rotation within the desk's range (1° steps) and the turn that clears a void line; then
+  screens and layout for physical Sha; then five-element cures for the stars, kept separate.
+- Desk rotation simulator: drag the desk or step 1°/5° and see the facing, sitting, void, Ming Gua star, flying stars,
+  form warnings and score update live; save an angle as a preset.
+- Export: Client and Practitioner PDF, Markdown and JSON.
+- Compass sensor: pitch, roll and camera elevation, field variance, MEDIUM calibration counted as low, a 2-second
+  stability window and α = 0.15 smoothing. Manifest adds camera and location permissions (both optional features).
+
 ### 10.58 — Luopan compass: a true magnetic heading, steady and lockable
 Version folder 10.58.0 (versionCode 129), copied from 10.57.1.
 - Fixed the wrong heading: the compass also listened to the relative orientation event, whose "north" is wherever

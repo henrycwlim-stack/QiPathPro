@@ -199,22 +199,23 @@
   /* ================= the heading ================= */
 
   var S = { on: false, mode: null, raw: null, vx: 0, vy: 0, h: null, acc: null, field: null, relative: false,
-    buf: [], t: 0, handle: null, web: null, err: null };
+    buf: [], fbuf: [], pitch: null, roll: null, elev: null, upright: false, t: 0, handle: null, web: null, err: null };
 
-  function feed(h, acc, field) {
+  function feed(h, acc, field, x) {
     if (typeof h !== 'number' || !isFinite(h)) return;
-    var r = h * D;
+    var r = h * D, t = Date.now();
     if (S.raw === null) { S.vx = Math.cos(r); S.vy = Math.sin(r); }
-    else { var k = 0.18; S.vx += k * (Math.cos(r) - S.vx); S.vy += k * (Math.sin(r) - S.vy); }
-    S.raw = h; S.h = norm(Math.atan2(S.vy, S.vx) / D); S.t = Date.now();
+    else { var k = 0.15; S.vx += k * (Math.cos(r) - S.vx); S.vy += k * (Math.sin(r) - S.vy); }
+    S.raw = h; S.h = norm(Math.atan2(S.vy, S.vx) / D); S.t = t;
     if (acc !== undefined && acc !== null) S.acc = acc;
-    if (field !== undefined && field !== null) S.field = field;
-    S.buf.push(h); if (S.buf.length > 40) S.buf.shift();
+    if (field !== undefined && field !== null) { S.field = field; S.fbuf.push(field); if (S.fbuf.length > 50) S.fbuf.shift(); }
+    if (x) { S.pitch = x.pitch; S.roll = x.roll; S.elev = x.elev; S.upright = !!x.upright; }
+    S.buf.push({ h: h, t: t }); while (S.buf.length && t - S.buf[0].t > 2000) S.buf.shift();
   }
   /** Spread of the raw readings over the last couple of seconds, in degrees (circular standard deviation). */
   function spread() {
-    if (S.buf.length < 8) return null;
-    var x = 0, y = 0; S.buf.forEach(function (d) { x += Math.cos(d * D); y += Math.sin(d * D); });
+    if (S.buf.length < 8 || S.buf[S.buf.length - 1].t - S.buf[0].t < 1500) return null;
+    var x = 0, y = 0; S.buf.forEach(function (d) { x += Math.cos(d.h * D); y += Math.sin(d.h * D); });
     var R = Math.sqrt(x * x + y * y) / S.buf.length;
     return Math.sqrt(Math.max(0, -2 * Math.log(Math.min(1, R)))) / D;
   }
@@ -226,6 +227,11 @@
     if (Math.sqrt(tE * tE + tN * tN) > 0.45) return norm(Math.atan2(tE, tN) / D + (screenAngle || 0));
     var E = -cA * sG - sA * sB * cG, N = -sA * sG + cA * sB * cG;
     return norm(Math.atan2(E, N) / D);
+  }
+  // Level and camera elevation from W3C beta (front-back) and gamma (left-right).
+  function tiltOf(beta, gamma) {
+    var b = (beta || 0) * D, g = (gamma || 0) * D;
+    return { pitch: beta || 0, roll: gamma || 0, elev: Math.asin(Math.max(-1, Math.min(1, -Math.cos(b) * Math.cos(g)))) / D, upright: Math.abs(beta || 0) > 63 };
   }
   function screenAngle() {
     try { return (global.screen && global.screen.orientation && global.screen.orientation.angle) || global.orientation || 0; } catch (e) { return 0; }
@@ -239,21 +245,21 @@
 
   function start(onError) {
     if (S.on) return Promise.resolve(S.mode);
-    S.on = true; S.err = null; S.raw = null; S.h = null; S.buf = []; S.relative = false; S.acc = null; S.field = null;
+    S.on = true; S.err = null; S.raw = null; S.h = null; S.buf = []; S.fbuf = []; S.relative = false; S.acc = null; S.field = null; S.pitch = S.roll = S.elev = null;
     var P = nativePlugin();
     if (P) {
       S.mode = 'native';
-      return Promise.resolve(P.addListener('heading', function (d) { feed(d.heading, d.accuracy, d.field); }))
+      return Promise.resolve(P.addListener('heading', function (d) { feed(d.heading, d.accuracy, d.field, d); }))
         .then(function (h) { S.handle = h; return P.start(); })
         .then(function (r) { if (r && r.available === false) throw new Error('This phone has no compass sensor.'); return 'native'; })
         .catch(function (e) { S.err = (e && e.message) || 'The compass sensor could not be started.'; if (onError) onError(S.err); return 'none'; });
     }
     S.mode = 'web';
     var onAbs = function (e) {
-      if (typeof e.webkitCompassHeading === 'number') { feed(e.webkitCompassHeading, e.webkitCompassAccuracy >= 0 && e.webkitCompassAccuracy < 20 ? 3 : e.webkitCompassAccuracy >= 0 ? 1 : null); return; }
+      if (typeof e.webkitCompassHeading === 'number') { feed(e.webkitCompassHeading, e.webkitCompassAccuracy >= 0 && e.webkitCompassAccuracy < 20 ? 3 : e.webkitCompassAccuracy >= 0 ? 1 : null, null, tiltOf(e.beta, e.gamma)); return; }
       if (e.type === 'deviceorientation' && !e.absolute) { S.relative = true; return; }
       if (typeof e.alpha !== 'number') return;
-      feed(fromEuler(e.alpha, e.beta, e.gamma, screenAngle()));
+      feed(fromEuler(e.alpha, e.beta, e.gamma, screenAngle()), null, null, tiltOf(e.beta, e.gamma));
     };
     var ev = ('ondeviceorientationabsolute' in global) ? 'deviceorientationabsolute' : 'deviceorientation';
     var attach = function () { global.addEventListener(ev, onAbs, true); S.web = { ev: ev, fn: onAbs }; return 'web'; };
@@ -278,14 +284,22 @@
   }
   /** Live state for the screen. interference: the field is far from the Earth's 25–65 µT, or the sensor says it is unreliable. */
   function state() {
-    var sp = spread(), f = S.field;
-    var interference = (typeof f === 'number' && f > 0 && (f < 22 || f > 70)) || S.acc === 0;
+    var sp = spread(), f = S.field, fv = null;
+    if (S.fbuf.length > 10) { var mn = Math.min.apply(null, S.fbuf), mx = Math.max.apply(null, S.fbuf); fv = mx - mn; }
+    var interference = (typeof f === 'number' && f > 0 && (f < 25 || f > 65)) || S.acc === 0 || (fv !== null && fv > 6);
     return { on: S.on, mode: S.mode, heading: S.h, raw: S.raw, accuracy: S.acc, field: f, spread: sp, relative: S.relative && S.h === null,
-      lowCal: S.acc === 1, stale: S.h !== null && Date.now() - S.t > 2500, interference: !!interference, err: S.err };
+      lowCal: S.acc === 1 || S.acc === 2, fieldVar: fv, pitch: S.pitch, roll: S.roll, elev: S.elev, upright: S.upright, stale: S.h !== null && Date.now() - S.t > 2500, interference: !!interference, err: S.err };
   }
 
   function needsGesture() { return !nativePlugin() && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'; }
 
-  global.QPLuopan = { needsGesture: needsGesture, dial: dial, start: start, stop: stop, state: state, subDir: subDir, elementAt: elementAt, fromEuler: fromEuler,
+  /** Magnetic declination (east positive) from the phone's World Magnetic Model, native only. */
+  function declination(lat, lon) {
+    var P = nativePlugin();
+    if (!P || !P.declination) return Promise.resolve(null);
+    return P.declination({ lat: lat, lon: lon }).then(function (r) { return r && typeof r.declination === 'number' ? r.declination : null; }).catch(function () { return null; });
+  }
+
+  global.QPLuopan = { declination: declination, needsGesture: needsGesture, dial: dial, start: start, stop: stop, state: state, subDir: subDir, elementAt: elementAt, fromEuler: fromEuler,
     EL_COL: EL_COL, BADGE_COL: BADGE_COL, STAR_COL: STAR_COL, MT_EL: MT_EL, TERMS: TERMS, _feed: feed };
 })(typeof window !== 'undefined' ? window : globalThis);

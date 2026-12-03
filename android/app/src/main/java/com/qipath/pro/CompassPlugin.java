@@ -1,6 +1,7 @@
 package com.qipath.pro;
 
 import android.content.Context;
+import android.hardware.GeomagneticField;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -51,6 +52,17 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
             running = true;
         }
         r.put("available", true);
+        call.resolve(r);
+    }
+
+    /** Magnetic declination in degrees (east positive) at a place, from the World Magnetic Model built into Android. */
+    @PluginMethod
+    public void declination(PluginCall call) {
+        Double lat = call.getDouble("lat"), lon = call.getDouble("lon");
+        if (lat == null || lon == null) { call.reject("lat and lon are needed"); return; }
+        GeomagneticField g = new GeomagneticField(lat.floatValue(), lon.floatValue(), 0f, System.currentTimeMillis());
+        JSObject r = new JSObject();
+        try { r.put("declination", (double) g.getDeclination()); r.put("field", (double) g.getFieldStrength() / 1000.0); } catch (Exception e) { }
         call.resolve(r);
     }
 
@@ -117,6 +129,10 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
             d.put("accuracy", accuracy);
             d.put("field", (double) field);
             d.put("upright", tilt < 0.45);
+            // Level: the tilt of the top edge (pitch) and right edge (roll) above the horizon; camera elevation of the back axis.
+            d.put("pitch", Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, R[7])))));
+            d.put("roll", Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, R[6])))));
+            d.put("elev", Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, -R[8])))));
             notifyListeners("heading", d);
         } catch (Exception ex) { /* a dropped sample is harmless */ }
     }

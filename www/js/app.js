@@ -2618,6 +2618,7 @@
     else if (chartK === 'together') { renderTogether(host); }
     else if (chartK === 'areas') { renderLifeAreas(host); }
     else if (chartK === 'compass') { host.innerHTML = '<div id="fsCompass"></div>'; paintCompass(); }
+    else if (chartK === 'office') { renderOffice(host); }
     else if (chartK === 'property') { renderProperty(); }
     else if (chartK === 'plan') { renderPlan(); }
     else if (chartK === 'ask') { renderAsk(host); }
@@ -5488,7 +5489,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, coach: 1, crisis: 1, invest: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -9480,6 +9481,378 @@
     return html;
   }
 
+  /* ---------------- Space › Office: three-tier office Feng Shui (QPOffice) ---------------- */
+  // Main door (Macro), sub-office door (Meso), workstation (Micro). Readings are taken with QPLuopan through validation
+  // gates (level, field strength, calibration, 2-second stability); everything is stored only on this device.
+  var ofUi = { node: null, capStart: 0, raf: 0, sim: null, cam: null, zone: null };
+  function ofLoad() { try { return JSON.parse(localStorage.getItem('qipath.office.' + user.id) || 'null') || { list: [], sel: null }; } catch (e) { return { list: [], sel: null }; } }
+  function ofSave(st) { try { localStorage.setItem('qipath.office.' + user.id, JSON.stringify(st)); } catch (e) { alert('Could not save: storage is full. Remove some window photos.'); } }
+  function ofCur(st) { return st.list.filter(function (o) { return o.id === st.sel; })[0] || st.list[0] || null; }
+  function ofNew(name) {
+    return { id: 'of' + Date.now(), name: name || 'My office', built: now().y, convention: 'inside', northRef: 'magnetic', lat: null, lon: null, decl: null,
+      mainDoor: null, subDoor: null, subPalace: null, desks: [], activeDesk: null, micro: [], overhead: { beam: false, ac: false }, ext: [], rotLimit: 90 };
+  }
+  function ofDesk(o) { return (o.desks || []).filter(function (d) { return d.id === o.activeDesk; })[0] || (o.desks || [])[0] || null; }
+  function ofCtx() {
+    var t = now(), O = window.QPOffice, fav = [];
+    try { fav = ((user.deep && user.deep.favourable) || []).map(function (e) { return C.ELEM_EN[e]; }); } catch (e) { fav = []; }
+    return { gua: O.guaFor(user), year: solarYearNow(), monthBranch: C.fourPillars(t.y, t.m, t.d, 12, 0).month.branch, fav: fav };
+  }
+  function ofBearing(o, mag) { return o.northRef === 'true' && typeof o.decl === 'number' ? ((mag + o.decl) % 360 + 360) % 360 : mag; }
+  function ofDegTxt(v) { return v === null || v === undefined ? '—' : (Math.round(v * 10) / 10).toFixed(1) + '°'; }
+
+  function renderOffice(host) {
+    var st = ofLoad(), o = ofCur(st), O = window.QPOffice;
+    if (!o) {
+      host.innerHTML = block('Office Feng Shui', 'main door, sub-office and your desk',
+        '<div class="panel plain">Reads your office at three levels — the main office door, your own room or zone, and the desk you sit at — with both the compass (Li Qi 理气) and the physical surroundings (Luan Tou 峦头). It is built for multi-monitor desks, desks that swivel, and offices full of steel and electronics that upset a phone compass.</div>' +
+        '<label for="ofName">Name this office</label><input id="ofName" type="text" maxlength="40" placeholder="e.g. Tower 2, level 18">' +
+        '<button class="btn" id="ofCreate" style="margin-top:10px">Start</button>');
+      $('ofCreate').onclick = function () { var n = ofNew($('ofName').value.trim()); st.list.push(n); st.sel = n.id; ofSave(st); renderOffice(host); };
+      return;
+    }
+    st.sel = o.id;
+    var ctx = ofCtx(), desk = ofDesk(o), period = O.periodOfYear(o.built), g = ctx.gua;
+    o.period = period;
+    var ev = desk ? O.evaluate(o, desk.facing, ctx) : null, rem = ev ? O.remedies(o, ev, ctx, o.rotLimit) : null;
+    var node = function (k, label, rec, extra) {
+      return '<button class="ofnode' + (rec ? ' done' : '') + (ofUi.node === k ? ' on' : '') + '" data-node="' + k + '"><b>' + label + '</b><span>' + (rec ? ofDegTxt(rec.deg) + ' ' + window.QPFengShui.mountainFor(rec.deg).char + ' · ' + O.sub(rec.deg) + (rec.flags && rec.flags.length ? ' ⚑' : '') : 'not captured') + (extra || '') + '</span></button>';
+    };
+    var tone = function (t) { return t === 'good' ? 'good-t' : t === 'bad' ? 'bad-t' : t === 'warn' ? 'warn-t' : ''; };
+    var tierName = { micro: 'Workstation forms (Micro Luan Tou)', gua: 'Your Ming Gua and the 24 Mountains', stars: 'Xuan Kong flying stars', ext: 'Outside the windows (Meso Luan Tou)' };
+
+    host.innerHTML =
+      '<div class="chips">' + st.list.map(function (x) { return '<button class="chip" data-of="' + x.id + '"' + (x.id === o.id ? ' aria-selected="true"' : '') + '>' + esc(x.name) + '</button>'; }).join('') +
+        '<button class="chip" id="ofAdd">+ Office</button></div>' +
+
+      // FR-1
+      block('1 · Office and you', 'the constants every rule needs',
+        '<div class="two"><div><label for="ofBuilt">Built or last renovated</label><input id="ofBuilt" type="number" min="1864" max="2100" value="' + (o.built || '') + '"></div>' +
+          '<div><label>Xuan Kong period</label><div class="panel" style="padding:9px 12px">Period ' + period + '</div></div></div>' +
+        '<label for="ofConv">Door readings are taken</label><select id="ofConv"><option value="inside"' + (o.convention !== 'outside' ? ' selected' : '') + '>standing inside, looking out (the facing)</option><option value="outside"' + (o.convention === 'outside' ? ' selected' : '') + '>standing outside, looking in (turned 180° for you)</option></select>' +
+        '<label for="ofNorth">North reference</label><select id="ofNorth"><option value="magnetic"' + (o.northRef !== 'true' ? ' selected' : '') + '>Magnetic north (the traditional luopan)</option><option value="true"' + (o.northRef === 'true' ? ' selected' : '') + '>True north (corrected by the local declination)</option></select>' +
+        '<div class="two" style="margin-top:6px"><div><label for="ofLat">Latitude</label><input id="ofLat" type="number" step="0.0001" value="' + (o.lat === null ? '' : o.lat) + '"></div><div><label for="ofLon">Longitude</label><input id="ofLon" type="number" step="0.0001" value="' + (o.lon === null ? '' : o.lon) + '"></div></div>' +
+        '<div class="two" style="margin-top:6px"><button class="btn ghost" id="ofLoc">Use my location</button><div><label for="ofDecl" style="margin-top:0">Declination (° east +)</label><input id="ofDecl" type="number" step="0.1" value="' + (o.decl === null ? '' : o.decl) + '"></div></div>' +
+        '<div class="hint">' + (g ? 'Your Ming Gua is <b>' + g.gua + ' ' + g.guaCn + '</b> (' + g.group + ' group): good directions ' + g.good.join(', ') + '; avoid ' + g.avoid.join(', ') + '.' : 'Add your birth details to read your Ming Gua.') +
+          (ctx.fav.length ? ' Your BaZi useful elements: ' + ctx.fav.join(', ') + '.' : '') + ' Location and declination stay on this device; the declination is computed on the phone from the World Magnetic Model.</div>') +
+
+      // FR-2 and FR-3
+      block('2 · Take the three readings', 'level, steady and away from steel',
+        '<div class="ofnodes">' + node('main', '1 · Main office door', o.mainDoor) + node('sub', '2 · Sub-office door', o.subDoor, o.subPalace ? ' · in ' + o.subPalace : '') +
+          node('desk', '3 · Your desk, facing the monitors', desk, desk ? ' · ' + esc(desk.name) : '') + '</div>' +
+        '<div id="ofCap"></div>' +
+        (o.desks.length ? '<label>Desk presets</label><div class="chips" id="ofDesks">' + o.desks.map(function (d) { return '<button class="chip" data-desk="' + d.id + '"' + (desk && d.id === desk.id ? ' aria-selected="true"' : '') + '>' + esc(d.name) + ' · ' + ofDegTxt(d.facing) + '</button>'; }).join('') + '</div>' : '') +
+        (o.subDoor ? '<label for="ofSubPal">Which palace of the main office holds this sub-office?</label><select id="ofSubPal"><option value="">Choose…</option>' + O.DIRS.map(function (d) { return '<option value="' + d + '"' + (o.subPalace === d ? ' selected' : '') + '>' + O.DIR_FULL[d] + '</option>'; }).join('') + '</select>' : '')) +
+
+      // FR-4
+      block('3 · Outside the windows', 'tag what you can see, and where',
+        '<div class="two"><button class="btn" id="ofCam">Aim the camera and tag</button><button class="btn ghost" id="ofExtAdd">Add by bearing</button></div>' +
+        '<div id="ofExtForm"></div>' +
+        (o.ext.length ? '<div class="stack-sm" style="margin-top:8px">' + o.ext.map(function (e, i) {
+          var d = O.EXT[e.type];
+          return '<div class="ofrow"><div>' + (e.thumb ? '<img src="' + e.thumb + '" alt="">' : '') + '<b class="' + (d.good ? 'good-t' : 'bad-t') + '">' + d.cn + '</b> ' + esc(d.en.split(' — ')[0]) +
+            '<small>' + ofDegTxt(e.bearing) + ' ' + O.dirOf(e.bearing) + (e.pitch !== null && e.pitch !== undefined ? ' · ' + (e.pitch >= 0 ? '+' : '') + Math.round(e.pitch) + '° elevation' : '') + (e.note ? ' · ' + esc(e.note) : '') + '</small></div>' +
+            (d.good ? '' : '<label class="ofchk"><input type="checkbox" data-mit="' + i + '"' + (e.mitigated ? ' checked' : '') + '> screened</label>') + '<button class="chip" data-extdel="' + i + '">Remove</button></div>';
+        }).join('') + '</div>' : '<div class="hint">No sightlines yet. Stand at your desk or the window and tag sharp corners, gaps between towers, glare, curving roads and utility plant — and the good things too: open sky, water and greenery.</div>')) +
+
+      // FR-5
+      (desk ? block('4 · Around your desk', 'tap a zone to tag what is there',
+        '<div class="ofmapwrap">' + ofDeskMap(o, desk) + '</div><div id="ofZoneForm"></div>' +
+        '<div class="two" style="margin-top:8px"><label class="ofchk"><input type="checkbox" id="ofBeam"' + (o.overhead.beam ? ' checked' : '') + '> A beam over the chair or desk</label>' +
+          '<label class="ofchk"><input type="checkbox" id="ofAc"' + (o.overhead.ac ? ' checked' : '') + '> AC blowing on neck or shoulders</label></div>' +
+        (o.micro.length ? '<div class="stack-sm" style="margin-top:8px">' + o.micro.map(function (m, i) {
+          var rel = ((m.bearing - desk.facing) % 360 + 360) % 360;
+          return '<div class="ofrow"><div><b>' + esc(O.MICRO[m.kind].en) + '</b><small>' + O.ZONES[Math.round(rel / 45) % 8] + ' of this desk · ' + ofDegTxt(m.bearing) + ' in the room' + (m.dist === 'close' ? ' · close' : '') + '</small></div><button class="chip" data-mdel="' + i + '">Remove</button></div>';
+        }).join('') + '</div>' : '')) : '') +
+
+      // FR-6 and FR-8
+      (ev ? block('5 · Your reading', esc(desk.name) + ' · facing ' + ofDegTxt(ev.facing) + ' ' + ev.fMtn.char + ' (' + ev.fSub + ') · sitting ' + ofDegTxt(ev.sitting) + ' ' + ev.sMtn.char,
+        '<div class="ofscore"><b class="' + (ev.total >= 70 ? 'good-t' : ev.total >= 50 ? '' : 'bad-t') + '">' + ev.total + '</b><span>/ 100' + (ev.raw > ev.total ? ' · capped from ' + ev.raw : '') + '</span></div>' +
+        '<div class="tgscores">' + [['Workstation forms', ev.layers.micro, 30], ['Ming Gua and 24 Mountains', ev.layers.gua, 25], ['Xuan Kong stars', ev.layers.stars, 25], ['Outside the windows', ev.layers.ext, 20]].map(function (x) {
+          return tgScoreHtml(x[0], Math.round(x[1] / x[2] * 100), '').replace(/<b class="([^"]*)">\d+<\/b>/, '<b class="$1">' + x[1] + ' <small>/ ' + x[2] + '</small></b>'); }).join('') + '</div>' +
+        ev.caps.map(function (c) { return '<div class="warnbar"><b>Capped at ' + c.cap + ':</b> ' + esc(c.why) + ' Classical rule: a serious physical fault outweighs good stars.</div>'; }).join('') +
+        ['micro', 'gua', 'stars', 'ext'].map(function (k) {
+          var fs = ev.findings.filter(function (f) { return f.tier === k; }); if (!fs.length) return '';
+          return '<div class="ins"><h3>' + tierName[k] + '</h3><ul class="oflist">' + fs.map(function (f) { return '<li class="' + tone(f.tone) + '">' + (f.priority ? '<b>HIGH PRIORITY · </b>' : '') + esc(f.t) + '</li>'; }).join('') + '</ul></div>';
+        }).join('') +
+        '<div class="pract"><div class="pract-h">Practitioner · how this was read</div><ul>' +
+          '<li>Void: facing ' + ev.voidF.toTrigram + '° from a trigram boundary, ' + ev.voidF.toMountain + '° from a mountain boundary (大空亡 ≤1.5°, 小空亡 ≤1.5°).</li>' +
+          (ev.natal ? '<li>Natal chart: Period ' + ev.period + ', facing ' + esc(ev.natal.facing.char) + ' (' + esc(ev.natal.type || '') + ').</li>' : '') +
+          '<li>Annual star at the desk facing ' + (ev.annualF.annual || '—') + ', monthly ' + (ev.annualF.monthly || '—') + (ev.annualSub ? '; at the sub-office ' + ev.annualSub.annual + ' / ' + ev.annualSub.monthly : '') + '.</li></ul></div>') : '') +
+
+      (rem ? block('6 · What to do', 'angle first, then screens, then elements',
+        '<div class="ins"><h3>1 · Angle</h3><ul class="oflist">' + rem.R.rotate.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="ins"><h3>2 · Screens and layout — for the physical Sha</h3><ul class="oflist">' + (rem.R.physical.length ? rem.R.physical : ['Nothing physical needs screening.']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="ins"><h3>3 · Five-element cures — for the invisible stars</h3><ul class="oflist">' + (rem.R.elements.length ? rem.R.elements : ['No star needs a cure this month.']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>') : '') +
+
+      // FR-7
+      (desk ? block('7 · Turn the desk', 'try angles before you move anything',
+        '<div class="ofsimwrap">' + ofSimSvg(o, desk.facing) + '</div>' +
+        '<div class="ofsimctl"><button class="chip" id="ofSimL5">−5°</button><button class="chip" id="ofSimL">−1°</button><input id="ofSimR" type="range" min="-180" max="180" step="1" value="0"><button class="chip" id="ofSimRt">+1°</button><button class="chip" id="ofSimR5">+5°</button></div>' +
+        '<div id="ofSimOut" class="panel" style="margin-top:6px"></div>' +
+        '<div class="two" style="margin-top:6px"><button class="btn ghost" id="ofSimSave">Save as a desk preset</button><div><label for="ofLim" style="margin-top:0">The desk can turn up to (±°)</label><input id="ofLim" type="number" min="5" max="180" value="' + (o.rotLimit || 90) + '"></div></div>') : '') +
+
+      block('Export', 'keep or share this office',
+        '<div class="ofexp"><button class="btn ghost" id="ofPdfC">Client PDF</button><button class="btn ghost" id="ofPdfP">Practitioner PDF</button><button class="btn ghost" id="ofMd"' + (ev ? '' : ' disabled') + '>Markdown</button><button class="btn ghost" id="ofJson">JSON</button></div>' +
+        '<div class="err" id="ofMsg"></div>' +
+        '<button class="btn ghost" id="ofDel" style="margin-top:12px">Delete this office</button>' +
+        '<div class="hint">Classical tendencies, not a guarantee. A phone compass is good to a few degrees; confirm critical bearings with a proper luopan.</div>');
+
+    var save = function () { ofSave(st); };
+    var rerender = function () { save(); renderOffice(host); };
+    host.querySelectorAll('[data-of]').forEach(function (b) { b.onclick = function () { st.sel = b.dataset.of; rerender(); }; });
+    $('ofAdd').onclick = function () { var n = ofNew('Office ' + (st.list.length + 1)); st.list.push(n); st.sel = n.id; ofUi.node = null; rerender(); };
+    $('ofBuilt').onchange = function () { o.built = parseInt($('ofBuilt').value, 10) || o.built; rerender(); };
+    $('ofConv').onchange = function () { o.convention = $('ofConv').value; rerender(); };
+    // Changing the north reference or the declination moves every stored bearing by the same amount.
+    var refOff = function () { return o.northRef === 'true' && typeof o.decl === 'number' ? o.decl : 0; };
+    var shift = function (before) {
+      var d = refOff() - before; if (!d) return;
+      var f = function (v) { return Math.round((((v + d) % 360) + 360) % 360 * 10) / 10; };
+      if (o.mainDoor) o.mainDoor.deg = f(o.mainDoor.deg); if (o.subDoor) o.subDoor.deg = f(o.subDoor.deg);
+      o.desks.forEach(function (x) { x.deg = x.facing = f(x.facing); }); o.micro.forEach(function (x) { x.bearing = f(x.bearing); }); o.ext.forEach(function (x) { x.bearing = f(x.bearing); });
+    };
+    $('ofNorth').onchange = function () { var b = refOff(); o.northRef = $('ofNorth').value; shift(b); rerender(); };
+    $('ofDecl').onchange = function () { var b = refOff(), v = parseFloat($('ofDecl').value); o.decl = isNaN(v) ? null : v; shift(b); rerender(); };
+    $('ofLat').onchange = $('ofLon').onchange = function () {
+      var la = parseFloat($('ofLat').value), lo = parseFloat($('ofLon').value); o.lat = isNaN(la) ? null : la; o.lon = isNaN(lo) ? null : lo; save();
+      if (o.lat !== null && o.lon !== null) window.QPLuopan.declination(o.lat, o.lon).then(function (d) { if (d !== null) { var b = refOff(); o.decl = Math.round(d * 10) / 10; shift(b); rerender(); } });
+    };
+    $('ofLoc').onclick = function () {
+      if (!navigator.geolocation) { $('ofLoc').textContent = 'Location not available'; return; }
+      $('ofLoc').textContent = 'Finding you…';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        o.lat = Math.round(p.coords.latitude * 10000) / 10000; o.lon = Math.round(p.coords.longitude * 10000) / 10000; save();
+        window.QPLuopan.declination(o.lat, o.lon).then(function (d) { if (d !== null) { var b = refOff(); o.decl = Math.round(d * 10) / 10; shift(b); } rerender(); });
+      }, function () { $('ofLoc').textContent = 'Location refused — type it in'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    };
+    host.querySelectorAll('[data-node]').forEach(function (b) { b.onclick = function () { ofUi.node = ofUi.node === b.dataset.node ? null : b.dataset.node; ofPaintCap(o, st, host); host.querySelectorAll('[data-node]').forEach(function (x) { x.classList.toggle('on', x.dataset.node === ofUi.node); }); }; });
+    if ($('ofSubPal')) $('ofSubPal').onchange = function () { o.subPalace = $('ofSubPal').value || null; rerender(); };
+    host.querySelectorAll('[data-desk]').forEach(function (b) { b.onclick = function () { o.activeDesk = b.dataset.desk; rerender(); }; });
+    // Window sightlines
+    $('ofCam').onclick = function () { ofCamera(o, st, host); };
+    $('ofExtAdd').onclick = function () {
+      $('ofExtForm').innerHTML = '<div class="panel" style="margin-top:8px"><label for="ofXB">Bearing (°)</label><input id="ofXB" type="number" min="0" max="359.9" step="0.1">' +
+        '<label for="ofXT">What is it?</label>' + ofExtSelect('ofXT') + '<label for="ofXP">Elevation (° above eye level, optional)</label><input id="ofXP" type="number" step="1">' +
+        '<label for="ofXN">Note</label><input id="ofXN" type="text" maxlength="60"><button class="btn" id="ofXGo" style="margin-top:8px">Add</button></div>';
+      $('ofXGo').onclick = function () {
+        var bv = parseFloat($('ofXB').value); if (isNaN(bv) || bv < 0 || bv >= 360) { $('ofXB').focus(); return; }
+        var pv = parseFloat($('ofXP').value);
+        o.ext.push({ type: $('ofXT').value, bearing: bv, pitch: isNaN(pv) ? null : pv, note: $('ofXN').value.trim(), mitigated: false, ts: Date.now() }); rerender();
+      };
+    };
+    host.querySelectorAll('[data-mit]').forEach(function (c) { c.onchange = function () { o.ext[+c.dataset.mit].mitigated = c.checked; rerender(); }; });
+    host.querySelectorAll('[data-extdel]').forEach(function (b) { b.onclick = function () { o.ext.splice(+b.dataset.extdel, 1); rerender(); }; });
+    // Desk map
+    if (desk) {
+      host.querySelectorAll('[data-zone]').forEach(function (z) { z.onclick = function () {
+        var k = +z.dataset.zone;
+        $('ofZoneForm').innerHTML = '<div class="panel" style="margin-top:8px"><b>' + O.ZONES[k] + '</b> of the desk<label for="ofZK">What is there?</label><select id="ofZK">' +
+          Object.keys(O.MICRO).map(function (m) { return '<option value="' + m + '">' + esc(O.MICRO[m].en) + '</option>'; }).join('') + '</select>' +
+          '<label class="ofchk"><input type="checkbox" id="ofZC"> Close to the chair (within about 1 m)</label><button class="btn" id="ofZGo" style="margin-top:8px">Tag it</button></div>';
+        $('ofZGo').onclick = function () { o.micro.push({ kind: $('ofZK').value, bearing: (desk.facing + k * 45) % 360, dist: $('ofZC').checked ? 'close' : 'far' }); rerender(); };
+      }; });
+      host.querySelectorAll('[data-mdel]').forEach(function (b) { b.onclick = function () { o.micro.splice(+b.dataset.mdel, 1); rerender(); }; });
+      $('ofBeam').onchange = function () { o.overhead.beam = $('ofBeam').checked; rerender(); };
+      $('ofAc').onchange = function () { o.overhead.ac = $('ofAc').checked; rerender(); };
+      ofSimWire(o, st, host, desk, ctx);
+    }
+    // Export
+    $('ofPdfC').onclick = function () { screenPdf('client', 'Office Feng Shui ' + o.name); };
+    $('ofPdfP').onclick = function () { screenPdf('pract', 'Office Feng Shui ' + o.name); };
+    $('ofMd').onclick = function () { if (ev) ofSaveText(o.name.replace(/[^A-Za-z0-9]+/g, '') + '-Office.md', O.markdown(o, ev, rem, user.name)); };
+    $('ofJson').onclick = function () {
+      var copy = JSON.parse(JSON.stringify(o)); copy.ext.forEach(function (e) { delete e.thumb; });
+      ofSaveText(o.name.replace(/[^A-Za-z0-9]+/g, '') + '-Office.json', JSON.stringify({ app: 'QiPath Pro', kind: 'office', exported: new Date().toISOString(), office: copy, reading: ev ? { score: ev.total, raw: ev.raw, layers: ev.layers, caps: ev.caps, findings: ev.findings.map(function (f) { return { tier: f.tier, tone: f.tone, text: f.t }; }), remedies: rem.R } : null }, null, 2));
+    };
+    $('ofDel').onclick = function () {
+      if ($('ofDel').dataset.armed !== '1') { $('ofDel').dataset.armed = '1'; $('ofDel').textContent = 'Tap again to delete ' + o.name; return; }
+      st.list = st.list.filter(function (x) { return x.id !== o.id; }); st.sel = st.list[0] ? st.list[0].id : null; ofUi.node = null; rerender();
+    };
+    save();
+    if (ofUi.node) ofPaintCap(o, st, host);
+  }
+  function ofSaveText(name, text) {
+    var bytes = new TextEncoder().encode(text);
+    plannerSave({ name: name, bytes: bytes }).then(function () { if ($('ofMsg')) { $('ofMsg').style.color = 'var(--celadon)'; $('ofMsg').textContent = 'Saved ' + name + '.'; } })
+      .catch(function (e) { if ($('ofMsg')) $('ofMsg').textContent = 'Could not save: ' + (e && e.message || e); });
+  }
+  function ofExtSelect(id) {
+    var O = window.QPOffice;
+    return '<select id="' + id + '"><optgroup label="Sha Qi (harmful)">' + Object.keys(O.EXT).filter(function (k) { return !O.EXT[k].good; }).map(function (k) { return '<option value="' + k + '">' + O.EXT[k].cn + ' ' + esc(O.EXT[k].en.split(' — ')[0]) + '</option>'; }).join('') +
+      '</optgroup><optgroup label="Beneficial (有情)">' + Object.keys(O.EXT).filter(function (k) { return O.EXT[k].good; }).map(function (k) { return '<option value="' + k + '">' + esc(O.EXT[k].en) + '</option>'; }).join('') + '</optgroup></select>';
+  }
+
+  // The radial desk map: Front at the top, eight 45° zones around the chair.
+  function ofDeskMap(o, desk) {
+    var O = window.QPOffice, s = '', P = function (r, a) { return [150 + r * Math.sin(a * Math.PI / 180), 150 - r * Math.cos(a * Math.PI / 180)]; };
+    for (var k = 0; k < 8; k++) {
+      var a0 = k * 45 - 22.5, a1 = a0 + 45, p0 = P(140, a0), p1 = P(140, a1), q1 = P(42, a1), q0 = P(42, a0), c = P(96, k * 45);
+      var here = o.micro.filter(function (m) { return Math.round((((m.bearing - desk.facing) % 360 + 360) % 360) / 45) % 8 === k; });
+      s += '<path class="ofz' + (here.length ? ' has' : '') + (k === 4 ? ' back' : '') + '" data-zone="' + k + '" d="M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + 'A140 140 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + 'L' + q1[0].toFixed(1) + ' ' + q1[1].toFixed(1) + 'A42 42 0 0 0 ' + q0[0].toFixed(1) + ' ' + q0[1].toFixed(1) + 'Z"/>';
+      s += '<text class="ofzt" x="' + c[0].toFixed(1) + '" y="' + (c[1] - (here.length ? 7 : 0)).toFixed(1) + '">' + ({ 0: '朱雀 ', 2: '白虎 ', 4: '玄武 ', 6: '青龍 ' }[k] || '') + O.ZONES[k] + '</text>';
+      if (here.length) s += '<text class="ofzf" x="' + c[0].toFixed(1) + '" y="' + (c[1] + 8).toFixed(1) + '">' + esc(here.map(function (m) { return O.MICRO[m.kind].en.split(' ')[0] + (m.kind === 'door' ? ' door' : ''); }).join(', ')) + '</text>';
+      var b = P(146, k * 45); s += '<text class="ofzb" x="' + b[0].toFixed(1) + '" y="' + b[1].toFixed(1) + '">' + Math.round((desk.facing + k * 45) % 360) + '°</text>';
+    }
+    s += '<rect x="128" y="112" width="44" height="16" rx="3" class="ofdesk"/><circle cx="150" cy="150" r="14" class="ofchair"/><text class="ofzt" x="150" y="150">you</text>';
+    return '<svg class="ofmap" viewBox="-22 -12 344 324">' + s + '</svg>';
+  }
+
+  // The simulator dial: the room is fixed with north up; the desk turns.
+  function ofSimSvg(o, facing) {
+    var O = window.QPOffice, s = '', P = function (r, a) { return [160 + r * Math.sin(a * Math.PI / 180), 160 - r * Math.cos(a * Math.PI / 180)]; };
+    s += '<circle cx="160" cy="160" r="150" class="ofsr"/><circle cx="160" cy="160" r="112" class="ofsr2"/>';
+    for (var d = 0; d < 360; d += 15) { var a = P(150, d), b = P(d % 45 === 0 ? 136 : 143, d); s += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" class="ofst"/>'; }
+    O.DIRS.forEach(function (n, k) { var p = P(124, k * 45); s += '<text class="ofsd" x="' + p[0].toFixed(1) + '" y="' + p[1].toFixed(1) + '">' + n + '</text>'; });
+    var mark = function (deg, label, cls) { var p = P(150, deg), q = P(166, deg); return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6" class="' + cls + '"/><text class="ofsl" x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '">' + esc(label) + '</text>'; };
+    (o.micro || []).forEach(function (m) { s += mark(m.bearing, O.MICRO[m.kind].en.split(' ')[0], m.kind === 'door' ? 'ofsm door' : 'ofsm'); });
+    (o.ext || []).forEach(function (e) { s += mark(e.bearing, O.EXT[e.type].cn, O.EXT[e.type].good ? 'ofsm good' : 'ofsm sha'); });
+    s += '<g id="ofSimDesk" transform="rotate(' + facing.toFixed(1) + ' 160 160)"><line x1="160" y1="160" x2="160" y2="44" class="ofsf"/><path d="M160 34 l-8 14 h16z" class="ofsfa"/><line x1="160" y1="160" x2="160" y2="250" class="ofss"/>' +
+      '<rect x="134" y="128" width="52" height="18" rx="3" class="ofdesk"/><path d="M138 128 q22 -10 44 0" class="ofmon"/><circle cx="160" cy="166" r="11" class="ofchair"/></g>';
+    return '<svg class="ofsim" id="ofSim" viewBox="-34 -30 388 380">' + s + '</svg>';
+  }
+  function ofSimWire(o, st, host, desk, ctx) {
+    var O = window.QPOffice, base = desk.facing, off = 0;
+    var show = function () {
+      var f = ((base + off) % 360 + 360) % 360, e = O.evaluate(o, f, ctx);
+      $('ofSimDesk').setAttribute('transform', 'rotate(' + f.toFixed(1) + ' 160 160)');
+      $('ofSimR').value = off;
+      var warn = e.findings.filter(function (x) { return x.tone === 'bad' && (x.tier === 'micro' || x.tier === 'gua'); }).map(function (x) { return x.t; });
+      $('ofSimOut').innerHTML = '<b>' + (off ? (off > 0 ? '+' : '') + off + '° · ' : '') + 'Facing ' + ofDegTxt(e.facing) + ' ' + e.fMtn.char + ' (' + e.fSub + ')</b> · sitting ' + ofDegTxt(e.sitting) + ' ' + e.sMtn.char +
+        '<br>Score <b class="' + (e.total >= 70 ? 'good-t' : e.total >= 50 ? '' : 'bad-t') + '">' + e.total + '</b>' + (e.raw > e.total ? ' (capped)' : '') + ' · forms ' + e.layers.micro + ' · Ming Gua ' + e.layers.gua + ' · stars ' + e.layers.stars + ' · outside ' + e.layers.ext +
+        (e.bz ? '<br>Your ' + e.bz.en + ' (' + e.bz.cn + ')' : '') + (e.voidF.kind ? ' · <span class="bad-t">' + e.voidF.cn + ' ' + e.voidF.en + '</span>' : ' · clear of void lines') +
+        (e.natal ? '<br>Water star in front ' + e.natal.palaces.filter(function (p) { return p.dir === e.fDir; })[0].water + ' · Mountain star behind ' + e.natal.palaces.filter(function (p) { return p.dir === e.sDir; })[0].mountain : '') +
+        (warn.length ? '<ul class="oflist">' + warn.map(function (w) { return '<li class="bad-t">' + esc(w) + '</li>'; }).join('') + '</ul>' : '');
+    };
+    var set = function (v) { off = Math.max(-180, Math.min(180, Math.round(v))); show(); };
+    $('ofSimR').oninput = function () { set(+$('ofSimR').value); };
+    $('ofSimL').onclick = function () { set(off - 1); }; $('ofSimRt').onclick = function () { set(off + 1); };
+    $('ofSimL5').onclick = function () { set(off - 5); }; $('ofSimR5').onclick = function () { set(off + 5); };
+    var svg = $('ofSim'), drag = false;
+    var at = function (ev) { var r = svg.getBoundingClientRect(), x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2); var a = Math.atan2(x, -y) * 180 / Math.PI; var d = ((a - base) % 360 + 540) % 360 - 180; set(d); };
+    svg.addEventListener('pointerdown', function (ev) { drag = true; svg.setPointerCapture(ev.pointerId); at(ev); });
+    svg.addEventListener('pointermove', function (ev) { if (drag) at(ev); });
+    svg.addEventListener('pointerup', function () { drag = false; });
+    $('ofSimSave').onclick = function () {
+      if (!off) return;
+      var d = { id: 'dk' + Date.now(), name: 'Rotated ' + Math.abs(off) + '° ' + (off > 0 ? 'right' : 'left'), facing: ((base + off) % 360 + 360) % 360, ts: Date.now(), method: 'simulated from ' + desk.name };
+      o.desks.push(d); o.activeDesk = d.id; ofSave(st); renderOffice(host);
+    };
+    $('ofLim').onchange = function () { o.rotLimit = Math.max(5, Math.min(180, parseInt($('ofLim').value, 10) || 90)); ofSave(st); renderOffice(host); };
+    show();
+  }
+
+  // The capture panel: live heading with the validation gates.
+  function ofPaintCap(o, st, host) {
+    var el = $('ofCap'), LP = window.QPLuopan, k = ofUi.node;
+    if (!el) return;
+    if (!k) { el.innerHTML = ''; return; }
+    var guide = {
+      main: 'Stand on the threshold of the main office entrance' + (o.convention === 'outside' ? ', outside, looking in' : ', inside, looking straight out') + '. Hold the phone flat with its top edge pointing through the door, parallel to the door frame.',
+      sub: 'Stand on the threshold of your room or zone' + (o.convention === 'outside' ? ', outside, looking in' : ', inside, looking out') + ', phone flat, top edge pointing through the door.',
+      desk: 'Sit in your normal working position. Lay the phone flat on the desk in front of the keyboard with its top edge pointing at the middle of your monitors. The sitting direction is worked out as the opposite.'
+    }[k];
+    el.innerHTML = '<div class="ofcap">' +
+      '<div class="ofcap-g">' + esc(guide) + '</div>' +
+      '<div class="ofcap-live"><svg class="oflevel" viewBox="-60 -60 120 120"><circle r="56" class="oflv-o"/><circle r="14" class="oflv-t"/><line x1="-56" y1="0" x2="56" y2="0" class="oflv-x"/><line x1="0" y1="-56" x2="0" y2="56" class="oflv-x"/><circle id="ofBub" r="9" class="oflv-b"/></svg>' +
+        '<div><div class="ofcap-deg" id="ofCapDeg">—</div><div class="ofcap-sub" id="ofCapSub"></div></div></div>' +
+      '<ul class="ofgates" id="ofGates"></ul>' +
+      (k === 'desk' ? '<label for="ofDeskName">Name this desk position</label><input id="ofDeskName" type="text" maxlength="30" value="' + (o.desks.length ? 'Preset ' + (o.desks.length + 1) : 'Centre default') + '">' : '') +
+      '<button class="btn" id="ofCapGo" disabled>Capture</button>' +
+      '<div id="ofCapAlt"></div>' +
+      '<details class="tech" style="margin-top:8px"><summary>No stable reading? Other ways</summary>' +
+        '<div class="plain"><b>Parallel offset:</b> step back 1.5–2 m along the exact line of the ' + (k === 'desk' ? 'desk and monitors' : 'door') + ', away from steel, monitors and power bricks, and point the phone along the same line. The direction is the same; the steel is not.</div>' +
+        '<div class="plain" style="margin-top:6px"><b>From the floor plan:</b> find a straight wall on a satellite map, read its bearing, and enter the direction here.</div>' +
+        '<label for="ofManual">Bearing in degrees</label><input id="ofManual" type="number" min="0" max="359.9" step="0.1"><select id="ofManualHow"><option value="manual">from a proper compass or luopan</option><option value="floorplan">from the floor plan and a satellite map</option><option value="offset">from a parallel offset reading</option></select>' +
+        '<button class="btn ghost" id="ofManualGo" style="margin-top:6px">Use this bearing</button></details></div>';
+    var commit = function (mag, method, flags, extra) {
+      var deg = ofBearing(o, mag), rec = { deg: Math.round(deg * 10) / 10, mag: Math.round(mag * 10) / 10, decl: o.decl, north: o.northRef, ts: Date.now(), method: method, flags: flags || [] };
+      for (var x in (extra || {})) rec[x] = extra[x];
+      if (k === 'main') o.mainDoor = rec; else if (k === 'sub') o.subDoor = rec;
+      else { rec.id = 'dk' + Date.now(); rec.name = ($('ofDeskName') && $('ofDeskName').value.trim()) || 'Desk'; rec.facing = rec.deg; o.desks.push(rec); o.activeDesk = rec.id; }
+      ofUi.node = null; ofSave(st); renderOffice(host);
+    };
+    $('ofManualGo').onclick = function () { var v = parseFloat($('ofManual').value); if (isNaN(v) || v < 0 || v >= 360) { $('ofManual').focus(); return; } commit(v, $('ofManualHow').value, ['entered by hand']); };
+    $('ofCapGo').onclick = function () {
+      var s = LP.state(); if (s.heading === null) return;
+      var fl = $('ofCapGo').dataset.flags ? $('ofCapGo').dataset.flags.split('|').filter(Boolean) : [];
+      commit(s.heading, fl.length ? 'sensor (flagged)' : 'sensor', fl, { field: s.field !== null ? Math.round(s.field) : null, spread: s.spread !== null ? Math.round(s.spread * 100) / 100 : null, level: { pitch: s.pitch, roll: s.roll } });
+    };
+    ofUi.capStart = Date.now(); ofUi.o = o;
+    if (!LP.state().on) LP.start();
+    if (!ofUi.raf) ofUi.raf = requestAnimationFrame(ofCapTick);
+  }
+  function ofCapTick() {
+    ofUi.raf = 0;
+    var LP = window.QPLuopan, el = $('ofCapDeg');
+    if (!el) { if (!$('lpView') && !ofUi.cam) setTimeout(function () { if (!$('ofCapDeg') && !$('lpView') && !ofUi.cam) LP.stop(); }, 600); return; }
+    var s = LP.state(), O = window.QPOffice, o = ofUi.o;
+    var gate = [], ok = true, h = s.heading;
+    var lvl = s.pitch !== null && s.roll !== null ? Math.max(Math.abs(s.pitch), Math.abs(s.roll)) : null;
+    var lvOk = lvl !== null && lvl <= 2, fOk = !(s.interference), stab = s.spread !== null && s.spread < 0.5, cal = !s.lowCal;
+    gate.push([lvOk, lvl === null ? 'Level: waiting for the sensor' : 'Level: ' + lvl.toFixed(1) + '° off flat (needs ≤ 2.0°)']);
+    gate.push([fOk, typeof s.field === 'number' && s.field > 0 ? 'Magnetic field ' + Math.round(s.field) + ' µT' + (s.fieldVar !== null ? ' (±' + (s.fieldVar / 2).toFixed(1) + ')' : '') + (fOk ? ' — normal (25–65)' : ' — EMI distortion: move away from monitors, PC, steel') : 'Magnetic field: not reported by this device']);
+    gate.push([cal, cal ? 'Calibration good' : 'Calibration low: sweep the phone in a slow figure of eight']);
+    gate.push([stab, s.spread === null ? 'Steadiness: hold still for 2 seconds' : 'Steadiness ±' + s.spread.toFixed(2) + '° over 2 s (needs < 0.5°)']);
+    ok = lvOk && fOk && stab && cal && h !== null;
+    var bub = $('ofBub'); if (bub && lvl !== null) { bub.setAttribute('cx', Math.max(-46, Math.min(46, (s.roll || 0) * 5)).toFixed(1)); bub.setAttribute('cy', Math.max(-46, Math.min(46, -(s.pitch || 0) * 5)).toFixed(1)); bub.setAttribute('class', 'oflv-b' + (lvOk ? ' ok' : '')); }
+    if (h !== null) { var b = ofBearing(o || {}, h); el.textContent = b.toFixed(1) + '°'; $('ofCapSub').textContent = window.QPFengShui.mountainFor(b).char + ' · ' + O.sub(b) + ' · ' + O.DIR_FULL[O.dirOf(b)] + (o && o.northRef === 'true' && typeof o.decl === 'number' ? ' · true north' : ' · magnetic'); }
+    else { el.textContent = '—'; $('ofCapSub').textContent = s.err || (s.relative ? 'This browser gives no magnetic heading — enter the bearing below.' : 'Starting the compass…'); }
+    $('ofGates').innerHTML = gate.map(function (g) { return '<li class="' + (g[0] ? 'good-t' : 'bad-t') + '">' + (g[0] ? '✓ ' : '✗ ') + esc(g[1]) + '</li>'; }).join('');
+    var btn = $('ofCapGo'), late = Date.now() - ofUi.capStart > 10000;
+    btn.disabled = !(ok || (late && h !== null));
+    btn.dataset.flags = ok ? '' : gate.filter(function (g) { return !g[0]; }).map(function (g) { return g[1]; }).join('|');
+    btn.textContent = ok ? 'Capture ' + (h !== null ? ofBearing(o || {}, h).toFixed(1) + '°' : '') : late && h !== null ? 'Capture anyway (flagged)' : 'Capture — waiting for the gates';
+    $('ofCapAlt').innerHTML = !ok && late ? '<div class="warnbar">No clean reading after 10 seconds. Try the <b>parallel offset</b>: step back 1.5–2 m along the same line, away from steel and electronics — or enter the bearing from the floor plan below.</div>' : '';
+    ofUi.raf = requestAnimationFrame(ofCapTick);
+  }
+
+  // Camera aim-and-tag: live video with a compass reticle; each tag binds bearing, palace and elevation.
+  function ofCamera(o, st, host) {
+    var LP = window.QPLuopan, O = window.QPOffice, ov = document.createElement('div');
+    ov.className = 'ofcam';
+    ov.innerHTML = '<video id="ofVid" autoplay playsinline muted></video><div class="ofcam-ret"></div><div class="ofcam-hz"></div>' +
+      '<div class="ofcam-top"><div id="ofCamDeg">—</div><div id="ofCamSub">Hold the phone upright and aim at the feature</div></div>' +
+      '<div class="ofcam-bot">' + ofExtSelect('ofCamType') + '<input id="ofCamNote" type="text" maxlength="60" placeholder="Note (optional)">' +
+        '<label class="ofchk"><input type="checkbox" id="ofCamKeep"> Keep a small photo (stored only on this phone)</label>' +
+        '<div class="two"><button class="btn" id="ofCamTag">Tag it</button><button class="btn ghost" id="ofCamClose">Done</button></div><div id="ofCamMsg" class="ofcam-msg"></div></div>';
+    document.body.appendChild(ov);
+    var stream = null, raf = 0, tagged = 0;
+    ofUi.cam = true;
+    if (!LP.state().on) LP.start();
+    var close = function () {
+      cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      ov.remove(); ofUi.cam = null; if (tagged) { ofSave(st); renderOffice(host); }
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (s) { stream = s; $('ofVid').srcObject = s; })
+        .catch(function () { $('ofCamSub').textContent = 'The camera is not available — you can still tag by aiming the phone.'; });
+    } else $('ofCamSub').textContent = 'No camera here — you can still tag by aiming the phone.';
+    var tick = function () {
+      var s = LP.state();
+      if (s.heading !== null) {
+        var b = ofBearing(o, s.heading);
+        $('ofCamDeg').textContent = b.toFixed(1) + '° ' + O.dirOf(b) + (s.elev !== null && s.elev !== undefined ? ' · ' + (s.elev >= 0 ? '+' : '') + Math.round(s.elev) + '°' : '');
+        $('ofCamSub').textContent = window.QPFengShui.mountainFor(b).char + ' · ' + O.sub(b) + (s.upright ? '' : ' · hold the phone upright so the camera looks out') + (s.interference ? ' · ⚠ magnet interference' : '');
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    $('ofCamClose').onclick = close;
+    $('ofCamTag').onclick = function () {
+      var s = LP.state(); if (s.heading === null) { $('ofCamMsg').textContent = 'No heading yet.'; return; }
+      var rec = { type: $('ofCamType').value, bearing: Math.round(ofBearing(o, s.heading) * 10) / 10, pitch: s.elev !== null && s.elev !== undefined ? Math.round(s.elev) : null, note: $('ofCamNote').value.trim(), mitigated: false, ts: Date.now(), interference: !!s.interference };
+      var v = $('ofVid');
+      if ($('ofCamKeep').checked && v && v.videoWidth) {
+        try { var c = document.createElement('canvas'), w = 240, hh = Math.round(240 * v.videoHeight / v.videoWidth); c.width = w; c.height = hh; c.getContext('2d').drawImage(v, 0, 0, w, hh); rec.thumb = c.toDataURL('image/jpeg', 0.6); } catch (e) {}
+      }
+      o.ext.push(rec); tagged++; ofSave(st);
+      $('ofCamMsg').textContent = 'Tagged ' + O.EXT[rec.type].cn + ' at ' + rec.bearing + '° (' + O.dirOf(rec.bearing) + ')' + (rec.interference ? ' — flagged: interference' : '') + '. Aim at the next one, or tap Done.';
+      $('ofCamNote').value = '';
+    };
+  }
+
+
   /* ---------------- compass: the luopan (QPLuopan) ---------------- */
   // The dial is drawn once and turned with one transform on each animation frame, so it does not flicker.
   // The heading comes from the native rotation-vector sensor in the app, or an absolute orientation event in a browser.
@@ -9585,7 +9958,7 @@
   function lpTick() {
     lpView.raf = 0;
     var LP = window.QPLuopan, view = $('lpView');
-    if (!view) { setTimeout(function () { if (!$('lpView')) LP.stop(); }, 600); return; }
+    if (!view) { setTimeout(function () { if (!$('lpView') && !$('ofCapDeg') && !ofUi.cam) LP.stop(); }, 600); return; }
     var st = LP.state(), h = lpView.locked !== null ? lpView.locked : st.heading, L = lpView.last;
     if (h !== null) {
       var key = h.toFixed(1);
@@ -12082,7 +12455,7 @@
     { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
       { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
     { id: 'space', ic: '风', en: 'Space', cn: '风水', items: [
-      { label: 'Feng Shui', s: 'chart', k: 'fs' }, { label: 'Compass', s: 'chart', k: 'compass' }, { label: 'Property', s: 'chart', k: 'property' }, { label: 'Floor Plan', s: 'chart', k: 'plan' }, { label: 'Mobility', s: 'chart', k: 'mobility' }] },
+      { label: 'Feng Shui', s: 'chart', k: 'fs' }, { label: 'Compass', s: 'chart', k: 'compass' }, { label: 'Office', s: 'chart', k: 'office' }, { label: 'Property', s: 'chart', k: 'property' }, { label: 'Floor Plan', s: 'chart', k: 'plan' }, { label: 'Mobility', s: 'chart', k: 'mobility' }] },
     { id: 'reports', ic: '报', en: 'Reports', cn: '报告', items: [
       { label: 'Thrive', s: 'consult', k: 'planner' }, { label: 'TribePlus', s: 'consult', k: 'monthly' }, { label: 'Chart PDFs', s: 'consult', k: 'chartpdf' }] },
     { id: 'numbers', ic: '数', en: 'Numbers Lab', tab: 'Numbers', cn: '数字实验室', items: [{ label: 'Numbers Lab', s: 'numbers', k: '' }] },
