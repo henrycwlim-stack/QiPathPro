@@ -1108,3 +1108,21 @@ body.pane .topbar{padding-top:10px}
 /* 10.54: nine modules in the bottom bar (Calibrate added); keep every label inside its own slot on a phone */
 .tabs button{min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
 @media (max-width:440px){.tabs button{font-size:.56rem;padding-left:0;padding-right:0;letter-spacing:-.02em}.tabs button .ic{font-size:1.1rem}}
+
+/* 10.55 Insights reports and the Client / Practitioner lens */
+.lensbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.catbar .lensbar .seg.lens{margin:0;flex:0 0 auto}
+.catbar .lensbar .seg.lens button{padding:4px 10px;font-size:.74rem}
+.lensbar .chip{font-size:.72rem;padding:4px 9px}
+.lensbar .lensmsg{flex-basis:100%;font-size:.72rem;color:var(--muted)}
+.lensbar .lensmsg:empty{display:none}
+.ins{padding:10px 0 12px;border-top:1px solid var(--line)}
+.ins:first-of-type{border-top:0;padding-top:4px}
+.ins > h3{margin:0 0 6px;font-size:.95rem}
+.ins > .plain{margin-bottom:6px}
+.pract{margin-top:8px;padding:8px 10px;border-left:3px solid var(--brass);background:rgba(200,162,74,.06);font-size:.82rem}
+.pract .pract-h{color:var(--brass);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.pract ul{margin:0;padding-left:18px}
+.pract li{margin-bottom:3px}
+body.lens-client .pract{display:none}
+body.lens-client details.tech:not(:has([id^="aiExplain"])){display:none}

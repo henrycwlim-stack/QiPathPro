@@ -2729,6 +2729,9 @@
     else if (chartK === 'heluo') { renderHeLuo(host); }
     else if (chartK === 'combined') { renderCombined(host); }
     else if (chartK === 'sources') { renderSources(host); }
+    else if (chartK === 'insights') { renderInsights(host, 'destiny'); }
+    else if (chartK === 'affinity') { renderInsights(host, 'affinity'); }
+    else if (chartK === 'compat') { renderInsights(host, 'compat'); }
     else if (chartK === 'mobility') { renderMobility(host); }
     else if (chartK === 'palm' || chartK === 'face') { renderPhysio(host, chartK); }
     else if (chartK === 'qmseason') {
@@ -3911,6 +3914,132 @@
       .then(function (r) { return SH.share({ title: pdf.title || 'QiPath Annual Planner', files: [r.uri], dialogTitle: pdf.title ? 'Save or send your report' : 'Save or send your planner' }); })
       .catch(function (e) { if (!/cancel/i.test(String(e && e.message))) throw e; });
   }
+  /* ---------------- Two lenses: Client view and Practitioner view ----------------
+   * Client view shows the plain-English reading alone: technical detail panels (details.tech, other than the AI
+   * explainers) and the practitioner notes of the Insights reports (.pract) are hidden. Practitioner view shows them
+   * all, opened. The choice applies to every chart and consultation screen and is remembered on this device.
+   * Every one of those screens can be saved as a Client PDF or a Practitioner PDF from the bar above it.
+   */
+  function lensGet() { try { return localStorage.getItem('qipath.lens') === 'practitioner' ? 'practitioner' : 'client'; } catch (e) { return 'client'; } }
+  function lensOpen(root) {
+    if (lensGet() !== 'practitioner' || !root) return;
+    root.querySelectorAll('details.tech').forEach(function (d) { if (!d.querySelector('[id^="aiExplain"]')) d.open = true; });
+  }
+  function lensApply() {
+    var L = lensGet();
+    document.body.classList.toggle('lens-client', L === 'client');
+    document.body.classList.toggle('lens-pract', L === 'practitioner');
+    ['chartBody', 'consultBody'].forEach(function (id) { lensOpen($(id)); });
+  }
+  function lensSet(L) { try { localStorage.setItem('qipath.lens', L); } catch (e) {} lensApply(); paintNav(); }
+  var lensObs = null;
+  function lensWatch() {
+    if (lensObs || typeof MutationObserver === 'undefined') return;
+    lensObs = new MutationObserver(function (ms) {
+      if (lensGet() !== 'practitioner') return;
+      ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('details.tech') && !n.querySelector('[id^="aiExplain"]')) n.open = true; lensOpen(n); } }); });
+    });
+    ['chartBody', 'consultBody'].forEach(function (id) { if ($(id)) lensObs.observe($(id), { childList: true, subtree: true }); });
+  }
+  function lensBarHtml() {
+    var L = lensGet();
+    return '<div class="lensbar"><div class="seg lens" role="tablist" aria-label="Lens">' +
+      '<button role="tab" data-lens="client" aria-selected="' + (L === 'client') + '">Client view</button>' +
+      '<button role="tab" data-lens="practitioner" aria-selected="' + (L === 'practitioner') + '">Practitioner</button></div>' +
+      '<button class="chip" data-pdf="client">Client PDF</button><button class="chip" data-pdf="practitioner">Practitioner PDF</button>' +
+      '<span class="lensmsg" id="lensMsg" role="status"></span></div>';
+  }
+  // A PDF of the screen as it stands, in either lens. The live screen is copied off-screen, so nothing on it changes.
+  function screenPdf(lens, label) {
+    var P = window.QPChartPdf, host = $(current === 'chart' ? 'chartBody' : 'consultBody'), msg = $('lensMsg');
+    if (!host || !P) return;
+    if (!host.textContent.trim() || (host.children.length === 1 && host.firstElementChild.classList.contains('empty'))) { if (msg) msg.textContent = 'Wait for the screen to finish, then try again.'; return; }
+    if (msg) msg.textContent = 'Creating your PDF…';
+    var off = host.cloneNode(true);
+    off.removeAttribute('id'); off.style.cssText = 'position:fixed;left:-20000px;top:0;width:430px;visibility:hidden';
+    off.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    off.querySelectorAll('.lensbar, .chips, .notice-pdf-skip').forEach(function (n) { n.remove(); });
+    if (lens === 'client') {
+      off.querySelectorAll('.pract, details.tech').forEach(function (n) { n.remove(); });
+    } else {
+      off.querySelectorAll('details.tech').forEach(function (d) {
+        if (/Explain this screen with AI|with AI/i.test((d.querySelector('summary') || {}).textContent || '')) { d.remove(); return; }
+        var div = document.createElement('div'), sm = d.querySelector(':scope > summary');
+        if (sm) { var h = document.createElement('h3'); h.textContent = sm.textContent; div.appendChild(h); sm.remove(); }
+        while (d.firstChild) div.appendChild(d.firstChild);
+        d.parentNode.replaceChild(div, d);
+      });
+    }
+    off.querySelectorAll('details').forEach(function (d) { d.open = true; });
+    document.body.appendChild(off);
+    var who = lens === 'client' ? 'Client report' : 'Practitioner report', safeLabel = String(label || 'Reading').replace(/[^A-Za-z0-9]+/g, '');
+    P.REPORTS.screen = { title: label + ' — ' + who, cn: lens === 'client' ? '客户版' : '师傅版', file: safeLabel + '-' + (lens === 'client' ? 'Client' : 'Practitioner'), sections: [], blurb: '' };
+    setTimeout(function () {
+      var t = now(), pdf;
+      try { pdf = P.toPdf('screen', user, [{ key: 'screen', heading: label, el: off }], { y: t.y, m: t.m, d: t.d }); }
+      catch (e) { off.remove(); if ($('lensMsg')) $('lensMsg').textContent = 'Could not create the PDF: ' + ((e && e.message) || e); return; }
+      off.remove();
+      plannerSave(pdf).then(function () { if ($('lensMsg')) $('lensMsg').textContent = pdf.pages + ' pages · ' + pdf.name; })
+        .catch(function (e) { if ($('lensMsg')) $('lensMsg').textContent = 'Could not save the PDF: ' + ((e && e.message) || e); });
+    }, 30);
+  }
+
+  /* ---------------- Destiny › Insights: Destiny, Affinity and Compatibility reports (js/insights.js) ---------------- */
+  var insSel = null, insCache = {};
+  function insItemHtml(it) {
+    var tone = it.tone === 'good' ? 'good-t' : it.tone === 'caution' ? 'bad-t' : '';
+    return '<div class="ins"><h3 class="' + tone + '">' + esc(it.h) + '</h3>' +
+      it.c.map(function (t) { return '<div class="plain">' + esc(t) + '</div>'; }).join('') +
+      (it.p.length ? '<div class="pract"><div class="pract-h">Practitioner · how this was read</div><ul>' + it.p.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+  }
+  function insReportHtml(R) {
+    return R.sections.map(function (s) {
+      return block(esc(s.title) + ' ' + esc(s.cn || ''), s.adult ? 'adults only' : '', (s.intro ? '<div class="hint" style="margin-top:0">' + esc(s.intro) + '</div>' : '') + s.items.map(insItemHtml).join(''));
+    }).join('');
+  }
+  function renderInsights(host, kind) {
+    var I = window.QPInsights, key = chartK, intro = {
+      insights: 'Your whole chart read as one story: BaZi, Zi Wei and Qimen Destiny, your luck cycles and the Convergence engine, with the past re-read to test the method. Switch to Practitioner above to see the stems, stars, palaces and doors behind each line.',
+      affinity: 'How you love, what your past relationships show, who suits you and when love is likely, from your BaZi spouse palace and spouse star, the Zi Wei Spouse palace and the Qimen Harmony palace.',
+      compat: 'Two charts side by side: what you share, what comes between you, how to repair and what nourishes the bond.' }[key];
+    var people = [];
+    if (kind === 'compat') {
+      people = loadTogether();
+      if (!people.length) {
+        host.innerHTML = '<div class="hint" style="margin-top:0">' + intro + '</div>' + block('Add someone first', '', '<div class="plain">Compatibility compares your chart with someone else\'s. Add them with their birth date and time under Destiny › BaZi › Together, then come back here.</div><button class="btn" id="insTg" style="margin-top:10px">Open Together</button>');
+        $('insTg').onclick = function () { tgAdding = true; navOpen({ s: 'chart', k: 'together' }); };
+        return;
+      }
+    }
+    var pt = kind === 'compat' ? (people.filter(function (x) { return x.id === insSel; })[0] || people[0]) : null;
+    if (pt) insSel = pt.id;
+    var ck = user.id + '|' + key + '|' + (pt ? pt.id + JSON.stringify(pt.birth) + pt.type + tgPrefs().intimacy : '') + '|' + new Date().toDateString() + '|' + window.QPSources.stamp(user);
+    var chips = pt ? '<div class="chips">' + people.map(function (x) { return '<button class="chip" data-ins="' + x.id + '"' + (x.id === pt.id ? ' aria-selected="true"' : '') + '>' + esc(x.name) + '</button>'; }).join('') + '</div>' : '';
+    function paint(R) {
+      host.innerHTML = '<div class="hint" style="margin-top:0">' + intro + '</div>' + chips +
+        block(esc(R.title) + ' ' + esc(R.cn), esc(R.name), '<div class="plain">' + (lensGet() === 'client'
+          ? 'You are reading the Client view: plain English, no jargon. Use Client PDF above to keep or send it.'
+          : 'You are reading the Practitioner view: each finding is followed by the chart factors it was read from. Practitioner PDF keeps both.') + '</div>' +
+          (kind === 'compat' && pt.type === 'partner' && !tgPrefs().intimacy ? '<div class="hint">The intimacy reading is turned off for this profile (Profile › Relationship).</div>' : '') +
+          (kind === 'compat' && pt.type !== 'partner' ? '<div class="hint">' + esc(pt.name) + ' is saved as ' + esc(TG_TYPES[pt.type] || pt.type) + ', so the intimacy reading is left out.</div>' : '')) +
+        insReportHtml(R) +
+        block('About this report', '', '<div class="plain">These readings describe tendencies in the charts, not certainties, and they are QiPath\'s own interpretation. Where your life has gone differently, trust your life, and tell the app (Calibrate › Birth Time) so it can re-weight the systems. For health, legal or money decisions, see a qualified professional.</div>');
+      host.querySelectorAll('[data-ins]').forEach(function (b) { b.onclick = function () { insSel = b.dataset.ins; renderInsights(host, kind); }; });
+    }
+    if (insCache[ck]) { paint(insCache[ck]); return; }
+    host.innerHTML = '<div class="empty">Reading your charts…</div>';
+    setTimeout(function () {
+      if (chartK !== key || current !== 'chart' || !host.isConnected) return;
+      var R;
+      try {
+        R = kind === 'destiny' ? I.destiny(user) : kind === 'affinity' ? I.affinity(user)
+          : I.compatibility(user, enrich(pt), { type: pt.type, intimacy: pt.type === 'partner' && tgPrefs().intimacy });
+      } catch (e) { host.innerHTML = '<div class="notice">Could not read the charts: ' + esc(e.message) + '</div>'; return; }
+      insCache = {}; insCache[ck] = R;
+      paint(R);
+    }, 30);
+  }
+
   /* ---------------- Chart PDFs: BaZi, Zi Wei, Feng Shui, Combined ---------------- */
   // Renders a chart screen into an off-screen #chartBody, so the PDF reads exactly what the screen shows. The live
   // #chartBody is renamed for the moment; chartK and current are set as the renderers expect (the Combined reading
@@ -5358,7 +5487,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, sources: 1, palm: 1, face: 1, compass: 1, coach: 1, crisis: 1, invest: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, coach: 1, crisis: 1, invest: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -11932,6 +12061,7 @@
   var NAV = [
     { id: 'destiny', ic: '命', en: 'Destiny', cn: '命運', items: [
       { g: 'Overview', label: 'Life Areas', s: 'chart', k: 'areas' }, { g: 'Overview', label: 'Health & Longevity', s: 'chart', k: 'longevity' }, { g: 'Overview', label: 'Ask', s: 'chart', k: 'ask' },
+      { g: 'Insights', label: 'Destiny Insights', s: 'chart', k: 'insights' }, { g: 'Insights', label: 'Affinity', s: 'chart', k: 'affinity' }, { g: 'Insights', label: 'Compatibility', s: 'chart', k: 'compat' },
       { g: 'Overview', label: 'Combined', s: 'chart', k: 'combined', when: function () { return false; } },
       { g: 'BaZi', label: 'BaZi', s: 'chart', k: 'bazi' }, { g: 'BaZi', label: 'Elements', s: 'chart', k: 'elements' }, { g: 'BaZi', label: 'Relations', s: 'chart', k: 'relations' },
       { g: 'BaZi', label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
@@ -11997,7 +12127,10 @@
       (groups.length > 1 ? '<div class="seg scroll grp" role="tablist" aria-label="Sections">' + groups.map(function (g, gi) {
         return '<button role="tab" aria-selected="' + (g === curG) + '" data-grp="' + gi + '">' + g + '</button>'; }).join('') + '</div>' : '') +
       (shown.length > 1 ? '<div class="seg scroll" role="tablist">' + shown.map(function (it) {
-        return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '');
+        return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '') +
+      (hit.item.s === 'chart' || hit.item.s === 'consult' ? lensBarHtml() : '');
+    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); }; });
+    bar.querySelectorAll('[data-pdf]').forEach(function (b) { b.onclick = function () { screenPdf(b.dataset.pdf, hit.item.label); }; });
     bar.querySelectorAll('[data-nav]').forEach(function (b) {
       b.onclick = function () { navOpen(hit.cat.items[+b.dataset.nav]); };
     });
@@ -12073,6 +12206,7 @@
   }
 
   function boot() {
+    try { lensApply(); lensWatch(); } catch (e) {}
     $('who').innerHTML = '<b>' + esc(user.name) + '</b> · ' + user.pillars.zodiac + ' · ' +
       user.bazi.dayMasterCn;
     seg('segAlmanac', 'h', function (v) { almanacH = v; renderAlmanac(); });

@@ -49,6 +49,34 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.55 — Insights reports in two lenses (Client and Practitioner), with PDFs of every screen
+Version folder 10.55.0 (versionCode 125), copied from 10.54.0.
+- New js/insights.js (QPInsights) and a new Destiny › Insights section with three reports. Every finding has a
+  plain-English client line and a practitioner note naming the stems, branches, ten gods, symbolic stars, Zi Wei
+  palaces and stars, Qimen doors, stars and deities, pillars, clashes and combinations it was read from.
+  - Destiny Insights: the foundation (core nature, strengths, blind spots, life manual); patterns from the past (high
+    tides, low ebbs, pivot points, repeating clash and combination years, and a check against the life events entered
+    under Birth Time); major life cycles (luck pillars, Zi Wei decades, world and Asian turning points compared with
+    the user's own year scores, and the Feng Shui 20-year periods against the favourable elements); where you are now;
+    the life landscape (career, wealth, family, health, relationships); pivotal moments; the next ten years (year by
+    year, peak windows, true north, threats, vulnerabilities); and a way forward (cleansing and attunement,
+    superpowers, a 90-day roadmap). Past years are re-read with the Convergence engine that reads the future.
+  - Affinity: how you love, past relationship patterns (romance-marker and clash years against the spouse area),
+    current energy and next steps, who suits you (personality, looks and life path from the spouse star and the Zi
+    Wei Spouse palace), connection truth (soul mate, painful lesson, toxic drain), a ten-year love timeline and a way
+    forward (healing, manifesting, walking away).
+  - Compatibility: with anyone saved under Together. Similarities and differences, what comes between you, a better
+    way to connect, friction and conflict patterns, needs, boundaries, repair, what nourishes and what drains. For
+    partners, when both are 18 or over and the intimacy reading is on, a frank, non-graphic Intimacy section: chemistry,
+    libido and mismatch, arousal and pace, physical response, climax, sensuality, touch, nudity, allure, initiation,
+    bonding, expectations, adventurousness, intensity, dominance and gentleness, obsession, performance stress and
+    five-element arousal points, each with its chart basis and a doctor-first note on physical difficulties.
+- Client view / Practitioner lens on every chart and consultation screen, in the bar under the section tabs and
+  remembered on the device. Client view hides technical detail panels and practitioner notes; Practitioner opens them.
+- Client PDF and Practitioner PDF on every chart and consultation screen: the screen as it stands, saved through the
+  share sheet on the phone or downloaded in a browser. The client PDF leaves out the technical detail; the practitioner
+  PDF keeps it, opened.
+
 ### 10.54 — Life Areas on the Convergence engine; Calibrate module; regrouped tabs
 Version folder 10.54.0 (versionCode 124), copied from 10.53.0.
 - Destiny › Life Areas is rebuilt on the Convergence engine:
