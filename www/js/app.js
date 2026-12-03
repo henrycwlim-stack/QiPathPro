@@ -10091,7 +10091,7 @@
     if (!list.length || tgAdding) { renderTogetherForm(host, list); return; }
     var pt = list.filter(function (x) { return x.id === tgSel; })[0] || list[0];
     tgSel = pt.id;
-    var other, res, rm = null, year = new Date().getFullYear();
+    var other, res, rm = null, year = solarYearNow();
     var withIntimacy = pt.type === 'partner' && tgPrefs().intimacy;
     try {
       other = enrich(pt);

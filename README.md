@@ -49,6 +49,11 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.57.1 — Together: the years turn at 立春
+Version folder 10.57.1 (versionCode 128), copied from 10.57.0.
+- The Together screen's "this year and next" readings now follow the Chinese solar year: they move on at 立春
+  (about 4 February), not on 1 January. Until then, January still reads the current year and the next.
+
 ### 10.57 — Together: BaZi, Zi Wei and Qimen synastry
 Version folder 10.57.0 (versionCode 127), copied from 10.56.0.
 - New js/together.js (QPTogether) reads two charts across three systems. The Together screen shows it first, in the
