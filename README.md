@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.57 — Together: BaZi, Zi Wei and Qimen synastry
+Version folder 10.57.0 (versionCode 127), copied from 10.56.0.
+- New js/together.js (QPTogether) reads two charts across three systems. The Together screen shows it first, in the
+  Client / Practitioner lens with both PDFs; the classic reading follows below it.
+- Module A, BaZi: Day-pillar (spouse palace) synastry and cross-pillar resonance; the Water–Fire potency and arousal
+  balance (水火既济) with a synergy verdict; Peach Blossom, Bathing (沐浴, including the cross-chart Bathing phase),
+  紅鸞 and 天喜.
+- Module B, Zi Wei: Life and Children palace axes, each partner's birth-year four transformations, and pacing.
+- Module C, Qimen: the natal Day-stem relation, and a timing gate for any date and hour that checks the 六合 palace,
+  the 坎 palace, the doors and deities at both seats, void and tomb, and answers Go, Caution or Defer.
+- Composite scores 0–100 (physical magnetism, libido and potency sync, bedroom style, day-to-day harmony and encounter
+  timing) and conflict resolution flags.
+- For partners who are both adults, with intimacy switched on: a somatic playbook each way (primary trigger and touch
+  points), a step-by-step guide to a deep climax with key watch-outs, and techniques (CAT, elevated missionary,
+  Phoenix Soars, spooning, partner on top, nine shallow one deep, synchronising, Daoist breathing, Huiyin control).
+- This year and next (2026 丙午, 2027 丁未): how the year meets both charts, countermeasures and playbook, the best
+  months for harmony, the most sensitive months for intimacy and the months to handle with care.
+
 ### 10.56 — Country profile: where the user lives
 Version folder 10.56.0 (versionCode 126), copied from 10.55.0.
 - Each profile now keeps the country the user lives in: chosen when the profile is created, and in Profile › Where

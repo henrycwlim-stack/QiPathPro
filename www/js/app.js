@@ -10037,6 +10037,55 @@
       inBed(s.profiles[0]) + inBed(s.profiles[1]);
   }
 
+  // The three-system synastry (BaZi, Zi Wei, Qimen) from QPTogether, in the Client / Practitioner item format.
+  function tgAge(u) {
+    var t = now(), b = u.birth; return t.y - b.y - ((t.m < b.m || (t.m === b.m && t.d < b.d)) ? 1 : 0);
+  }
+  function tgScoreHtml(k, v, why, id) {
+    var cls = v === null ? '' : v >= 75 ? 'good' : v >= 55 ? 'mid' : 'bad';
+    return '<div class="tgscore"' + (id ? ' id="' + id + '"' : '') + '><div class="tgs-h"><span>' + esc(k) + '</span><b class="' + cls + '">' + (v === null ? 'N/A' : v) + '</b></div>' +
+      '<div class="tgs-bar"><i class="' + cls + '" style="width:' + (v === null ? 0 : v) + '%"></i></div>' +
+      (why ? '<div class="pract">' + esc(why) + '</div>' : '') + '</div>';
+  }
+  function tgSynHtml(X, pt) {
+    var I = function (list) { return (list || []).map(insItemHtml).join(''); };
+    var t = now(), dv = t.y + '-' + String(t.m).padStart(2, '0') + '-' + String(t.d).padStart(2, '0');
+    var hours = ''; for (var h = 0; h < 24; h++) hours += '<option value="' + h + '"' + (h === 21 ? ' selected' : '') + '>' + String(h).padStart(2, '0') + ':00</option>';
+    var out = block('Composite scores', X.intimate ? 'BaZi, Zi Wei and Qimen read together, 0–100' : 'BaZi and Qimen read together, 0–100',
+      '<div class="tgscores">' + X.scores.map(function (s) { return tgScoreHtml(s.k, s.v, s.why); }).join('') +
+        (X.intimate ? tgScoreHtml('Encounter timing', null, '', 'tgTimeScore').replace('</div></div>', '</div><div class="hint" style="margin-top:2px">Choose a date and hour in the Qimen section below.</div></div>') : '') + '</div>');
+    if (X.intimate) {
+      if (X.flags.length) out += block('Conflict resolution flags', 'where the charts say to take care',
+        X.flags.map(function (f) { return '<div class="ins"><h3 class="bad-t">Watch-out</h3><div class="plain">' + esc(f) + '</div></div>'; }).join(''));
+      out += block('BaZi — elemental and potency engine', 'Module A · spouse palace, Water and Fire, sensual stars', I(X.A));
+      out += block('Zi Wei — bedroom and psychological engine', 'Module B · Life and Children palaces, the four transformations', I(X.B));
+    }
+    out += block('Qimen — encounter engine', 'Module C · natal stems and the timing gate', I(X.C) + (X.intimate ?
+      '<div class="panel" style="margin-top:8px"><b>Timing gate</b><div class="hint" style="margin-top:2px">Pick a date and hour to check the 六合 Harmony palace, the 坎 palace, the doors at your two seats, void (空亡) and tomb (入墓).</div>' +
+        '<div class="tggate"><input id="tgGateDate" type="date" value="' + dv + '"><select id="tgGateHour">' + hours + '</select><button class="btn" id="tgGateGo">Check</button></div>' +
+        '<div id="tgGateOut"></div></div>' : ''));
+    if (X.intimate) {
+      out += block('Somatic playbook 房中術', 'Module D · adults only · what ignites each of you', I(X.D));
+      out += block('Bringing each other to a deep climax', 'step by step, with the key watch-outs', I(X.deep));
+      out += block('Techniques', 'positions, rhythm, breath and Huiyin control', I(X.tech) +
+        '<div class="hint">Shown because you are both adults and Profile › Relationship screen includes intimacy. Consent and talking to each other come first. Classical Daoist practice, not medical advice: for pain, bleeding or sexual-health questions, see a doctor.</div>');
+    }
+    (X.years || []).forEach(function (y) { out += block(esc(y.title), 'chemistry, harmony and the months that matter', I(y.items)); });
+    return out;
+  }
+  function tgGateWire(other) {
+    if (!$('tgGateGo')) return;
+    $('tgGateGo').onclick = function () {
+      var dp = ($('tgGateDate').value || '').split('-').map(Number), h = +$('tgGateHour').value;
+      if (dp.length !== 3 || !dp[0]) { $('tgGateOut').innerHTML = '<div class="hint">Choose a date first.</div>'; return; }
+      var g; try { g = window.QPTogether.gate(user, other, { y: dp[0], m: dp[1], d: dp[2], hour: h, min: 0 }); }
+      catch (e) { $('tgGateOut').innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+      var tone = g.verdict === 'Go' ? 'good' : g.verdict === 'Caution' ? '' : 'caution';
+      $('tgGateOut').innerHTML = insItemHtml({ h: g.verdict + ' · ' + g.score + '/100' + (g.hourRange ? ' · ' + g.hourRange : ''), c: [g.plain], p: g.factors, tone: tone });
+      var sc = $('tgTimeScore'); if (sc) sc.outerHTML = tgScoreHtml('Encounter timing', g.score, g.verdict + ' for ' + $('tgGateDate').value + ' ' + String(h).padStart(2, '0') + ':00. ' + g.factors.slice(0, 3).join(' '), 'tgTimeScore');
+    };
+  }
+
   function renderTogether(host) {
     var list = loadTogether();
     if (!list.length || tgAdding) { renderTogetherForm(host, list); return; }
@@ -10050,6 +10099,8 @@
       if (withIntimacy) rm = romanceFor(pt.id, other);
       res.romance = rm;
     } catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var tgx = null;
+    try { tgx = window.QPTogether ? window.QPTogether.read(user, other, { intimacy: withIntimacy && tgAge(user) >= 18 && tgAge(other) >= 18, year: year }) : null; } catch (e) { tgx = null; }
     var toneCls = { good: 'good-t', mixed: '', caution: 'bad-t' };
     var bandCls = res.band === 'Naturally supportive' ? 'good' : res.band === 'Good, with some effort' ? 'mid' : 'bad';
     var item = function (x) {
@@ -10071,6 +10122,7 @@
           return '<option value="' + k + '"' + (k === pt.type ? ' selected' : '') + '>' + TG_TYPES[k] + '</option>'; }).join('') + '</select>' +
         (pt.type !== 'partner' ? '<div class="hint">Attraction, desire and intimacy are read only for a partner or spouse. Change the relationship above to include them.</div>'
           : !withIntimacy ? '<div class="hint">Attraction, desire and intimacy are switched off in Profile › Relationship screen.</div>' : '')) +
+      (tgx ? tgSynHtml(tgx, pt) + '<h2 class="tgdiv">The classic reading</h2>' : '') +
       (rm ? romanceHtml(res, rm, pt) : '') +
       (res.desire ? desireHtml(res.desire, rm, item) : '') +
       (res.sexual ? sexualHtml(res.sexual, rm, item) : '') +
@@ -10104,6 +10156,7 @@
         esc(pt.name) + '\'s birth details are stored only on this device, inside your profile.</div>';
 
     host.querySelectorAll('[data-tg]').forEach(function (b) { b.onclick = function () { tgSel = b.dataset.tg; renderChart(); }; });
+    tgGateWire(other);
     $('tgAdd').onclick = function () { tgAdding = true; renderChart(); };
     $('tgRel').onchange = function () {
       var l = loadTogether(); l.forEach(function (x) { if (x.id === pt.id) x.type = $('tgRel').value; }); saveTogether(l); renderChart();

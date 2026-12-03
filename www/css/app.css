@@ -1126,3 +1126,16 @@ body.pane .topbar{padding-top:10px}
 .pract li{margin-bottom:3px}
 body.lens-client .pract{display:none}
 body.lens-client details.tech:not(:has([id^="aiExplain"])){display:none}
+
+/* Together: composite score bars and the timing gate (10.57) */
+.tgscores{display:grid;gap:10px}
+.tgscore .tgs-h{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem}
+.tgscore .tgs-h b{font-size:1.1rem}
+.tgscore .tgs-h b.good{color:var(--good,#3a9a5b)}.tgscore .tgs-h b.mid{color:var(--brass)}.tgscore .tgs-h b.bad{color:var(--bad,#c0504d)}
+.tgs-bar{height:7px;border-radius:4px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:4px}
+.tgs-bar i{display:block;height:100%;background:var(--brass)}
+.tgs-bar i.good{background:var(--good,#3a9a5b)}.tgs-bar i.bad{background:var(--bad,#c0504d)}
+.tggate{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tggate input,.tggate select{flex:1 1 130px;margin:0}
+.tggate .btn{flex:0 0 auto;margin:0}
+h2.tgdiv{margin:22px 0 6px;font-size:1rem;color:var(--muted);border-top:1px solid rgba(127,127,127,.25);padding-top:12px}
