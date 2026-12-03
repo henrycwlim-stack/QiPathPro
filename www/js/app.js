@@ -9294,7 +9294,6 @@
 
   /* ---------------- feng shui: shared state ---------------- */
   var FS = window.QPFengShui, PR = window.QPProperty;
-  var compassHeading = null, compassSamples = [], compassOn = false, compassErr = null;
   var planStep = 'import', planDraft = null;
 
   function activeProperty() { return PR.primary(user.id); }
@@ -9481,203 +9480,137 @@
     return html;
   }
 
-  /* ---------------- compass ---------------- */
-
-  function compassSvg(heading, aff, period) {
-    var cx = 160, cy = 160, R = 150;
-    var parts = ['<circle class="ring" cx="160" cy="160" r="150"/>',
-                 '<circle class="ring" cx="160" cy="160" r="118"/>',
-                 '<circle class="ring" cx="160" cy="160" r="86"/>'];
-    // Affliction arcs on the outer ring
-    if (aff) {
-      var arcs = [];
-      aff.threeKillings.mountains.forEach(function (ch) { arcs.push(ch); });
-      arcs.push(aff.taiSui.char); arcs.push(aff.yearBreaker.char);
-      FS.MOUNTAINS.forEach(function (m, i) {
-        if (arcs.indexOf(m[0]) < 0) return;
-        var a0 = (337.5 + i * 15 - (heading || 0)) * Math.PI / 180;
-        var a1 = (337.5 + (i + 1) * 15 - (heading || 0)) * Math.PI / 180;
-        var r = 146;
-        parts.push('<path class="aff" d="M' + (cx + r * Math.sin(a0)).toFixed(1) + ' ' +
-          (cy - r * Math.cos(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' +
-          (cx + r * Math.sin(a1)).toFixed(1) + ' ' + (cy - r * Math.cos(a1)).toFixed(1) + '"/>');
-      });
-    }
-    // 24 mountains
-    var cur = heading === null ? -1 : FS.mountainIndex(heading);
-    FS.MOUNTAINS.forEach(function (m, i) {
-      var mid = 337.5 + i * 15 + 7.5 - (heading || 0);
-      var a = mid * Math.PI / 180;
-      var tx = cx + 133 * Math.sin(a), ty = cy - 133 * Math.cos(a);
-      parts.push('<text class="mtn' + (i === cur ? ' on' : '') + '" x="' + tx.toFixed(1) +
-                 '" y="' + ty.toFixed(1) + '">' + m[0] + '</text>');
-      var e0 = (337.5 + i * 15 - (heading || 0)) * Math.PI / 180;
-      parts.push('<line class="tick" x1="' + (cx + 118 * Math.sin(e0)).toFixed(1) +
-                 '" y1="' + (cy - 118 * Math.cos(e0)).toFixed(1) +
-                 '" x2="' + (cx + 150 * Math.sin(e0)).toFixed(1) +
-                 '" y2="' + (cy - 150 * Math.cos(e0)).toFixed(1) + '"/>');
-    });
-    // eight trigrams with the period star of each sector
-    var grid = FS.natalChart(period, 0).periodGrid;
-    [[1,180],[8,225],[3,270],[4,315],[9,0],[2,45],[7,90],[6,135]].forEach(function (x) {
-      var pal = x[0];
-      var dirDeg = { 1:0, 8:45, 3:90, 4:135, 9:180, 2:225, 7:270, 6:315 }[pal];
-      var a = (dirDeg - (heading || 0)) * Math.PI / 180;
-      parts.push('<text class="star" x="' + (cx + 102 * Math.sin(a)).toFixed(1) +
-                 '" y="' + (cy - 102 * Math.cos(a)).toFixed(1) + '">' +
-                 FS.PAL_NAME[pal] + ' ' + grid[pal] + '</text>');
-    });
-    parts.push('<line class="needle" x1="160" y1="160" x2="160" y2="26"/>');
-    parts.push('<circle cx="160" cy="160" r="4" fill="var(--cinnabar)"/>');
-    return '<svg class="compass" viewBox="0 0 320 320">' + parts.join('') + '</svg>';
+  /* ---------------- compass: the luopan (QPLuopan) ---------------- */
+  // The dial is drawn once and turned with one transform on each animation frame, so it does not flicker.
+  // The heading comes from the native rotation-vector sensor in the app, or an absolute orientation event in a browser.
+  var lpView = { zoom: true, period: null, year: null, locked: null, raf: 0, last: {}, started: 0 };
+  var compassTyped = null;   // the last bearing typed in
+  var LP_PAL = { N: 1, NE: 8, E: 3, SE: 4, S: 9, SW: 2, W: 7, NW: 6, C: 5 };
+  function lpAnnualGrid(y) {
+    var g = {}, SY = window.QPSystems;
+    SY.flyingStars(SY.annualStar(y)).forEach(function (row) { row.forEach(function (c) { var p = LP_PAL[c.dir]; if (p) g[p] = c.star; }); });
+    return g;
+  }
+  function lpPeriodName(n) { var y0 = 1864 + (n - 1) * 20; return 'Period ' + n + ' · ' + y0 + '–' + (y0 + 19); }
+  function lpDetailHtml(hb, how) {
+    var m = FS.mountainFor(hb), L = FS.lineOf(hb), hx = FS.hexAt(hb), sd = window.QPLuopan.subDir(hb), ch = null;
+    try { ch = FS.natalChart(lpView.period, hb); } catch (e) { ch = null; }
+    return block('On the luopan', hb.toFixed(1) + '° ' + how + ' · ' + sd.label,
+      xkRows([
+        ['Sector', '<b>' + sd.label + '</b> <small>' + m.dirFull + ' · ' + FS.boundaryDistance(hb).toFixed(1) + '° from the nearest boundary</small>'],
+        ['Mountain', m.char + ' <small>' + m.dirFull + ' · ' + m.yuanName + ' · ' + (m.yang ? '陽 yang' : '陰 yin') + '</small>'],
+        ['Line', '<b style="color:' + xkLineColour(L.kind) + '">' + L.cn + '</b> <small>' + L.en + ' · ' + (L.offset >= 0 ? '+' : '') + L.offset.toFixed(1) + '° from centre</small>'],
+        ['Hexagram', xkHexLine(hx)],
+        ['', 'element ' + hx.element + ' ' + hx.elementName + ' · period ' + hx.period + ' · ' + hx.spirit.cn +
+          ' <small>' + hx.spirit.en + ' · line ' + hx.yao + ' of 6' + (hx.edge < 0.5 ? ' · on a hexagram edge' : '') + '</small>']
+      ].concat(ch ? [['Facing chart', 'Period ' + lpView.period + ' · ' + esc(ch.type || '') + ' <small>' + esc(ch.typeEn || '') + '</small>']] : [])) +
+      '<div class="panel" style="margin-top:10px;font-size:.84rem;line-height:1.6;color:var(--muted)">If this is your home\'s facing, save it to the property to see the full 24 Mountain and Luopan readings on the Feng Shui tab.</div>');
   }
 
-  function compassStability() {
-    if (compassSamples.length < 4) return null;
-    var xs = compassSamples.map(function (d) { return Math.cos(d * Math.PI / 180); });
-    var ys = compassSamples.map(function (d) { return Math.sin(d * Math.PI / 180); });
-    var mx = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length;
-    var my = ys.reduce(function (a, b) { return a + b; }, 0) / ys.length;
-    var r = Math.sqrt(mx * mx + my * my);
-    return { spread: Math.round(Math.sqrt(Math.max(0, -2 * Math.log(r))) * 180 / Math.PI),
-             median: FS.norm(Math.atan2(my, mx) * 180 / Math.PI) };
-  }
-
-  function startCompass() {
-    var onReading = function (e) {
-      var h = null;
-      if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;   // iOS
-      else if (e.absolute && typeof e.alpha === 'number') h = FS.norm(360 - e.alpha); // Android
-      else if (typeof e.alpha === 'number') h = FS.norm(360 - e.alpha);
-      if (h === null) return;
-      compassHeading = h;
-      compassSamples.push(h);
-      if (compassSamples.length > 24) compassSamples.shift();
-      if (current === 'chart' && chartK === 'compass') paintCompass();
-    };
-    function attach() {
-      compassOn = true; compassErr = null;
-      window.addEventListener('deviceorientationabsolute', onReading, true);
-      window.addEventListener('deviceorientation', onReading, true);
-      setTimeout(function () {
-        if (compassHeading === null) {
-          compassErr = 'No heading came back. This device may have no magnetometer, or the page ' +
-            'is not on a secure origin — opening the file from disk (file://) blocks it. ' +
-            'Enter the bearing manually below.';
-          paintCompass();
-        }
-      }, 2500);
-      paintCompass();
-    }
-    if (typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function') {
-      // iOS 13+: must be called directly from the gesture, not from a promise chain.
-      DeviceOrientationEvent.requestPermission().then(function (r) {
-        if (r === 'granted') attach();
-        else { compassErr = 'Permission for motion and orientation was declined. ' +
-          'Enter the bearing manually, or allow it in Settings › Safari.'; paintCompass(); }
-      }).catch(function () {
-        compassErr = 'The device refused the orientation request.'; paintCompass();
-      });
-    } else attach();
-  }
-
-  var compassTyped = null;   // the last bearing typed in, read on the luopan when the sensor is off
   function paintCompass() {
     var host = $('fsCompass');
     if (!host) return;
-    var per = FS.currentPeriod();
-    var sy = C.fourPillars(now().y, now().m, now().d, 12, 0).solarYear;
-    var aff = FS.afflictions(sy);
-    var st = compassStability();
-    var h = compassHeading;
-    var m = h === null ? null : FS.mountainFor(h);
-    var bd = h === null ? null : FS.boundaryDistance(h);
+    var LP = window.QPLuopan, sy = solarYearNow();
+    if (lpView.period === null) lpView.period = FS.currentPeriod().period;
+    if (lpView.year === null) lpView.year = sy;
+    var aff = FS.afflictions(lpView.year), prop = activeProperty();
+    var shown = lpView.locked !== null ? lpView.locked : compassTyped;
+    var years = []; for (var y = sy - 3; y <= sy + 6; y++) years.push(y);
+    var autoStart = !LP.needsGesture();
 
     host.innerHTML =
-      '<div class="compass-wrap">' + compassSvg(h, aff, per.period) +
-      '<div class="compass-core">' +
-        (h === null
-          ? '<div class="deg" style="font-size:1rem;color:var(--muted)">no reading</div>'
-          : '<div class="deg">' + h.toFixed(1) + '&deg;</div>' +
-            '<div class="mt">' + m.char + '</div>' +
-            '<div class="sub">' + m.dirFull + ' &middot; ' + m.trigram + ' &middot; ' +
-            m.yuanName + '<br>' + bd.toFixed(1) + '&deg; from the boundary<br>' + (window.QPXiu ? window.QPXiu.mansionAt(h).mansion.cn + '宿 ' + window.QPXiu.mansionAt(h).mansion.en : '') + '</div>') +
-      '</div></div>' +
-
-      (compassErr ? '<div class="warnbar">' + esc(compassErr) + '</div>' : '') +
-      (h !== null && bd < 2
-        ? '<div class="warnbar"><b>Within ' + bd.toFixed(1) + '&deg; of a sector boundary.</b> ' +
-          'This is exactly where a small error changes the whole chart. Step away from the door ' +
-          'frame and any steel, take the reading again, or enter a figure from a proper compass.</div>'
-        : '') +
-      (st && st.spread > 3
-        ? '<div class="warnbar"><b>The reading is moving by about ' + st.spread + '&deg;.</b> ' +
-          'Move away from metal and appliances, and sweep the phone in a figure of eight to ' +
-          'recalibrate. Above a few degrees of drift the number is not trustworthy.</div>'
-        : st ? '<div class="warnbar okbar">Steady to about ' + st.spread +
-               '&deg; over the last few seconds.</div>' : '') +
-
-      (h !== null || compassTyped !== null ? (function () {
-        var hb = h !== null ? h : compassTyped, m = FS.mountainFor(hb), L = FS.lineOf(hb), hx = FS.hexAt(hb);
-        return block('On the luopan', hb.toFixed(1) + '° ' + (h !== null ? 'live' : 'typed') + ' · 24 mountains and the 64-hexagram ring',
-          xkRows([
-            ['Mountain', m.char + ' <small>' + m.dirFull + ' · ' + m.yuanName + ' · ' + (m.yang ? '陽 yang' : '陰 yin') + '</small>'],
-            ['Line', '<b style="color:' + xkLineColour(L.kind) + '">' + L.cn + '</b> <small>' + L.en + ' · ' +
-              (L.offset >= 0 ? '+' : '') + L.offset.toFixed(1) + '° from centre</small>'],
-            ['Hexagram', xkHexLine(hx)],
-            ['', 'element ' + hx.element + ' ' + hx.elementName + ' · period ' + hx.period + ' · ' + hx.spirit.cn +
-              ' <small>' + hx.spirit.en + ' · line ' + hx.yao + ' of 6' + (hx.edge < 0.5 ? ' · on a hexagram edge' : '') + '</small>']
-          ]) +
-          '<div class="panel" style="margin-top:10px;font-size:.84rem;line-height:1.6;color:var(--muted)">Use this bearing on a ' +
-          'property to see the full 24 Mountain and Luopan readings on the Feng Shui tab.</div>');
-      })() : '') +
+      '<div class="lp-top">' +
+        '<button class="lp-ic" id="lpZoom" aria-label="' + (lpView.zoom ? 'Show the whole dial' : 'Close view of the rings') + '">' + (lpView.zoom ? '◎' : '⊕') + '</button>' +
+        '<select id="lpPeriod" aria-label="Period">' + [9, 8, 7, 6, 5, 4, 3, 2, 1].map(function (n) { return '<option value="' + n + '"' + (n === lpView.period ? ' selected' : '') + '>' + lpPeriodName(n) + '</option>'; }).join('') + '</select>' +
+        '<select id="lpYear" aria-label="Year" class="lp-year">' + years.map(function (y) { return '<option' + (y === lpView.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>' +
+      '</div>' +
+      '<div class="lp-view ' + (lpView.zoom ? 'zoom' : 'whole') + '" id="lpView">' +
+        '<div class="lp-dialbox">' + LP.dial({ period: lpView.period, annualGrid: lpAnnualGrid(lpView.year), full: lpView.zoom }) + '</div>' +
+        '<div class="lp-needle"></div>' +
+        '<div class="lp-warn" id="lpWarn" hidden></div>' +
+        '<div class="lp-badges"><span class="lp-badge" id="lpSd">—</span><span class="lp-badge" id="lpDeg">—</span></div>' +
+        '<button class="lp-lockbtn" id="lpLock">' + (lpView.locked !== null ? '🔒 Locked' : '🔓 Lock') + '</button>' +
+      '</div>' +
+      '<div class="lp-status" id="lpStatus"></div>' +
+      '<div class="two" style="margin-top:8px">' +
+        '<button class="btn" id="lpLock2">' + (lpView.locked !== null ? 'Unlock and read again' : 'Lock this reading') + '</button>' +
+        '<button class="btn ghost" id="cpUse"' + (shown === null ? ' disabled style="opacity:.45"' : '') + '>' +
+          (shown === null ? 'Lock a reading to save it' : 'Save ' + shown.toFixed(1) + '° as ' + (prop ? esc(prop.name) + '\'s facing' : 'the facing')) + '</button></div>' +
+      '<div class="err" id="cpMsg"></div>' +
+      (shown !== null ? lpDetailHtml(shown, lpView.locked !== null ? 'locked' : 'typed') : '') +
 
       block('Take the reading', 'stand at the main door, facing out',
         '<div class="panel" style="font-size:.88rem;line-height:1.7">' +
-        'Hold the phone flat and level, away from the door frame, hinges, steel and appliances. ' +
-        'Take three readings and use the median. A phone magnetometer is good to a few degrees at ' +
-        'best — if you own a real compass, use it and type the figure in.</div>' +
-        '<div class="two" style="margin-top:10px">' +
-        '<button class="btn' + (compassOn ? ' ghost' : '') + '" id="cpStart">' +
-          (compassOn ? 'Reading…' : 'Start the compass') + '</button>' +
-        '<button class="btn ghost" id="cpUse"' + (h === null ? ' disabled style="opacity:.45"' : '') +
-          '>Use ' + (h === null ? 'this' : h.toFixed(1) + '&deg;') + '</button></div>' +
-        '<label for="cpManual">Or enter the bearing in degrees</label>' +
-        '<input id="cpManual" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 172.5">' +
-        '<button class="btn ghost" id="cpManualGo">Use the typed bearing</button>' +
-        '<div class="err" id="cpMsg"></div>') +
+        'Hold the phone level with its top edge pointing straight out of the door — or upright, looking out through the camera. ' +
+        'Stand a step away from the door frame, steel, speakers and appliances. When the number settles, tap <b>Lock</b>: the reading freezes ' +
+        'so you can read the rings and save it. If the warning shows, move away from metal and sweep the phone in a figure of eight to recalibrate.</div>' +
+        (autoStart || LP.state().on ? '' : '<button class="btn" id="cpStart" style="margin-top:10px">Start the compass</button>') +
+        '<label for="cpManual">Or enter the bearing from a proper compass</label>' +
+        '<input id="cpManual" type="number" min="0" max="359.9" step="0.1" placeholder="e.g. 233.5">' +
+        '<button class="btn ghost" id="cpManualGo">Use the typed bearing</button>') +
 
-      block('This year on the compass', sy + ' &middot; ' + aff.zodiac + ' year',
+      block('This year on the compass', lpView.year + ' &middot; ' + aff.zodiac + ' year',
         rows([
-          ['太歲 Tai Sui', aff.taiSui.char + ' ' + aff.taiSui.dirFull +
-            ' <small>' + aff.taiSui.rule + '</small>'],
-          ['歲破 Year Breaker', aff.yearBreaker.char + ' ' + aff.yearBreaker.dirFull +
-            ' <small>' + aff.yearBreaker.rule + '</small>'],
-          ['三煞 Three Killings', aff.threeKillings.cn + ' &middot; ' +
-            aff.threeKillings.dirs.join(', ') + ' <small>' + aff.threeKillings.rule + '</small>'],
-          ['五黃 Five Yellow', aff.fiveYellow.dirFull +
-            ' <small>' + aff.fiveYellow.rule + '</small>']
+          ['太歲 Tai Sui', aff.taiSui.char + ' ' + aff.taiSui.dirFull + ' <small>' + aff.taiSui.rule + '</small>'],
+          ['歲破 Year Breaker', aff.yearBreaker.char + ' ' + aff.yearBreaker.dirFull + ' <small>' + aff.yearBreaker.rule + '</small>'],
+          ['三煞 Three Killings', aff.threeKillings.cn + ' &middot; ' + aff.threeKillings.dirs.join(', ') + ' <small>' + aff.threeKillings.rule + '</small>'],
+          ['五黃 Five Yellow', aff.fiveYellow.dirFull + ' <small>' + aff.fiveYellow.rule + '</small>']
         ]) +
         '<div class="panel" style="margin-top:10px;font-size:.86rem;line-height:1.7;color:var(--muted)">' +
-        'The red arcs on the dial are these four. Note the difference between <b>facing</b> an ' +
+        'The large numbers on the dial are this year\'s flying stars. Note the difference between <b>facing</b> an ' +
         'affliction and <b>sitting with your back to it</b> — it is the piece most often reversed. ' +
         'Tai Sui may be sat against but not faced; Three Killings may be faced but not sat against.</div>');
 
-    $('cpStart').onclick = function () { compassSamples = []; startCompass(); };
-    $('cpUse').onclick = function () { if (compassHeading !== null) adoptBearing(compassHeading); };
+    lpView.last = {};
+    $('lpZoom').onclick = function () { lpView.zoom = !lpView.zoom; paintCompass(); };
+    $('lpPeriod').onchange = function () { lpView.period = +$('lpPeriod').value; paintCompass(); };
+    $('lpYear').onchange = function () { lpView.year = +$('lpYear').value; paintCompass(); };
+    $('lpLock').onclick = $('lpLock2').onclick = function () {
+      if (lpView.locked !== null) { lpView.locked = null; paintCompass(); return; }
+      var st = LP.state();
+      if (st.heading === null) { $('cpMsg').style.color = 'var(--cinnabar)'; $('cpMsg').textContent = 'No reading yet to lock.'; return; }
+      lpView.locked = Math.round(st.heading * 10) / 10; paintCompass();
+    };
+    $('cpUse').onclick = function () { var v = lpView.locked !== null ? lpView.locked : compassTyped; if (v !== null) adoptBearing(v); };
+    if ($('cpStart')) $('cpStart').onclick = function () { lpView.started = Date.now(); LP.start(); lpLoop(); };
     $('cpManualGo').onclick = function () {
       var v = parseFloat($('cpManual').value);
-      if (isNaN(v) || v < 0 || v >= 360) {
-        $('cpMsg').style.color = 'var(--cinnabar)';
-        $('cpMsg').textContent = 'Enter a bearing between 0 and 359.9.'; return;
-      }
-      compassTyped = v;
-      adoptBearing(v);
-      var keep = $('cpMsg').innerHTML, col = $('cpMsg').style.color;
-      paintCompass();
-      $('cpMsg').innerHTML = keep; $('cpMsg').style.color = col;
+      if (isNaN(v) || v < 0 || v >= 360) { $('cpMsg').style.color = 'var(--cinnabar)'; $('cpMsg').textContent = 'Enter a bearing between 0 and 359.9.'; return; }
+      compassTyped = v; lpView.locked = v; paintCompass(); adoptBearing(v);
     };
+    if (autoStart && !LP.state().on) { LP.start(); lpView.started = Date.now(); }
+    lpLoop();
+  }
+  function lpLoop() { if (!lpView.raf) lpView.raf = requestAnimationFrame(lpTick); }
+  function lpTick() {
+    lpView.raf = 0;
+    var LP = window.QPLuopan, view = $('lpView');
+    if (!view) { setTimeout(function () { if (!$('lpView')) LP.stop(); }, 600); return; }
+    var st = LP.state(), h = lpView.locked !== null ? lpView.locked : st.heading, L = lpView.last;
+    if (h !== null) {
+      var key = h.toFixed(1);
+      if (L.key !== key) {
+        L.key = key;
+        var g = view.querySelector('.lp-rot'); if (g) g.setAttribute('transform', 'rotate(' + (-h).toFixed(2) + ')');
+        var sd = LP.subDir(h), col = LP.BADGE_COL[LP.elementAt(h)];
+        $('lpSd').textContent = sd.label; $('lpDeg').textContent = Math.round(h) + '°';
+        $('lpSd').style.background = $('lpDeg').style.background = col;
+      }
+    }
+    var warn = st.on && lpView.locked === null && (st.interference || (st.spread !== null && st.spread > 6))
+      ? '⚠ ' + (st.interference ? 'Strong magnet interference' : 'Reading unsteady') : '';
+    if (L.warn !== warn) { L.warn = warn; $('lpWarn').textContent = warn; $('lpWarn').hidden = !warn; }
+    var msg;
+    if (lpView.locked !== null) msg = '🔒 Locked at ' + lpView.locked.toFixed(1) + '° · ' + LP.subDir(lpView.locked).label + ' · ' + FS.mountainFor(lpView.locked).char + '. Tap Unlock to read again.';
+    else if (st.err) msg = st.err + ' Enter the bearing below instead.';
+    else if (st.relative) msg = 'This browser gives only a relative heading, not magnetic north, so it cannot be used as a compass. Use the installed app, or enter the bearing below.';
+    else if (!st.on) msg = 'The compass is off.';
+    else if (st.heading === null) msg = Date.now() - lpView.started > 3000 ? 'No heading has come back. This device may have no compass sensor; enter the bearing below.' : 'Starting the compass…';
+    else msg = 'Live · ' + st.heading.toFixed(1) + '° · ' + (st.spread === null ? 'settling' : 'steady to ±' + Math.max(0.5, st.spread).toFixed(1) + '°') +
+      (typeof st.field === 'number' && st.field > 0 ? ' · field ' + Math.round(st.field) + ' µT' : '') + (st.lowCal ? ' · low calibration: sweep the phone in a figure of eight' : '') +
+      (st.mode === 'native' ? '' : ' · browser sensor');
+    if (L.msg !== msg) { L.msg = msg; $('lpStatus').textContent = msg; }
+    lpView.raf = requestAnimationFrame(lpTick);
   }
 
   function adoptBearing(deg) {

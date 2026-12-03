@@ -49,6 +49,22 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.58 — Luopan compass: a true magnetic heading, steady and lockable
+Version folder 10.58.0 (versionCode 129), copied from 10.57.1.
+- Fixed the wrong heading: the compass also listened to the relative orientation event, whose "north" is wherever
+  the phone pointed when it started, and let it overwrite the magnetic heading (a SW door could read NW).
+- New native Android sensor (CompassPlugin, QPCompass): the system's fused rotation vector, as native compass apps
+  use, tilt-compensated (top edge when held flat, the camera's direction when upright), with the magnetometer's
+  accuracy and field strength. In a browser only an absolute heading is used; a relative one is refused with a note.
+- No more flicker: the dial (new js/luopan.js, QPLuopan) is drawn once and turned with one transform per frame,
+  through a circular low-pass filter. The text below no longer redraws on every sensor reading.
+- A full luopan: a fixed red line; a close view of the rings (degrees, 24 solar terms, the year's flying stars, the
+  flying-star chart of each of the 24 facings for the chosen period, the 24 sub-directions N1–NW3, the 64 hexagrams
+  with element, period and King Wen number, the 24 mountains, Later and Early Heaven trigrams) and a whole-dial view.
+  Period and year selectors; sector and degree badges in the palace's element colour; a "Strong magnet
+  interference" warning when the field leaves the Earth's 25–65 µT or the sensor reports it unreliable.
+- Lock: freezes the reading so it can be read and saved as the property's facing.
+
 ### 10.57.1 — Together: the years turn at 立春
 Version folder 10.57.1 (versionCode 128), copied from 10.57.0.
 - The Together screen's "this year and next" readings now follow the Chinese solar year: they move on at 立春
