@@ -3177,6 +3177,34 @@
     return call(cfg, prompt, INVEST_SCHEMA);
   }
 
+  /* ---------- Backtest Lab: what the tests found, honestly ---------- */
+  var BACKTEST_SCHEMA = { type: 'object', properties: {
+    summary: { type: 'string' }, tradition: { type: 'string' }, search: { type: 'string' }, live: { type: 'string' },
+    meaning: { type: 'string' }, limits: { type: 'string' } },
+    required: ['summary', 'tradition', 'search', 'live', 'meaning', 'limits'] };
+  function analyseBacktest(cfg, ctx) {
+    var prompt = 'You are a careful quantitative researcher who also knows Chinese metaphysics. Explain the Backtest Lab results below to ' +
+      'someone with no statistics training. Backtest Lab tests whether Almanac, BaZi, Qimen and Zi Wei signals line up with US and Singapore ' +
+      'equity returns, in three stages: discovery (to 2015), an untouched holdout (2016-2025), and a live test committed before each open.\n\n' +
+      'RULES:\n' +
+      '- Use the actual figures given. Never invent a number, a result or a market move.\n' +
+      '- Say plainly whether each result is a real signal or what chance alone produces. Thousands of features were searched, so some look ' +
+      'significant by luck; only corrected results (Holm, false discovery rate) and the holdout count. Explain a z-score once in plain words.\n' +
+      '- A failed rule is a real answer, not a disappointment to soften. Do not suggest re-running or tweaking rules until something passes.\n' +
+      '- Never recommend trading on a signal that is not Live-confirmed, never name a security to buy or sell, never give a price target, ' +
+      'position size or expected return. A Live-confirmed rule may only adjust position size inside existing risk rules.\n' +
+      '- Explain every Chinese term in the same sentence the first time.\n' +
+      PLAIN_RULE + '\n\nRESULTS:\n' + ctx.text + '\n\n' +
+      'Return STRICT JSON:\n{\n' +
+      '  "summary": "What the tests found overall, in one breath (50-80 words).",\n' +
+      '  "tradition": "The 15 confirmatory rules from the classics: which held up at each stage and which did not, with figures (120-180 words).",\n' +
+      '  "search": "The exploratory search: how many features, how many candidates, and whether that is more than chance would give (80-130 words).",\n' +
+      '  "live": "The live ledger so far, compared with the placebo rules, and how far each rule is from its next checkpoint (60-110 words).",\n' +
+      '  "meaning": "What this means for using these systems in trading, honestly (60-100 words).",\n' +
+      '  "limits": "What these tests cannot see: conventions chosen, data length, rare features, belief effects (50-90 words)."\n}';
+    return call(cfg, prompt, BACKTEST_SCHEMA);
+  }
+
   /* ---------- Crisis: comprehensive analysis and countermeasures ---------- */
   var CRISIS_SCHEMA = { type: 'object', properties: {
     summary: { type: 'string' }, situation: { type: 'string' }, leverage: { type: 'string' }, timing: { type: 'string' },
@@ -3228,7 +3256,7 @@
     askCharts: askCharts, askPrompt: askPrompt,
     PROTOCOLS: PROTOCOLS, sharpenQuestion: sharpenQuestion, writeWalkScript: writeWalkScript, walkScriptPrompt: walkScriptPrompt, withCounter: withCounter, deepDive: deepDive, DEEP_MAX: DEEP_MAX,
     analyseSanCai: analyseSanCai,
-    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether,
+    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether,
     analyseYijing: analyseYijing, analyseDayPick: analyseDayPick,
     analyseBaziForecast: analyseBaziForecast, analyseZwdsForecast: analyseZwdsForecast, analyseBaziYear: analyseBaziYear, analyseZwdsYear: analyseZwdsYear, analyseThreats: analyseThreats, analyseQimenYear: analyseQimenYear,
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,

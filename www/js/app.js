@@ -5489,7 +5489,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1, backtest: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -6057,6 +6057,7 @@
     if (consultK === 'liuyao') { renderLiuYao(host); return; }
     if (consultK === 'crisis') { renderCrisis(host); return; }
     if (consultK === 'invest') { renderInvest(host); return; }
+    if (consultK === 'backtest') { renderBacktest(host); return; }
     if (consultK === 'warcraft') { renderWar(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
@@ -8348,6 +8349,318 @@
     }, [{ label: 'In short', path: 'summary' }, { label: 'Market conditions', path: 'market' }, { label: 'Capital and yield', path: 'capital' },
         { label: 'Strategy', path: 'strategy' }, { label: 'Sectors', path: 'sectors' }, { label: 'For you personally', path: 'personal' },
         { label: 'Risk rules', path: 'risk', list: 'cure' }, { label: 'Research before deciding', path: 'checklist' }, { label: 'Get advice when', path: 'help' }]);
+  }
+
+  /* ---------- Backtest Lab 回測: do the signals line up with real markets? ----------
+   * Reads the results the GitHub Actions jobs commit (data/backtest/*.json): discovery, the locked holdout, and the live
+   * ledger. The phone runs no search itself, except "My trades", which reads your own journal on the device. */
+  var btState = { tab: 'today', data: null, loading: false, err: null, group: 'daily', outcome: 'ret', sys: 'all', show: 'testable', detail: null, trades: null, limit: 50 };
+  var BT_CACHE = 'qipath.backtest.cache';
+  var BT_TRADES = 'qipath.backtest.trades';
+
+  function btPct(x, d) { return x === null || x === undefined || !isFinite(x) ? '–' : (x * 100).toFixed(d === undefined ? 3 : d) + '%'; }
+  function btNum(x, d) { return x === null || x === undefined || !isFinite(x) ? '–' : Number(x).toFixed(d === undefined ? 2 : d); }
+  var BT_DIR = { 1: 'N', 2: 'SW', 3: 'E', 4: 'SE', 6: 'NW', 7: 'W', 8: 'NE', 9: 'S' };
+  var BT_OUT = { ret: 'return', ret5: '5-day return', ret20: '20-day return', absret: 'size of move', range: 'range', dd5: '5-day drawdown',
+    cont: 'continuation', ex: 'return beyond index', ex20: '20-day return beyond index' };
+  function btKey(k) {
+    var m, s = String(k);
+    var plate = s.indexOf('qm.h.') === 0 ? 'Hour plate' : s.indexOf('qm.d.') === 0 ? 'Day plate' : null;
+    if (plate) {
+      var r = s.slice(5);
+      if ((m = /^(door|star|deity)\.(.+)@(\d)$/.exec(r))) return plate + ' · ' + m[2] + ' in palace ' + m[3] + ' (' + BT_DIR[m[3]] + ')';
+      if ((m = /^void@(\d)$/.exec(r))) return plate + ' · palace ' + m[1] + ' (' + BT_DIR[m[1]] + ') void';
+      if ((m = /^(chief|envoy)@(\d)$/.exec(r))) return plate + ' · ' + (m[1] === 'chief' ? '值符' : '值使') + ' in palace ' + m[2];
+      if ((m = /^pair(Wu|Life)\.(.*)\/(.*)$/.exec(r))) return plate + ' · ' + m[2] + ' over ' + m[3] + ' in the ' + (m[1] === 'Wu' ? '戊' : '生门') + ' palace';
+      if ((m = /^form\.(.+)$/.exec(r))) { var fi = null; try { fi = window.QPQimen.formationInfo(m[1]); } catch (e) { fi = null; } return plate + ' · formation ' + (fi && fi.name ? fi.name + ' ' + (fi.nameEn || '') : m[1]); }
+      if ((m = /^strat\.(.+)$/.exec(r))) return plate + ' · strategy pattern: ' + m[1];
+      if ((m = /^season\.(.+)\.(.+)$/.exec(r))) return plate + ' · ' + m[1] + ' ' + m[2];
+      if ((m = /^ug\.(door|star|deity)\.(.+)$/.exec(r))) return plate + ' · asset 用神 with ' + m[2];
+      if ((m = /^ug\.rel\.(.+)$/.exec(r))) return plate + ' · asset 用神 ' + m[1].replace('_', ' ') + ' the matter';
+      var named = { wuVoid: '戊 in a void palace', wuTomb: '戊 in its tomb', wuGeng: '戊 over 庚', gengWu: '庚 over 戊', lifeVoid: '生门 void',
+        fuyin: '伏吟 plate', fanyin: '反吟 plate', 'ug.void': 'asset 用神 void' };
+      if (named[r]) return plate + ' · ' + named[r];
+      if ((m = /^(capital|yield)\.(.+)$/.exec(r))) return plate + ' · ' + m[1] + ' ' + m[2].toLowerCase().replace('_', ' ');
+      return plate + ' · ' + r;
+    }
+    if ((m = /^alm\.(officer|mansion|duty|term|lunarMonth)\.(.+)$/.exec(s))) return 'Almanac · ' + { officer: 'day officer ', mansion: 'mansion ', duty: 'duty spirit ', term: 'solar term ', lunarMonth: 'lunar month ' }[m[1]] + m[2];
+    if ((m = /^alm\.(do|avoid)\.(.+)$/.exec(s))) return 'Almanac · ' + m[2] + ' on the ' + m[1] + ' list';
+    if ((m = /^alm\.road\.(.+)$/.exec(s))) return 'Almanac · ' + m[1] + ' road day';
+    if ((m = /^bz\.(dstem|dbranch|dpillar)\.(.+)$/.exec(s))) return 'BaZi · day ' + { dstem: 'stem ', dbranch: 'branch ', dpillar: 'pillar ' }[m[1]] + m[2];
+    var bz = { 'bz.clashMonth': 'BaZi · day clashes the month', 'bz.unionMonth': 'BaZi · day combines with the month', 'bz.harmMonth': 'BaZi · day harms the month',
+      'bz.trineMonth': 'BaZi · day in the month\'s trine', 'bz.clashYear': 'BaZi · day clashes the year', 'as.clashDay': 'Asset · day clashes the asset\'s day branch',
+      'as.unionDay': 'Asset · day combines with the asset\'s day branch', 'as.fav': 'Asset · day element favourable to the asset', 'as.unfav': 'Asset · day element unfavourable to the asset',
+      'sec.inLife': 'Sector · its star in the 生门 palace', 'sec.season.good': 'Sector · its star Prosperous or Strong', 'sec.season.bad': 'Sector · its star Trapped or Dead',
+      'sec.season.mid': 'Sector · its star Weak' };
+    if (bz[s]) return bz[s];
+    if ((m = /^as\.tg\.(.+)$/.exec(s))) return 'Asset · ' + m[1] + ' day for the asset';
+    if ((m = /^zw\.(d|m|y)\.(lu|ji)\.(.+)$/.exec(s))) return 'Zi Wei · ' + { d: 'day', m: 'month', y: 'year' }[m[1]] + ' ' + (m[2] === 'lu' ? '化祿' : '化忌') + ' into the asset\'s ' + m[3];
+    if ((m = /^qp\.label\.(.+)$/.exec(s))) return 'QiPath daily verdict · ' + { strong: 'Strong day', workable: 'Workable day', lowkey: 'Low-key day' }[m[1]];
+    return s;
+  }
+  function btSystem(k) { return /^qm\./.test(k) ? 'qm' : /^alm\./.test(k) ? 'alm' : /^(bz|as)\./.test(k) ? 'bz' : /^zw\./.test(k) ? 'zw' : /^sec\./.test(k) ? 'sec' : 'qp'; }
+  function btChip(v) {
+    var cls = v === 'Live-confirmed' ? 'good-t' : v === 'Held out' ? 'good-t' : v === 'Candidate' ? 'warn-t' : '';
+    return '<b class="' + cls + '">' + esc(v) + '</b>';
+  }
+
+  function btFetch(name) {
+    var B = window.QPBacktest;
+    return fetch(B.REPO_RAW + name + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('GitHub answered ' + r.status);
+      return r.json();
+    });
+  }
+  function btLoad(force) {
+    if (btState.loading) return;
+    if (!force && !btState.data) { try { btState.data = JSON.parse(localStorage.getItem(BT_CACHE) || 'null'); } catch (e) { btState.data = null; } }
+    if (!force && btState.data) return;
+    btState.loading = true; btState.err = null;
+    var d = { fetchedAt: new Date().toISOString() };
+    Promise.all([btFetch('discovery.json'), btFetch('live/ledger.json'), btFetch('holdout/latest.json')]).then(function (a) {
+      d.discovery = a[0]; d.ledger = a[1];
+      return a[2] && a[2].hash ? btFetch('holdout/' + a[2].hash + '.json') : null;
+    }).then(function (h) {
+      d.holdout = h; btState.data = d;
+      try { localStorage.setItem(BT_CACHE, JSON.stringify(d)); } catch (e) { /* too large to cache: fine, it stays in memory */ }
+    }).catch(function (e) { btState.err = e.message || String(e); }).then(function () {
+      btState.loading = false;
+      if (consultK === 'backtest') renderConsult();
+    });
+  }
+
+  // The verdict ladder for a confirmatory rule or an exploratory feature, across discovery, holdout and live.
+  function btVerdict(id, feature, outcome) {
+    var d = btState.data || {}, disc = d.discovery, hold = d.holdout, led = d.ledger, f = { status: 'none' };
+    if (disc) {
+      var c = (disc.confirmatory || []).filter(function (x) { return x.id === id; })[0];
+      if (c) f.status = c.status;
+      else { var e = (disc.exploratory || []).filter(function (x) { return x.k === feature && x.o === outcome; })[0]; if (e) f.status = e.st; }
+    }
+    if (hold) { var hr = (hold.results || []).filter(function (x) { return x.id === id || (x.feature === feature && x.outcome === outcome); })[0]; if (hr && hr.heldOut) f.holdout = 'pass'; }
+    if (led) { var lr = (led.rules || []).filter(function (x) { return x.id === id || (x.feature === feature && x.outcome === outcome && x.kind !== 'placebo'); })[0]; if (lr && lr.status === 'confirmed') f.live = 'confirmed'; }
+    return window.QPBacktest.verdictOf(f);
+  }
+
+  function btSvgCurve(points) {
+    if (!points || points.length < 2) return '';
+    var W = 320, H = 120, lo = Infinity, hi = -Infinity;
+    points.forEach(function (p) { lo = Math.min(lo, p[1], p[2]); hi = Math.max(hi, p[1], p[2]); });
+    if (hi - lo < 1e-9) hi = lo + 1e-9;
+    var X = function (i) { return 4 + i * (W - 8) / (points.length - 1); }, Y = function (v) { return H - 14 - (v - lo) / (hi - lo) * (H - 24); };
+    var line = function (j) { return points.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[j]).toFixed(1); }).join(''); };
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto"><path d="' + line(2) + '" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<path d="' + line(1) + '" fill="none" stroke="var(--brass)" stroke-width="2"/>' +
+      '<text x="4" y="' + (H - 2) + '" font-size="9" fill="var(--muted)">' + esc(points[0][0]) + '</text>' +
+      '<text x="' + (W - 4) + '" y="' + (H - 2) + '" font-size="9" fill="var(--muted)" text-anchor="end">' + esc(points[points.length - 1][0]) + '</text></svg>' +
+      '<div class="lp-status"><span style="color:var(--brass)">━</span> cumulative outcome on signal days &nbsp; <span>┅</span> other days, scaled to the same count</div>';
+  }
+  function btSvgNull(nl, t) {
+    if (!nl || !nl.bins) return '';
+    var W = 320, H = 90, mx = Math.max.apply(null, nl.bins) || 1, bw = (W - 8) / nl.bins.length;
+    var bars = nl.bins.map(function (c, i) { var h = c / mx * (H - 22); return '<rect x="' + (4 + i * bw).toFixed(1) + '" y="' + (H - 14 - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="var(--line)"/>'; }).join('');
+    var tx = 4 + Math.min(1, Math.abs(t || 0) / nl.hi) * (W - 8);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto">' + bars +
+      '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="4" y2="' + (H - 14) + '" stroke="var(--brass)" stroke-width="2"/>' +
+      '<text x="4" y="' + (H - 2) + '" font-size="9" fill="var(--muted)">0</text><text x="' + (W - 4) + '" y="' + (H - 2) + '" font-size="9" fill="var(--muted)" text-anchor="end">|t| ' + btNum(nl.hi, 1) + '</text></svg>' +
+      '<div class="lp-status">Grey: the best |t| across all ' + nl.features + ' features in each of ' + nl.shifts + ' shifted calendars. Gold: this feature. ' +
+      'Beating 95% of the grey (|t| above ' + btNum(nl.maxT95) + ') is what it takes to beat chance across the whole search.</div>';
+  }
+  function btSeriesRows(s) {
+    return '<div class="rows xk">' + Object.keys(s || {}).map(function (sid) {
+      var e = s[sid];
+      if (!e) return '';
+      if (e.rare) return '<div class="row"><span class="k">' + esc(sid) + '</span><span class="v">On ' + e.nOn + ' of ' + e.n + ' bars: too rare to test</span></div>';
+      return '<div class="row"><span class="k">' + esc(sid) + '</span><span class="v">Difference ' + btPct(e.b) + ', t ' + btNum(e.t) +
+        '<small>On ' + e.nOn + ' of ' + e.n + ' bars · mean ' + btPct(e.on) + ' on vs ' + btPct(e.off) + ' off · could detect about ' + btPct(e.mde) +
+        (e.pMax !== undefined && e.pMax !== null ? ' · beats chance across the search: p ' + btNum(e.pMax, 3) : '') +
+        ' · thirds ' + (e.th || []).map(function (x) { return x > 0 ? '+' : x < 0 ? '−' : '0'; }).join(' ') + '</small></span></div>';
+    }).join('') + '</div>';
+  }
+
+  function btToday() {
+    var B = window.QPBacktest, d = btState.data || {}, rules = d.ledger && d.ledger.rules ? d.ledger.rules.filter(function (r) { return r.kind !== 'placebo'; })
+      : B.HYPOTHESES.map(function (h) { return { id: h.id, feature: h.feature, outcome: h.outcome, expected: h.expected, kind: 'hypothesis' }; });
+    var hyp = {}; B.HYPOTHESES.forEach(function (h) { hyp[h.id] = h; });
+    var on = areasSafe(function () { return B.today(rules, now()); }) || [];
+    var rowsH = on.map(function (x) {
+      var v = btVerdict(x.rule.id, x.rule.feature, x.rule.outcome), h = hyp[x.rule.id];
+      var note = v === 'Live-confirmed' ? (x.rule.expected < 0 ? 'May justify a smaller position inside your risk rules. Never a reason to add size or move a stop.' : 'Information only: a confirmed rule never adds size.')
+        : 'Information only: not confirmed, so it changes nothing.';
+      return '<div class="row"><span class="k">' + x.market + ' · ' + esc(x.rule.id) + '</span><span class="v">' + esc(h ? h.rule : btKey(x.rule.feature)) +
+        '<small>' + (h ? 'The tradition expects: ' + esc(h.read) + '. ' : '') + btChip(v) + ' · ' + esc(note) + '</small></span></div>';
+    }).join('');
+    return block('Today 今日', 'day-level rules active for today\'s US and SG sessions',
+      (rowsH ? '<div class="rows xk">' + rowsH + '</div>' : '<div class="empty">None of the tracked day-level rules is on today.</div>') +
+      '<div class="lp-status" style="margin-top:8px">Hour-plate rules are called by the live job before each open; see the Live ledger.</div>');
+  }
+
+  function btHypotheses() {
+    var B = window.QPBacktest, d = btState.data || {}, disc = d.discovery, hold = d.holdout, led = d.ledger;
+    var get = function (list, id) { return (list || []).filter(function (x) { return x.id === id; })[0] || null; };
+    return block('The 15 rules from the classics', 'each fixed, with its expected direction, before any data was run',
+      '<div class="rows xk">' + B.HYPOTHESES.map(function (h) {
+        var c = disc ? get(disc.confirmatory, h.id) : null, ho = hold ? get(hold.results, h.id) : null, lv = led ? get(led.rules, h.id) : null;
+        var v = btVerdict(h.id, h.feature, h.outcome);
+        return '<button class="row" data-bt-detail="' + h.id + '" style="width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer">' +
+          '<span class="k">' + h.id + ' · ' + esc(h.plate) + '</span><span class="v">' + esc(h.rule) + '<small>Expected: ' + esc(h.read) + '.<br>' +
+          'Discovery: ' + (c ? (c.status === 'rare' ? 'too rare to test' : 'z ' + btNum(c.z) + ', corrected p ' + btNum(c.holm, 3)) : 'not run') +
+          ' · Holdout: ' + (ho ? 'z ' + btNum(ho.z) + (ho.pass ? ' (passed)' : ' (failed)') : 'not run') +
+          ' · Live: ' + (lv ? lv.days + ' days, z ' + btNum(lv.z) : 'not started') + '<br>' + btChip(v) + '</small></span></button>';
+      }).join('') + '</div>' +
+      '<div class="lp-status" style="margin-top:8px">z is measured in the expected direction for live results; a negative live z means the opposite of what the tradition expects. ' +
+      'Corrected p uses the Holm method across all 15 rules; under 0.05 passes discovery.</div>');
+  }
+
+  function btExplorer() {
+    var d = btState.data || {}, disc = d.discovery;
+    if (!disc) return '';
+    var st = btState, list = (disc.exploratory || []).filter(function (f) {
+      return f.g === st.group && f.o === st.outcome && (st.sys === 'all' || btSystem(f.k) === st.sys) &&
+        (st.show === 'all' || (st.show === 'candidate' ? f.st === 'candidate' : st.show === 'rare' ? f.st === 'rare' : f.st !== 'rare' && f.st !== 'alias'));
+    }).sort(function (a, b) { return Math.abs(b.z || 0) - Math.abs(a.z || 0); });
+    var counts = { all: 0, testable: 0, candidate: 0 };
+    (disc.exploratory || []).forEach(function (f) { counts.all++; if (f.st !== 'rare' && f.st !== 'alias') counts.testable++; if (f.st === 'candidate') counts.candidate++; });
+    var outs = { daily: ['ret', 'absret'], hourly: ['ret', 'range'], asset: ['ex'] }[st.group];
+    var sel = function (id, label, opts, val) { return '<label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts.map(function (o) {
+      return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
+    return block('Explorer 探索', counts.testable + ' testable feature tests, ' + counts.candidate + ' candidates after correction',
+      sel('btGroup', 'Data', [['daily', 'Daily: index, market-wide features'], ['hourly', 'Hourly: two-hour blocks, hour plate'], ['asset', 'Assets: features from each asset\'s own chart']], st.group) +
+      sel('btOutcome', 'Outcome', outs.map(function (o) { return [o, BT_OUT[o]]; }), outs.indexOf(st.outcome) >= 0 ? st.outcome : outs[0]) +
+      sel('btSys', 'System', [['all', 'All'], ['qm', 'Qimen'], ['alm', 'Almanac'], ['bz', 'BaZi'], ['zw', 'Zi Wei'], ['sec', 'Sector stars'], ['qp', 'QiPath verdict']], st.sys) +
+      sel('btShow', 'Show', [['testable', 'Testable'], ['candidate', 'Candidates only'], ['rare', 'Too rare to test'], ['all', 'Everything']], st.show) +
+      '<div class="rows xk" style="margin-top:10px">' + (list.length ? list.slice(0, st.limit).map(function (f) {
+        var v = btVerdict(null, f.k, f.o), mk = Object.keys(f.mk || {}).map(function (m) { return m + ' ' + btNum(f.mk[m]); }).join(' · ');
+        return '<button class="row" data-bt-detail="' + esc(f.k + '|' + f.o + '|' + f.g) + '" style="width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer">' +
+          '<span class="k">' + esc(btKey(f.k)) + '</span><span class="v">' + (f.st === 'rare' ? 'too rare' : 'z ' + btNum(f.z)) +
+          '<small>' + (mk ? mk + ' · ' : '') + (f.q !== null && f.q !== undefined ? 'q ' + btNum(f.q, 3) + ' · ' : '') + btChip(v) + '</small></span></button>';
+      }).join('') + (list.length > st.limit ? '<button class="btn ghost" id="btMore" style="margin:8px">Show ' + Math.min(50, list.length - st.limit) + ' more (' + (list.length - st.limit) + ' with smaller effects)</button>' : '')
+        : '<div class="empty">Nothing matches.</div>') + '</div>' +
+      '<div class="lp-status" style="margin-top:8px">z combines the US and SG results. q is the false discovery rate: a Candidate needs q under 0.10, the same sign in both markets and in at least two of three sub-periods. ' +
+      'With this many tests, dozens of features will show |z| above 2 by chance alone.</div>');
+  }
+
+  function btDetail() {
+    var B = window.QPBacktest, d = btState.data || {}, disc = d.discovery || {}, key = btState.detail, h = null, f = null;
+    B.HYPOTHESES.forEach(function (x) { if (x.id === key) h = x; });
+    var c = h ? (disc.confirmatory || []).filter(function (x) { return x.id === h.id; })[0] : null;
+    if (!h) { var p = String(key).split('|'); f = (disc.exploratory || []).filter(function (x) { return x.k === p[0] && x.o === p[1] && x.g === p[2]; })[0]; }
+    var feature = h ? h.feature : f ? f.k : '', outcome = h ? h.outcome : f ? f.o : '';
+    var series = h ? (c ? c.series : null) : f ? f.s : null;
+    var cv = h ? (c ? c.curve : null) : (disc.curves || {})[feature + '|' + outcome];
+    var pts = cv ? (cv.points || cv) : null, firstSid = series ? Object.keys(series)[0] : null;
+    var nl = firstSid ? (disc.nulls || {})[firstSid + '|' + outcome] : null;
+    var ho = d.holdout ? (d.holdout.results || []).filter(function (x) { return x.id === key || (x.feature === feature && x.outcome === outcome); })[0] : null;
+    var lv = d.ledger ? (d.ledger.rules || []).filter(function (x) { return x.feature === feature && x.outcome === outcome && x.kind !== 'placebo'; })[0] : null;
+    return '<button class="btn ghost" data-bt-tab="' + (h ? 'hyp' : 'explore') + '">‹ Back</button>' +
+      block(h ? h.id + ' · ' + esc(h.rule) : esc(btKey(feature)), esc(BT_OUT[outcome] || outcome) + ' · ' + btChip(btVerdict(h ? h.id : null, feature, outcome)),
+        (h ? '<p class="plain">The tradition expects: ' + esc(h.read) + '.</p>' : '') +
+        '<h3>Discovery, to ' + esc((disc.periods || {}).discoveryEnd || '2015') + '</h3>' + (series ? btSeriesRows(series) : '<div class="empty">Not in the results.</div>') +
+        (pts ? '<h3>Over time</h3>' + btSvgCurve(pts) : '') +
+        (nl && series && series[firstSid] && !series[firstSid].rare ? '<h3>Against chance</h3>' + btSvgNull(nl, series[firstSid].t) : '') +
+        '<h3>Holdout, 2016 to 2025</h3>' + (ho ? '<p>Combined z ' + btNum(ho.z) + (ho.pass ? ', in the expected direction and in both markets: passed.' : ': failed.') + '</p>' + btSeriesRows(ho.series)
+          : '<div class="empty">' + (d.holdout ? 'Not in the holdout list.' : 'The holdout has not been run.') + '</div>') +
+        '<h3>Live</h3>' + (lv ? '<p>' + lv.days + ' trading days, signal on ' + lv.nOn + ' times. Mean ' + btPct(lv.meanOn) + ' on vs ' + btPct(lv.meanOff) + ' off; z in the expected direction ' + btNum(lv.z) + '. Status: ' + esc(lv.status) + '.</p>'
+          : '<div class="empty">Not tracked live.</div>'));
+  }
+
+  function btLive() {
+    var B = window.QPBacktest, d = btState.data || {}, led = d.ledger;
+    if (!led || !led.rules) return block('Live ledger', '', '<div class="empty">No live calls have been scored yet. The live job runs before each SGX and NYSE open and after both closes.</div>');
+    var next = function (n) { for (var i = 0; i < B.CHECKPOINTS.length; i++) if (n < B.CHECKPOINTS[i]) return B.CHECKPOINTS[i]; return null; };
+    var row = function (r) {
+      var nx = next(r.days);
+      return '<div class="row"><span class="k">' + esc(r.id) + (r.frozen ? ' · frozen' : '') + '</span><span class="v">' + (r.kind === 'placebo' ? 'Placebo (random days)' : esc(btKey(r.feature))) +
+        '<small>' + r.days + ' days, on ' + (r.nOn || 0) + ' · ' + btPct(r.meanOn) + ' on vs ' + btPct(r.meanOff) + ' off · z ' + btNum(r.z) +
+        (nx ? ' · next check at ' + nx + ' days (needs z ≥ ' + btNum(B.boundary(nx)) + ')' : '') + ' · ' + esc(r.status) + '</small></span></div>';
+    };
+    var real = led.rules.filter(function (r) { return r.kind !== 'placebo'; }), pl = led.rules.filter(function (r) { return r.kind === 'placebo'; });
+    return block('Live ledger 實盤', 'calls committed to GitHub before each open; updated ' + esc(String(led.updatedAt || '').slice(0, 10)),
+      '<div class="rows xk">' + real.map(row).join('') + '</div>' +
+      '<h3>What chance looks like</h3><div class="rows xk">' + pl.map(row).join('') + '</div>' +
+      '<div class="lp-status" style="margin-top:8px">Results are judged only at 63, 126 and 250 trading days, with a stricter bar at the early checks. ' +
+      'A frozen rule that reaches 250 days with z at or above 1.96 becomes Live-confirmed; otherwise it is retired and stays here as a recorded failure.</div>');
+  }
+
+  function btTradesParse(text) {
+    return String(text || '').split(/\r?\n/).map(function (l) { return l.split(',').map(function (s) { return s.trim(); }); })
+      .filter(function (c) { return /^\d{4}-\d{2}-\d{2}$/.test(c[0]); })
+      .map(function (c) { return c.length >= 3 ? { date: c[0], time: c[1], r: parseFloat(c[2]) } : { date: c[0], time: '', r: parseFloat(c[1]) }; })
+      .filter(function (r) { return isFinite(r.r); });
+  }
+  function btTrades() {
+    var saved = ''; try { saved = localStorage.getItem(BT_TRADES + '.' + (user ? user.id : '')) || ''; } catch (e) { saved = ''; }
+    var rows = btTradesParse(saved), res = rows.length ? areasSafe(function () { return window.QPBacktest.journal(rows, user); }) : null;
+    return block('My trades 我的交易', 'your own results, split by your own chart',
+      '<p class="plain">Your own BaZi can\'t move a market, so it is tested against your trades instead. Paste one trade per line: ' +
+      '<code>date,time,R</code> in Singapore time, for example <code>2026-11-03,21:45,1.8</code> (time is optional; R is the result in multiples of the risk taken). It stays on this device.</p>' +
+      '<textarea id="btTradesText" rows="6" style="width:100%">' + esc(saved) + '</textarea>' +
+      '<button class="btn" id="btTradesGo">Compare</button>' +
+      (res ? '<div class="rows xk" style="margin-top:10px">' + res.map(function (g) {
+        return '<div class="row"><span class="k">' + esc(g.group) + '</span><span class="v">' + g.nOn + ' trades · mean ' + btNum(g.meanOn) + 'R vs ' + btNum(g.meanOff) + 'R for the rest' +
+          '<small>z ' + btNum(g.z) + (g.nOn < 30 ? ' · too few trades to say anything' : Math.abs(g.z || 0) < 2 ? ' · within what chance gives' : ' · worth watching; check again with more trades') + '</small></span></div>';
+      }).join('') + '</div><div class="lp-status" style="margin-top:8px">' + rows.length + ' trades read. With several groups compared, one |z| above 2 in twenty is expected by chance. ' +
+        'About 100 trades in a group are needed before a difference of half an R means much.</div>' : ''));
+  }
+
+  function renderBacktest(host) {
+    var B = window.QPBacktest, st = btState;
+    btLoad(false);
+    var tabs = [['today', 'Today'], ['hyp', 'Classical rules'], ['explore', 'Explorer'], ['live', 'Live ledger'], ['trades', 'My trades']];
+    var d = st.data || {}, disc = d.discovery;
+    var html = '<div class="notice"><b>Not financial advice.</b> Backtest Lab tests whether traditional signals line up with US and Singapore equity returns. ' +
+      'With thousands of symbol combinations searched, some will look significant by luck, so a signal only counts after it survives discovery, an untouched holdout and a live test.</div>' +
+      '<div class="seg" style="margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (t) { return '<button data-bt-tab="' + t[0] + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (st.loading && !st.data) html += '<div class="panel"><div class="empty">Reading the results from GitHub&hellip;</div><div class="meter"><i style="width:40%"></i></div></div>';
+    if (st.err) html += '<div class="notice">Could not read the results: ' + esc(st.err) + '. Showing what was saved on this device.</div>';
+    if (st.data && !disc && st.tab !== 'trades' && st.tab !== 'today') html += '<div class="notice">No results yet. Run the search on GitHub: Actions › Backtest Lab › Run workflow, with mode <b>discovery</b>. ' +
+      'It takes a few minutes; then come back and refresh. <a href="' + B.REPO_ACTIONS + '/workflows/backtest.yml" target="_blank" rel="noopener">Open GitHub Actions</a></div>';
+    if (disc && disc.synthetic) html += '<div class="notice">These results come from synthetic random-walk test data, not real markets.</div>';
+    if (st.tab === 'today') html += btToday();
+    else if (st.tab === 'hyp') html += btHypotheses() + '<div class="block"><div id="btAi"></div></div>';
+    else if (st.tab === 'explore') html += btExplorer();
+    else if (st.tab === 'detail') html += btDetail();
+    else if (st.tab === 'live') html += btLive();
+    else if (st.tab === 'trades') html += btTrades();
+    if (disc) html += '<div class="lp-status" style="margin-top:10px">Results from QiPath ' + esc(disc.engine) + ', ' + esc(String(disc.generatedAt).slice(0, 10)) + ' · ' +
+      disc.series.length + ' series · read ' + esc(String(d.fetchedAt || '').slice(0, 16).replace('T', ' ')) + '. ' + (disc.notes || []).map(esc).join(' ') + '</div>';
+    html += '<button class="btn ghost" id="btRefresh">Refresh from GitHub</button>';
+    host.innerHTML = html;
+
+    host.onclick = function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-bt-tab],[data-bt-detail],#btRefresh,#btTradesGo,#btMore') : null;
+      if (!t) return;
+      if (t.id === 'btRefresh') { btLoad(true); renderConsult(); return; }
+      if (t.id === 'btMore') { st.limit += 50; renderConsult(); return; }
+      if (t.id === 'btTradesGo') {
+        try { localStorage.setItem(BT_TRADES + '.' + (user ? user.id : ''), $('btTradesText').value); } catch (e) { /* storage full */ }
+        renderConsult(); return;
+      }
+      if (t.getAttribute('data-bt-tab')) { st.tab = t.getAttribute('data-bt-tab'); renderConsult(); return; }
+      if (t.getAttribute('data-bt-detail')) { st.detail = t.getAttribute('data-bt-detail'); st.tab = 'detail'; renderConsult(); window.scrollTo(0, 0); }
+    };
+    ['btGroup', 'btOutcome', 'btSys', 'btShow'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.onchange = function () {
+        var k = { btGroup: 'group', btOutcome: 'outcome', btSys: 'sys', btShow: 'show' }[id];
+        st[k] = el.value; st.limit = 50;
+        if (k === 'group') st.outcome = { daily: 'ret', hourly: 'ret', asset: 'ex' }[el.value];
+        renderConsult();
+      };
+    });
+    if (st.tab === 'hyp' && disc && window.QPAI && window.QPAI.analyseBacktest) {
+      aiPanel('btAi', 'backtest', 'backtest.' + disc.generatedAt + '.' + (d.ledger ? d.ledger.updatedAt : '') + '.' + (d.holdout ? d.holdout.hash : ''), function (cfg) {
+        var text = [].slice.call(host.querySelectorAll('.block')).filter(function (b) { return !b.querySelector('#btAi'); }).map(function (b) { return b.innerText; }).join('\n');
+        var ex = disc.exploratory || [], cand = ex.filter(function (f) { return f.st === 'candidate'; });
+        text += '\nEXPLORATORY: ' + ex.filter(function (f) { return f.st !== 'rare' && f.st !== 'alias'; }).length + ' testable feature tests, ' + cand.length + ' candidates: ' +
+          cand.slice(0, 12).map(function (f) { return btKey(f.k) + ' (' + f.o + ', z ' + f.z + ', q ' + f.q + ')'; }).join('; ');
+        if (d.ledger && d.ledger.rules) text += '\nLIVE: ' + d.ledger.rules.map(function (r) { return r.id + ' ' + r.kind + ' ' + r.days + ' days z ' + r.z + ' ' + r.status; }).join('; ');
+        if (disc.synthetic) text += '\nNOTE: synthetic test data, not real markets.';
+        return window.QPAI.analyseBacktest(cfg, { text: text.slice(0, 16000) });
+      }, [{ label: 'In short', path: 'summary' }, { label: 'The classical rules', path: 'tradition' }, { label: 'The wider search', path: 'search' },
+          { label: 'Live so far', path: 'live' }, { label: 'What it means', path: 'meaning' }, { label: 'What this cannot see', path: 'limits' }]);
+    }
   }
 
   /* ---------- Invest, part 2: your instruments, the monthly circuit breaker, the all-clear, and the on-device audit log ---------- */
@@ -12451,7 +12764,8 @@
       { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
-      { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' }] },
+      { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },
+      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
     { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
       { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
     { id: 'space', ic: '风', en: 'Space', cn: '风水', items: [

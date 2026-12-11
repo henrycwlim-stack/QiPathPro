@@ -49,6 +49,38 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.60 — Backtest Lab: do the signals line up with real markets?
+Version folder 10.60.0 (versionCode 131), copied from 10.59.0.
+- New Strategy › Markets › Backtest Lab screen (js/backtest.js, QPBacktest) that tests whether Almanac, BaZi, Qimen and
+  Zi Wei signals line up with US and Singapore equity returns, in three stages: discovery (1990 to 2015), an untouched
+  holdout (2016 to 2025), and a live test whose calls are committed to GitHub before each market opens. The Markets
+  group also gives the existing Invest screen a place in the menu.
+- Features come from the app's own engines, so the phone and CI compute the same thing: the day and hour Qimen plates
+  (the `invest.js` capital and yield phases, every door, star and deity by palace, stem pairs in the 戊 and 生门 palaces,
+  伏吟 and 反吟, the formations, the strategy patterns, star seasons), the almanac (day officer, mansion, duty spirit,
+  开市 and 交易 on the do or avoid list), the day's own BaZi relations, QiPath's daily verdict, and for each asset its
+  own BaZi, Zi Wei transformations and Useful God (用神) from a listing-day chart.
+- Instruments: S&P 500, STI, SPY, ES3, QQQ, the Select Sector SPDRs (each mapped to its Nine Star sector from
+  `invest.js`), Singtel, CICT, DBS, OCBC and UOB. Listing-day "birth" dates are marked unverified until checked.
+- Confirmatory tier: 15 rules taken from the classics and `invest.js`, each with the direction the tradition expects,
+  fixed before any data was run, corrected with Holm. Exploratory tier: every feature, corrected with the
+  Benjamini–Hochberg false discovery rate at 10%; a Candidate also needs the same sign in the US and SG data and in two
+  of three sub-periods. Features that fall on exactly the same days are counted once (a 破 day is a month clash).
+- Every effect is estimated against weekday, month, turn of month, holidays, Chinese New Year and the lunar half-month,
+  with Newey–West errors, and against a shifted-calendar null that records the best result across all features. Each
+  test reports the smallest effect it could detect; features on fewer than 1 bar in 100 are reported as too rare.
+- The holdout runs once per candidate list (hashed) and refuses a second run; rules that pass are frozen in
+  `data/backtest/rules/`. The live job commits calls at 08:30 Singapore and before the New York open, marks any call
+  made after the open as late and never scores it, scores after both closes, runs five placebo rules beside the real
+  ones, and judges only at 63, 126 and 250 trading days with a stricter bar early on.
+- Screens: Today, Classical rules, Explorer, feature detail (results by market, cumulative curve, the chance
+  histogram, holdout and live), Live ledger, and My trades, which compares your own trade journal's R-multiples by your
+  own chart on the device. An AI summary explains the results without inventing figures or recommending trades.
+- New CI: `tools/market_data.py` (yfinance, prices never committed, only derived statistics), `tools/backtest.js`
+  (symbols, synthetic, discovery, holdout, predict, score) and the Backtest Lab and Backtest Lab live test workflows.
+  Discovery runs on its own whenever the feature code changes. Checked on synthetic random-walk data: no candidates on
+  pure noise, and a planted −0.3% effect recovered at −0.33% and frozen through the holdout.
+
 ### 10.59 — Office Feng Shui: main door, sub-office and desk
 Version folder 10.59.0 (versionCode 130), copied from 10.58.0.
 - New Space › Office screen (js/office.js, QPOffice) reading an office at three levels — the main office door
