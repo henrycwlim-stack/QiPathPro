@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.68.1 — Feng Shui: 24 Mountains boundaries as Joey Yap's table
+Version folder 10.68.1 (versionCode 152), copied from 10.68.0.
+- A bearing exactly on a mountain boundary (7.5°, 22.5°, … 352.5°) now belongs to the mountain below it, as on Joey
+  Yap's 24 Mountains Compass Degrees table (丙 S1 157.6–172.5). Before, it went to the mountain above.
+- Checked against his House Flying Stars Reference Charts: the natal chart matches for all 24 facings in Periods 6, 7,
+  8 and 9 (96 of 96, every mountain, water and base star). His Feng Shui Explorer report for a 1972 male (Life Gua 坎,
+  East group, the eight personal sectors, Nobleman, Intelligence, Peach Blossom and Sky Horse) also matches.
+
 ### 10.68 — Qimen day chart: the 局 now follows Joey Yap's rule exactly
 Version folder 10.68.0 (versionCode 151), copied from 10.67.3.
 - Checked against 94 of Joey Yap's printed Qimen Day Charts (5 May – 6 Aug 2021). Before: 59 of 94 days matched; two

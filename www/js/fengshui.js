@@ -61,7 +61,10 @@
    */
   function mountainIndex(deg) {
     if (typeof deg !== 'number' || !isFinite(deg)) return -1;
-    return Math.floor((norm(deg) + 22.5) % 360 / 15);
+    // Each mountain runs from just above its start to its end inclusive, as on Joey Yap's 24 Mountains table
+    // (丙 S1 157.6–172.5), so a bearing exactly on a boundary belongs to the mountain below it.
+    var x = (norm(deg) + 22.5) % 360;
+    return ((Math.ceil(x / 15) - 1) % 24 + 24) % 24;
   }
   function mountainFor(deg) {
     var i = mountainIndex(deg);
