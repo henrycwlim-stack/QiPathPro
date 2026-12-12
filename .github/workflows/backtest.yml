@@ -16,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'discovery, holdout (runs once per candidate list), or world (refresh World Events)'
+        description: 'discovery, holdout (runs once per candidate list), world (refresh World Events), or history (the Wikidata history test)'
         type: choice
-        options: [discovery, holdout, world]
+        options: [discovery, holdout, world, history]
         default: discovery
       shifts:
         description: 'Shifted-calendar null runs'
@@ -51,10 +51,16 @@ jobs:
         run: pip install yfinance pandas
 
       - name: Download market data
+        if: inputs.mode != 'history'
         run: |
           eval "$(node tools/backtest.js symbols)"
           python tools/market_data.py --daily "$DAILY" --hourly "$HOURLY" --out .cache/markets
           ls -la .cache/markets
+
+      - name: First week of the month
+        id: day
+        run: |
+          D=$((10#$(date -u +%d))); if [ "$D" -le 7 ]; then echo "first=true" >> "$GITHUB_OUTPUT"; else echo "first=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: Which mode
         id: mode
@@ -64,7 +70,7 @@ jobs:
           echo "mode=${M:-discovery}" >> "$GITHUB_OUTPUT"
 
       - name: Run ${{ steps.mode.outputs.mode }}
-        if: steps.mode.outputs.mode != 'world'
+        if: steps.mode.outputs.mode != 'world' && steps.mode.outputs.mode != 'history'
         run: node tools/backtest.js "${{ steps.mode.outputs.mode }}" --data .cache/markets --shifts "${{ inputs.shifts || '1000' }}"
 
       - name: Market Forecast track record
@@ -79,11 +85,16 @@ jobs:
           python tools/world_events.py
           node tools/backtest.js world --data .cache/markets --shifts 500
 
+      # The Wikidata history test: on demand, and with the first Monday refresh of each month.
+      - name: History test
+        if: steps.mode.outputs.mode == 'history' || (steps.mode.outputs.mode == 'world' && github.event_name == 'schedule' && steps.day.outputs.first == 'true')
+        run: python tools/history_events.py
+
       - name: Commit the results
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/backtest data/events
+          git add data/backtest data/events data/history
           if git diff --staged --quiet; then echo "Nothing new."; exit 0; fi
           git commit -m "Backtest Lab ${{ steps.mode.outputs.mode }}: $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done

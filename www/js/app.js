@@ -9002,8 +9002,9 @@
     if (!force && !weState.data) { try { weState.data = JSON.parse(localStorage.getItem(WE_CACHE) || 'null'); } catch (e) { weState.data = null; } }
     if (!force && weState.data) return;
     weState.loading = true; weState.err = null;
-    btFetch('world.json').then(function (w) {
-      weState.data = { world: w, fetchedAt: new Date().toISOString() };
+    Promise.all([btFetch('world.json'), btFetch('history.json').catch(function () { return null; })]).then(function (r) {
+      var w = r[0];
+      weState.data = { world: w, history: r[1], fetchedAt: new Date().toISOString() };
       try { localStorage.setItem(WE_CACHE, JSON.stringify(weState.data)); } catch (e) { /* large: memory only */ }
     }).catch(function (e) { weState.err = e.message || String(e); }).then(function () { weState.loading = false; if (consultK === 'world') renderConsult(); });
   }
@@ -9140,6 +9141,58 @@
     return html;
   }
 
+
+  /* The history test: do major events cluster in Fire Horse (丙午) and Fire Goat (丁未) years, the 赤馬紅羊劫? Reads
+   * data/backtest/history.json (tools/history_events.py, from Wikidata). */
+  var WE_STEMS = '甲乙丙丁戊己庚辛壬癸', WE_BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+  function weGz(i) { return WE_STEMS.charAt(i % 10) + WE_BRANCHES.charAt(i % 12); }
+  function weCycleChart(t) {
+    if (!t || !t.counts) return '';
+    var W = 330, H = 120, n = t.n, e = n / 60, mx = 0, i;
+    for (i = 0; i < 60; i++) mx = Math.max(mx, t.counts[i] / e);
+    mx = Math.max(mx, 1.5);
+    var bw = (W - 10) / 60, bars = '';
+    for (i = 0; i < 60; i++) {
+      var r = t.counts[i] / e, h = r / mx * (H - 26), red = i === 42 || i === 43;
+      bars += '<rect x="' + (5 + i * bw).toFixed(1) + '" y="' + (H - 16 - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (red ? 'var(--brass)' : 'var(--line)') + '"><title>' + weGz(i) + ': ' + t.counts[i] + ' events (' + r.toFixed(2) + '× chance)</title></rect>';
+    }
+    var y1 = H - 16 - (1 / mx) * (H - 26);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto">' + bars +
+      '<line x1="5" x2="' + (W - 5) + '" y1="' + y1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="var(--muted)" stroke-dasharray="3 3"/>' +
+      '<text x="5" y="' + (H - 3) + '" font-size="9" fill="var(--muted)">甲子</text><text x="' + (5 + 42 * bw).toFixed(1) + '" y="' + (H - 3) + '" font-size="9" fill="var(--brass)">丙午 丁未</text>' +
+      '<text x="' + (W - 5) + '" y="' + (H - 3) + '" font-size="9" fill="var(--muted)" text-anchor="end">癸亥</text></svg>' +
+      '<div class="lp-status">Each bar is one year of the 60-year cycle: how many major events fell in it, against what chance gives (dashed line). Gold: 丙午 and 丁未.</div>';
+  }
+  function weHistVerdict(t) {
+    if (!t || !t.n) return 'no events';
+    if (t.n < 120) return 'too few events to judge';
+    if (t.p < 0.01) return 'clearly more than chance';
+    if (t.p < 0.05) return 'slightly more than chance';
+    if (t.ratio < 1) return 'no more than chance (fewer than expected)';
+    return 'no more than chance';
+  }
+  function weHistory(H, pract) {
+    if (!H || !H.tests || !H.tests.primary || !H.tests.primary.n) return '';
+    var T = H.tests, p = T.primary, pct = function (x) { return (Math.round(x * 1000) / 10) + '%'; };
+    var anyYear = p.pTop < 0.05 ? 'One year of the cycle, ' + esc(p.topYear) + ', did stand out (' + p.topCount + ' events against ' + btNum(p.topExpected, 0) + ' expected), which no tradition singles out.'
+      : 'No year of the 60-year cycle stands out from chance either, so there is no sign of events repeating every 60 years.';
+    var html = '<div class="plain">We took every war, revolution, rebellion and coup, every founding and fall of a state or dynasty, and every major earthquake, eruption, flood, famine and epidemic in Wikidata that Wikipedia covers in at least ' + H.primaryThreshold + ' languages: <b>' + btComma(p.n) + ' events</b>, chosen without looking at their years. ' +
+      'Fire Horse and Fire Goat years held <b>' + btComma(p.red) + '</b> of them (' + pct(p.share) + '), where chance gives ' + btComma(Math.round(p.expected)) + ' (3.3%). That is <b>' + esc(weHistVerdict(p)) + '</b>. ' + anyYear + '</div>' +
+      weCycleChart(p) +
+      '<ul class="oflist">' + T.byRegion.concat([T.chinaStates]).map(function (t) { return t && t.n ? '<li><b>' + esc(t.label) + ':</b> ' + btComma(t.red) + ' of ' + btComma(t.n) + ' (' + pct(t.share) + '), ' + esc(weHistVerdict(t)) + '.</li>' : ''; }).join('') + '</ul>';
+    if (pract) {
+      var row = function (t) {
+        return t && t.n ? '<div class="row"><span class="k">' + esc(t.label) + '</span><span class="v">' + btComma(t.red) + ' of ' + btComma(t.n) + ' · ' + btNum(t.ratio) + '× chance<small>p ' + btNum(t.p, 3) +
+          ' · as distinct years: ' + t.redYears + ' of ' + t.years + ', p ' + btNum(t.pYears, 3) + ' · all 60 years even: p ' + btNum(t.pUniform, 3) + ' · busiest year ' + esc(t.topYear) + ' (' + t.topCount + ' vs ' + btNum(t.topExpected, 1) + ', corrected p ' + btNum(t.pTop, 3) + ')</small></span></div>' : '';
+      };
+      html += '<h3>Every cut</h3><div class="rows xk">' + [T.primary].concat(T.checks, T.byCategory, T.byRegion, T.byEra, [T.chinaStates]).map(row).join('') + '</div>' +
+        '<h3>Major events in 丙午 and 丁未 years</h3><ul class="oflist">' + (H.hits || []).slice(0, 30).map(function (e) { return '<li>' + esc(e.y) + ' ' + esc(e.gz) + ': ' + esc(e.l) + ' <span class="lp-status">(' + esc(e.k) + ', ' + e.sl + ' languages, ' + esc(e.r) + ')</span></li>'; }).join('') + '</ul>' +
+        '<h3>The most-covered events, and their years</h3><ul class="oflist">' + (H.biggest || []).slice(0, 30).map(function (e) { return '<li>' + esc(e.y) + ' ' + esc(e.gz) + ': ' + esc(e.l) + ' <span class="lp-status">(' + e.sl + ' languages)</span></li>'; }).join('') + '</ul>' +
+        '<div class="lp-status">' + esc((H.report || []).join(' · ')) + ' · ' + esc((H.notes || []).join(' ')) + '</div>';
+    }
+    return block('History test 歷史檢驗: the Fire Horse and Fire Goat years', 'from Wikidata, as of ' + btIsoDay(String(H.generatedAt).slice(0, 10)), html);
+  }
+
   function renderWorld(host) {
     var st = weState, pract = lensGet() === 'practitioner';
     weLoad(false);
@@ -9149,6 +9202,7 @@
     else {
       if (Wd.synthetic) html += '<div class="notice">These results come from synthetic test data, not real events.</div>';
       html += pract ? wePract(Wd) : weClient(Wd);
+      html += weHistory(st.data.history, pract);
     }
     if (st.err) html += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '); showing the last ones saved on this phone.</div>';
     html += '<button class="btn ghost" id="weRefresh">Refresh</button>';

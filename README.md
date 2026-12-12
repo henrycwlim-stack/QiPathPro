@@ -49,6 +49,23 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.64 — World Events: the history test of the Fire Horse and Fire Goat years
+Version folder 10.64.0 (versionCode 141), copied from 10.63.4.
+- New History test section in World Events (tools/history_events.py, data/backtest/history.json). It checks the
+  "赤馬紅羊劫" claim, that major events cluster in Fire Horse (丙午) and Fire Goat (丁未) years, and whether any year of
+  the 60-year cycle stands out, which is what "similar events every 60 years" would look like.
+- Events come from Wikidata with no hand-picking: wars, revolutions, rebellions and coups by start; states and dynasties
+  by founding and by end; earthquakes, eruptions, floods, famines, epidemics and pandemics. "Major" is set without
+  looking at dates: Wikipedia covers the event in at least 20 languages (10 and 40 reported as checks). A date before
+  4 February belongs to the previous stem-branch year. The script detects how the query service numbers BC years.
+- Tests: the share in 丙午 and 丁未 years against 2 in 60 (exact binomial, by events and by distinct years); all 60 years
+  of the cycle against an even spread (chi-square) and the busiest year with a correction for 60 tries; cut by kind of
+  event, by region (China; Europe and North America; elsewhere), by era (before 841 BC, 841 BC to 1 BC, AD 1 to 1500,
+  1501 to 1900, 1901 to today), and for Chinese states and dynasties alone.
+- Client view: the plain answer, a chart of the 60 years of the cycle, and the result by region. Practitioner view:
+  every cut with its figures, the major events that did fall in 丙午 and 丁未 years, and the most-covered events with
+  their years. Runs on demand (Backtest Lab workflow, mode history) and on the first Monday of each month.
+
 ### 10.63.4 — World Events: only genuine first releases of US data
 Version folder 10.63.4 (versionCode 140), copied from 10.63.3.
 - ALFRED shows months older than its stored release history (or than the query's start) as first released on the day
