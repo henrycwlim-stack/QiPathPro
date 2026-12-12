@@ -49,6 +49,22 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.61 — Backtest Lab: a plain-English Client view with dated next steps
+Version folder 10.61.0 (versionCode 132), copied from 10.60.0.
+- Backtest Lab now follows the Client view / Practitioner lens. The Client view is one plain-English report built from
+  the latest results: the short answer, what was checked (the three stages and where each stands), what was found
+  (the classical rules, the wider search, the later-years check, live tracking and, if recorded, the client's own
+  trades), what it means, and numbered next steps with dates: trade from your own plan from today, record each trade,
+  when live tracking begins, when to run Stage 2, the 63, 126 and 250 trading-day check-ins, when to review your own
+  trades, and to speak to a licensed adviser before any large decision. A "Today" line says whether anything tested is
+  strong enough to act on. Trades can be recorded straight from the report. It never names a security, a price or a
+  direction; once a signal is confirmed it may only lower the risk taken on its days.
+- The Practitioner view keeps the tabs from 10.60 (Today, Classical rules, Explorer, detail, Live ledger, My trades).
+  Switching lenses re-draws the screen, and Client PDF saves the report.
+- Fixes: formation names in the Explorer now show their Chinese and English names instead of internal ids; "1
+  candidate" is singular; the gold marker on the "Against chance" chart now uses the same simple t as the grey bars it
+  is compared with (discovery now records it, so discovery runs again on push).
+
 ### 10.60 — Backtest Lab: do the signals line up with real markets?
 Version folder 10.60.0 (versionCode 131), copied from 10.59.0.
 - New Strategy › Markets › Backtest Lab screen (js/backtest.js, QPBacktest) that tests whether Almanac, BaZi, Qimen and

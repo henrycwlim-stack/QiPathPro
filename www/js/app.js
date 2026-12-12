@@ -8372,7 +8372,7 @@
       if ((m = /^void@(\d)$/.exec(r))) return plate + ' · palace ' + m[1] + ' (' + BT_DIR[m[1]] + ') void';
       if ((m = /^(chief|envoy)@(\d)$/.exec(r))) return plate + ' · ' + (m[1] === 'chief' ? '值符' : '值使') + ' in palace ' + m[2];
       if ((m = /^pair(Wu|Life)\.(.*)\/(.*)$/.exec(r))) return plate + ' · ' + m[2] + ' over ' + m[3] + ' in the ' + (m[1] === 'Wu' ? '戊' : '生门') + ' palace';
-      if ((m = /^form\.(.+)$/.exec(r))) { var fi = null; try { fi = window.QPQimen.formationInfo(m[1]); } catch (e) { fi = null; } return plate + ' · formation ' + (fi && fi.name ? fi.name + ' ' + (fi.nameEn || '') : m[1]); }
+      if ((m = /^form\.(.+)$/.exec(r))) { var fi = btFormation(m[1]); return plate + ' · formation ' + (fi ? fi.name + (fi.nameEn ? ' ' + fi.nameEn : '') : m[1]); }
       if ((m = /^strat\.(.+)$/.exec(r))) return plate + ' · strategy pattern: ' + m[1];
       if ((m = /^season\.(.+)\.(.+)$/.exec(r))) return plate + ' · ' + m[1] + ' ' + m[2];
       if ((m = /^ug\.(door|star|deity)\.(.+)$/.exec(r))) return plate + ' · asset 用神 with ' + m[2];
@@ -8397,6 +8397,11 @@
     if ((m = /^zw\.(d|m|y)\.(lu|ji)\.(.+)$/.exec(s))) return 'Zi Wei · ' + { d: 'day', m: 'month', y: 'year' }[m[1]] + ' ' + (m[2] === 'lu' ? '化祿' : '化忌') + ' into the asset\'s ' + m[3];
     if ((m = /^qp\.label\.(.+)$/.exec(s))) return 'QiPath daily verdict · ' + { strong: 'Strong day', workable: 'Workable day', lowkey: 'Low-key day' }[m[1]];
     return s;
+  }
+  var btFormCache = null;
+  function btFormation(id) {
+    if (!btFormCache) { btFormCache = {}; ((window.QPData || {}).FORMATIONS || []).forEach(function (f) { btFormCache[f.id] = f; }); }
+    return btFormCache[id] || null;
   }
   function btSystem(k) { return /^qm\./.test(k) ? 'qm' : /^alm\./.test(k) ? 'alm' : /^(bz|as)\./.test(k) ? 'bz' : /^zw\./.test(k) ? 'zw' : /^sec\./.test(k) ? 'sec' : 'qp'; }
   function btChip(v) {
@@ -8525,7 +8530,7 @@
     var outs = { daily: ['ret', 'absret'], hourly: ['ret', 'range'], asset: ['ex'] }[st.group];
     var sel = function (id, label, opts, val) { return '<label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts.map(function (o) {
       return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
-    return block('Explorer 探索', counts.testable + ' testable feature tests, ' + counts.candidate + ' candidates after correction',
+    return block('Explorer 探索', counts.testable + ' testable feature tests, ' + counts.candidate + (counts.candidate === 1 ? ' candidate' : ' candidates') + ' after correction',
       sel('btGroup', 'Data', [['daily', 'Daily: index, market-wide features'], ['hourly', 'Hourly: two-hour blocks, hour plate'], ['asset', 'Assets: features from each asset\'s own chart']], st.group) +
       sel('btOutcome', 'Outcome', outs.map(function (o) { return [o, BT_OUT[o]]; }), outs.indexOf(st.outcome) >= 0 ? st.outcome : outs[0]) +
       sel('btSys', 'System', [['all', 'All'], ['qm', 'Qimen'], ['alm', 'Almanac'], ['bz', 'BaZi'], ['zw', 'Zi Wei'], ['sec', 'Sector stars'], ['qp', 'QiPath verdict']], st.sys) +
@@ -8558,7 +8563,7 @@
         (h ? '<p class="plain">The tradition expects: ' + esc(h.read) + '.</p>' : '') +
         '<h3>Discovery, to ' + esc((disc.periods || {}).discoveryEnd || '2015') + '</h3>' + (series ? btSeriesRows(series) : '<div class="empty">Not in the results.</div>') +
         (pts ? '<h3>Over time</h3>' + btSvgCurve(pts) : '') +
-        (nl && series && series[firstSid] && !series[firstSid].rare ? '<h3>Against chance</h3>' + btSvgNull(nl, series[firstSid].t) : '') +
+        (nl && series && series[firstSid] && !series[firstSid].rare ? '<h3>Against chance</h3>' + btSvgNull(nl, series[firstSid].ts !== undefined && series[firstSid].ts !== null ? series[firstSid].ts : series[firstSid].t) : '') +
         '<h3>Holdout, 2016 to 2025</h3>' + (ho ? '<p>Combined z ' + btNum(ho.z) + (ho.pass ? ', in the expected direction and in both markets: passed.' : ': failed.') + '</p>' + btSeriesRows(ho.series)
           : '<div class="empty">' + (d.holdout ? 'Not in the holdout list.' : 'The holdout has not been run.') + '</div>') +
         '<h3>Live</h3>' + (lv ? '<p>' + lv.days + ' trading days, signal on ' + lv.nOn + ' times. Mean ' + btPct(lv.meanOn) + ' on vs ' + btPct(lv.meanOff) + ' off; z in the expected direction ' + btNum(lv.z) + '. Status: ' + esc(lv.status) + '.</p>'
@@ -8604,11 +8609,191 @@
         'About 100 trades in a group are needed before a difference of half an R means much.</div>' : ''));
   }
 
+  /* Client view of Backtest Lab: one plain-English report built from the same results, with dated next steps. It says
+   * what the tests found, what that means, and what to do and when. It never names a security to buy or sell or a
+   * price to act at: the only use a signal can earn here is adjusting how much is risked, and only after it has passed
+   * all three stages. */
+  function btAddWeekdays(dt, n) {
+    var d = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)), k = 0;
+    while (k < n) { d.setUTCDate(d.getUTCDate() + 1); var w = d.getUTCDay(); if (w !== 0 && w !== 6) k++; }
+    return d;
+  }
+  function btNextWeekday(dt) {
+    var d = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)), w = d.getUTCDay();
+    while (w === 0 || w === 6) { d.setUTCDate(d.getUTCDate() + 1); w = d.getUTCDay(); }
+    return d;
+  }
+  var BT_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var BT_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function btDay(d) { return BT_WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + BT_MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function btIsoDay(s) { var p = String(s).split('-'); return btDay(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))); }
+  var BT_PLAIN_OUT = { ret: 'that day', ret5: 'over the next 5 trading days', ret20: 'over the next 20 trading days', absret: 'in the size of that day\'s move',
+    range: 'in the size of that two-hour move', dd5: 'in the worst drop over 5 days', cont: 'in follow-through', ex: 'against the market that day', ex20: 'against the market over 20 days' };
+  var BT_PLAIN_RULE = {
+    H1: 'Capital in an empty palace (戊 void), a classic "value trap" warning',
+    H2: 'Capital locked in its tomb (戊 in 戌), a "frozen money" warning',
+    H3: 'Capital meeting the blade (戊 over 庚), a "money flees" warning for the next two hours',
+    H4: 'The blade over capital (庚 over 戊), a "money held down" warning',
+    H5: 'The Life Gate empty (生门 void), a "no real profit" warning',
+    H6: 'The Life Gate feeding capital (生门 to 戊), a "high yield" sign',
+    H7: 'The momentum pattern (伤门, 九天 and 天冲 together), a "keep running" sign',
+    H8: 'A sector\'s ruling star in season, a sign that sector should lead',
+    H9: 'A sector\'s ruling star at the Life Gate, a sign that sector should lead',
+    H10: 'The almanac\'s "open for business" day (开市), a good day to start',
+    H11: 'The almanac\'s Break day (破日), a day of upheaval',
+    H12: 'A Rob Wealth day (劫财) for the share\'s own chart, a "money slips away" warning',
+    H13: 'Zi Wei\'s obstruction star (化忌) entering the share\'s Wealth palace',
+    H14: 'A frozen Qimen chart (伏吟), a "nothing moves" sign',
+    H15: 'QiPath\'s own "Strong day" rating'
+  };
+
+  function btLower(x) { return /^[A-Z][a-z ]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; }
+  function btComma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function btClientReport() {
+    var B = window.QPBacktest, d = btState.data || {}, disc = d.discovery, hold = d.holdout, led = d.ledger;
+    var t = now(), today = new Date(Date.UTC(t.y, t.m - 1, t.d)), wd = today.getUTCDay(), weekend = wd === 0 || wd === 6;
+    if (!disc) {
+      return block('Your Backtest Lab report 回測報告', '', '<div class="plain">The first round of tests has not finished yet. Your practitioner starts it on GitHub; ' +
+        'this page fills in by itself when the results arrive. Until then, nothing here should change how you invest.</div>');
+    }
+    // --- the facts, from the results ---
+    var conf = disc.confirmatory || [], testedC = conf.filter(function (c) { return c.status !== 'rare'; }), rareC = conf.length - testedC.length;
+    var passedC = conf.filter(function (c) { return c.pass; });
+    var heldOut = hold ? (hold.results || []).filter(function (r) { return r.heldOut; }) : [];
+    var rules = led && led.rules ? led.rules : [];
+    var confirmed = rules.filter(function (r) { return r.status === 'confirmed' && r.kind !== 'placebo'; });
+    var ex = disc.exploratory || [], testable = ex.filter(function (f) { return f.st !== 'rare' && f.st !== 'alias'; });
+    var cands = ex.filter(function (f) { return f.st === 'candidate'; });
+    var beatChance = function (f) { return Object.keys(f.s || {}).some(function (sid) { var e = f.s[sid]; return e && !e.rare && e.pMax !== undefined && e.pMax !== null && e.pMax < 0.05; }); };
+    var strongCands = cands.filter(beatChance);
+    var years = function (a, b) { return String(a).slice(0, 4) + ' to ' + String(b).slice(0, 4); };
+    var startYear = (disc.periods || {}).start || '1990', endDisc = (disc.periods || {}).discoveryEnd || '2015-12-31';
+    var nMarkets = (disc.series || []).filter(function (s) { return s.tf === '1d'; }).length;
+    // the classical rule that came closest, in plain numbers
+    var closest = testedC.slice().sort(function (a, b) { return (a.p1 === null ? 1 : a.p1) - (b.p1 === null ? 1 : b.p1); })[0];
+    var avgB = function (c) { var v = Object.keys(c.series || {}).map(function (k) { return c.series[k]; }).filter(function (e) { return e && !e.rare && isFinite(e.b); }); return v.length ? v.reduce(function (a, e) { return a + e.b; }, 0) / v.length : null; };
+    // live timeline: the first live day, and the three check-ins
+    var firstLive = null;
+    (led && led.entries || []).forEach(function (e) { if (!firstLive || e[1] < firstLive) firstLive = e[1]; });
+    // Until the first call is scored, live tracking starts on the next weekday (calls are made before the open).
+    var liveStart = firstLive ? new Date(Date.UTC(+firstLive.slice(0, 4), +firstLive.slice(5, 7) - 1, +firstLive.slice(8, 10))) : btNextWeekday({ y: t.y, m: t.m, d: t.d + 1 });
+    var ls = { y: liveStart.getUTCFullYear(), m: liveStart.getUTCMonth() + 1, d: liveStart.getUTCDate() };
+    var checks = B.CHECKPOINTS.map(function (n) { return { n: n, date: btAddWeekdays(ls, n - 1) }; });
+    var liveDays = rules.length ? Math.max.apply(null, rules.map(function (r) { return r.days || 0; })) : 0;
+    var nextCheck = checks.filter(function (c) { return c.date >= today; })[0] || checks[checks.length - 1];
+
+    // --- 1. the short answer ---
+    var answer;
+    if (confirmed.length) {
+      answer = confirmed.length + (confirmed.length === 1 ? ' traditional signal has' : ' traditional signals have') + ' now passed every test: the historical search, ' +
+        'the independent check on later years, and live tracking. ' + (confirmed.length === 1 ? 'It' : 'They') + ' may be used in one way only: to adjust how much you risk ' +
+        'on the days ' + (confirmed.length === 1 ? 'it appears' : 'they appear') + ', inside your existing limits. Everything else on this page still stands.';
+    } else {
+      answer = 'We tested whether the traditional timing signals in QiPath (the Almanac 通勝, BaZi 八字, Qimen Dunjia 奇門遁甲 and Zi Wei 紫微) could have told ahead of time how ' +
+        'US and Singapore shares would move. So far, <b>none of them does so reliably</b>. A few looked promising at first, but no more than luck alone would produce. ' +
+        'For now, these readings should not decide when you buy or sell, or how much you put in.';
+    }
+    var html = block('Your Backtest Lab report 回測報告', 'results as of ' + btIsoDay(String(disc.generatedAt).slice(0, 10)),
+      '<h3>The short answer</h3><div class="plain">' + answer + '</div>');
+
+    // --- 2. what we checked ---
+    var stage2 = hold ? 'Done on ' + btIsoDay(String(hold.generatedAt).slice(0, 10)) + '.' : 'Not run yet. This is a one-time check your practitioner starts.';
+    var stage3 = rules.length && liveDays ? 'Running since ' + btDay(liveStart) + ': ' + liveDays + ' trading day' + (liveDays === 1 ? '' : 's') + ' so far.' : 'Starts ' + btDay(liveStart) + ', before the markets open.';
+    html += block('What we checked', '',
+      '<div class="plain">We matched about ' + btComma(Math.round(testable.length / 50) * 50) + ' signal patterns from the four systems against the daily moves of ' + nMarkets +
+      ' US and Singapore markets and shares, from ' + years(startYear, endDisc) + ', and two-hour moves over the last two years. Every signal must pass three stages before it is trusted:</div>' +
+      '<ol class="btsteps">' +
+      '<li><div class="btwhat">Search the past (' + years(startYear, endDisc) + ')</div><div class="btwhen">Done on ' + btIsoDay(String(disc.generatedAt).slice(0, 10)) + '</div></li>' +
+      '<li><div class="btwhat">Check on years the search never saw (2016 to 2025)</div><div class="btwhen">' + esc(stage2) + '</div></li>' +
+      '<li><div class="btwhat">Track live, with each day\'s call recorded before the market opens</div><div class="btwhen">' + esc(stage3) + '</div></li>' +
+      '</ol><div class="plain">Why so strict? With this many patterns, dozens will look impressive by pure luck. Only a signal that keeps working on years it was never shown, ' +
+      'and then on days that had not happened yet, is likely to be real.</div>');
+
+    // --- 3. what we found ---
+    var found = [];
+    found.push('<b>The rules from the classics:</b> ' + (passedC.length ? passedC.length + ' of ' + testedC.length : 'none of the ' + testedC.length) +
+      ' rules we could test held up in the past data' + (rareC ? ' (' + rareC + ' happened too rarely to judge)' : '') + '.' +
+      (closest && !passedC.length ? ' The closest to working was ' + esc(btLower(BT_PLAIN_RULE[closest.id] || closest.id)) + '. ' +
+        (closest.expected * (closest.z || 0) > 0 ? 'Prices did move the way the tradition says' : 'Prices moved the opposite way to the tradition') +
+        (avgB(closest) !== null ? ', by about ' + btPct(Math.abs(avgB(closest)), 2) + ' ' + (BT_PLAIN_OUT[closest.outcome] || '') : '') +
+        ', but a gap that small shows up by chance often enough that it can\'t be trusted.' : ''));
+    found.push('<b>The wider search:</b> of about ' + btComma(Math.round(testable.length / 50) * 50) + ' patterns, ' + (cands.length ? (cands.length === 1 ? 'one' : cands.length) + ' looked promising' +
+      (strongCands.length < cands.length ? (cands.length === 1 ? ', but it did not stay' : (strongCands.length ? ', and only ' + strongCands.length + ' of them' : ', but none of them') + ' stayed') + ' strong when we reshuffled the calendar to see what luck alone produces.' : ', and ' + (cands.length === 1 ? 'it' : 'they') + ' held up when we reshuffled the calendar to test against luck.')
+      : 'none stood out once we allowed for the number tested.'));
+    if (hold) found.push('<b>The check on later years:</b> ' + (heldOut.length ? heldOut.length + (heldOut.length === 1 ? ' signal' : ' signals') + ' passed and ' + (heldOut.length === 1 ? 'is' : 'are') + ' now being tracked live.' : 'nothing passed.'));
+    found.push('<b>Live tracking:</b> ' + (confirmed.length ? confirmed.length + ' confirmed.' : liveDays ? liveDays + ' trading days recorded; no signal has reached its first check-in yet.' : 'not started yet.'));
+    var trades = '';
+    try { trades = localStorage.getItem(BT_TRADES + '.' + (user ? user.id : '')) || ''; } catch (e) { trades = ''; }
+    var tradeRows = btTradesParse(trades), tradeRes = tradeRows.length ? (areasSafe(function () { return B.journal(tradeRows, user); }) || []) : [];
+    if (tradeRows.length) {
+      var notable = tradeRes.filter(function (g) { return g.nOn >= 30 && Math.abs(g.z || 0) >= 2; });
+      found.push('<b>Your own trades:</b> ' + tradeRows.length + ' recorded. ' + (tradeRows.length < 100 ? 'That is not yet enough to see whether any kind of day suits you better.'
+        : notable.length ? 'Your results on "' + esc(notable[0].group) + '" stand out (' + btNum(notable[0].meanOn) + 'R against ' + btNum(notable[0].meanOff) + 'R). Keep recording to see if it lasts.'
+          : 'No kind of day stands out from your others.'));
+    }
+    html += block('What we found', '', '<ul class="oflist">' + found.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>');
+
+    // --- 4. what this means for you ---
+    html += block('What this means for you', '', '<div class="plain">' + (confirmed.length
+      ? 'A small, tested edge is not a reason to trade more. Keep making decisions from your own price-based plan and risk limits. On days a confirmed signal appears, you may use the lower end of your usual risk if it is a warning sign. Never take more risk because of a signal, and never move a stop-loss because of one.'
+      : 'Keep making your buy and sell decisions from your own price-based plan and risk limits, exactly as you would without QiPath. The traditional readings are still useful for what they were made for (reflection, planning your day, choosing dates for personal matters), but on today\'s evidence they don\'t tell you which way a share will move or how much to put in. ' +
+        'If a signal ever earns its place, this page will say so and tell you exactly how to use it.') + '</div>');
+
+    // --- 5. next steps, with dates ---
+    var steps = [], far = new Date(Date.UTC(9999, 0, 1));
+    steps.push([today, 'From today, ' + btDay(today), 'Trade from your own plan.', 'Base buying, selling and position size on price and your risk rules. ' + (confirmed.length ? 'The one exception: on days a confirmed warning signal appears (see Today below), you may use the lower end of your usual risk. Never raise your stake because of a signal.' : 'Don\'t raise or lower your stake because of an Almanac, BaZi, Qimen or Zi Wei day rating.')]);
+    steps.push([today, 'After every trade, starting now', 'Record it in My trades.', 'Use the box at the end of this report: one line per trade with the date, time and result in R (your profit or loss divided by the amount you risked). It stays on this phone.']);
+    if (!hold) steps.push([new Date(checks[0].date.getTime() - 864e5), 'Before ' + btDay(checks[0].date), 'Ask your practitioner to run Stage 2.', 'It checks every promising pattern against 2016 to 2025, once. Anything that fails is dropped for good.']);
+    if (!rules.length || !liveDays) steps.push([liveStart, btDay(liveStart), 'Live tracking begins.', 'Nothing for you to do. Each morning before the Singapore and New York opens, the day\'s signals are recorded where they can\'t be changed later.']);
+    checks.forEach(function (c, i) {
+      if (c.date < today) return;
+      steps.push([c.date, 'About ' + btDay(c.date), (i === 0 ? 'First' : i === 1 ? 'Second' : 'Final') + ' live check-in (' + c.n + ' trading days).',
+        i === 2 ? 'Each tracked signal is either confirmed or retired for good. Open this report that day: if anything is confirmed, it will say how to use it.'
+          : 'Open this report. A signal can only be confirmed early if its live results are very strong; otherwise keep following step 1.']);
+    });
+    var review = btAddWeekdays({ y: t.y, m: t.m, d: t.d }, 65);
+    steps.push([review, 'When you reach 100 trades, or by ' + btDay(review), 'Review your own trades.', 'Open this report again: if a particular kind of day clearly suits you better or worse, it will show here. Fewer than 100 trades is too few to tell.']);
+    steps.push([far, 'Before any large decision', 'Speak to a licensed financial adviser.', 'QiPath is not a financial adviser and this report is not investment advice.']);
+    steps = steps.map(function (s, i) { return { s: s, i: i }; }).sort(function (a, b) { return a.s[0] - b.s[0] || a.i - b.i; }).map(function (x) { return x.s; });
+    html += block('Your next steps', 'what to do, and when', '<ol class="btsteps">' + steps.map(function (s) {
+      return '<li><div class="btwhen">' + esc(s[1]) + '</div><div class="btwhat">' + esc(s[2]) + '</div><div class="plain">' + esc(s[3]) + '</div></li>';
+    }).join('') + '</ol>');
+
+    // --- 6. today ---
+    var todayText = weekend ? 'Markets are closed today. Next session: ' + btDay(btNextWeekday({ y: t.y, m: t.m, d: t.d })) + '.'
+      : confirmed.length ? 'See the signals below. Remember: they only adjust how much you risk.' : 'No tested signal is strong enough to act on today. Follow step 1.';
+    if (!weekend && confirmed.length) {
+      var on = areasSafe(function () { return B.today(confirmed, t); }) || [];
+      todayText += on.length ? '<ul class="oflist">' + on.map(function (x) { return '<li>' + x.market + ': ' + esc(BT_PLAIN_RULE[x.rule.id] || btKey(x.rule.feature)) + (x.rule.expected < 0 ? ' (a warning: consider the lower end of your usual risk)' : '') + '</li>'; }).join('') + '</ul>'
+        : ' None of the confirmed signals appears today.';
+    }
+    html += block('Today, ' + btDay(today), '', '<div class="plain">' + todayText + '</div>');
+    html += block('My trades 我的交易', 'kept on this phone only',
+      '<div class="plain">One trade per line: date, time (Singapore) and result in R. For example <code>2026-11-03,21:45,1.8</code> for a win of 1.8 times the amount risked, or <code>2026-11-04,10:05,-1</code> for a full loss. The time can be left out.</div>' +
+      '<textarea id="btTradesText" rows="5" style="width:100%">' + esc(trades) + '</textarea><button class="btn" id="btTradesGo">Save my trades</button>');
+    html += block('Good to know', '', '<div class="plain">Patterns from the past are no promise about the future, and these tests can only find effects large enough to measure. ' +
+      'This report is information about QiPath\'s signals, not financial advice. It updates itself as new results arrive; tap Refresh below to fetch them.</div>');
+    return html;
+  }
+
   function renderBacktest(host) {
     var B = window.QPBacktest, st = btState;
     btLoad(false);
     var tabs = [['today', 'Today'], ['hyp', 'Classical rules'], ['explore', 'Explorer'], ['live', 'Live ledger'], ['trades', 'My trades']];
     var d = st.data || {}, disc = d.discovery;
+    if (lensGet() === 'client') {
+      var ch = '';
+      if (st.loading && !st.data) ch += '<div class="panel"><div class="empty">Reading the latest results&hellip;</div><div class="meter"><i style="width:40%"></i></div></div>';
+      else ch += btClientReport();
+      if (st.err) ch += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '), so this shows the last ones saved on this phone.</div>';
+      ch += '<button class="btn ghost" id="btRefresh">Refresh</button>' +
+        '<div class="lp-status">Switch to Practitioner above for the test-by-test detail, the explorer, the live ledger and My trades.</div>';
+      host.innerHTML = ch;
+      var rb = $('btRefresh'), tg = $('btTradesGo');
+      if (rb) rb.onclick = function () { btLoad(true); renderConsult(); };
+      if (tg) tg.onclick = function () { try { localStorage.setItem(BT_TRADES + '.' + (user ? user.id : ''), $('btTradesText').value); } catch (e) { /* storage full */ } renderConsult(); };
+      return;
+    }
     var html = '<div class="notice"><b>Not financial advice.</b> Backtest Lab tests whether traditional signals line up with US and Singapore equity returns. ' +
       'With thousands of symbol combinations searched, some will look significant by luck, so a signal only counts after it survives discovery, an untouched holdout and a live test.</div>' +
       '<div class="seg" style="margin:0 0 10px;flex-wrap:wrap">' + tabs.map(function (t) { return '<button data-bt-tab="' + t[0] + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -12816,7 +13001,7 @@
       (shown.length > 1 ? '<div class="seg scroll" role="tablist">' + shown.map(function (it) {
         return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '') +
       (hit.item.s === 'chart' || hit.item.s === 'consult' ? lensBarHtml() : '');
-    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); }; });
+    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); if (current === 'consult' && consultK === 'backtest') renderConsult(); }; });
     bar.querySelectorAll('[data-pdf]').forEach(function (b) { b.onclick = function () { screenPdf(b.dataset.pdf, hit.item.label); }; });
     bar.querySelectorAll('[data-nav]').forEach(function (b) {
       b.onclick = function () { navOpen(hit.cat.items[+b.dataset.nav]); };

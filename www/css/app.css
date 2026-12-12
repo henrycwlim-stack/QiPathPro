@@ -1227,3 +1227,11 @@ h2.tgdiv{margin:22px 0 6px;font-size:1rem;color:var(--muted);border-top:1px soli
 .ofcam-bot{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.85) 25%);display:grid;gap:8px}
 .ofcam-bot select,.ofcam-bot input[type=text]{margin:0}
 .ofcam-msg{font-size:.84rem;min-height:1.2em}
+
+/* ---------- Backtest Lab client report (10.61) ---------- */
+.btsteps{margin:8px 0 4px;padding-left:22px}
+.btsteps li{margin:0 0 14px;padding-left:2px}
+.btsteps li::marker{color:var(--brass);font-weight:700}
+.btwhen{color:var(--brass);font-size:.86rem;font-weight:600;margin-bottom:2px}
+.btwhat{font-weight:700;color:var(--ink);margin-bottom:2px}
+.btsteps .plain{margin:0}

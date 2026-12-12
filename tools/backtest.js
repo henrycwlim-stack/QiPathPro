@@ -164,7 +164,7 @@ function featureEffect(an, key, lag) {
   return e;
 }
 const pack = (e) => (!e ? null : e.rare ? { nOn: e.nOn, n: e.n, rare: 1 } :
-  { n: e.n, nOn: e.nOn, b: r6(e.b), t: r3(e.t), p: r6(e.p), on: r6(e.meanOn), off: r6(e.meanOff), th: e.thirds, mde: r6(e.mde), pMax: e.pMax !== undefined ? r3(e.pMax) : undefined });
+  { n: e.n, nOn: e.nOn, b: r6(e.b), t: r3(e.t), p: r6(e.p), on: r6(e.meanOn), off: r6(e.meanOff), th: e.thirds, mde: r6(e.mde), pMax: e.pMax !== undefined ? r3(e.pMax) : undefined, ts: e.tS !== undefined ? r3(e.tS) : undefined });
 
 // Cumulative curves for the Feature detail screen: monthly running sums of the outcome on signal days and on other
 // days, the latter scaled to the same number of days.
@@ -274,7 +274,7 @@ function discovery() {
       const testable = Object.keys(per[sid]).filter((k) => !per[sid][k].rare);
       if (SHIFTS > 0 && testable.length) {
         const nl = B.shiftNull(a.D, a.y, testable.map((k) => ({ idx: a.idx[k], xx: per[sid][k].xx })), SHIFTS, 7 + sids.indexOf(sid));
-        testable.forEach((k, i) => { per[sid][k].pMax = nl.pMax[i]; per[sid][k].pShift = nl.p[i]; });
+        testable.forEach((k, i) => { per[sid][k].pMax = nl.pMax[i]; per[sid][k].pShift = nl.p[i]; per[sid][k].tS = nl.tSimple[i]; });
         const mt = nl.maxT, bins = new Array(24).fill(0), hi = Math.max(6, mt[mt.length - 1] || 6);
         mt.forEach((v) => bins[Math.min(23, Math.floor(v / hi * 24))]++);
         nulls[sid + '|' + o] = { maxT95: r3(nl.maxT95), hi: r3(hi), bins, shifts: SHIFTS, features: testable.length };
