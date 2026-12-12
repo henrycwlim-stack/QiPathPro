@@ -1,0 +1,90 @@
+name: Backtest Lab
+
+# Runs the Backtest Lab search on GitHub's servers: the phone only reads the results. Discovery tests every feature
+# on data up to 2015. The holdout tests the confirmatory rules and the discovery candidates on 2016–2025, once per
+# candidate list: a second run on the same list is refused, and the result is committed even when it is bad.
+# Price data is downloaded fresh each run and never committed; only derived statistics are.
+
+on:
+  # Feature definitions changed: the old results are no longer comparable, so discovery runs again.
+  push:
+    branches: [ main ]
+    paths: [ 'www/js/backtest.js', 'www/js/mforecast.js', 'www/js/worldevents.js', 'tools/backtest.js', 'tools/market_data.py', 'tools/world_events.py', 'data/events/curated.csv' ]
+  # Every Monday 06:00 Singapore: refresh the World Events catalogue and its matching.
+  schedule:
+    - cron: '0 22 * * 0'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'discovery, holdout (runs once per candidate list), or world (refresh World Events)'
+        type: choice
+        options: [discovery, holdout, world]
+        default: discovery
+      shifts:
+        description: 'Shifted-calendar null runs'
+        type: string
+        default: '1000'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest-lab
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install yfinance
+        run: pip install yfinance pandas
+
+      - name: Download market data
+        run: |
+          eval "$(node tools/backtest.js symbols)"
+          python tools/market_data.py --daily "$DAILY" --hourly "$HOURLY" --out .cache/markets
+          ls -la .cache/markets
+
+      - name: Which mode
+        id: mode
+        run: |
+          M="${{ inputs.mode }}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then M=world; fi
+          echo "mode=${M:-discovery}" >> "$GITHUB_OUTPUT"
+
+      - name: Run ${{ steps.mode.outputs.mode }}
+        if: steps.mode.outputs.mode != 'world'
+        run: node tools/backtest.js "${{ steps.mode.outputs.mode }}" --data .cache/markets --shifts "${{ inputs.shifts || '1000' }}"
+
+      - name: Market Forecast track record
+        if: steps.mode.outputs.mode == 'discovery'
+        run: node tools/backtest.js forecast-history --data .cache/markets
+
+      - name: World Events catalogue and matching
+        if: steps.mode.outputs.mode == 'discovery' || steps.mode.outputs.mode == 'world'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          python tools/world_events.py
+          node tools/backtest.js world --data .cache/markets --shifts 500
+
+      - name: Commit the results
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/backtest data/events
+          if git diff --staged --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Backtest Lab ${{ steps.mode.outputs.mode }}: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

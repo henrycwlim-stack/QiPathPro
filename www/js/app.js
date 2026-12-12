@@ -9031,8 +9031,14 @@
     var nEvents = (Wd.events || []).length;
     var answer = 'We matched ' + btComma(nEvents) + ' major world events since 1990 (wars and attacks, natural disasters, rate and policy decisions, economic shocks and market turmoil) ' +
       'to market moves, and to BaZi, Zi Wei and Qimen readings of the world and of eight countries. ' +
-      (all.n ? (all.ratio >= 1.15 ? 'The events did move markets: on the first trading day after them, prices moved about <b>' + weTimes(all.ratio) + '</b> as much as on a normal day. '
-        : 'On the first trading day after them, prices moved about as much as on a normal day, so most of these events were not market-moving surprises. ') : '') +
+      (function () {
+        // Say which kinds of event moved markets, not one average: remote earthquakes far outnumber everything else.
+        var mv = [], still = [];
+        ['economy', 'conflict', 'policy', 'nature'].forEach(function (c) { var x = Wd.study.byCategory[c]; if (x && x.n >= 10) (x.ratio >= 1.15 ? mv : still).push(c); });
+        var nm = function (c) { return { economy: 'economic shocks', conflict: 'wars and attacks', policy: 'policy and rate decisions', nature: 'natural disasters' }[c]; };
+        return (mv.length ? 'Some kinds of event did move markets: on the first trading day after them, ' + mv.map(function (c) { return nm(c) + ' brought moves about <b>' + weTimes(Wd.study.byCategory[c].ratio) + '</b> a normal day\'s'; }).join(', ') + '. ' : '') +
+          (still.length ? 'Most ' + still.map(nm).join(' and ') + ' did not move them more than an ordinary day. ' : '');
+      })() +
       (held.length || rheld.length
         ? 'A few chart readings did line up with events in both 1990–2015 and 2016–2025; they are listed below, and are not yet confirmed on live data.'
         : 'But <b>none of the chart readings reliably told when events would happen</b>, or how hard markets would react: of ' + btComma(tests.timing || 0) + ' tests, none held up in both 1990–2015 and 2016–2025.');
@@ -9051,7 +9057,7 @@
       if (!r) return '';
       var h = r.flags.filter(function (f) { return f.st === 'held'; }), ev = r.events.all || {};
       return '<li><b>' + esc(c.name) + ' ' + esc(c.cn) + '</b> (' + btComma(ev.total || 0) + ' events): ' +
-        (h.length ? (function () {
+        ((ev.total || 0) < 30 ? 'too few events so far to judge any reading.' : h.length ? (function () {
           var by = {};
           h.forEach(function (f) { var x = by[f.k] = by[f.k] || { rr: f.disc.rr, cats: [] }; if (f.cat === 'all') x.rr = f.disc.rr; else x.cats.push(WE_CAT_SHORT[f.cat]); });
           return Object.keys(by).map(function (k) {

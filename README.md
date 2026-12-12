@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.63.1 — World Events: a fairer short answer
+Version folder 10.63.1 (versionCode 137), copied from 10.63.0.
+- The Client view's short answer now says which kinds of event moved markets (on the first real run: economic shocks
+  about 4.2× a normal day's move, wars and attacks 2.1×, policy and rate decisions 1.4×) instead of one average,
+  which the 555 mostly remote earthquakes pulled down to about a normal day.
+- Countries with fewer than 30 events (India and Singapore on the first run) say there are too few events to judge,
+  instead of "no reading flagged events more often than chance".
+
 ### 10.63 — World Events: major events, market moves, and the readings of the world and eight countries
 Version folder 10.63.0 (versionCode 136), copied from 10.62.2.
 - New Strategy › Markets › World Events screen (js/worldevents.js, QPWorld). It answers three separate questions:
