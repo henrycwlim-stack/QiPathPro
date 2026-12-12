@@ -151,6 +151,12 @@ def alfred(series, label, key, pct):
         t, prev = months[i], months[i - 1]
         first = min(by[t], key=lambda v: v[0])            # the first release of month t
         rel = first[0]
+        # Only genuine first releases: published 20 to 100 days after the month began (the upper end allows for
+        # releases delayed by government shutdowns). Months older than ALFRED's stored history show the date that
+        # history begins (or the query's start) as their "first release", and are left out.
+        lag = (dt.date.fromisoformat(rel) - dt.date.fromisoformat(t)).days
+        if not 20 <= lag <= 100:
+            continue
         same = [v for v in by[prev] if v[0] <= rel <= v[1]]  # month t-1 as it stood in that release
         if not same:
             continue

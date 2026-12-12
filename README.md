@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.63.4 — World Events: only genuine first releases of US data
+Version folder 10.63.4 (versionCode 140), copied from 10.63.3.
+- ALFRED shows months older than its stored release history (or than the query's start) as first released on the day
+  that history begins, which piled 115 old payrolls and CPI months onto 1 January 1990 and 75 onto 17 February 1994.
+  A month now counts only when its first release came 20 to 100 days after the month began (the upper end allows for
+  releases delayed by government shutdowns).
+
 ### 10.63.3 — World Events: CPI loads, and "unusual" US data is judged against the median
 Version folder 10.63.3 (versionCode 139), copied from 10.63.2.
 - CPI releases failed to load when ALFRED marked a value as missing ("."); such rows are now skipped cleanly.
