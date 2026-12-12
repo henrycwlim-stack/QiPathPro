@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-12T14:03:44.498Z",
+ "generatedAt": "2026-12-12T14:09:15.651Z",
  "method": "See tools/forecast_backtest.js. Host = first-listed team; draws left out of accuracy; baselines a coin flip and pre-match Elo.",
  "tournaments": {
   "day": {
