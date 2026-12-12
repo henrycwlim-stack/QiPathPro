@@ -49,6 +49,32 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.63 — World Events: major events, market moves, and the readings of the world and eight countries
+Version folder 10.63.0 (versionCode 136), copied from 10.62.2.
+- New Strategy › Markets › World Events screen (js/worldevents.js, QPWorld). It answers three separate questions:
+  did major events move markets; do BaZi, Zi Wei and Qimen readings flag when events happen; and do they flag how hard
+  markets react. Countries: United States, United Kingdom, France, Saudi Arabia, Japan, India, Russia and Singapore,
+  each with a founding chart (conventions; where the founding hour is not recorded, only the year, month and day
+  pillars are used and there is no Zi Wei chart), plus the world plates on UTC dates.
+- 19 country flags and 7 world flags, fixed before any matching (flag version 1): branch clashes with the country's
+  day branch by day, month and year; Seven Killings, Rob Wealth and Hurting Officer days; 伏吟 and 反吟 days; the
+  country's Useful God void, with White Tiger, with the Death Gate or meeting 庚 on the day plate, and void on the
+  month plate; Zi Wei 化忌 into the Life and Career palaces; and on the world plates 伏吟, 反吟, 戊 meeting 庚, 戊 void,
+  the almanac Break day and 歲破.
+- Event catalogue (data/events/): tools/world_events.py fetches USGS earthquakes of magnitude 7 and above, Fed, ECB
+  and Bank of England rate decisions, and with a FRED_API_KEY secret the US CPI and payrolls releases with unusually
+  large changes; it merges a curated list of 51 wars, attacks, disasters, fires, floods, policy shocks and financial
+  crises with a reference for each. VIX spikes and crude-oil shocks are derived from prices. A failing source is
+  skipped and reported. The Backtest Lab workflow refreshes it every Monday at 06:00 Singapore.
+- Analysis (tools/backtest.js world): market moves on the first trading day after each event, in multiples of a
+  normal day; event rates on flagged days against other days with Benjamini–Hochberg correction, a shifted-calendar
+  null that skips slides of 10 or 12 days (stems and branches repeat on those cycles, so such slides would recreate a
+  real effect), and the 2016–2025 holdout; reaction size with a permutation test and the same holdout. Checked on
+  random events (nothing held across four seeds) and on a planted 2.5× link (found at 3.4×, held).
+- Client view: the short answer, what moved markets, what the readings showed by country, today's signs for each
+  country with each sign's record, what it means, and dated steps. Practitioner view: sources, the event study, every
+  flag test by country and category, reaction tests, and the event list with market moves and the flags on each date.
+
 ### 10.62.2 — Market Forecast: chance measured over each market's whole history
 Version folder 10.62.2 (versionCode 135), copied from 10.62.1.
 - In the track record, the chance of each call being right is now how often that outcome (up, down, or a smaller move

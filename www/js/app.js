@@ -5489,7 +5489,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1, backtest: 1, mforecast: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1, backtest: 1, mforecast: 1, world: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -6059,6 +6059,7 @@
     if (consultK === 'invest') { renderInvest(host); return; }
     if (consultK === 'backtest') { renderBacktest(host); return; }
     if (consultK === 'mforecast') { renderMForecast(host); return; }
+    if (consultK === 'world') { renderWorld(host); return; }
     if (consultK === 'warcraft') { renderWar(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
@@ -8989,6 +8990,170 @@
       st.date = k === 0 ? mfDefaultDate() : mfShift(st.date, k);
       renderConsult();
     };
+  }
+
+  /* ---------- World Events 天下事: major events, market moves, and the readings of the world and eight countries ----------
+   * Reads data/backtest/world.json (tools/backtest.js world). Client view: a plain-English report with today's readings and
+   * dated steps. Practitioner view: the sources, the event study, every flag test per country, and the event list. */
+  var weState = { data: null, loading: false, err: null, country: 'US', cat: 'all', evCat: 'all', evCountry: 'all', evLimit: 60 };
+  var WE_CACHE = 'qipath.world.cache';
+  function weLoad(force) {
+    if (weState.loading) return;
+    if (!force && !weState.data) { try { weState.data = JSON.parse(localStorage.getItem(WE_CACHE) || 'null'); } catch (e) { weState.data = null; } }
+    if (!force && weState.data) return;
+    weState.loading = true; weState.err = null;
+    btFetch('world.json').then(function (w) {
+      weState.data = { world: w, fetchedAt: new Date().toISOString() };
+      try { localStorage.setItem(WE_CACHE, JSON.stringify(weState.data)); } catch (e) { /* large: memory only */ }
+    }).catch(function (e) { weState.err = e.message || String(e); }).then(function () { weState.loading = false; if (consultK === 'world') renderConsult(); });
+  }
+  var WE_CAT_SHORT = { nature: 'Natural disasters', conflict: 'Wars, attacks and unrest', policy: 'Policy and rate decisions', economy: 'Economic shocks and data', markets: 'Market turmoil' };
+  function weTimes(x) { return x === null || x === undefined || !isFinite(x) ? '–' : (Math.round(x * 10) / 10) + '×'; }
+  function weFlagRow(Wd, cid, k) {
+    var c = Wd.countries[cid];
+    return c ? c.flags.filter(function (f) { return f.k === k && f.cat === 'all'; })[0] : null;
+  }
+  function weStatusText(f) {
+    if (!f) return 'not tested';
+    if (f.st === 'held') return 'held up: events were ' + weTimes(f.disc.rr) + ' as frequent on these days, in both 1990–2015 and 2016–2025';
+    if (f.st === 'candidate') return 'looked promising in 1990–2015 but did not hold in 2016–2025';
+    if (f.st === 'rare' || f.st === 'alias') return 'too few events to judge';
+    return 'no evidence that events are more frequent on these days';
+  }
+
+  function weClient(Wd) {
+    var W = window.QPWorld, t = now(), today = new Date(Date.UTC(t.y, t.m - 1, t.d)), html = '';
+    var all = Wd.study.byCategory.all || {}, tests = Wd.tests || {};
+    var held = [];
+    Object.keys(Wd.countries).forEach(function (id) { Wd.countries[id].flags.forEach(function (f) { if (f.st === 'held') held.push({ id: id, f: f }); }); });
+    var rheld = [];
+    Object.keys(Wd.countries).forEach(function (id) { Wd.countries[id].reaction.forEach(function (r) { if (r.st === 'held') rheld.push({ id: id, r: r }); }); });
+    var nEvents = (Wd.events || []).length;
+    var answer = 'We matched ' + btComma(nEvents) + ' major world events since 1990 (wars and attacks, natural disasters, rate and policy decisions, economic shocks and market turmoil) ' +
+      'to market moves, and to BaZi, Zi Wei and Qimen readings of the world and of eight countries. ' +
+      (all.n ? (all.ratio >= 1.15 ? 'The events did move markets: on the first trading day after them, prices moved about <b>' + weTimes(all.ratio) + '</b> as much as on a normal day. '
+        : 'On the first trading day after them, prices moved about as much as on a normal day, so most of these events were not market-moving surprises. ') : '') +
+      (held.length || rheld.length
+        ? 'A few chart readings did line up with events in both 1990–2015 and 2016–2025; they are listed below, and are not yet confirmed on live data.'
+        : 'But <b>none of the chart readings reliably told when events would happen</b>, or how hard markets would react: of ' + btComma(tests.timing || 0) + ' tests, none held up in both 1990–2015 and 2016–2025.');
+    html += block('World Events 天下事', 'results as of ' + btIsoDay(String(Wd.generatedAt).slice(0, 10)), '<h3>The short answer</h3><div class="plain">' + answer + '</div>');
+
+    var cats = Object.keys(W.CATEGORIES).filter(function (c) { return c !== 'markets' && Wd.study.byCategory[c] && Wd.study.byCategory[c].n; });
+    html += block('What moved markets', 'first trading day after each event, against a normal day',
+      '<ul class="oflist">' + cats.map(function (c) {
+        var s = Wd.study.byCategory[c];
+        return '<li><b>' + esc(WE_CAT_SHORT[c]) + ':</b> ' + (s.ratio >= 1.15 ? weTimes(s.ratio) + ' a normal day\'s move' : 'about a normal day\'s move') + '. Big moves (more than twice the usual size) followed ' +
+          Math.round(s.share2 * 100) + '% of these events, against ' + Math.round(s.normalShare2 * 100) + '% of ordinary days.</li>';
+      }).join('') + '</ul><div class="plain">Scheduled decisions such as rate changes are often expected, so markets may have moved before the announcement; the surprise is what moves prices.</div>');
+
+    var found = W.COUNTRIES.concat([W.WORLD]).map(function (c) {
+      var r = Wd.countries[c.id];
+      if (!r) return '';
+      var h = r.flags.filter(function (f) { return f.st === 'held'; }), ev = r.events.all || {};
+      return '<li><b>' + esc(c.name) + ' ' + esc(c.cn) + '</b> (' + btComma(ev.total || 0) + ' events): ' +
+        (h.length ? (function () {
+          var by = {};
+          h.forEach(function (f) { var x = by[f.k] = by[f.k] || { rr: f.disc.rr, cats: [] }; if (f.cat === 'all') x.rr = f.disc.rr; else x.cats.push(WE_CAT_SHORT[f.cat]); });
+          return Object.keys(by).map(function (k) {
+            return 'events were ' + weTimes(by[k].rr) + ' as frequent on days with this sign: ' + esc(W.PLAIN[k]) + (by[k].cats.length ? ' (mostly ' + esc(by[k].cats.join(', ').toLowerCase()) + ')' : '');
+          }).join('; ') + '. This held in both 1990–2015 and 2016–2025, but is not yet confirmed on live data.';
+        })()
+          : 'no chart reading flagged events more often than chance.') + '</li>';
+    }).join('');
+    html += block('What the readings showed', 'each country\'s chart, and the world plates', '<ul class="oflist">' + found + '</ul>' +
+      (rheld.length ? '<div class="plain">On how hard markets reacted: ' + rheld.map(function (x) { return esc(W.country(x.id).name) + ', when ' + esc(W.PLAIN[x.r.k]) + ' (moves ' + weTimes(x.r.meanOn / x.r.meanOff) + ' the size of other events)'; }).join('; ') + '.</div>' : ''));
+
+    // today's readings
+    var todayRows = W.COUNTRIES.concat([W.WORLD]).map(function (c) {
+      var ld = c.id === 'WORLD' ? { y: today.getUTCFullYear(), m: today.getUTCMonth() + 1, d: today.getUTCDate() } : W.localDate(c.id, Date.now());
+      var fl = areasSafe(function () { return W.flags(c.id, ld); }) || [];
+      return '<li><div class="mfhead"><span class="btwhat">' + esc(c.name) + ' ' + esc(c.cn) + '</span><span class="lp-status">' + (fl.length ? fl.length + ' sign' + (fl.length === 1 ? '' : 's') : 'quiet') + '</span></div>' +
+        (fl.length ? '<div class="plain">' + fl.map(function (k) { var f = weFlagRow(Wd, c.id, k); return esc(W.PLAIN[k].charAt(0).toUpperCase() + W.PLAIN[k].slice(1)) + ' <span class="lp-status">(' + esc(weStatusText(f)) + ')</span>'; }).join('<br>') + '</div>'
+          : '<div class="plain">None of the tested warning signs is present today.</div>') + '</li>';
+    }).join('');
+    html += block('Today\'s readings', btDay(today), '<ul class="mflist">' + todayRows + '</ul>');
+
+    html += block('What this means for you', '', '<div class="plain">' + (held.length
+      ? 'Treat the few readings that held up as context to watch, not as a reason to trade: they are not yet confirmed on live data, and even real patterns this small leave most events unexplained. Keep your decisions on your own plan and risk limits.'
+      : 'Big events do move markets, but the traditional readings of the world and of these countries did not tell in advance when such events would happen. Use the readings as cultural and personal context; keep investment decisions on your own plan and risk limits, and be ready for surprises on any day.') + '</div>');
+
+    var monthStart = new Date(Date.UTC(t.y, t.m, 1)), nextMon = new Date(today.getTime());
+    do { nextMon.setUTCDate(nextMon.getUTCDate() + 1); } while (nextMon.getUTCDay() !== 1);
+    var steps = [
+      ['From today, ' + btDay(today), 'Don\'t act on a country\'s warning day.', 'Keep entries, exits and position size on your own plan. A clash or Seven Killings day for a country\'s chart is not evidence that something will happen there.'],
+      ['Every Monday, next ' + btDay(nextMon), 'The event list refreshes by itself.', 'New earthquakes and rate decisions are added automatically; the curated list of wars, disasters and policy shocks is updated by your practitioner. Nothing for you to do.'],
+      ['On the 1st of each month, next ' + btDay(monthStart), 'Open this report.', 'Check whether any reading has started to hold up as new events arrive.'],
+      ['Before any large decision', 'Speak to a licensed financial adviser.', 'QiPath is not a financial adviser and this report is not investment advice.']
+    ];
+    html += block('Your next steps', 'what to do, and when', '<ol class="btsteps">' + steps.map(function (s) { return '<li><div class="btwhen">' + esc(s[0]) + '</div><div class="btwhat">' + esc(s[1]) + '</div><div class="plain">' + esc(s[2]) + '</div></li>'; }).join('') + '</ol>');
+    html += block('Good to know', '', '<div class="plain">A country\'s "birth" chart is a convention, and for France, Saudi Arabia, Japan, Russia and Singapore the founding hour is not recorded, so only the year, month and day pillars are used for them. ' +
+      'Events are dated by the day the world learned of them. Patterns from the past are no promise about the future. This is information, not financial advice.</div>');
+    return html;
+  }
+
+  function wePract(Wd) {
+    var W = window.QPWorld, st = weState, html = '';
+    var src = Wd.sourcesReport ? Wd.sourcesReport.report : [];
+    html += block('Event catalogue', btComma((Wd.events || []).length) + ' events from ' + esc(String(Wd.periods.start)) + ' to ' + esc(Wd.lastDate),
+      '<div class="rows xk">' + Object.keys(Wd.counts || {}).map(function (c) { return '<div class="row"><span class="k">' + esc(WE_CAT_SHORT[c] || c) + '</span><span class="v">' + Wd.counts[c] + '</span></div>'; }).join('') + '</div>' +
+      (src.length ? '<h3>Sources this run</h3><ul class="oflist">' + src.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="lp-status">Curated entries live in data/events/curated.csv (date, countries, category, title, reference). CPI and payrolls need a FRED_API_KEY repository secret.</div>');
+    var studyRow = function (label, s) { return s && s.n ? '<div class="row"><span class="k">' + esc(label) + '</span><span class="v">' + weTimes(s.ratio) + ' a normal day<small>' + s.n + ' event-market pairs · mean |move| ' + btNum(s.meanAbs) + ' vs ' + btNum(s.normal) + ' normal days\' moves · ≥2× moves ' + Math.round(s.share2 * 100) + '% vs ' + Math.round(s.normalShare2 * 100) + '%</small></span></div>' : ''; };
+    html += block('1. Did events move markets?', 'first trading day on or after the event',
+      '<div class="rows xk">' + ['all'].concat(Object.keys(W.CATEGORIES)).map(function (c) { return studyRow(c === 'all' ? 'All events' : WE_CAT_SHORT[c], Wd.study.byCategory[c]); }).join('') +
+      W.COUNTRIES.concat([W.WORLD]).map(function (c) { return studyRow(c.name, Wd.study.byCountry[c.id]); }).join('') + '</div>');
+    var cs = W.COUNTRIES.concat([W.WORLD]);
+    var sel = '<label for="weCountry">Country</label><select id="weCountry">' + cs.map(function (c) { return '<option value="' + c.id + '"' + (c.id === st.country ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>' +
+      '<label for="weCat">Events</label><select id="weCat">' + ['all'].concat(Object.keys(W.CATEGORIES)).map(function (c) { return '<option value="' + c + '"' + (c === st.cat ? ' selected' : '') + '>' + esc(c === 'all' ? 'All events' : WE_CAT_SHORT[c]) + '</option>'; }).join('') + '</select>';
+    var C = Wd.countries[st.country], ev = C ? (C.events[st.cat] || {}) : {};
+    html += block('2. Do the charts flag when events happen?', btComma(Wd.tests.timing) + ' tests · ' + Wd.tests.timingCandidates + ' candidates · ' + Wd.tests.timingHeld + ' held',
+      sel + (C ? '<div class="plain">' + esc(C.chart) + '. Events: ' + (ev.discovery || 0) + ' in 1990–2015, ' + (ev.holdout || 0) + ' in 2016–2025.</div>' +
+        '<div class="rows xk">' + C.flags.filter(function (f) { return f.cat === st.cat; }).map(function (f) {
+          var d = f.disc, h = f.hold;
+          return '<div class="row"><span class="k">' + esc(W.PLAIN[f.k] || f.k) + '</span><span class="v">' + (d ? weTimes(d.rr) + ', z ' + btNum(d.z) : f.alias ? 'same days as ' + esc(f.alias) : 'too few events') +
+            '<small>' + (d ? d.e1 + ' events on ' + btComma(d.n1) + ' flagged days vs ' + d.e0 + ' on ' + btComma(d.n0) + ' others · beats the best shifted calendar: p ' + btNum(d.pMax, 3) + ' · q ' + btNum(f.q, 3) +
+              ' · 2016–2025: ' + (h ? weTimes(h.rr) + ', z ' + btNum(h.z) : 'too few') + ' · ' : '') + '<b>' + esc(f.st || '') + '</b></small></span></div>';
+        }).join('') + '</div>' : ''));
+    html += block('3. Do the charts flag how hard markets react?', Wd.tests.reaction + ' tests · ' + Wd.tests.reactionCandidates + ' candidates · ' + (Wd.tests.reactionHeld || 0) + ' held',
+      C ? '<div class="rows xk">' + C.reaction.map(function (r) {
+        return '<div class="row"><span class="k">' + esc(W.PLAIN[r.k] || r.k) + '</span><span class="v">' + (r.p === null ? 'too few events' : btNum(r.meanOn) + ' vs ' + btNum(r.meanOff)) +
+          '<small>' + r.nOn + ' flagged events vs ' + r.nOff + ' others, in normal days\' moves' + (r.p !== null ? ' · permutation p ' + btNum(r.p, 3) + ' · q ' + btNum(r.q, 3) : '') +
+          (r.hold && r.hold.z !== null ? ' · 2016–2025 z ' + btNum(r.hold.z) : '') + (r.st ? ' · <b>' + esc(r.st) + '</b>' : '') + '</small></span></div>';
+      }).join('') + '</div>' : '');
+    // the event list
+    var list = (Wd.events || []).filter(function (e) { return (st.evCat === 'all' || e.cat === st.evCat) && (st.evCountry === 'all' || e.c.indexOf(st.evCountry) >= 0); }).slice().reverse();
+    var sel2 = '<label for="weEvCat">Category</label><select id="weEvCat">' + ['all'].concat(Object.keys(W.CATEGORIES)).map(function (c) { return '<option value="' + c + '"' + (c === st.evCat ? ' selected' : '') + '>' + esc(c === 'all' ? 'All' : WE_CAT_SHORT[c]) + '</option>'; }).join('') + '</select>' +
+      '<label for="weEvCountry">Country</label><select id="weEvCountry"><option value="all">All</option>' + cs.map(function (c) { return '<option value="' + c.id + '"' + (c.id === st.evCountry ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>';
+    html += block('Events', list.length + ' matching, newest first', sel2 + '<ul class="mflist">' + list.slice(0, st.evLimit).map(function (e) {
+      var r = e.r || {}, mk = Object.keys(r);
+      return '<li><div class="btwhen">' + esc(e.d) + (e.t ? ' ' + esc(e.t) + ' UTC' : '') + ' · ' + esc(WE_CAT_SHORT[e.cat] || e.cat) + ' · ' + esc(e.c.join(', ')) + '</div><div class="btwhat">' + esc(e.title) + '</div>' +
+        (mk.length ? '<div class="lp-status">' + mk.map(function (m) { return esc(W.MARKET_NAMES[m] || m) + ' ' + (r[m] > 0 ? '+' : '') + btNum(r[m], 1) + '×'; }).join(' · ') + '</div>' : '') +
+        '<div class="lp-status">' + Object.keys(e.f || {}).map(function (c) { return esc(c) + ': ' + (e.f[c].length ? esc(e.f[c].join(' ')) : 'no flags'); }).join(' · ') + ' · ' + esc(e.src) + '</div></li>';
+    }).join('') + '</ul>' + (list.length > st.evLimit ? '<button class="btn ghost" id="weMore">Show 60 more</button>' : ''));
+    html += '<div class="lp-status">' + esc((Wd.notes || []).join(' ')) + '</div>';
+    return html;
+  }
+
+  function renderWorld(host) {
+    var st = weState, pract = lensGet() === 'practitioner';
+    weLoad(false);
+    var Wd = st.data ? st.data.world : null, html = '';
+    if (st.loading && !st.data) html += '<div class="panel"><div class="empty">Reading the event results&hellip;</div><div class="meter"><i style="width:40%"></i></div></div>';
+    else if (!Wd) html += block('World Events 天下事', '', '<div class="plain">The first matching run has not finished yet. It runs on GitHub (Actions › Backtest Lab › Run workflow, mode <b>world</b>), then this page fills in by itself.</div>');
+    else {
+      if (Wd.synthetic) html += '<div class="notice">These results come from synthetic test data, not real events.</div>';
+      html += pract ? wePract(Wd) : weClient(Wd);
+    }
+    if (st.err) html += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '); showing the last ones saved on this phone.</div>';
+    html += '<button class="btn ghost" id="weRefresh">Refresh</button>';
+    host.innerHTML = html;
+    var on = function (id, fn) { var el = $(id); if (el) el.onchange = fn; };
+    on('weCountry', function () { st.country = this.value; renderConsult(); });
+    on('weCat', function () { st.cat = this.value; renderConsult(); });
+    on('weEvCat', function () { st.evCat = this.value; st.evLimit = 60; renderConsult(); });
+    on('weEvCountry', function () { st.evCountry = this.value; st.evLimit = 60; renderConsult(); });
+    var rf = $('weRefresh'); if (rf) rf.onclick = function () { weLoad(true); renderConsult(); };
+    var mo = $('weMore'); if (mo) mo.onclick = function () { st.evLimit += 60; renderConsult(); };
   }
 
   /* ---------- Invest, part 2: your instruments, the monthly circuit breaker, the all-clear, and the on-device audit log ---------- */
@@ -13093,7 +13258,7 @@
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
       { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },
-      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' },
+      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' }, { g: 'Markets', label: 'World Events', s: 'consult', k: 'world' },
       { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
     { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
       { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
@@ -13145,7 +13310,7 @@
       (shown.length > 1 ? '<div class="seg scroll" role="tablist">' + shown.map(function (it) {
         return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '') +
       (hit.item.s === 'chart' || hit.item.s === 'consult' ? lensBarHtml() : '');
-    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); if (current === 'consult' && (consultK === 'backtest' || consultK === 'mforecast')) renderConsult(); }; });
+    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); if (current === 'consult' && (consultK === 'backtest' || consultK === 'mforecast' || consultK === 'world')) renderConsult(); }; });
     bar.querySelectorAll('[data-pdf]').forEach(function (b) { b.onclick = function () { screenPdf(b.dataset.pdf, hit.item.label); }; });
     bar.querySelectorAll('[data-nav]').forEach(function (b) {
       b.onclick = function () { navOpen(hit.cat.items[+b.dataset.nav]); };

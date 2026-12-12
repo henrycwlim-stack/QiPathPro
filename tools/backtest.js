@@ -15,9 +15,9 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), crypto = r
 const root = path.join(__dirname, '..'), jsDir = path.join(root, 'www', 'js');
 global.window = globalThis;
 global.localStorage = { getItem() { return null; }, setItem() {} };
-for (const f of ['qpdata', 'structures', 'ephem-terms', 'astro', 'core', 'systems', 'fengshui', 'bazi', 'xiu', 'guidance', 'qmdj', 'zwfly', 'invest', 'backtest', 'mforecast'])
+for (const f of ['qpdata', 'structures', 'ephem-terms', 'astro', 'core', 'systems', 'fengshui', 'bazi', 'xiu', 'guidance', 'qmdj', 'zwfly', 'invest', 'backtest', 'mforecast', 'worldevents'])
   vm.runInThisContext(fs.readFileSync(path.join(jsDir, f + '.js'), 'utf8'), { filename: f });
-const B = QPBacktest, A = QPAstro, F = QPMForecast;
+const B = QPBacktest, A = QPAstro, F = QPMForecast, W = QPWorld;
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 /* ---------------- arguments ---------------- */
@@ -654,6 +654,256 @@ function forecastScore() {
   log('Forecast: scored', added, 'new; ledger has', L.entries.length);
 }
 
+
+/* ================= World Events: did events move markets, and do the charts flag them? ================= */
+function parseCsv(txt) {
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.filter((r) => r.length >= head.length && r[0]).map((r) => head.reduce((o, h, i) => ((o[h] = r[i]), o), {}));
+}
+const isoOf = (d) => d.toISOString().slice(0, 10);
+const dayMs = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+
+// Daily returns with a trailing 250-session spread, so each move can be expressed as "how many normal days' moves".
+function zTable(bars) {
+  const out = [], rets = [];
+  for (let i = 1; i < bars.length; i++) {
+    const r = lr(bars[i - 1].c, bars[i].c);
+    if (!isFinite(r)) continue;
+    const prev = rets.slice(-250);
+    if (prev.length >= 60) {
+      const m = prev.reduce((a, b) => a + b, 0) / prev.length, sd = Math.sqrt(prev.reduce((a, b) => a + (b - m) * (b - m), 0) / (prev.length - 1));
+      if (sd > 0) out.push({ date: bars[i].t.slice(0, 10), ret: r, sd });
+    }
+    rets.push(r);
+  }
+  out.forEach((x, i) => { const w = out.slice(i, i + 5); x.z0 = x.ret / x.sd; x.z5 = w.length === 5 ? w.reduce((a, b) => a + b.ret, 0) / (x.sd * Math.sqrt(5)) : NaN; });
+  return out;
+}
+function firstOnOrAfter(tab, iso) {
+  let lo = 0, hi = tab.length - 1, ans = -1;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (tab[mid].date >= iso) { ans = mid; hi = mid - 1; } else lo = mid + 1; }
+  return ans >= 0 && dayMs(tab[ans].date) - dayMs(iso) <= 5 * 864e5 ? tab[ans] : null;
+}
+
+function worldEvents() {
+  const t0 = Date.now(), catFile = opt('events', path.join(root, 'data', 'events', 'catalogue.csv'));
+  let events = fs.existsSync(catFile) ? parseCsv(fs.readFileSync(catFile, 'utf8')) : [];
+  if (!events.length && fs.existsSync(path.join(root, 'data', 'events', 'curated.csv')))
+    events = parseCsv(fs.readFileSync(path.join(root, 'data', 'events', 'curated.csv'), 'utf8')).map((e) => ({ date: e.date, time_utc: '', countries: e.countries, category: e.category, title: e.title, severity: '', source: 'curated: ' + e.ref }));
+  // market data
+  const ids = {};
+  W.COUNTRIES.concat([W.WORLD]).forEach((c) => c.markets.forEach((m) => (ids[m] = 1)));
+  ids.VIX = 1; ids.CRUDE = 1;
+  const tabs = {}, base = {};
+  Object.keys(ids).forEach((id) => {
+    const b = readCsv(path.join(DATA, id + '_1d.csv'));
+    if (!b || b.length < 300) return;
+    tabs[id] = zTable(b.filter((x) => x.t >= '1989-01-01'));
+    const zs = tabs[id].filter((x) => x.date >= B.PERIODS.start).map((x) => Math.abs(x.z0));
+    base[id] = { meanAbs: zs.reduce((a, b) => a + b, 0) / zs.length, share2: zs.filter((z) => z >= 2).length / zs.length };
+  });
+  // Market turmoil events, derived from prices: the first VIX close of 30 or more after 20 sessions below it, and crude
+  // oil moves of 6% or more in a day. Used for the timing test only: their "market reaction" is themselves.
+  if (tabs.VIX) {
+    const v = readCsv(path.join(DATA, 'VIX_1d.csv')) || [];
+    let below = 0;
+    v.forEach((b) => { if (b.c >= 30 && below >= 20 && b.t >= B.PERIODS.start) events.push({ date: b.t.slice(0, 10), time_utc: '', countries: 'US;WORLD', category: 'markets', title: 'VIX closes at ' + b.c.toFixed(1) + ' (market fear spikes)', severity: b.c.toFixed(1), source: 'derived: VIX', derived: 1 }); below = b.c < 30 ? below + 1 : 0; });
+  }
+  if (tabs.CRUDE) tabs.CRUDE.forEach((x) => { if (Math.abs(x.ret) >= 0.06 && x.date >= B.PERIODS.start) events.push({ date: x.date, time_utc: '', countries: 'SA;RU;WORLD', category: 'markets', title: 'Crude oil moves ' + (x.ret * 100).toFixed(1) + '% in a day', severity: (Math.abs(x.ret) * 100).toFixed(1), source: 'derived: crude oil', derived: 1 }); });
+  events = events.filter((e) => e.date >= B.PERIODS.start && W.CATEGORIES[e.category]);
+  // each event's own date in each of its countries (UTC for the world)
+  events.forEach((e, i) => {
+    e.i = i; e.cs = String(e.countries || '').split(';').map((x) => x.trim()).filter((x) => W.country(x));
+    const ms = e.time_utc ? dayMs(e.date) + (+e.time_utc.slice(0, 2) * 60 + +e.time_utc.slice(3, 5)) * 60e3 : null;
+    e.local = {};
+    e.cs.forEach((c) => { e.local[c] = ms === null ? e.date : B.iso(W.localDate(c, ms)); });
+  });
+  const lastDate = Object.keys(tabs).reduce((m, id) => (tabs[id].length && tabs[id][tabs[id].length - 1].date > m ? tabs[id][tabs[id].length - 1].date : m), '1990-01-01');
+  const days = [];
+  for (let t = dayMs(B.PERIODS.start); t <= dayMs(lastDate); t += 864e5) days.push(isoOf(new Date(t)));
+  const N = days.length, dayIx = {};
+  days.forEach((d, i) => (dayIx[d] = i));
+  const discEnd = dayIx[B.PERIODS.discoveryEnd] + 1, holdA = dayIx[B.PERIODS.holdoutStart], holdB = (dayIx[B.PERIODS.holdoutEnd] || N - 1) + 1;
+  log('World events:', events.length, 'events,', N, 'calendar days,', Object.keys(tabs).length, 'markets');
+
+  /* 1. Did the events move markets? */
+  const reactions = {};
+  events.forEach((e) => {
+    if (e.derived) return;
+    const mk = {};
+    e.cs.forEach((c) => W.country(c).markets.forEach((m) => { if (!tabs[m] || mk[m]) return; const x = firstOnOrAfter(tabs[m], e.local[c]); if (x) mk[m] = { z0: x.z0, z5: x.z5, date: x.date }; }));
+    reactions[e.i] = mk;
+  });
+  const study = (filter) => {
+    let n = 0, s = 0, big = 0, bs = 0, bb = 0;
+    events.forEach((e) => { if (e.derived || !filter(e)) return; Object.keys(reactions[e.i] || {}).forEach((m) => { const z = Math.abs(reactions[e.i][m].z0); n++; s += z; if (z >= 2) big++; bs += base[m].meanAbs; bb += base[m].share2; }); });
+    return n ? { n, meanAbs: r3(s / n), normal: r3(bs / n), ratio: r3(s / bs), share2: r3(big / n), normalShare2: r3(bb / n) } : { n: 0 };
+  };
+  const byCategory = {}, byCountry = {};
+  Object.keys(W.CATEGORIES).forEach((c) => (byCategory[c] = study((e) => e.category === c)));
+  W.COUNTRIES.concat([W.WORLD]).forEach((c) => (byCountry[c.id] = study((e) => e.cs.indexOf(c.id) >= 0)));
+  byCategory.all = study(() => true);
+
+  /* 2. Do the charts flag when events happen? and 3. how hard markets react? */
+  const countries = {};
+  let shiftsDone = 0;
+  const allTests = [];
+  W.COUNTRIES.concat([W.WORLD]).forEach((c) => {
+    const flagList = W.flagsFor(c.id).map((f) => f.k), on = {};
+    flagList.forEach((k) => (on[k] = new Uint8Array(N)));
+    days.forEach((d, i) => { let fl = []; try { fl = W.flags(c.id, B.parseIso(d)); } catch (e) { fl = []; } fl.forEach((k) => { if (on[k]) on[k][i] = 1; }); });
+    // aliases: flags on exactly the same days are one test
+    const sig = {}, alias = {};
+    flagList.forEach((k) => { const h = crypto.createHash('sha1').update(Buffer.from(on[k])).digest('hex'); if (sig[h]) alias[k] = sig[h]; else sig[h] = k; });
+    const cats = ['all'].concat(Object.keys(W.CATEGORIES));
+    const res = { id: c.id, name: c.name, chart: c.chart, hourKnown: c.hourKnown !== false, events: {}, flags: [], reaction: [] };
+    cats.forEach((cat) => {
+      const E = new Uint8Array(N);
+      events.forEach((e) => { if ((cat === 'all' || e.category === cat) && e.local[c.id] && dayIx[e.local[c.id]] !== undefined) E[dayIx[e.local[c.id]]] = 1; });
+      const span = (a, b) => { let t = 0; for (let i = a; i < b; i++) t += E[i]; return t; };
+      res.events[cat] = { discovery: span(0, discEnd), holdout: span(holdA, holdB), total: span(0, N) };
+      const test = (k, a, b, rot) => {
+        let e1 = 0, n1 = 0, tot = 0;
+        for (let i = a; i < b; i++) { const ev = rot ? E[a + ((i - a + rot) % (b - a))] : E[i]; tot += ev; if (on[k][i]) { n1++; e1 += ev; } }
+        const n0 = b - a - n1, e0 = tot - e1;
+        if (n1 < 30 || n0 < 30 || tot < 10) return null;
+        const p = tot / (b - a), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n0)), r1 = e1 / n1, r0 = e0 / n0;
+        return { e1, n1, e0, n0, rr: r0 > 0 ? r1 / r0 : null, z: se > 0 ? (r1 - r0) / se : 0 };
+      };
+      const testable = flagList.filter((k) => !alias[k]);
+      const disc = {}, hold = {};
+      testable.forEach((k) => { disc[k] = test(k, 0, discEnd, 0); hold[k] = test(k, holdA, holdB, 0); });
+      // shifted-calendar null on discovery: rotate the event days against the calendar
+      const live = testable.filter((k) => disc[k]);
+      if (live.length && SHIFTS > 0) {
+        const R = (() => { let s = 4242 + cats.indexOf(cat) * 31 + c.id.charCodeAt(0); return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; })();
+        const beat = {}, beatMax = {};
+        live.forEach((k) => { beat[k] = 0; beatMax[k] = 0; });
+        const ns = Math.min(SHIFTS, 500);
+        for (let j = 0; j < ns; j++) {
+          // Flags repeat on fixed cycles (stems every 10 days, branches every 12, pillars every 60), so a slide by a
+          // multiple of 10 or 12 days would line flagged days up with flagged days again and recreate any real effect.
+          let rot = Math.floor(30 + R() * (discEnd - 60));
+          while (rot % 10 === 0 || rot % 12 === 0) rot++;
+          let mx = 0; const zs = {};
+          live.forEach((k) => { const t = test(k, 0, discEnd, rot); zs[k] = t ? Math.abs(t.z) : 0; if (zs[k] > mx) mx = zs[k]; });
+          live.forEach((k) => { if (zs[k] >= Math.abs(disc[k].z)) beat[k]++; if (mx >= Math.abs(disc[k].z)) beatMax[k]++; });
+        }
+        live.forEach((k) => { disc[k].pShift = (beat[k] + 1) / (ns + 1); disc[k].pMax = (beatMax[k] + 1) / (ns + 1); });
+        shiftsDone += ns;
+      }
+      flagList.forEach((k) => {
+        const d = disc[k], h = hold[k];
+        const row = { k, cat, alias: alias[k] || undefined, days: on[k].reduce((a, b) => a + b, 0),
+          disc: d ? { e1: d.e1, n1: d.n1, e0: d.e0, n0: d.n0, rr: r3(d.rr), z: r3(d.z), p: r6(B.twoSided(d.z)), pShift: r3(d.pShift), pMax: r3(d.pMax) } : null,
+          hold: h ? { e1: h.e1, n1: h.n1, e0: h.e0, n0: h.n0, rr: r3(h.rr), z: r3(h.z) } : null };
+        res.flags.push(row);
+        if (d && !alias[k]) allTests.push(row);
+      });
+    });
+    // 3. reaction size: mean |move| (in normal days' moves) of this country's events on flagged days vs other days
+    flagList.filter((k) => !alias[k]).forEach((k) => {
+      const a = [], b = [], ha = [], hb = [];
+      events.forEach((e) => {
+        const ix = e.local[c.id] !== undefined ? dayIx[e.local[c.id]] : undefined;
+        if (e.derived || ix === undefined) return;
+        const mk = reactions[e.i] || {}, zs = c.markets.filter((m) => mk[m]).map((m) => Math.abs(mk[m].z0));
+        if (!zs.length) return;
+        const v = zs.reduce((x, y) => x + y, 0) / zs.length;
+        if (ix < discEnd) (on[k][ix] ? a : b).push(v);
+        else if (ix >= holdA && ix < holdB) (on[k][ix] ? ha : hb).push(v);
+      });
+      const w = B.welch(a, b), wh = B.welch(ha, hb);
+      // With few flagged events a normal approximation understates chance, so the p-value is a permutation test:
+      // the flagged/unflagged labels are shuffled among the events 2,000 times.
+      let pPerm = null;
+      if (a.length >= 20 && b.length >= 20) {
+        const all = a.concat(b), na = a.length, obs = Math.abs(w.meanOn - w.meanOff);
+        let s2 = 99 + k.length * 7 + c.id.charCodeAt(0), cnt = 0;
+        const R = () => { s2 ^= s2 << 13; s2 >>>= 0; s2 ^= s2 >>> 17; s2 ^= s2 << 5; s2 >>>= 0; return s2 / 4294967296; };
+        const tot = all.reduce((x, y) => x + y, 0), arr = all.slice();
+        for (let j = 0; j < 2000; j++) {
+          for (let q = 0; q < na; q++) { const r = q + Math.floor(R() * (arr.length - q)); const tmp = arr[q]; arr[q] = arr[r]; arr[r] = tmp; }
+          let sa = 0; for (let q = 0; q < na; q++) sa += arr[q];
+          if (Math.abs(sa / na - (tot - sa) / (arr.length - na)) >= obs - 1e-12) cnt++;
+        }
+        pPerm = (cnt + 1) / 2001;
+      }
+      res.reaction.push({ k, nOn: a.length, nOff: b.length, meanOn: r3(w.meanOn), meanOff: r3(w.meanOff), z: r3(w.z), p: pPerm === null ? null : r6(pPerm),
+        hold: { nOn: ha.length, nOff: hb.length, meanOn: r3(wh.meanOn), meanOff: r3(wh.meanOff), z: r3(wh.z) } });
+    });
+    countries[c.id] = res;
+    log('  ' + c.id + ' done, ' + ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  });
+  // Corrections across every timing test (Benjamini–Hochberg), then the holdout: a flag counts only if it passes
+  // discovery after correction, beats the best of the shifted calendars, and holds in 2016–2025 in the same direction.
+  const q = B.bh(allTests.map((t) => t.disc.p));
+  allTests.forEach((t, i) => {
+    t.q = r6(q[i]);
+    const dir = Math.sign(t.disc.z);
+    t.st = q[i] < 0.10 && (t.disc.pMax === null || t.disc.pMax === undefined || t.disc.pMax < 0.05) ? (t.hold && Math.sign(t.hold.z) === dir && Math.abs(t.hold.z) >= 1.645 ? 'held' : 'candidate') : 'none';
+  });
+  Object.keys(countries).forEach((id) => countries[id].flags.forEach((f) => { if (!f.disc) f.st = f.alias ? 'alias' : 'rare'; }));
+  const rq = [], rtests = [];
+  Object.keys(countries).forEach((id) => countries[id].reaction.forEach((r) => { if (r.p !== null) { rtests.push(r); rq.push(r.p); } }));
+  const rqq = B.bh(rq);
+  rtests.forEach((r, i) => {
+    r.q = r6(rqq[i]);
+    r.st = rqq[i] < 0.10 ? (r.hold && r.hold.z !== null && r.hold.nOn >= 10 && Math.sign(r.hold.z) === Math.sign(r.z) && Math.abs(r.hold.z) >= 1.645 ? 'held' : 'candidate') : 'none';
+  });
+
+  const evOut = events.map((e) => ({ d: e.date, t: e.time_utc || undefined, c: e.cs, cat: e.category, title: e.title, sev: e.severity || undefined, src: e.source, der: e.derived || undefined,
+    r: e.derived ? undefined : Object.keys(reactions[e.i] || {}).reduce((o, m) => ((o[m] = r3(reactions[e.i][m].z0)), o), {}),
+    f: e.cs.reduce((o, c) => { const ix = dayIx[e.local[c]]; if (ix === undefined) return o; let fl = []; try { fl = W.flags(c, B.parseIso(e.local[c])); } catch (er) { fl = []; } o[c] = fl; return o; }, {}) }));
+  const counts = {};
+  events.forEach((e) => { counts[e.category] = (counts[e.category] || 0) + 1; });
+  const srcCounts = {};
+  events.forEach((e) => { const s = String(e.source).split(':')[0]; srcCounts[s] = (srcCounts[s] || 0) + 1; });
+  const out = { kind: 'world', flagVersion: W.FLAG_VERSION, engine: pkg.version, generatedAt: new Date().toISOString(),
+    synthetic: fs.existsSync(path.join(DATA, 'SYNTHETIC')), periods: B.PERIODS, lastDate, counts, sources: srcCounts,
+    sourcesReport: readJson(path.join(root, 'data', 'events', 'sources.json'), null),
+    study: { byCategory, byCountry, base: Object.keys(base).reduce((o, m) => ((o[m] = { meanAbs: r3(base[m].meanAbs), share2: r3(base[m].share2) }), o), {}) },
+    tests: { timing: allTests.length, timingCandidates: allTests.filter((t) => t.st === 'candidate').length, timingHeld: allTests.filter((t) => t.st === 'held').length,
+      reaction: rtests.length, reactionCandidates: rtests.filter((r) => r.st === 'candidate').length, reactionHeld: rtests.filter((r) => r.st === 'held').length, shifts: shiftsDone },
+    countries, events: evOut,
+    notes: ['Events are dated by the day the world learned of them; earthquakes by their UTC time, converted to each country\'s date.',
+      'Market moves are measured on the first trading day on or after the event, in multiples of that market\'s normal daily move over the previous 250 sessions.',
+      'VIX spikes and crude-oil shocks are derived from prices, so they count in the timing test but not the market-reaction study.',
+      'The chart flags were fixed on 2026-12-12 (flag version 1) before any event was matched to them. Country founding charts are conventions.'],
+    seconds: Math.round((Date.now() - t0) / 1000) };
+  writeJson(path.join(OUT, 'world.json'), out);
+  log('World: ' + events.length + ' events; timing tests ' + out.tests.timing + ', candidates ' + out.tests.timingCandidates + ', held ' + out.tests.timingHeld +
+    '; reaction tests ' + out.tests.reaction + ', candidates ' + out.tests.reactionCandidates + ', held ' + out.tests.reactionHeld + '; ' + out.seconds + 's, ' + (fs.statSync(path.join(OUT, 'world.json')).size / 1024).toFixed(0) + ' KB');
+}
+
+// Test data: random events with no link to any chart, for checking the pipeline finds nothing.
+function syntheticEvents() {
+  const R = (() => { let s = +(process.env.SYN_SEED || 7); return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; })();
+  const lines = ['date,time_utc,countries,category,title,severity,source'], cats = Object.keys(W.CATEGORIES).filter((c) => c !== 'markets');
+  for (let t = dayMs('1990-01-01'); t <= dayMs('2026-11-30'); t += 864e5) {
+    W.COUNTRIES.forEach((c) => { if (R() < 0.012) lines.push([isoOf(new Date(t)), '', c.id + ';WORLD', cats[Math.floor(R() * cats.length)], 'Synthetic event', '', 'synthetic'].join(',')); });
+  }
+  const f = path.join(DATA, 'events.csv');
+  fs.writeFileSync(f, lines.join('\n') + '\n');
+  W.MARKETS.forEach((m) => {
+    let c = 100; const out = ['Date,Open,High,Low,Close'];
+    for (let t = dayMs('1989-12-01'); t <= dayMs('2026-11-30'); t += 864e5) { const d = new Date(t); if (d.getUTCDay() % 6 === 0) continue; const o = c; c *= Math.exp((R() - 0.5) * 0.035); out.push([isoOf(d), o.toFixed(4), (Math.max(o, c) * 1.002).toFixed(4), (Math.min(o, c) * 0.998).toFixed(4), c.toFixed(4)].join(',')); }
+    fs.writeFileSync(path.join(DATA, m.id + '_1d.csv'), out.join('\n'));
+  });
+  log('Synthetic events written to', f, '(' + (lines.length - 1) + ' events)');
+}
+
 /* ---------------- synthetic data: a pipeline test with nothing real in it ---------------- */
 function synthetic() {
   mkdir(DATA);
@@ -683,6 +933,7 @@ if (mode === 'symbols') {
   B.INSTRUMENTS.filter((i) => i.daily).forEach((i) => (daily[i.id] = i.symbol));
   B.INSTRUMENTS.filter((i) => i.hourly).forEach((i) => (hourly[i.id] = i.symbol));
   F.INSTRUMENTS.forEach((i) => { daily[i.id] = daily[i.id] || i.symbol; hourly[i.id] = i.symbol + (i.global ? '@Asia/Singapore' : ''); });
+  W.MARKETS.forEach((m) => { daily[m.id] = daily[m.id] || m.symbol; });
   console.log('DAILY=' + Object.keys(daily).map((k) => k + '=' + daily[k]).join(','));
   console.log('HOURLY=' + Object.keys(hourly).map((k) => k + '=' + hourly[k]).join(','));
 } else if (mode === 'synthetic') synthetic();
@@ -691,4 +942,6 @@ else if (mode === 'holdout') holdout();
 else if (mode === 'predict') predict();
 else if (mode === 'score') { score(); forecastScore(); }
 else if (mode === 'forecast-history') forecastHistory();
+else if (mode === 'world') worldEvents();
+else if (mode === 'synthetic-events') syntheticEvents();
 else { log('Usage: node tools/backtest.js symbols|synthetic|discovery|holdout|predict|score [--data DIR] [--out DIR] [--shifts N]'); process.exit(1); }

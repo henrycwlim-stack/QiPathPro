@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""World Events catalogue.
+
+Builds data/events/catalogue.csv from public sources, run in GitHub Actions (the app's WebView and this repo's
+sandbox cannot reach them), and merges the hand-curated data/events/curated.csv.
+
+  Earthquakes      USGS earthquake catalogue, magnitude 7.0 and above since 1990, tagged to a country from the
+                   place name, and to the world
+  Rate decisions   FRED daily series: the Fed funds target (DFEDTAR, then the upper bound DFEDTARU), the ECB deposit
+                   facility rate (ECBDFR, for France); the Bank of England Bank Rate (IUDBEDR) from the Bank's own
+                   database
+  US data          With a FRED_API_KEY secret: the first-release dates of CPI and payrolls from ALFRED, kept when the
+                   change was unusually large (top fifth against the previous year's average change)
+
+Market turmoil (VIX spikes, oil shocks) is derived from market data in tools/backtest.js. Each event is dated by the
+day the world learned of it, in UTC; a source that fails is skipped and reported, never guessed.
+
+Columns: date,time_utc,countries,category,title,severity,source
+"""
+import csv
+import datetime as dt
+import io
+import json
+import os
+import re
+import sys
+import urllib.request
+
+OUT = os.path.join("data", "events", "catalogue.csv")
+CURATED = os.path.join("data", "events", "curated.csv")
+START = "1990-01-01"
+UA = {"User-Agent": "QiPathPro-WorldEvents/1.0 (github.com/henrycwlim-stack/QiPathPro)"}
+
+
+def get(url, timeout=60):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+US_STATES = ["alaska", "california", "hawaii", "oregon", "washington", "nevada", "idaho", "montana", "puerto rico",
+             "guam", "northern mariana", "american samoa", "aleutian"]
+
+
+def country_of(place):
+    p = (place or "").lower()
+    tags = []
+    if "japan" in p or "izu islands" in p or "bonin islands" in p or "ryukyu" in p:
+        tags.append("JP")
+    if re.search(r"\bindia\b", p) or "andaman" in p or "nicobar" in p:
+        tags.append("IN")
+    if "russia" in p or "kuril" in p or "kamchatka" in p or "komandorsk" in p:
+        tags.append("RU")
+    if "saudi" in p:
+        tags.append("SA")
+    if "france" in p:
+        tags.append("FR")
+    if "united kingdom" in p:
+        tags.append("UK")
+    if any(s in p for s in US_STATES) or p.endswith(", ak") or p.endswith(", ca") or p.endswith(", hi"):
+        tags.append("US")
+    return tags
+
+
+def usgs():
+    end = dt.date.today().isoformat()
+    url = ("https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&orderby=time-asc&minmagnitude=7"
+           f"&starttime={START}&endtime={end}")
+    rows = list(csv.DictReader(io.StringIO(get(url, 120))))
+    out = []
+    for r in rows:
+        t = r.get("time", "")
+        if len(t) < 16:
+            continue
+        mag = float(r.get("mag") or 0)
+        out.append({"date": t[:10], "time_utc": t[11:16], "countries": ";".join(country_of(r.get("place")) + ["WORLD"]),
+                    "category": "nature", "title": f"Magnitude {mag:.1f} earthquake, {r.get('place', '').strip()}",
+                    "severity": f"{mag:.1f}", "source": "USGS"})
+    return out
+
+
+def fred_daily(series):
+    txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}", 60)
+    rows = []
+    for r in csv.reader(io.StringIO(txt)):
+        if len(r) < 2 or not re.match(r"\d{4}-\d{2}-\d{2}", r[0]):
+            continue
+        try:
+            rows.append((r[0], float(r[1])))
+        except ValueError:
+            continue
+    return rows
+
+
+def changes(rows, label, countries, since=START, until="9999-12-31"):
+    out, prev = [], None
+    for d, v in rows:
+        if prev is not None and v != prev and since <= d <= until:
+            step = v - prev
+            out.append({"date": d, "time_utc": "", "countries": countries, "category": "policy",
+                        "title": f"{label} {'raised' if step > 0 else 'cut'} by {abs(step):.2f} points to {v:.2f}%",
+                        "severity": f"{abs(step):.2f}", "source": "FRED"})
+        prev = v
+    return out
+
+
+def fed():
+    old = fred_daily("DFEDTAR")
+    new = fred_daily("DFEDTARU")
+    return changes(old, "Fed funds target", "US;WORLD", until="2008-12-15") + changes(new, "Fed funds target (upper bound)", "US;WORLD", since="2008-12-17")
+
+
+def ecb():
+    return changes(fred_daily("ECBDFR"), "ECB deposit facility rate", "FR")
+
+
+def boe():
+    url = ("https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Jan/1990"
+           "&Dateto=now&SeriesCodes=IUDBEDR&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N")
+    txt = get(url, 60)
+    rows = []
+    for r in csv.reader(io.StringIO(txt)):
+        if len(r) < 2:
+            continue
+        try:
+            d = dt.datetime.strptime(r[0].strip(), "%d %b %Y").date().isoformat()
+            rows.append((d, float(r[1])))
+        except ValueError:
+            continue
+    rows.sort()
+    return changes(rows, "Bank of England Bank Rate", "UK")
+
+
+def alfred(series, label, key, pct):
+    url = (f"https://api.stlouisfed.org/fred/series/observations?series_id={series}&api_key={key}&file_type=json"
+           "&output_type=4&realtime_start=1990-01-01&realtime_end=9999-12-31")
+    obs = json.loads(get(url, 90)).get("observations", [])
+    vals = []
+    for o in obs:
+        try:
+            vals.append((o["date"], o["realtime_start"], float(o["value"])))
+        except (ValueError, KeyError):
+            continue
+    vals.sort()
+    ch = []
+    for i in range(1, len(vals)):
+        a, b = vals[i - 1][2], vals[i][2]
+        ch.append((vals[i][0], vals[i][1], (b / a - 1) * 100 if pct else b - a))
+    out = []
+    for i in range(12, len(ch)):
+        prev = [c[2] for c in ch[i - 12:i]]
+        avg = sum(prev) / 12
+        dev = [abs(c[2] - sum(prev) / 12) for c in ch[max(0, i - 60):i]]
+        cut = sorted(dev)[int(len(dev) * 0.8)] if len(dev) >= 20 else None
+        d = abs(ch[i][2] - avg)
+        if cut is not None and d >= cut and ch[i][1] >= START:
+            out.append({"date": ch[i][1], "time_utc": "13:30", "countries": "US;WORLD", "category": "economy",
+                        "title": f"{label} for {ch[i][0][:7]}: {ch[i][2]:+.2f}{'%' if pct else 'k'} (unusually large change)",
+                        "severity": f"{d:.2f}", "source": "ALFRED"})
+    return out
+
+
+def curated():
+    out = []
+    with open(CURATED, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out.append({"date": r["date"], "time_utc": "", "countries": r["countries"], "category": r["category"],
+                        "title": r["title"], "severity": "", "source": "curated: " + r["ref"]})
+    return out
+
+
+def main():
+    events, report = [], []
+    sources = [("USGS earthquakes", usgs), ("Fed rate decisions", fed), ("ECB rate decisions", ecb), ("Bank of England rate decisions", boe)]
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        sources.append(("US CPI releases", lambda: alfred("CPIAUCSL", "US CPI", key, True)))
+        sources.append(("US payrolls releases", lambda: alfred("PAYEMS", "US payrolls", key, False)))
+    else:
+        report.append("US CPI and payrolls: skipped (add a FRED_API_KEY repository secret to include them)")
+    for name, fn in sources:
+        try:
+            got = fn()
+            events += got
+            report.append(f"{name}: {len(got)}")
+        except Exception as e:  # a source that fails is skipped and reported, never guessed
+            report.append(f"{name}: FAILED ({e})")
+    cur = curated()
+    events += cur
+    report.append(f"Curated: {len(cur)}")
+    events.sort(key=lambda e: (e["date"], e["time_utc"], e["title"]))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "time_utc", "countries", "category", "title", "severity", "source"])
+        w.writeheader()
+        w.writerows(events)
+    with open(os.path.join("data", "events", "sources.json"), "w") as f:
+        json.dump({"generatedAt": dt.datetime.utcnow().isoformat() + "Z", "report": report, "events": len(events)}, f, indent=1)
+    print("\n".join(report))
+    print(f"{len(events)} events written to {OUT}")
+    if len(events) <= len(cur):
+        print("Only the curated list was available.", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
