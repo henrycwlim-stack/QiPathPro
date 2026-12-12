@@ -49,6 +49,35 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.70 — Integrated Forecast: eight tiers, sharpened by AI, answered by the 5 Ws and 1 H
+Version folder 10.70.0 (versionCode 154), copied from 10.69.0.
+- New screen, Strategy › Ask › Integrated Forecast, built on the "Integrated Forecast Module Architecture v2" document.
+  It reads one question through eight gated tiers: Taiyi, Qi Zheng Si Yu, BaZi, Zi Wei, Xuan Kong, Qi Men, and
+  time-cast Liu Yao and Mei Hua.
+  - Each tier scores the host against the guest from −2 to +2, using the document's weights.
+  - The scores combine into a 0–100 confluence (C_net) and a posture.
+  - A circuit breaker trips when Taiyi and the party's own chart are both under severe stress.
+  - Trigger days and hours come from branches that several engines name (應期).
+  - A tier without honest inputs is left out, never guessed.
+- Gen-AI flow:
+  - The AI restates the question and fills in who, what, when, where, why and how.
+  - It asks for whatever is missing, and sharpens again after each answer.
+  - It writes the answer in client or practitioner wording: a timeline, exact trigger days and hours, directions,
+    posture and risk.
+  - Follow-ups by Who, What, When, Where, Why or How are answered from the same reading.
+  - Without an AI key, a 5W1H form and a plain-English reading do the same job.
+- For football contests, an Elo form check (data/forecast/elo.json, World Football Elo rules from 49,000 results)
+  is shown beside the reading.
+- Backtest (tools/forecast_backtest.js, data/backtest/forecast.json, docs/integrated-forecast.md):
+  - **Matches:** the confluence picked 49.6% of 2,508 major-tournament winners since 1930 and 49.8% of 275 timed
+    World Cup matches from 2010–2026. Elo picked 73.3% and 76.4%.
+  - **Markets:** S&P 500 monthly direction since 1900: 49.1%, with no significant spread between favourable and
+    unfavourable months (p 0.18).
+  - **Tuning:** no tuning beat the base rate on the holdouts, so the document's weights stay. The screen shows all
+    of this.
+  - The backtest is a new Backtest Lab mode, `forecast`, and reruns with the monthly refresh.
+- Liu Yao exports strengthIn for the time-cast tier.
+
 ### 10.69 — Taiyi 太乙神數: year and month charts
 Version folder 10.69.0 (versionCode 153), copied from 10.68.1.
 - New screen, Strategy › Markets › Taiyi, with the year chart (歲計) and month chart (月計) on the sixteen spirits. It shows

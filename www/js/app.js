@@ -4950,6 +4950,180 @@
     if ($('qpIcsAll')) $('qpIcsAll').onclick = function () { qpExportIcs(qpEvents().filter(function (e) { return e.end > Date.now(); })).catch(function (e) { $('qpPlanMsg').innerHTML = '<div class="notice">' + esc(e && e.message || e) + '</div>'; }); };
   }
 
+  /* ---------------- Integrated Forecast: eight tiers, sharpened by AI, answered by the 5 Ws and 1 H ---------------- */
+  var ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: undefined, elo: undefined };
+  function ifTzNow() { return -new Date().getTimezoneOffset() / 60; }
+  function ifToday() { var t = now(); return t.y + '-' + ('0' + t.m).slice(-2) + '-' + ('0' + t.d).slice(-2); }
+  function ifLoadSide() {
+    if (ifState.bt === undefined) { ifState.bt = null; btFetch('forecast.json').then(function (j) { ifState.bt = j; if (consultK === 'iforecast') renderConsult(); }).catch(function () {}); }
+    if (ifState.elo === undefined) {
+      ifState.elo = null;
+      try { ifState.elo = JSON.parse(localStorage.getItem('qipath.elo') || 'null'); } catch (e) { ifState.elo = null; }
+      fetch(window.QPBacktest.REPO_RAW.replace('/backtest/', '/forecast/') + 'elo.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j) return; ifState.elo = j; try { localStorage.setItem('qipath.elo', JSON.stringify(j)); } catch (e) {}
+      }).catch(function () {});
+    }
+  }
+  function ifQuant(sp) {
+    var E = ifState.elo; if (!E || !sp || sp.kind !== 'contest' || !sp.host || !sp.guest) return null;
+    var map = {}; E.ratings.forEach(function (x) { map[x[0].toLowerCase()] = x[1]; });
+    var h = map[(sp.host.name || '').toLowerCase()], g = map[(sp.guest.name || '').toLowerCase()];
+    if (!h || !g) return null;
+    var p = 1 / (1 + Math.pow(10, -(h - g) / 400));
+    return { h: h, g: g, p: p, text: 'Elo form check (international football, results to ' + E.asOf + '): ' + sp.host.name + ' ' + h + ' against ' + sp.guest.name + ' ' + g + ', so ' + sp.host.name + ' would be expected to win ' + Math.round(p * 100) + '% of decided games at a neutral venue. In QiPath\'s backtest Elo picked 73–76% of tournament winners.' };
+  }
+  function ifField(id, label, val, type, extra) {
+    return '<div style="flex:1 1 140px"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val === null || val === undefined ? '' : String(val)) + '"' + (extra || '') + '></div>';
+  }
+  function ifForm(j) {
+    j = j || {}; var h = j.host || {}, g = j.guest || {};
+    var row = function (inner) { return '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">' + inner + '</div>'; };
+    var kinds = [['contest', 'A contest (match, bid, election, dispute)'], ['yesno', 'Will it happen? (yes or no)'], ['market', 'A market or price'], ['timing', 'When is the best time?'], ['personal', 'A personal matter']];
+    var doms = ['career', 'money', 'investment', 'property', 'relationship', 'marriage', 'family', 'children', 'health', 'travel', 'legal', 'study', 'competition'];
+    return '<div class="panel">' +
+      '<label for="ifRestated">The question, precisely</label><input id="ifRestated" type="text" value="' + esc(j.restated || ifState.raw) + '">' +
+      row('<div style="flex:1 1 200px"><label for="ifKind">Kind</label><select id="ifKind">' + kinds.map(function (k) { return '<option value="' + k[0] + '"' + (j.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div style="flex:1 1 140px"><label for="ifDomain">Area of life</label><select id="ifDomain">' + doms.map(function (d) { return '<option' + (j.domain === d ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></div>') +
+      '<h3 style="margin:12px 0 4px;font-size:.9rem">Who · the host (holds the ground, or you)</h3>' +
+      row(ifField('ifHName', 'Name', h.name) + '<div style="flex:0 0 auto"><label><input id="ifHAsker" type="checkbox"' + (h.isAsker ? ' checked' : '') + '> This is me</label></div>' + ifField('ifHBirth', 'Birth or founding date', h.birth, 'text', ' placeholder="YYYY-MM-DD"')) +
+      row(ifField('ifHBase', 'Home base', h.base) + ifField('ifHLat', 'Latitude', h.lat || '', 'number', ' step="any"') + ifField('ifHLon', 'Longitude', h.lon || '', 'number', ' step="any"')) +
+      '<h3 style="margin:12px 0 4px;font-size:.9rem">Who · the guest (the challenger, the other side, or the matter)</h3>' +
+      row(ifField('ifGName', 'Name', g.name) + '<div style="flex:0 0 auto"><label><input id="ifGAsker" type="checkbox"' + (g.isAsker ? ' checked' : '') + '> This is me</label></div>' + ifField('ifGBirth', 'Birth or founding date', g.birth, 'text', ' placeholder="YYYY-MM-DD"')) +
+      row(ifField('ifGBase', 'Home base', g.base) + ifField('ifGLat', 'Latitude', g.lat || '', 'number', ' step="any"') + ifField('ifGLon', 'Longitude', g.lon || '', 'number', ' step="any"')) +
+      '<h3 style="margin:12px 0 4px;font-size:.9rem">What · when · where</h3>' +
+      '<label for="ifSuccess">What counts as success</label><input id="ifSuccess" type="text" value="' + esc(j.success || '') + '">' +
+      row(ifField('ifDate', 'Date', j.date || ifToday(), 'date') + ifField('ifTime', 'Local time (blank if unknown)', j.time || '', 'time') + ifField('ifTz', 'UTC offset', isFinite(j.tzOffset) && j.tzOffset !== '' ? j.tzOffset : ifTzNow(), 'number', ' step="0.5"') + ifField('ifHorizon', 'Look ahead (days)', j.horizonDays || 30, 'number')) +
+      row(ifField('ifVenue', 'Where', j.venue) + ifField('ifVLat', 'Latitude', j.venueLat || '', 'number', ' step="any"') + ifField('ifVLon', 'Longitude', j.venueLon || '', 'number', ' step="any"')) +
+      '</div>';
+  }
+  function ifReadForm() {
+    var v = function (id) { var el = $(id); return el ? el.value.trim() : ''; }, n = function (id) { var x = parseFloat(v(id)); return isFinite(x) ? x : 0; };
+    return { restated: v('ifRestated'), kind: v('ifKind'), domain: v('ifDomain'), success: v('ifSuccess'),
+      host: { name: v('ifHName'), isAsker: !!($('ifHAsker') && $('ifHAsker').checked), birth: v('ifHBirth'), base: v('ifHBase'), lat: n('ifHLat'), lon: n('ifHLon') },
+      guest: { name: v('ifGName'), isAsker: !!($('ifGAsker') && $('ifGAsker').checked), birth: v('ifGBirth'), base: v('ifGBase'), lat: n('ifGLat'), lon: n('ifGLon') },
+      date: v('ifDate'), time: v('ifTime'), tzOffset: v('ifTz') === '' ? null : n('ifTz'), horizonDays: n('ifHorizon') || 30, venue: v('ifVenue'), venueLat: n('ifVLat'), venueLon: n('ifVLon'), questions: [] };
+  }
+  function ifRun(j) {
+    var IF = window.QPIForecast, sp = IF.specFrom(j, ifState.raw);
+    if (!sp.when) { ifState.err = 'Please give a date.'; renderConsult(); return; }
+    ['host', 'guest'].forEach(function (k) { if (sp[k].isAsker && (!sp[k].name || /^(me|myself|i)$/i.test(sp[k].name))) sp[k].name = 'You'; });
+    if (!sp.host.name) sp.host.name = 'the host';
+    if (!sp.guest.name) sp.guest.name = 'the matter';
+    var go = function () {
+      var tuned = ifState.bt && ifState.bt.tunedWeights ? ifState.bt.tunedWeights : null;
+      ifState.r = IF.run(sp, user, tuned ? { weights: tuned.coefficients, weightsSource: tuned.source } : {});
+      ifState.main = null; ifState.thread = []; ifState.step = 'result'; ifState.err = null;
+      var q = ifQuant(sp);
+      if (aiReady()) {
+        ifState.busy = true; renderConsult();
+        IF.narrate(loadAI(), ifState.r, lensGet(), q && q.text).then(function (m) { ifState.main = m; }).catch(function (e) { ifState.err = 'The AI reading failed (' + (e.message || e) + '); the plain reading is shown.'; })
+          .then(function () { ifState.busy = false; if (consultK === 'iforecast') renderConsult(); });
+      } else renderConsult();
+    };
+    if (window.QPEphem && !window.QP_PLANETS) window.QPEphem.load(function () { go(); }); else go();
+  }
+  function ifResultHtml() {
+    var r = ifState.r, pract = lensGet() === 'practitioner', P = ifState.main || window.QPIForecast.plain5W1H(r), q = ifQuant(r.spec), sp = r.spec;
+    var tone = r.cnet >= 55 ? 'good' : r.cnet <= 45 ? 'bad' : 'mid';
+    var w = r.when, fmtD = function (d) { return d.d + '/' + d.m + '/' + d.y + ' ' + d.pillar; };
+    var html = block('The answer', esc(sp.restated || sp.question || ''),
+      '<div class="verdictbar"><span class="big ' + tone + '">' + esc(r.verdict) + '</span><span class="sub">C_net ' + r.cnet + ' / 100 for ' + esc(sp.host.name) + '<br>' + esc(r.posture) + ' · ' + r.used + ' of 8 tiers</span></div>' +
+      (r.breaker ? '<div class="find danger"><b>Circuit breaker</b><span>Taiyi and your own chart both show severe stress. Avoid high-stakes or leveraged commitments now, whatever the shorter-term signals say.</span></div>' : '') +
+      (ifState.busy ? '<div class="plain">Writing the plain-English reading&hellip;</div><div class="meter"><i style="width:40%"></i></div>' : '<div class="plain" style="margin:8px 0">' + esc(P.answer) + '</div>') +
+      (q ? '<div class="find neutral"><b>Form check</b><span>' + esc(q.text) + '</span></div>' : ''));
+    html += block('The 5 Ws and 1 H', 'who, what, when, where, why and how', xkRows([['Who', P.who], ['What', P.what], ['When', P.when], ['Where', P.where], ['Why', P.why], ['How', P.how], ['Watch', P.watch]].map(function (x) { return [x[0], '<div class="plain">' + esc(x[1] || '') + '</div>']; })));
+    if (P.timeline && P.timeline.length) html += block('Timeline', 'what to expect and when', xkRows(P.timeline.map(function (t) { return [esc(t.when), '<div class="plain">' + esc(t.what) + '</div>']; })));
+    html += block('Trigger windows', '應期 · branches named by two or more engines',
+      (r.confluence.top.length ? xkRows(r.confluence.top.map(function (x, i) {
+        var hrs = r.confluence.hours[i];
+        return [x.branch + '<small>' + x.by.join(' · ') + '</small>', '<div class="plain">Hours ' + hrs.from + ':00–' + hrs.to + ':00' + '</div>'];
+      })) + (r.confluence.days.length ? '<div class="plain" style="margin-top:6px">Next matching days: ' + esc(r.confluence.days.map(fmtD).join(', ')) + '.</div>' : '')
+        : '<div class="plain">No branch is named by two engines, so the reading gives no sharp trigger date.</div>') +
+      (r.trajectory ? '<div class="plain" style="margin-top:8px"><b>Trajectory</b>: ' + esc(r.trajectory.initial) + ' → ' + esc(r.trajectory.middle) + ' → ' + esc(r.trajectory.final) + '.</div>' : ''));
+    html += block('The eight tiers', pract ? 'score −2 to +2 for the host · weight' : 'what each method says',
+      xkRows(r.tiers.map(function (t) {
+        var sc = t.on ? (t.score > 0 ? '+' : '') + t.score : '—', cls = !t.on ? '' : t.score >= 0.5 ? 'good-t' : t.score <= -0.5 ? 'bad-t' : 'mid-t';
+        return [t.id + ' ' + t.cn + '<small>' + esc(t.en + ' · ' + t.role) + '</small>', '<b class="' + cls + '">' + sc + '</b>' + (pract && t.on ? ' <small>weight ' + t.weight + '</small>' : '') +
+          '<div class="plain">' + esc(t.text) + '</div>' + (pract && t.state ? '<small>' + esc(JSON.stringify(t.state)) + '</small>' : '')];
+      })) + (pract ? '<div class="hint">Stages: macro ' + r.stages.macro + ' · capacity ' + r.stages.capacity + ' · position ' + r.stages.position + ' · trigger ' + r.stages.trigger + '. Weights: ' + (r.weightsSource === 'document' ? 'the architecture document\'s (tiers 1–2 20%, 3–4 25%, 5–6 30%, 7–8 25%), renormalised over the tiers computed; the backtest found no tuning that beats them' : esc(r.weightsSource)) + '. Moment read: ' + w.y + '-' + w.m + '-' + w.d + (sp.when.timeKnown ? ' ' + w.hour + ':' + ('0' + w.min).slice(-2) : ' (day only)') + (sp.when.tz !== null ? ' UTC' + (sp.when.tz >= 0 ? '+' : '') + sp.when.tz : '') + '.</div>' : ''));
+    // follow-ups
+    var chips = ['Who', 'What', 'When', 'Where', 'Why', 'How'].map(function (x) { return '<button class="btn ghost if-w" data-w="' + x + '" style="flex:0 0 auto;padding:6px 12px">' + x + '?</button>'; }).join('');
+    html += block('Ask a follow-up', 'on this same reading',
+      ifState.thread.map(function (t) { return '<div class="plain" style="margin-bottom:6px"><b>' + esc(t.q) + '</b></div><div class="find neutral"><b>' + esc((t.a.w || '').toUpperCase()) + '</b><span>' + esc(t.a.answer) + (t.a.detail ? ' ' + esc(t.a.detail) : '') + (t.a.action ? ' <b>Do:</b> ' + esc(t.a.action) : '') + '</span></div>'; }).join('') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">' + chips + '</div>' +
+      ((ifState.main && ifState.main.askNext) || []).concat(ifState.thread.length ? ifState.thread[ifState.thread.length - 1].a.askNext || [] : []).slice(0, 4).map(function (x) { return '<button class="btn ghost if-sugg" style="text-align:left;margin-bottom:4px">' + esc(x) + '</button>'; }).join('') +
+      '<div class="panel"><label for="ifFollow">Your follow-up</label><input id="ifFollow" type="text" placeholder="For example: when exactly should I sign?"><button class="btn" id="ifFollowGo">Ask</button></div>' +
+      (aiReady() ? '' : '<div class="hint">Without an AI key, follow-ups answer from the 5 Ws above. Add a key on the Profile screen for a full conversation.</div>'));
+    return html;
+  }
+  function ifBacktestHtml() {
+    var bt = ifState.bt; if (!bt || !bt.tournaments) return block('Does it work?', 'the backtest', '<div class="plain">The backtest runs on GitHub (Backtest Lab › mode <b>forecast</b>); its results appear here once it has run.</div>');
+    var d = bt.tournaments.day, h = bt.tournaments.hour, m = bt.markets, pc = function (x) { return x === null || x === undefined ? '–' : Math.round(x * 1000) / 10 + '%'; };
+    return block('Does it work?', 'the backtest',
+      xkRows([
+        ['Tournament matches<small>' + d.decisive + ' decided, neutral venue, major tournaments since 1930</small>', '<b class="mid-t">' + pc(d.tiers.cnet.accuracy) + '</b> <small>symbolic · Elo ' + pc(d.elo.accuracy) + ' · coin 50%</small>'],
+        ['World Cups with kickoff times<small>' + h.decisive + ' decided, 2010–2026, every time-based tier</small>', '<b class="mid-t">' + pc(h.tiers.cnet.accuracy) + '</b> <small>symbolic · Elo ' + pc(h.elo.accuracy) + ' · coin 50%</small>'],
+        ['S&P 500 months<small>' + m.months + ' months from 1900; up months ' + pc(m.upShare) + '</small>', '<b class="mid-t">' + pc(m.tiers.cnet.accuracy) + '</b> <small>symbolic direction · favourable months ' + m.spread.hiMean + '% vs unfavourable ' + m.spread.loMean + '% a month (p ' + m.spread.p + ')</small>'],
+        ['Tuning<small>fitted on earlier years, judged on later ones</small>', '<div class="plain">' + (bt.tunedWeights ? 'Tuned weights beat the document\'s on the holdout and are in use.' : 'No re-weighting of the tiers beat simply knowing the base rate on the holdout, and adding the tiers to Elo did not improve it, so the document\'s weights stay.') + '</div>'],
+        ['The 2026 final<small>Spain 1–0 Argentina (a.e.t.)</small>', h.final2026 ? '<div class="plain">C_net ' + h.final2026.cnet + ' for Spain from the time-based tiers; Elo gave Spain ' + Math.round(h.final2026.eloP * 100) + '%.</div>' : '–']
+      ]) + '<div class="hint">Read it as a traditional perspective and a planning aid: the eight tiers together have picked winners about as often as a coin flip. For likelihood, the form check is the better guide. Each tier and the method are in tools/forecast_backtest.js.</div>');
+  }
+  function renderIForecast(host) {
+    var IF = window.QPIForecast, st = ifState; ifLoadSide();
+    var html = '<div class="hint" style="margin-top:0">One question read through eight methods, from Taiyi\'s macro climate to the trigger of the moment, then answered by who, what, when, where, why and how. ' + (aiReady() ? 'The AI first asks what it needs to pin the question down.' : 'Fill in the 5 Ws below; add an AI key on the Profile screen for a guided conversation.') + '</div>';
+    if (st.err) html += '<div class="notice">' + esc(st.err) + '</div>';
+    if (st.step === 'ask') {
+      html += block('Your question', 'ask it the way you would ask a person',
+        '<div class="panel"><label for="ifQ">What do you want to know?</label><textarea id="ifQ" rows="3" placeholder="For example: Will Spain beat Argentina in the final? Should I sign the lease on Friday? Will my bid win the tender?">' + esc(st.raw) + '</textarea>' +
+        (aiReady() ? '<button class="btn" id="ifAsk">Next: sharpen it with AI</button>' : '') + '<button class="btn ' + (aiReady() ? 'ghost' : '') + '" id="ifManual">Fill in the 5 Ws myself</button></div>');
+    } else if (st.step === 'refine') {
+      var qs = (st.j && st.j.questions) || [];
+      html += block('Sharpen the question', st.j && st.j.ready ? 'ready to read; answer more to make it sharper' : 'a few things to pin down',
+        (qs.length ? '<div class="panel">' + qs.map(function (x, i) { return '<label for="ifA' + i + '">' + esc((x.w || '').toUpperCase() + ' · ' + x.ask) + '<small style="display:block;color:var(--muted)">' + esc(x.why) + '</small></label><input id="ifA' + i + '" type="text">'; }).join('') +
+          (aiReady() ? '<button class="btn ghost" id="ifRefine">Answer and sharpen again</button>' : '') + '</div>' : '') +
+        ifForm(st.j) + '<button class="btn" id="ifGo">Read the forecast</button> <button class="btn ghost" id="ifRestart">Start again</button>');
+    } else if (st.step === 'result' && st.r) {
+      html += ifResultHtml() + '<button class="btn ghost" id="ifEdit">Change the question</button> <button class="btn ghost" id="ifRestart">New question</button>';
+    }
+    if (st.busy && st.step !== 'result') html += '<div class="panel"><div class="plain">Thinking&hellip;</div><div class="meter"><i style="width:40%"></i></div></div>';
+    html += ifBacktestHtml();
+    host.innerHTML = html;
+    var on = function (id, fn) { var el = $(id); if (el) el.onclick = fn; };
+    var keepRaw = function () { var el = $('ifQ'); if (el) st.raw = el.value.trim(); };
+    on('ifManual', function () { keepRaw(); st.j = { restated: st.raw, questions: [] }; st.step = 'refine'; st.err = null; renderConsult(); });
+    on('ifAsk', function () {
+      keepRaw(); if (!st.raw) { st.err = 'Please type a question.'; renderConsult(); return; }
+      st.busy = true; st.err = null; st.answers = []; renderConsult();
+      IF.clarify(loadAI(), st.raw, [], ifToday(), ifTzNow()).then(function (j) { st.j = j; st.step = 'refine'; }).catch(function (e) { st.err = 'The AI could not sharpen the question (' + (e.message || e) + '). Fill in the 5 Ws below.'; st.j = { restated: st.raw, questions: [] }; st.step = 'refine'; })
+        .then(function () { st.busy = false; renderConsult(); });
+    });
+    on('ifRefine', function () {
+      var qs = (st.j && st.j.questions) || [], form = ifReadForm();
+      qs.forEach(function (x, i) { var v = $('ifA' + i) && $('ifA' + i).value.trim(); if (v) st.answers.push({ ask: x.ask, a: v }); });
+      st.answers.push({ ask: 'Details as now filled in', a: JSON.stringify(form) });
+      st.busy = true; renderConsult();
+      IF.clarify(loadAI(), st.raw, st.answers, ifToday(), ifTzNow()).then(function (j) { st.j = j; }).catch(function (e) { st.err = 'The AI step failed (' + (e.message || e) + ').'; st.j = form; })
+        .then(function () { st.busy = false; renderConsult(); });
+    });
+    on('ifGo', function () { st.j = ifReadForm(); ifRun(st.j); });
+    on('ifRestart', function () { ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: st.bt, elo: st.elo }; renderConsult(); });
+    on('ifEdit', function () { st.step = 'refine'; renderConsult(); });
+    var ask = function (q) {
+      if (!q || st.busy) return;
+      if (!aiReady()) {
+        var P = st.main || IF.plain5W1H(st.r), k = (/^(who|what|when|where|why|how)\b/i.exec(q) || [, 'what'])[1].toLowerCase();
+        st.thread.push({ q: q, a: { w: k, answer: P[k] || P.answer, detail: '', action: '', askNext: [] } }); renderConsult(); return;
+      }
+      st.busy = true; renderConsult();
+      var qq = ifQuant(st.r.spec);
+      IF.follow(loadAI(), st.r, st.main, st.thread, q, lensGet(), qq && qq.text).then(function (a) { st.thread.push({ q: q, a: a }); }).catch(function (e) { st.err = 'The follow-up failed (' + (e.message || e) + ').'; })
+        .then(function () { st.busy = false; renderConsult(); });
+    };
+    on('ifFollowGo', function () { ask($('ifFollow').value.trim()); });
+    Array.prototype.forEach.call(host.querySelectorAll('.if-w'), function (b) { b.onclick = function () { ask(b.dataset.w + ' — ' + (st.r.spec.restated || st.r.spec.question || '')); }; });
+    Array.prototype.forEach.call(host.querySelectorAll('.if-sugg'), function (b) { b.onclick = function () { ask(b.textContent); }; });
+  }
+
   /* ---------------- Taiyi 太乙: year and month charts for the state and the world ---------------- */
   var tyState = { year: null, month: null, epoch: 'jinjing', bt: undefined };
   var TY_TALENT = { '無天': 'no Heaven: omens in the sky, eclipses, comets and hail', '無地': 'no Earth: earthquakes, landslides, rivers running dry, locusts',
@@ -6229,6 +6403,7 @@
     if (consultK === 'world') { renderWorld(host); return; }
     if (consultK === 'warcraft') { renderWar(host); return; }
     if (consultK === 'taiyi') { renderTaiyi(host); return; }
+    if (consultK === 'iforecast') { renderIForecast(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
 
@@ -13511,7 +13686,7 @@
       { g: 'Year and month', label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { g: 'Year and month', label: 'Zodiac', s: 'chart', k: 'zodiac' },
       { g: 'Day and hour', label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { g: 'Day and hour', label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
-      { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
+      { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Integrated Forecast', s: 'consult', k: 'iforecast' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
       { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' },
       { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },

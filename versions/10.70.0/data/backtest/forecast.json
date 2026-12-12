@@ -1,0 +1,277 @@
+{
+ "generatedAt": "2026-12-12T14:03:44.498Z",
+ "method": "See tools/forecast_backtest.js. Host = first-listed team; draws left out of accuracy; baselines a coin flip and pre-match Elo.",
+ "tournaments": {
+  "day": {
+   "n": 3335,
+   "decisive": 2518,
+   "tiers": {
+    "1": {
+     "n": 2417,
+     "accuracy": 0.492,
+     "p": 0.464,
+     "strongN": 712,
+     "strongAccuracy": 0.513,
+     "strongP": 0.524
+    },
+    "2": {
+     "n": 1968,
+     "accuracy": 0.476,
+     "p": 0.036,
+     "strongN": 1442,
+     "strongAccuracy": 0.481,
+     "strongP": 0.148
+    },
+    "6": {
+     "n": 2182,
+     "accuracy": 0.496,
+     "p": 0.748,
+     "strongN": 1432,
+     "strongAccuracy": 0.503,
+     "strongP": 0.812
+    },
+    "cnet": {
+     "n": 2508,
+     "accuracy": 0.496,
+     "p": 0.734,
+     "strongN": 1181,
+     "strongAccuracy": 0.489,
+     "strongP": 0.485
+    }
+   },
+   "elo": {
+    "n": 2518,
+    "accuracy": 0.733,
+    "p": 0
+   },
+   "tuning": {
+    "train": 1279,
+    "holdout": 1239,
+    "split": 2006,
+    "coefficients": {
+     "1": -0.022,
+     "2": 0.031,
+     "6": -0.011
+    },
+    "holdoutBaseRate": {
+     "n": 1239,
+     "accuracy": 0.561,
+     "logLoss": 0.686,
+     "p": 0
+    },
+    "trainBaseRate": 0.574,
+    "holdoutDoc": {
+     "n": 1239,
+     "accuracy": 0.501,
+     "logLoss": 0.938,
+     "p": 0.955
+    },
+    "holdoutTuned": {
+     "n": 1239,
+     "accuracy": 0.561,
+     "logLoss": 0.688,
+     "p": 0
+    },
+    "holdoutCoin": {
+     "accuracy": 0.5,
+     "logLoss": 0.693
+    },
+    "holdoutElo": {
+     "n": 1239,
+     "accuracy": 0.754,
+     "logLoss": 0.522,
+     "p": 0
+    },
+    "holdoutEloRefit": {
+     "n": 1239,
+     "accuracy": 0.74,
+     "logLoss": 0.522,
+     "p": 0
+    },
+    "holdoutEloPlusSymbolic": {
+     "n": 1239,
+     "accuracy": 0.745,
+     "logLoss": 0.524,
+     "p": 0
+    },
+    "tunedBeatsDoc": true,
+    "tunedBeatsBase": false,
+    "symbolicAddsToElo": false
+   }
+  },
+  "hour": {
+   "n": 356,
+   "unmatched": 4,
+   "decisive": 276,
+   "tiers": {
+    "1": {
+     "n": 264,
+     "accuracy": 0.496,
+     "p": 0.951,
+     "strongN": 87,
+     "strongAccuracy": 0.529,
+     "strongP": 0.668
+    },
+    "2": {
+     "n": 226,
+     "accuracy": 0.46,
+     "p": 0.258,
+     "strongN": 171,
+     "strongAccuracy": 0.45,
+     "strongP": 0.221
+    },
+    "6": {
+     "n": 227,
+     "accuracy": 0.515,
+     "p": 0.69,
+     "strongN": 162,
+     "strongAccuracy": 0.531,
+     "strongP": 0.479
+    },
+    "7": {
+     "n": 240,
+     "accuracy": 0.488,
+     "p": 0.747,
+     "strongN": 140,
+     "strongAccuracy": 0.471,
+     "strongP": 0.554
+    },
+    "8": {
+     "n": 272,
+     "accuracy": 0.504,
+     "p": 0.952,
+     "strongN": 134,
+     "strongAccuracy": 0.53,
+     "strongP": 0.545
+    },
+    "cnet": {
+     "n": 275,
+     "accuracy": 0.498,
+     "p": 1,
+     "strongN": 85,
+     "strongAccuracy": 0.471,
+     "strongP": 0.664
+    }
+   },
+   "elo": {
+    "n": 276,
+    "accuracy": 0.764,
+    "p": 0
+   },
+   "tuning": {
+    "train": 150,
+    "holdout": 126,
+    "split": 2022,
+    "coefficients": {
+     "1": -0.263,
+     "2": 0.02,
+     "6": 0.028,
+     "7": -0.084,
+     "8": 0.03
+    },
+    "holdoutBaseRate": {
+     "n": 126,
+     "accuracy": 0.603,
+     "logLoss": 0.688,
+     "p": 0.026
+    },
+    "trainBaseRate": 0.513,
+    "holdoutDoc": {
+     "n": 126,
+     "accuracy": 0.484,
+     "logLoss": 0.811,
+     "p": 0.789
+    },
+    "holdoutTuned": {
+     "n": 126,
+     "accuracy": 0.492,
+     "logLoss": 0.707,
+     "p": 0.929
+    },
+    "holdoutCoin": {
+     "accuracy": 0.5,
+     "logLoss": 0.693
+    },
+    "holdoutElo": {
+     "n": 126,
+     "accuracy": 0.802,
+     "logLoss": 0.523,
+     "p": 0
+    },
+    "holdoutEloRefit": {
+     "n": 126,
+     "accuracy": 0.786,
+     "logLoss": 0.534,
+     "p": 0
+    },
+    "holdoutEloPlusSymbolic": {
+     "n": 126,
+     "accuracy": 0.77,
+     "logLoss": 0.558,
+     "p": 0
+    },
+    "tunedBeatsDoc": true,
+    "tunedBeatsBase": false,
+    "symbolicAddsToElo": false
+   },
+   "final2026": {
+    "cnet": 55.5,
+    "scores": {
+     "1": 0,
+     "2": 2,
+     "6": -1,
+     "7": 1.75,
+     "8": -0.48
+    },
+    "eloP": 0.529,
+    "result": "Spain 1–0 Argentina (a.e.t.)"
+   }
+  },
+  "eloAsOf": "2026-11-17"
+ },
+ "markets": {
+  "months": 1523,
+  "from": "1900-01-01",
+  "to": "2026-11-01",
+  "upShare": 0.6,
+  "tiers": {
+   "1": {
+    "n": 1484,
+    "accuracy": 0.457
+   },
+   "2": {
+    "n": 1160,
+    "accuracy": 0.519
+   },
+   "6": {
+    "n": 1300,
+    "accuracy": 0.494
+   },
+   "cnet": {
+    "n": 1519,
+    "accuracy": 0.491
+   }
+  },
+  "spread": {
+   "hiN": 545,
+   "loN": 691,
+   "hiMean": 0.714,
+   "loMean": 0.492,
+   "diffPct": 0.222,
+   "p": 0.181
+  },
+  "tuning": {
+   "train": 960,
+   "holdout": 563,
+   "coefficients": {
+    "1": 0.033,
+    "2": -0.009,
+    "6": -0.019
+   },
+   "holdoutAccuracy": 0.645,
+   "holdoutBaseRate": 0.645,
+   "holdoutLogLoss": 0.662
+  }
+ },
+ "tunedWeights": null
+}

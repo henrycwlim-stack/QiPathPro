@@ -253,5 +253,5 @@
   }
 
   global.QPLiuYao = { TOPICS: TOPICS, RELATIVES: RELATIVES, SPIRITS: SPIRITS, HEX_THEME: HEX_THEME, castRandom: castRandom, tossLine: tossLine, tossCoins: tossCoins,
-    read: read, yearHexagram: yearHexagram, yearHexagramFor: yearHexagramFor, monthHexagram: monthHexagram, PALACE: PALACE };
+    read: read, strengthIn: strengthIn, yearHexagram: yearHexagram, yearHexagramFor: yearHexagramFor, monthHexagram: monthHexagram, PALACE: PALACE };
 })(typeof window !== 'undefined' ? window : globalThis);

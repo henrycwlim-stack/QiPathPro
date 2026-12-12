@@ -16,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'discovery, holdout (runs once per candidate list), world (refresh World Events), or history (the Wikidata history test)'
+        description: 'discovery, holdout (runs once per candidate list), world (refresh World Events), history (the Wikidata history test), or forecast (the Integrated Forecast backtest)'
         type: choice
-        options: [discovery, holdout, world, history]
+        options: [discovery, holdout, world, history, forecast]
         default: discovery
       shifts:
         description: 'Shifted-calendar null runs'
@@ -51,7 +51,7 @@ jobs:
         run: pip install yfinance pandas
 
       - name: Download market data
-        if: inputs.mode != 'history'
+        if: inputs.mode != 'history' && inputs.mode != 'forecast'
         run: |
           eval "$(node tools/backtest.js symbols)"
           python tools/market_data.py --daily "$DAILY" --hourly "$HOURLY" --out .cache/markets
@@ -70,7 +70,7 @@ jobs:
           echo "mode=${M:-discovery}" >> "$GITHUB_OUTPUT"
 
       - name: Run ${{ steps.mode.outputs.mode }}
-        if: steps.mode.outputs.mode != 'world' && steps.mode.outputs.mode != 'history'
+        if: steps.mode.outputs.mode != 'world' && steps.mode.outputs.mode != 'history' && steps.mode.outputs.mode != 'forecast'
         run: node tools/backtest.js "${{ steps.mode.outputs.mode }}" --data .cache/markets --shifts "${{ inputs.shifts || '1000' }}"
 
       - name: Market Forecast track record
@@ -92,11 +92,23 @@ jobs:
           python tools/history_events.py
           node tools/taiyi_history.js
 
+      # The Integrated Forecast backtest: on demand, and with the first Monday refresh of each month.
+      - name: Forecast backtest
+        if: steps.mode.outputs.mode == 'forecast' || (steps.mode.outputs.mode == 'world' && github.event_name == 'schedule' && steps.day.outputs.first == 'true')
+        run: |
+          mkdir -p .cache/forecast && cd .cache/forecast
+          R=https://raw.githubusercontent.com
+          curl -sfL -o results.csv $R/martj42/international_results/master/results.csv
+          curl -sfL -o shootouts.csv $R/martj42/international_results/master/shootouts.csv
+          curl -sfL -o sp500.csv $R/datasets/s-and-p-500/main/data/data.csv
+          for y in 2010 2014 2018 2022 2026; do curl -sfL -o wc$y.json $R/openfootball/worldcup.json/master/$y/worldcup.json || true; done
+          cd ../.. && node tools/forecast_backtest.js --data .cache/forecast
+
       - name: Commit the results
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/backtest data/events data/history
+          git add data/backtest data/events data/history data/forecast
           if git diff --staged --quiet; then echo "Nothing new."; exit 0; fi
           git commit -m "Backtest Lab ${{ steps.mode.outputs.mode }}: $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
