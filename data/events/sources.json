@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-12T05:22:16.619762Z",
+ "generatedAt": "2026-12-12T05:28:39.922592Z",
  "report": [
   "USGS earthquakes: 555",
   "Fed rate decisions: 110",
   "ECB rate decisions: 63",
   "Bank of England rate decisions: 95",
-  "US CPI releases: 79",
-  "US payrolls releases: 65",
+  "US CPI releases: FAILED (min() iterable argument is empty)",
+  "US payrolls releases: 199",
   "Curated: 51"
  ],
- "events": 1018
+ "events": 1073
 }
