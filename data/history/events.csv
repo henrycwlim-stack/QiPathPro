@@ -755,8 +755,8 @@ Q62389,Icelandic Commonwealth,state founded,state,930 AD,庚寅,9,30,Unknown,
 Q494625,Usan,state ended,state,930 AD,庚寅,9,15,Unknown,
 Q2991084,county of Anjou,state founded,state,930 AD,庚寅,9,14,West,France
 Q3271735,Kingdom of Arles,state founded,state,933 AD,癸巳,9,38,West,France
-Q33235,Upper Burgundy,state ended,state,933 AD,癸巳,9,24,West,France
 Q33242,Lower Burgundy,state ended,state,933 AD,癸巳,9,24,West,
+Q33235,Upper Burgundy,state ended,state,933 AD,癸巳,9,24,West,France
 Q273874,Buyid dynasty,state founded,state,934 AD,甲午,9,52,Other,Iran; Iraq
 Q828665,Ikhshidid dynasty,state founded,state,935 AD,乙未,9,41,Other,
 Q698239,Later Baekje,state ended,state,936 AD,丙申,9,22,Unknown,
@@ -823,8 +823,8 @@ Q680472,Principality of Volhynia,state founded,state,987 AD,丁亥,9,24,West,Kie
 Q3653113,Kingdom of Syunik,state founded,state,987 AD,丁亥,9,13,Unknown,
 Q1322662,Principality of Chernigov,state founded,state,988 AD,戊子,9,31,West,
 Q671362,Principality of Turov and Pinsk,state founded,state,988 AD,戊子,9,24,West,Kievan Rus'
-Q2387381,Tmutarakan Rus,state founded,state,988 AD,戊子,9,13,West,Kievan Rus'
 Q143309,county of Louvain,state founded,state,988 AD,戊子,9,13,Unknown,
+Q2387381,Tmutarakan Rus,state founded,state,988 AD,戊子,9,13,West,Kievan Rus'
 Q706428,Goryeo–Khitan War,war began,war,993 AD,癸巳,9,14,China,Goryeo; Liao dynasty
 Q4216311,First conflict in the Goryeo–Khitan Wars,war began,war,993 AD,癸巳,10,10,Unknown,
 Q2602572,Afrighids,state ended,state,995 AD,乙未,9,14,Unknown,
@@ -2063,8 +2063,8 @@ Q2166619,Mong Mao,state ended,state,1604 AD,甲辰,9,15,Unknown,
 Q1044829,Polish–Muscovite War,war began,war,1605 AD,乙巳,9,39,West,Poland
 Q1542741,Palmares,state founded,state,1605 AD,乙巳,9,24,Other,Brazil
 Q4126353,Bolotnikov Rebellion,uprising,revolution,1606 AD,丙午,9,11,West,Russia; Tsardom of Russia
-Q1406277,Viscounts of Béarn,state ended,state,1607 AD,丁未,9,12,Unknown,
 Q4274522,Tyrconnell,state ended,state,1607 AD,丁未,9,12,West,
+Q1406277,Viscounts of Béarn,state ended,state,1607 AD,丁未,9,12,Unknown,
 Q2261321,Beylik of Adana,state ended,state,1608 AD,戊申,9,16,Other,
 Q382593,New Netherland,state founded,state,1609 AD,己酉,9,50,West,Dutch Republic
 Q1140134,Invasion of Ryukyu,war began,war,1609 AD,己酉,11,15,Other,Japan; Ryukyu Kingdom
@@ -2145,8 +2145,8 @@ Q2638136,Kazikumukh Shamkhalate,state ended,state,1642 AD,壬午,9,11,Unknown,
 Q1483480,Principality of Sedan,state ended,state,1642 AD,壬午,11,10,Unknown,
 Q310650,Schaumburg-Lippe,state founded,state,1643 AD,癸未,9,34,West,
 Q1419229,Torstenson War,war began,war,1643 AD,癸未,9,28,West,Kingdom of Denmark
-Q1377132,Kieft's War,war began,war,1643 AD,癸未,11,12,West,United States
 Q17048924,Cambodian–Dutch War,war began,war,1643 AD,癸未,9,12,Other,Cambodia
+Q1377132,Kieft's War,war began,war,1643 AD,癸未,11,12,West,United States
 Q2370784,Shun dynasty,state founded,state,1644 AD,甲申,9,24,China,China
 Q2370784,Shun dynasty,state ended,state,1644 AD,甲申,9,24,China,China
 Q699602,Cretan War of 1645-1669,war began,war,1645 AD,乙酉,11,36,West,Greece; Ottoman Empire; Republic of Venice
@@ -2367,8 +2367,8 @@ Q150058,Kingdom of Thiruvithamkoor,state founded,state,1729 AD,己酉,9,39,Other
 Q2913821,Ottoman–Persian War of 1730–1735,war began,war,1730 AD,庚戌,9,21,Unknown,
 Q1028095,Cambay State,state founded,state,1730 AD,庚戌,9,15,Other,India
 Q3446186,Kingdom of Kuku,state ended,state,1730 AD,庚戌,9,10,Unknown,
-Q3503548,Sultanate of Bulungan,state founded,state,1731 AD,辛亥,9,11,Other,Indonesia
 Q1588594,Panna State,state founded,state,1731 AD,辛亥,9,11,Other,British Raj
+Q3503548,Sultanate of Bulungan,state founded,state,1731 AD,辛亥,9,11,Other,Indonesia
 Q716890,Indore State,state founded,state,1732 AD,壬子,9,21,Other,British Raj
 Q18129046,Oudh State,state founded,state,1732 AD,壬子,9,19,Other,British Raj; Mughal Empire
 Q212658,War of the Polish Succession,war began,war,1733 AD,癸丑,11,49,West,Poland
@@ -2446,8 +2446,8 @@ Q2471586,Pomeranian War,war began,war,1757 AD,丁丑,11,14,Unknown,
 Q3302610,Restored Hanthawaddy Kingdom,state ended,state,1757 AD,丁丑,11,11,Unknown,
 Q1923401,Dzungar Khanate,state ended,state,1758 AD,戊寅,9,50,Other,
 Q854468,Kingdom of Mutapa,state ended,state,1760 AD,庚辰,9,49,Unknown,
-Q918500,Bantva Manavadar State,state founded,state,1760 AD,庚辰,9,11,Other,British India
 Q18450904,Hesse-Hanau,state founded,state,1760 AD,庚辰,9,11,Unknown,
+Q918500,Bantva Manavadar State,state founded,state,1760 AD,庚辰,9,11,Other,British India
 Q917553,Patiala State,state founded,state,1761 AD,辛巳,11,21,Other,British India
 Q1557792,Gwalior State,state founded,state,1761 AD,辛巳,9,19,Other,British Raj
 Q112707,House of Romanov,state ended,state,1762 AD,壬午,9,75,West,Russian Empire; Tsardom of Russia
@@ -2714,8 +2714,8 @@ Q836680,Duchy of Nassau,state founded,state,1806 AD,丙寅,9,41,West,Confederati
 Q556263,Brunswick-Lüneburg,state ended,state,1806 AD,丙寅,9,40,West,Holy Roman Empire
 Q42199,Principality of Ansbach,state ended,state,1806 AD,丙寅,9,32,West,Holy Roman Empire
 Q249428,Grand Duchy of Berg,state founded,state,1806 AD,丙寅,9,29,West,Grand Duchy of Berg
-Q1740533,Baku Khanate,state ended,state,1806 AD,丙寅,11,27,Other,
 Q2006756,First Empire of Haiti,state ended,state,1806 AD,丙寅,9,27,Unknown,
+Q1740533,Baku Khanate,state ended,state,1806 AD,丙寅,11,27,Other,
 Q698089,Grand Duchy of Würzburg,state founded,state,1806 AD,丙寅,9,26,West,
 Q637238,Electorate of Baden,state ended,state,1806 AD,丙寅,11,25,West,Holy Roman Empire
 Q705240,House of Hohenlohe,state ended,state,1806 AD,丙寅,9,23,West,German Reich; Germany; Holy Roman Empire
@@ -2756,8 +2756,8 @@ Q738144,United Provinces of the Río de la Plata,state founded,state,1810 AD,庚
 Q838980,May Revolution,uprising,revolution,1810 AD,庚午,11,44,Unknown,Viceroyalty of the Río de la Plata
 Q1069959,Kingdom of Imereti,state ended,state,1810 AD,庚午,11,41,West,
 Q1145411,Grito de Dolores,uprising,revolution,1810 AD,庚午,11,29,West,Mexico
-Q34762,Principality of Bayreuth,state ended,state,1810 AD,庚午,11,23,West,Holy Roman Empire
 Q701969,Principality of Regensburg,state ended,state,1810 AD,庚午,9,23,West,Germany
+Q34762,Principality of Bayreuth,state ended,state,1810 AD,庚午,11,23,West,Holy Roman Empire
 Q569202,Principality of Aschaffenburg,state ended,state,1810 AD,庚午,9,20,Unknown,
 Q1740542,Quba Khanate,state ended,state,1810 AD,庚午,9,19,Unknown,
 Q8935,First Republic of Venezuela,state founded,state,1810 AD,庚午,9,18,Other,Venezuela
@@ -2796,6 +2796,7 @@ Q195378,Anglo-Nepalese War,war began,war,1814 AD,甲戌,9,34,Other,British India
 Q2783102,London Beer Flood,disaster,disaster,1814 AD,甲戌,11,34,West,United Kingdom
 Q529605,Electorate of Hesse,state founded,state,1814 AD,甲戌,9,31,West,Holy Roman Empire
 Q1780850,Swedish-Norwegian War 1814,war began,war,1814 AD,甲戌,11,27,Unknown,
+Q897786,Burning of Washington,fire,fire,1814 AD,甲戌,11,27,West,United States
 Q698089,Grand Duchy of Würzburg,state ended,state,1814 AD,甲戌,9,26,West,
 Q2597352,Kingdom of Norway,state founded,state,1814 AD,甲戌,9,22,West,
 Q2597352,Kingdom of Norway,state ended,state,1814 AD,甲戌,9,22,West,
@@ -2945,6 +2946,7 @@ Q1796239,Kingdom of Seville,state ended,state,1833 AD,癸巳,9,11,West,Spain
 Q1796198,Kingdom of Córdoba,state ended,state,1833 AD,癸巳,9,10,West,Crown of Castile; Spain
 Q169949,Al Rashid,state founded,state,1834 AD,甲午,9,28,Unknown,Emirate of Jabal Shammar
 Q2618121,Principality of Samos,state founded,state,1834 AD,甲午,9,17,West,
+Q4859409,Burning of Parliament,fire,fire,1834 AD,甲午,11,12,West,United Kingdom
 Q6745211,Malê Revolt,uprising,revolution,1834 AD,甲午,10,11,Other,Brazil; Empire of Brazil
 Q209297,Farroupilha Revolution,war began,war,1835 AD,乙未,11,24,Unknown,
 Q1109279,First Mexican Republic,state ended,state,1835 AD,乙未,11,19,West,Mexico
@@ -3207,6 +3209,7 @@ Q71092,Second French Empire,state ended,state,1870 AD,庚午,11,75,West,France
 Q150981,North German Confederation,state ended,state,1870 AD,庚午,11,62,West,
 Q1206012,German Reich,state founded,state,1870 AD,庚午,11,51,West,German Reich
 Q1292987,Maravi,state ended,state,1870 AD,庚午,9,22,Unknown,
+Q3244543,Peshtigo fire,fire,fire,1871 AD,辛未,11,11,West,United States
 Q770776,Dutch Gold Coast,state ended,state,1872 AD,壬申,9,26,Other,
 Q957532,Third Carlist War,war began,war,1872 AD,壬申,9,16,West,Spain
 Q2635052,Modoc War,war began,war,1872 AD,壬申,11,10,West,United States
@@ -3218,6 +3221,7 @@ Q1044536,Spain under the Restoration,state founded,state,1874 AD,甲戌,9,38,Wes
 Q1474791,Sultanate of Darfur,state ended,state,1874 AD,甲戌,9,28,Other,
 Q5403659,Ethiopian–Egyptian War,war began,war,1874 AD,甲戌,10,12,Unknown,
 Q2258726,Herzegovina Uprising,uprising,revolution,1875 AD,乙亥,9,29,West,Bosnia and Herzegovina; Ottoman Empire
+Q66761981,Dublin whiskey fire,fire,fire,1875 AD,乙亥,11,11,Unknown,
 Q696241,Khanate of Kokand,state ended,state,1876 AD,丙子,9,53,Other,
 Q313175,Duchy of Saxe-Lauenburg,state ended,state,1876 AD,丙子,9,31,West,
 Q622059,April Uprising of 1876,uprising,revolution,1876 AD,丙子,9,30,West,Bulgaria
@@ -3373,6 +3377,7 @@ Q1071439,Merina Kingdom,state ended,state,1897 AD,丁酉,9,39,Other,
 Q1472873,Kingdom of Baguirmi,state ended,state,1897 AD,丁酉,11,21,Other,Chad
 Q1462877,Kingdom of Kaffa,state ended,state,1897 AD,丁酉,9,19,Unknown,
 Q738843,1897 Assam earthquake,disaster,disaster,1897 AD,丁酉,9,16,Other,British India
+Q661950,Bazar de la Charité,fire,fire,1897 AD,丁酉,11,15,West,France
 Q843394,Tagalog Republic,state ended,state,1897 AD,丁酉,9,13,Other,Philippines
 Q12583,Spanish–American War,war began,war,1898 AD,戊戌,11,89,Unknown,
 Q72785,Cretan State,state founded,state,1898 AD,戊戌,9,39,West,
@@ -3420,13 +3425,14 @@ Q2028318,Gurian Republic,state founded,state,1902 AD,壬寅,10,13,West,
 Q4522772,1902 Shamakhi earthquake,disaster,disaster,1902 AD,壬寅,11,11,West,Russian Empire
 Q386230,1902 eruption of Mount Pelée,disaster,disaster,1902 AD,壬寅,11,10,West,France
 Q1145682,Ilinden–Preobrazhenie Uprising,uprising,revolution,1903 AD,癸卯,9,42,West,Ottoman Empire
-Q1061057,Aceh Sultanate,state ended,state,1903 AD,癸卯,9,41,Unknown,Aceh Sultanate
 Q600524,Sokoto Caliphate,state ended,state,1903 AD,癸卯,9,41,Other,Nigeria
+Q1061057,Aceh Sultanate,state ended,state,1903 AD,癸卯,9,41,Unknown,Aceh Sultanate
 Q1771831,Kruševo Republic,state founded,state,1903 AD,癸卯,9,27,West,
 Q1771831,Kruševo Republic,state ended,state,1903 AD,癸卯,9,27,West,
 Q2403418,May Coup,uprising,revolution,1903 AD,癸卯,11,22,West,Kingdom of Serbia
 Q564809,Republic of Acre,state ended,state,1903 AD,癸卯,11,22,Unknown,
 Q775550,Adamawa Emirate,state ended,state,1903 AD,癸卯,11,20,Other,Cameroon; Nigeria
+Q897772,Iroquois Theatre fire,fire,fire,1903 AD,癸卯,11,19,West,United States
 Q7427175,Saudi–Rashidi War,war began,war,1903 AD,癸卯,9,10,Unknown,
 Q2353476,Strandzha Commune,state founded,state,1903 AD,癸卯,11,10,West,
 Q2353476,Strandzha Commune,state ended,state,1903 AD,癸卯,11,10,West,
@@ -3491,6 +3497,7 @@ Q203824,Italo-Turkish War,war began,war,1911 AD,辛亥,11,62,Unknown,
 Q766437,Rif War,war began,war,1911 AD,辛亥,11,38,Other,French protectorate in Morocco; Spanish protectorate in Morocco
 Q339291,Wuchang Uprising,uprising,revolution,1911 AD,辛亥,11,35,China,People's Republic of China; Qing dynasty
 Q2475921,Bogd Khanate of Mongolia,state founded,state,1911 AD,辛亥,11,35,Other,
+Q867316,Triangle Shirtwaist Factory fire,fire,fire,1911 AD,辛亥,11,29,West,United States
 Q145749,Kingdom of Nri,state ended,state,1911 AD,辛亥,9,21,Unknown,
 Q1280245,Albanian revolt of 1912,uprising,revolution,1911 AD,辛亥,10,16,West,Albania; Ottoman Empire
 Q1408641,Sultanate of Gowa,state ended,state,1911 AD,辛亥,9,13,Unknown,
@@ -3553,6 +3560,7 @@ Q797214,French Togoland,state founded,state,1916 AD,丙辰,11,31,West,France
 Q175379,Empire of China,state ended,state,1916 AD,丙辰,11,30,China,
 Q2335525,Kaocen Revolt,uprising,revolution,1916 AD,丙辰,9,13,Other,Niger
 Q1028133,Autonomous Albanian Republic of Korçë,state founded,state,1916 AD,丙辰,11,13,West,Albania
+Q662553,1917 Ciurea rail disaster,fire,fire,1916 AD,丙辰,11,11,West,Kingdom of Romania
 Q1525064,Turnip Winter,disaster,disaster,1916 AD,丙辰,10,10,West,German Empire
 Q34266,Russian Empire,state ended,state,1917 AD,丁巳,11,156,West,Russian Empire
 Q8729,Russian Revolution,uprising,revolution,1917 AD,丁巳,9,136,West,Russian Empire
@@ -3571,8 +3579,8 @@ Q1419681,Crimean People's Republic,state ended,state,1917 AD,丁巳,10,46,West,
 Q1639475,Mountainous Republic of the Northern Caucasus,state founded,state,1917 AD,丁巳,9,39,West,
 Q1779823,Alash Autonomy,state founded,state,1917 AD,丁巳,9,35,West,Kazakhstan
 Q1322251,July Days,uprising,revolution,1917 AD,丁巳,10,33,West,Russian Empire
-Q964024,Moldavian Democratic Republic,state founded,state,1917 AD,丁巳,11,33,West,Moldavian Democratic Republic; Russian Socialist Federative Soviet Republic
 Q1778994,Kuban People's Republic,state founded,state,1917 AD,丁巳,11,33,West,
+Q964024,Moldavian Democratic Republic,state founded,state,1917 AD,丁巳,11,33,West,Moldavian Democratic Republic; Russian Socialist Federative Soviet Republic
 Q2419855,Ukrainian–Soviet War,war began,war,1917 AD,丁巳,9,27,West,Ukraine
 Q2078820,Odesa Soviet Republic,state founded,state,1917 AD,丁巳,11,25,West,
 Q2305208,Russian Socialist Federative Soviet Republic,state founded,state,1917 AD,丁巳,11,22,Other,Russian Socialist Federative Soviet Republic
@@ -3610,14 +3618,14 @@ Q153015,Kingdom of Saxony,state ended,state,1918 AD,戊午,11,56,West,German Rei
 Q245160,Democratic Republic of Georgia,state founded,state,1918 AD,戊午,11,55,Other,
 Q159631,Kingdom of Württemberg,state ended,state,1918 AD,戊午,11,54,West,German Empire
 Q139670,First Republic of Armenia,state founded,state,1918 AD,戊午,11,53,Other,Armenia
-Q75903,Turkestan Autonomous Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,49,West,Russian Socialist Federative Soviet Republic; Soviet Union
 Q268970,Republic of German-Austria,state founded,state,1918 AD,戊午,11,49,West,Republic of German-Austria
+Q75903,Turkestan Autonomous Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,49,West,Russian Socialist Federative Soviet Republic; Soviet Union
 Q186320,Grand Duchy of Baden,state ended,state,1918 AD,戊午,9,49,West,German Confederation; German Reich; Germany
 Q2396442,Kingdom of Galicia and Lodomeria,state ended,state,1918 AD,戊午,11,46,West,Austrian Empire; Austria–Hungary; Habsburg monarchy
 Q580188,Kingdom of Yemen,state founded,state,1918 AD,戊午,11,45,Other,
 Q3462133,Duchy of Saxe-Coburg and Gotha,state ended,state,1918 AD,戊午,9,44,West,German Reich
-Q20135,Grand Duchy of Hesse,state ended,state,1918 AD,戊午,9,43,West,German Reich
 Q696908,Kingdom of Poland,state ended,state,1918 AD,戊午,9,43,West,
+Q20135,Grand Duchy of Hesse,state ended,state,1918 AD,戊午,9,43,West,German Reich
 Q140359,First Czechoslovak Republic,state founded,state,1918 AD,戊午,9,42,West,
 Q15102440,"Kingdom of Serbs, Croats and Slovenes",state founded,state,1918 AD,戊午,11,42,West,
 Q165763,Principality of Waldeck,state ended,state,1918 AD,戊午,9,41,West,German Reich; Holy Roman Empire; North German Confederation; Waldeck-Pyrmont
@@ -3645,8 +3653,8 @@ Q1859103,Georgian–Armenian War,war began,war,1918 AD,戊午,11,28,Unknown,
 Q698027,Greater Poland uprising,uprising,revolution,1918 AD,戊午,11,28,Unknown,
 Q252298,Hungarian–Romanian War,war began,war,1918 AD,戊午,10,27,West,Hungary
 Q2308885,Lemko Republic,state founded,state,1918 AD,戊午,11,27,West,Poland
-Q1991540,Duchy of Courland and Semigallia (1918),state founded,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q190636,Centrocaspian Dictatorship,state founded,state,1918 AD,戊午,9,26,Other,
+Q1991540,Duchy of Courland and Semigallia (1918),state founded,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q1991540,Duchy of Courland and Semigallia (1918),state ended,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q190636,Centrocaspian Dictatorship,state ended,state,1918 AD,戊午,9,26,Other,
 Q702250,Kiel mutiny,uprising,revolution,1918 AD,戊午,10,25,Unknown,
@@ -3655,10 +3663,10 @@ Q2300296,Latvian Socialist Soviet Republic,state founded,state,1918 AD,戊午,11
 Q661340,Duchy of Salzburg,state ended,state,1918 AD,戊午,9,25,West,Austria; Austria–Hungary
 Q2078820,Odesa Soviet Republic,state ended,state,1918 AD,戊午,11,25,West,
 Q697084,Duchy of Oldenburg,state ended,state,1918 AD,戊午,9,24,West,Confederation of the Rhine; Holy Roman Empire
-Q2742886,Lithuanian Wars of Independence,war began,war,1918 AD,戊午,10,23,West,Lithuania
 Q1450532,Franco-Turkish War,war began,war,1918 AD,戊午,10,23,Unknown,
-Q690821,Republic of Baden,state founded,state,1918 AD,戊午,9,23,West,German Reich
+Q2742886,Lithuanian Wars of Independence,war began,war,1918 AD,戊午,10,23,West,Lithuania
 Q1761355,Kuban-Black Sea Soviet Republic,state founded,state,1918 AD,戊午,11,23,West,Russian Socialist Federative Soviet Republic
+Q690821,Republic of Baden,state founded,state,1918 AD,戊午,9,23,West,German Reich
 Q4398229,Russian State,state founded,state,1918 AD,戊午,11,23,Other,
 Q1761355,Kuban-Black Sea Soviet Republic,state ended,state,1918 AD,戊午,11,23,West,Russian Socialist Federative Soviet Republic
 Q671899,Duchy of Teschen,state ended,state,1918 AD,戊午,9,23,West,
@@ -3673,9 +3681,9 @@ Q605000,North Caucasian Soviet Republic,state founded,state,1918 AD,戊午,11,21
 Q1949159,Black Sea Soviet Republic,state founded,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
 Q2510537,Komancza Republic,state founded,state,1918 AD,戊午,11,21,West,
 Q1949159,Black Sea Soviet Republic,state ended,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
+Q605000,North Caucasian Soviet Republic,state ended,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
 Q2510537,Komancza Republic,state ended,state,1918 AD,戊午,11,21,West,
 Q2872689,Turkestan Autonomy,state ended,state,1918 AD,戊午,11,21,Other,
-Q605000,North Caucasian Soviet Republic,state ended,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
 Q191745,Left SR Uprising,uprising,revolution,1918 AD,戊午,11,20,West,Russia; Russian Socialist Federative Soviet Republic
 Q569871,Free People's State of Württemberg,state founded,state,1918 AD,戊午,11,20,West,German Reich
 Q2579852,Taurida Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,20,West,Russian Socialist Federative Soviet Republic
@@ -3684,10 +3692,10 @@ Q2579852,Taurida Soviet Socialist Republic,state ended,state,1918 AD,戊午,11,2
 Q1604816,Lithuanian–Soviet War,war began,war,1918 AD,戊午,10,19,West,Lithuania
 Q1208479,Georgian–Ossetian conflict (1918–1920),war began,war,1918 AD,戊午,9,19,Unknown,
 Q4075906,Baku Commune,state founded,state,1918 AD,戊午,11,19,Unknown,
-Q1351979,Stavropol Soviet Republic,state ended,state,1918 AD,戊午,11,19,Unknown,
 Q4075906,Baku Commune,state ended,state,1918 AD,戊午,11,19,Unknown,
-Q2703679,Crimean Regional Government,state founded,state,1918 AD,戊午,11,18,Unknown,
+Q1351979,Stavropol Soviet Republic,state ended,state,1918 AD,戊午,11,19,Unknown,
 Q8272919,Republic of Lithuania,state founded,state,1918 AD,戊午,11,18,West,Republic of Lithuania
+Q2703679,Crimean Regional Government,state founded,state,1918 AD,戊午,11,18,Unknown,
 Q1933729,Polish–Czechoslovak War,war began,war,1918 AD,戊午,11,17,Unknown,
 Q694858,Free State Bottleneck,state founded,state,1918 AD,戊午,11,17,West,Germany
 Q68678,Socialist Soviet Republic of Byelorussia,state founded,state,1918 AD,戊午,11,17,West,
@@ -3736,8 +3744,8 @@ Q1994382,North Caucasian Emirate,state founded,state,1919 AD,己未,9,26,Unknown
 Q80211,Lithuanian Soviet Socialist Republic,state ended,state,1919 AD,己未,11,25,West,
 Q2300296,Latvian Socialist Soviet Republic,state ended,state,1919 AD,己未,11,25,Unknown,
 Q913828,Republic of Prekmurje,state founded,state,1919 AD,己未,11,23,West,
-Q913828,Republic of Prekmurje,state ended,state,1919 AD,己未,11,23,West,
 Q692946,Gorizia and Gradisca,state ended,state,1919 AD,己未,9,23,West,Austria–Hungary
+Q913828,Republic of Prekmurje,state ended,state,1919 AD,己未,11,23,West,
 Q1518576,Provisional National Government of the Southwestern Caucasus,state ended,state,1919 AD,己未,9,22,West,Turkey
 Q2293827,Terek Soviet Republic,state ended,state,1919 AD,己未,10,22,Other,Russian Socialist Federative Soviet Republic
 Q2468597,Turkish Republic of Aras,state ended,state,1919 AD,己未,11,22,Other,
@@ -3785,8 +3793,8 @@ Q61385,Galician Soviet Socialist Republic,state founded,state,1920 AD,庚申,11,
 Q61385,Galician Soviet Socialist Republic,state ended,state,1920 AD,庚申,11,28,West,
 Q2992403,Franco-Syrian War,war began,war,1920 AD,庚申,11,27,Unknown,
 Q2308885,Lemko Republic,state ended,state,1920 AD,庚申,11,27,West,Poland
-Q1343485,North Ingria,state ended,state,1920 AD,庚申,9,26,Unknown,
 Q1994382,North Caucasian Emirate,state ended,state,1920 AD,庚申,9,26,Unknown,
+Q1343485,North Ingria,state ended,state,1920 AD,庚申,9,26,Unknown,
 Q146562,State of Damascus,state founded,state,1920 AD,庚申,11,24,West,French colonial empire
 Q1348866,1920 Haiyuan earthquake,disaster,disaster,1920 AD,庚申,11,24,Unknown,
 Q4398229,Russian State,state ended,state,1920 AD,庚申,11,23,Other,
@@ -3834,8 +3842,8 @@ Q31747,Irish Free State,state founded,state,1922 AD,壬戌,11,61,West,
 Q748042,Irish Civil War,war began,war,1922 AD,壬戌,11,55,West,Ireland
 Q61292,Far Eastern Republic,state ended,state,1922 AD,壬戌,11,50,Other,
 Q468823,March on Rome,uprising,revolution,1922 AD,壬戌,10,48,West,Kingdom of Italy
-Q124943,Kingdom of Egypt,state founded,state,1922 AD,壬戌,11,48,Other,Kingdom of Egypt
 Q590743,Ruanda-Urundi,state founded,state,1922 AD,壬戌,11,48,West,Belgian Empire
+Q124943,Kingdom of Egypt,state founded,state,1922 AD,壬戌,11,48,Other,Kingdom of Egypt
 Q48742118,Fascist Italy,state founded,state,1922 AD,壬戌,11,42,West,
 Q370173,Sultanate of Egypt,state ended,state,1922 AD,壬戌,11,39,Other,Egypt
 Q523380,Republic of Central Lithuania,state ended,state,1922 AD,壬戌,11,37,West,Republic of Central Lithuania
@@ -3847,6 +3855,7 @@ Q2998936,11 September 1922 Revolution,uprising,revolution,1922 AD,壬戌,11,15,W
 Q12167518,Kholodny Yar Republic,state ended,state,1922 AD,壬戌,9,15,West,
 Q965346,Tripolitanian Republic,state ended,state,1922 AD,壬戌,9,14,Other,
 Q4147509,Paraguayan Civil War of 1922–1923,war began,war,1922 AD,壬戌,11,10,Other,Paraguay
+Q16980775,Fire of Manisa,fire,fire,1922 AD,壬戌,11,10,West,Turkey
 Q139708,French Mandate for Syria and the Lebanon,state founded,state,1923 AD,癸亥,9,42,Other,Lebanon; Syria
 Q460280,Hamburg Uprising,uprising,revolution,1923 AD,癸亥,11,19,West,Germany
 Q3358934,Klaipėda Revolt,uprising,revolution,1923 AD,癸亥,9,17,West,Lithuania; Memelland
@@ -3900,6 +3909,7 @@ Q476634,Nanchang Uprising,uprising,revolution,1927 AD,丁卯,11,32,China,People'
 Q1195058,Shanghai massacre of 1927,uprising,revolution,1927 AD,丁卯,11,25,China,Republic of China
 Q992318,Autumn Harvest Uprising,uprising,revolution,1927 AD,丁卯,11,21,China,People's Republic of China; Republic of China
 Q684762,July Revolt of 1927,uprising,revolution,1927 AD,丁卯,11,17,West,Austria; First Republic of Austria
+Q684762,July Revolt of 1927,fire,fire,1927 AD,丁卯,11,17,West,Austria; First Republic of Austria
 Q1147270,Great Mississippi Flood of 1927,disaster,disaster,1927 AD,丁卯,9,16,West,United States
 Q626264,Ararat rebellion,uprising,revolution,1927 AD,丁卯,10,14,West,Turkey
 Q1038900,Guangzhou Uprising,uprising,revolution,1927 AD,丁卯,11,13,China,People's Republic of China
@@ -3947,6 +3957,7 @@ Q2022804,Socialist Republic of Chile,state ended,state,1932 AD,壬申,11,10,Othe
 Q7318,Nazi Germany,state founded,state,1933 AD,癸酉,11,183,West,German Reich
 Q38872,Prussia,state ended,state,1933 AD,癸酉,9,135,West,Prussia
 Q41304,Weimar Republic,state ended,state,1933 AD,癸酉,11,114,West,German Reich
+Q153992,Reichstag fire,fire,fire,1933 AD,癸酉,11,56,West,Weimar Republic
 Q824489,Estado Novo,state founded,state,1933 AD,癸酉,11,38,West,Portugal
 Q690821,Republic of Baden,state ended,state,1933 AD,癸酉,11,23,West,German Reich
 Q3492593,1934 Bihar earthquake,disaster,disaster,1933 AD,癸酉,11,21,Other,India; Nepal
@@ -3984,8 +3995,10 @@ Q31747,Irish Free State,state ended,state,1937 AD,丁丑,11,61,West,
 Q1135255,Chinese Soviet Republic,state ended,state,1937 AD,丁丑,11,45,China,
 Q49910,Colony of Aden,state founded,state,1937 AD,丁丑,9,32,West,British Empire
 Q1327772,Dersim massacre,uprising,revolution,1937 AD,丁丑,11,30,West,Turkey
+Q3182723,Hindenburg disaster,fire,fire,1937 AD,丁丑,11,29,West,United States
 Q2994258,Regional Defence Council of Aragon,state ended,state,1937 AD,丁丑,11,16,West,Second Spanish Republic
 Q707917,East Hebei Autonomous Government,state ended,state,1937 AD,丁丑,11,15,Unknown,
+Q19865585,1937 Fox vault fire,fire,fire,1937 AD,丁丑,11,12,West,United States
 Q3324546,Sovereign Council of Asturias and León,state founded,state,1937 AD,丁丑,11,11,West,Spain
 Q3324546,Sovereign Council of Asturias and León,state ended,state,1937 AD,丁丑,11,11,West,Spain
 Q707956,Tungchow Mutiny,uprising,revolution,1937 AD,丁丑,11,10,China,Republic of China
@@ -4053,6 +4066,7 @@ Q3348640,Italian Ethiopia,state ended,state,1941 AD,辛巳,11,13,Unknown,
 Q717127,Seven Enemy Offensives,war began,war,1941 AD,辛巳,10,12,Unknown,
 Q30573,Lokot Autonomy,state founded,state,1942 AD,壬午,9,19,West,
 Q7359741,Rohingya conflict,uprising,revolution,1942 AD,壬午,9,17,Other,Myanmar
+Q897768,Cocoanut Grove fire,fire,fire,1942 AD,壬午,11,15,West,United States
 Q153660,Italian Social Republic,state founded,state,1943 AD,癸未,11,66,West,
 Q522837,Bengal famine of 1943,disaster,disaster,1943 AD,癸未,9,47,Other,British Raj
 Q48742118,Fascist Italy,state ended,state,1943 AD,癸未,11,42,West,
@@ -4081,8 +4095,8 @@ Q701914,Territory of the Military Commander in Serbia,state ended,state,1944 AD,
 Q575347,King Michael's Coup,uprising,revolution,1944 AD,甲申,11,26,West,Kingdom of Romania
 Q618048,1944 Bulgarian coup d'état,uprising,revolution,1944 AD,甲申,11,23,West,Bulgaria
 Q2562594,Hongerwinter,disaster,disaster,1944 AD,甲申,10,19,West,Netherlands
-Q5614269,Guatemalan Revolution,uprising,revolution,1944 AD,甲申,11,15,West,Guatemala
 Q1256789,Ili Rebellion,uprising,revolution,1944 AD,甲申,11,15,China,People's Republic of China; Republic of China
+Q5614269,Guatemalan Revolution,uprising,revolution,1944 AD,甲申,11,15,West,Guatemala
 Q7318,Nazi Germany,state ended,state,1945 AD,乙酉,11,183,West,German Reich
 Q83286,Socialist Federal Republic of Yugoslavia,state founded,state,1945 AD,乙酉,10,92,West,Socialist Federal Republic of Yugoslavia
 Q172640,North Vietnam,state founded,state,1945 AD,乙酉,11,83,Other,Vietnam
@@ -4103,10 +4117,10 @@ Q600018,Kingdom of Hungary,state ended,state,1945 AD,乙酉,11,48,West,Kingdom o
 Q6500483,Nguyen dynasty,state ended,state,1945 AD,乙酉,11,42,Unknown,
 Q2454585,Third Czechoslovak Republic,state founded,state,1945 AD,乙酉,11,35,West,
 Q697837,Mengjiang,state ended,state,1945 AD,乙酉,11,35,Other,
-Q940741,Second Hungarian Republic,state founded,state,1945 AD,乙酉,11,34,West,Second Hungarian Republic
 Q701337,Empire of Vietnam,state founded,state,1945 AD,乙酉,11,34,Other,
-Q701337,Empire of Vietnam,state ended,state,1945 AD,乙酉,11,34,Other,
+Q940741,Second Hungarian Republic,state founded,state,1945 AD,乙酉,11,34,West,Second Hungarian Republic
 Q696242,Wang Jingwei regime,state ended,state,1945 AD,乙酉,11,34,China,Republic of China
+Q701337,Empire of Vietnam,state ended,state,1945 AD,乙酉,11,34,Other,
 Q666778,Prague Uprising,uprising,revolution,1945 AD,乙酉,11,33,West,Czech Republic; Protectorate of Bohemia and Moravia
 Q484370,People's Republic of Korea,state founded,state,1945 AD,乙酉,11,33,Unknown,
 Q116080,Polish Underground State,state ended,state,1945 AD,乙酉,9,33,West,Poland
@@ -4146,8 +4160,8 @@ Q4027380,Soviet famine of 1946–1947,disaster,disaster,1946 AD,丙戌,9,18,West
 Q2625496,State of East Indonesia,state founded,state,1946 AD,丙戌,9,17,Unknown,United States of Indonesia
 Q60770428,Provisional People's Committee of North Korea,state founded,state,1946 AD,丙戌,11,16,Unknown,
 Q2030015,Sultanate of Deli,state ended,state,1946 AD,丙戌,9,16,Other,Indonesia
-Q19831559,Oldenburg,state ended,state,1946 AD,丙戌,9,16,West,German Confederation; German Reich; Holy Roman Empire
 Q2988765,Sultanate of Siak Sri Indrapura,state ended,state,1946 AD,丙戌,9,16,Other,Indonesia
+Q19831559,Oldenburg,state ended,state,1946 AD,丙戌,9,16,West,German Confederation; German Reich; Holy Roman Empire
 Q107380,State of Lippe,state ended,state,1946 AD,丙戌,9,15,West,Germany
 Q1144135,1946 Aleutian Islands earthquake,disaster,disaster,1946 AD,丙戌,11,15,Unknown,
 Q2122499,Surakarta Sunanate,state ended,state,1946 AD,丙戌,11,14,Other,Indonesia
@@ -4169,19 +4183,20 @@ Q718763,South Seas Mandate,state ended,state,1947 AD,丁亥,9,34,Other,Empire of
 Q2376315,British rule in Myanmar,state ended,state,1947 AD,丁亥,11,34,Other,British Raj
 Q2379101,1947–1948 Civil War in Mandatory Palestine,war began,war,1947 AD,丁亥,11,27,West,British Empire
 Q917553,Patiala State,state ended,state,1947 AD,丁亥,11,21,Other,British India
+Q925618,Texas City disaster,fire,fire,1947 AD,丁亥,11,21,West,United States
 Q2506639,Malagasy Uprising,uprising,revolution,1947 AD,丁亥,10,20,Other,Madagascar
 Q705044,People's Committee of North Korea,state founded,state,1947 AD,丁亥,11,20,Unknown,
 Q7233551,Union of Burma (1948–1962),state founded,state,1947 AD,丁亥,11,17,Other,
-Q859966,Bikaner State,state ended,state,1947 AD,丁亥,9,16,Other,British Raj
 Q1728782,Kapurthala State,state ended,state,1947 AD,丁亥,9,16,Other,British Raj
+Q859966,Bikaner State,state ended,state,1947 AD,丁亥,9,16,Other,British Raj
 Q60770428,Provisional People's Committee of North Korea,state ended,state,1947 AD,丁亥,11,16,Unknown,
 Q1122422,Paraguayan Civil War of 1947,war began,war,1947 AD,丁亥,11,15,Other,Paraguay
 Q1396700,Faridkot State,state ended,state,1947 AD,丁亥,9,15,Other,India
 Q2623902,Gaekwad dynasty,state ended,state,1947 AD,丁亥,9,14,Unknown,
 Q2685298,Romanian People's Republic,state founded,state,1947 AD,丁亥,11,13,West,Romanian People's Republic
+Q1678784,Kingdom of Jaisalmer,state ended,state,1947 AD,丁亥,11,13,Other,British Raj
 Q929357,Nabha State,state ended,state,1947 AD,丁亥,9,13,Other,India
 Q973433,Dungarpur State,state ended,state,1947 AD,丁亥,9,13,Other,British India
-Q1678784,Kingdom of Jaisalmer,state ended,state,1947 AD,丁亥,11,13,Other,British Raj
 Q176466,Rewa State,state ended,state,1947 AD,丁亥,9,11,Other,British Raj
 Q918500,Bantva Manavadar State,state ended,state,1947 AD,丁亥,9,11,Other,British India
 Q1207561,Dhar State,state ended,state,1947 AD,丁亥,9,10,Other,British Raj
@@ -4208,32 +4223,32 @@ Q705044,People's Committee of North Korea,state ended,state,1948 AD,戊子,11,20
 Q1557792,Gwalior State,state ended,state,1948 AD,戊子,9,19,Other,British Raj
 Q854850,Bharatpur State,state ended,state,1948 AD,戊子,11,19,Other,India
 Q1375154,Benares State,state ended,state,1948 AD,戊子,11,17,Other,British Raj
-Q1028095,Cambay State,state ended,state,1948 AD,戊子,9,15,Other,India
-Q1541353,Sirmoor State,state ended,state,1948 AD,戊子,9,15,Other,British India
 Q1545942,Nawanagar State,state ended,state,1948 AD,戊子,9,15,Other,India
+Q1541353,Sirmoor State,state ended,state,1948 AD,戊子,9,15,Other,British India
+Q1028095,Cambay State,state ended,state,1948 AD,戊子,9,15,Other,India
 Q4389555,1948 Fukui earthquake,disaster,disaster,1948 AD,戊子,11,15,Other,Japan
 Q1252744,Jind State,state ended,state,1948 AD,戊子,11,14,Other,British India
 Q1476723,Sachin State,state ended,state,1948 AD,戊子,11,14,Other,India
 Q29075570,All-Palestine Protectorate,state founded,state,1948 AD,戊子,11,12,Unknown,
-Q1060520,Chamba State,state ended,state,1948 AD,戊子,9,12,Other,British India
 Q649310,Idar State,state ended,state,1948 AD,戊子,11,12,Other,India
+Q1060520,Chamba State,state ended,state,1948 AD,戊子,9,12,Other,British India
 Q10748344,Provisional Central Government of Vietnam,state founded,state,1948 AD,戊子,11,11,Other,Vietnam
-Q922317,Morvi State,state ended,state,1948 AD,戊子,9,11,Other,British Raj
+Q657861,Dholpur State,state ended,state,1948 AD,戊子,11,11,Other,India
 Q806019,Bamra State,state ended,state,1948 AD,戊子,9,11,Other,India
 Q807069,Baoni State,state ended,state,1948 AD,戊子,9,11,Other,India
-Q657861,Dholpur State,state ended,state,1948 AD,戊子,11,11,Other,India
 Q2128715,Rajgarh State,state ended,state,1948 AD,戊子,11,11,Other,India
-Q1683106,Jaora State,state ended,state,1948 AD,戊子,9,11,Other,British India
 Q3963975,Akkalkot State,state ended,state,1948 AD,戊子,9,11,Other,India
+Q1683106,Jaora State,state ended,state,1948 AD,戊子,9,11,Other,British India
+Q922317,Morvi State,state ended,state,1948 AD,戊子,9,11,Other,British Raj
+Q1688822,Jhabua State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q809955,Bashahr State,state ended,state,1948 AD,戊子,9,10,Other,British India
+Q2128743,Rajkot State,state ended,state,1948 AD,戊子,9,10,Other,British Raj
 Q810557,Bastar State,state ended,state,1948 AD,戊子,9,10,Other,British India
 Q855058,Bhor State,state ended,state,1948 AD,戊子,9,10,Other,British India
 Q860407,Kahlur State,state ended,state,1948 AD,戊子,9,10,Other,British India
-Q1688822,Jhabua State,state ended,state,1948 AD,戊子,9,10,Other,India
-Q2128743,Rajkot State,state ended,state,1948 AD,戊子,9,10,Other,British Raj
 Q1951726,Mudhol State,state ended,state,1948 AD,戊子,9,10,Other,British India
-Q18164260,Radhanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q7126720,Palanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
+Q18164260,Radhanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q16957,East Germany,state founded,state,1949 AD,己丑,11,158,West,East Germany
 Q713750,West Germany,state founded,state,1949 AD,己丑,11,120,West,
 Q13426199,Republic of China,state ended,state,1949 AD,己丑,11,73,China,Republic of China
@@ -4253,8 +4268,8 @@ Q808575,Baroda State,state ended,state,1949 AD,己丑,9,22,Other,British Raj
 Q6124144,Jaipur State,state ended,state,1949 AD,己丑,11,20,Other,British Raj
 Q6207845,Kingdom of Marwar,state ended,state,1949 AD,己丑,9,18,Other,British Raj; Company rule in India; Jaipur State; Mughal Empire
 Q774314,1949 Pelileo earthquake,disaster,disaster,1949 AD,己丑,11,15,Other,Ecuador
-Q657946,Kolhapur State,state ended,state,1949 AD,己丑,9,14,Other,British Raj
 Q1785349,Kota State,state ended,state,1949 AD,己丑,9,14,Other,British Raj
+Q657946,Kolhapur State,state ended,state,1949 AD,己丑,9,14,Other,British Raj
 Q1186434,Muang Phuan,state ended,state,1949 AD,己丑,9,14,Unknown,
 Q668415,Orchha State,state ended,state,1949 AD,己丑,11,13,Other,India
 Q914031,Tonk State,state ended,state,1949 AD,己丑,11,12,Other,British Raj
@@ -4273,9 +4288,9 @@ Q738854,1950 Assam–Tibet earthquake,disaster,disaster,1950 AD,庚寅,11,19,Chi
 Q2625496,State of East Indonesia,state ended,state,1950 AD,庚寅,9,17,Unknown,United States of Indonesia
 Q1172600,Datia State,state ended,state,1950 AD,庚寅,9,12,Other,British Raj
 Q1588594,Panna State,state ended,state,1950 AD,庚寅,9,11,Other,British Raj
-Q1071493,Chhatarpur State,state ended,state,1950 AD,庚寅,9,10,Other,British India
 Q807288,Baraundha State,state ended,state,1950 AD,庚寅,9,10,Other,British India
 Q3177663,Pakualaman,state ended,state,1950 AD,庚寅,11,10,Other,Indonesia
+Q1071493,Chhatarpur State,state ended,state,1950 AD,庚寅,9,10,Other,British India
 Q31454,Kingdom of Libya,state founded,state,1951 AD,辛卯,11,48,Other,
 Q370372,Emirate of Cyrenaica,state ended,state,1951 AD,辛卯,9,23,Unknown,
 Q16953965,British Military Administration,state ended,state,1951 AD,辛卯,11,14,Other,
@@ -4322,6 +4337,7 @@ Q503623,Gold Coast Colony,state ended,state,1957 AD,丁酉,9,47,West,United King
 Q871091,British Malaya,state ended,state,1957 AD,丁酉,9,39,West,British Empire
 Q1640107,Ifni War,war began,war,1957 AD,丁酉,11,27,Unknown,
 Q6412669,Kingdom of Tunisia,state ended,state,1957 AD,丁酉,11,20,Unknown,
+Q649682,Windscale fire,fire,fire,1957 AD,丁酉,11,20,West,United Kingdom
 Q5555325,Dominion of Ghana,state founded,state,1957 AD,丁酉,11,12,Other,
 Q3115081,1957 Valencia flood,disaster,disaster,1957 AD,丁酉,11,12,West,Spain
 Q21808755,Duvalier dynasty,state founded,state,1957 AD,丁酉,9,10,West,Haiti
@@ -4482,14 +4498,15 @@ Q1367119,Upper Yafa,state ended,state,1967 AD,丁未,9,15,Other,Yemen
 Q1295806,Lower Yafa,state ended,state,1967 AD,丁未,9,14,Other,Yemen
 Q1172593,Dathina,state ended,state,1967 AD,丁未,9,13,Other,Yemen
 Q758709,Audhali,state ended,state,1967 AD,丁未,9,13,Other,Yemen
-Q1591062,Haushabi,state ended,state,1967 AD,丁未,9,13,Unknown,Haushabi
 Q1897800,Wahidi Balhaf,state ended,state,1967 AD,丁未,9,13,Other,Yemen
-Q6415938,Emirate of Dhala,state ended,state,1967 AD,丁未,9,13,Other,Yemen
 Q2485209,Emirate of Beihan,state ended,state,1967 AD,丁未,11,13,Other,Yemen
-Q925899,Shaib,state ended,state,1967 AD,丁未,9,12,Other,Yemen
+Q6415938,Emirate of Dhala,state ended,state,1967 AD,丁未,9,13,Other,Yemen
+Q1591062,Haushabi,state ended,state,1967 AD,丁未,9,13,Unknown,Haushabi
 Q751372,Maflahi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
 Q2121839,Alawi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
 Q2121850,Aqrabi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
+Q925899,Shaib,state ended,state,1967 AD,丁未,9,12,Other,Yemen
+Q1374042,1967 USS Forrestal fire,fire,fire,1967 AD,丁未,11,12,Other,Vietnam
 Q1044668,Republic of Rose Island,state founded,state,1968 AD,戊申,11,38,West,Italy
 Q1751495,Slovak Socialist Republic,state founded,state,1968 AD,戊申,11,34,West,Czechoslovak Socialist Republic
 Q1152126,People's Republic of the Congo,state founded,state,1968 AD,戊申,11,32,Unknown,
@@ -4551,6 +4568,7 @@ Q807249,Barakzai dynasty,state ended,state,1973 AD,癸丑,9,35,Other,Afghanistan
 Q30070166,1973 Afghan coup d'état,uprising,revolution,1973 AD,癸丑,11,17,Other,Afghanistan
 Q4575745,1973 Thai popular uprising,uprising,revolution,1973 AD,癸丑,11,14,Other,Thailand
 Q389853,1973 Uruguayan coup d'état,uprising,revolution,1973 AD,癸丑,11,12,Other,Uruguay
+Q953414,Joelma fire,fire,fire,1973 AD,癸丑,11,10,Other,Brazil
 Q193245,Carnation Revolution,uprising,revolution,1974 AD,甲寅,11,65,West,Portugal
 Q257724,Ethiopian Civil War,war began,war,1974 AD,甲寅,11,41,Other,Ethiopia
 Q824489,Estado Novo,state ended,state,1974 AD,甲寅,11,38,West,Portugal
@@ -4613,7 +4631,9 @@ Q202465,Uganda–Tanzania War,war began,war,1978 AD,戊午,11,37,Other,Tanzania
 Q1415128,Republic of Afghanistan,state ended,state,1978 AD,戊午,10,37,Other,
 Q1463516,Nicaraguan Revolution,uprising,revolution,1978 AD,戊午,9,36,West,Nicaragua
 Q611071,Chadian–Libyan War,war began,war,1978 AD,戊午,9,28,Other,Chad
+Q123170,Cinema Rex fire,fire,fire,1978 AD,戊午,11,24,Other,Pahlavi Iran
 Q2087165,1978 Tabas earthquake,disaster,disaster,1978 AD,戊午,11,11,Other,Iran
+Q16974298,Continental Airlines Flight 603,fire,fire,1978 AD,戊午,11,10,West,United States
 Q83085,Soviet-Afghan War,war began,war,1979 AD,己未,11,101,Unknown,
 Q83311,Persian Empire,state ended,state,1979 AD,己未,11,84,Other,
 Q207991,Pahlavi dynasty,state ended,state,1979 AD,己未,11,64,Other,Iran; Pahlavi Iran
@@ -4644,6 +4664,7 @@ Q488521,Fourth Republic of South Korea,state ended,state,1981 AD,辛酉,9,18,Oth
 Q3119017,Ugandan Bush War,war began,war,1981 AD,辛酉,11,17,Other,Uganda
 Q482705,Fifth Republic of South Korea,state founded,state,1981 AD,辛酉,9,17,Other,
 Q3077789,epidemiology of HIV/AIDS,disaster,disaster,1981 AD,辛酉,11,14,Unknown,
+Q3535947,Burning of Jaffna library,fire,fire,1981 AD,辛酉,11,13,Other,Sri Lanka
 Q49103,1982 Lebanon War,war began,war,1982 AD,壬戌,11,56,Unknown,
 Q2592077,Islamist revolution in Syria,uprising,revolution,1982 AD,壬戌,11,22,Unknown,
 Q209965,Casamance conflict,war began,war,1982 AD,壬戌,9,21,Other,Senegal
@@ -4658,6 +4679,7 @@ Q697685,House of Nassau-Weilburg,state ended,state,1985 AD,乙丑,9,24,West,Germ
 Q2479435,South Lebanon conflict,war began,war,1985 AD,乙丑,11,23,Other,Lebanon
 Q580961,Agacher Strip War,war began,war,1985 AD,乙丑,11,21,Unknown,
 Q2532815,Armero tragedy,disaster,disaster,1985 AD,乙丑,11,20,Other,Colombia
+Q2116681,Bradford City stadium fire,fire,fire,1985 AD,乙丑,11,19,West,United Kingdom
 Q5866728,Democratic Republic of Sudan,state ended,state,1985 AD,乙丑,9,14,Other,Sudan
 Q1276892,South Yemen crisis,war began,war,1985 AD,乙丑,11,11,Unknown,
 Q3240757,1985 Santiago jimin,disaster,disaster,1985 AD,乙丑,11,11,Other,Chile
@@ -4665,6 +4687,7 @@ Q644589,Toyota War,war began,war,1986 AD,丙寅,11,26,Unknown,
 Q1915188,Surinamese Interior War,war began,war,1986 AD,丙寅,9,14,Other,Suriname
 Q21808755,Duvalier dynasty,state ended,state,1986 AD,丙寅,9,10,West,Haiti
 Q940821,People's Democratic Republic of Ethiopia,state founded,state,1987 AD,丁卯,11,38,Other,
+Q58395,King's Cross fire,fire,fire,1987 AD,丁卯,11,20,West,United Kingdom
 Q303801,Lord's Resistance Army insurgency,war began,war,1987 AD,丁卯,9,15,Unknown,
 Q2998924,1987 Fijian coups d'état,uprising,revolution,1987 AD,丁卯,11,12,Other,Fiji
 Q5291089,Dominion of Fiji,state ended,state,1987 AD,丁卯,9,12,Other,
@@ -4672,10 +4695,12 @@ Q60764387,1987 Burkinabé coup d'état,uprising,revolution,1987 AD,丁卯,11,11,
 Q381375,First Nagorno-Karabakh War,war began,war,1988 AD,戊辰,11,67,Unknown,
 Q815567,1988 Spitak earthquake,disaster,disaster,1988 AD,戊辰,11,45,West,Soviet Union
 Q482705,Fifth Republic of South Korea,state ended,state,1988 AD,戊辰,9,17,Other,
+Q995553,Yellowstone fires of 1988,fire,fire,1988 AD,戊辰,11,16,West,United States
 Q13072974,Socialist Republic of the Union of Burma,state ended,state,1988 AD,戊辰,9,15,Other,
 Q10360270,Bougainville conflict,war began,war,1988 AD,戊辰,11,14,Other,Papua New Guinea
 Q1634613,1988 Maldives coup d'état attempt,uprising,revolution,1988 AD,戊辰,11,13,Other,Maldives
 Q4584589,1988 Nepal earthquake,disaster,disaster,1988 AD,戊辰,11,13,Unknown,
+Q794908,PEPCON disaster,fire,fire,1988 AD,戊辰,11,12,West,United States
 Q16957,East Germany,state ended,state,1989 AD,己巳,9,158,West,East Germany
 Q211274,Polish People's Republic,state ended,state,1989 AD,己巳,11,65,West,Polish People's Republic
 Q182817,Velvet Revolution,uprising,revolution,1989 AD,己巳,9,64,West,Czechoslovakia
@@ -4780,10 +4805,12 @@ Q838695,First Congo War,war began,war,1996 AD,丙子,11,45,Unknown,
 Q2002975,Nepalese Civil War,war began,war,1996 AD,丙子,11,41,Other,Nepal
 Q12302518,Afghan Civil War,war began,war,1996 AD,丙子,11,29,Other,Afghanistan
 Q1257607,"United Nations Transitional Administration for Eastern Slavonia, Baranja and Western Sirmium",state founded,state,1996 AD,丙子,9,23,West,
+Q2357517,Port Arthur massacre,fire,fire,1996 AD,丙子,11,23,Other,Australia
 Q6500954,Zaire,state ended,state,1997 AD,丁丑,11,71,Other,Zaire
 Q315494,1997 Central European flood,disaster,disaster,1997 AD,丁丑,11,20,West,Czech Republic; Germany; Poland
 Q1021172,Republic of the Congo civil war,war began,war,1997 AD,丁丑,9,15,Other,Republic of the Congo
 Q973979,1997 Qayen earthquake,disaster,disaster,1997 AD,丁丑,11,15,Other,Iran
+Q4592513,1997 Indonesian forest fires,fire,fire,1997 AD,丁丑,9,10,Other,Indonesia
 Q190029,Kosovo War,war began,war,1998 AD,戊寅,11,73,Unknown,
 Q75756,Second Congo War,war began,war,1998 AD,戊寅,11,51,Other,Democratic Republic of the Congo
 Q832273,Eritrean–Ethiopian War,war began,war,1998 AD,戊寅,11,39,Other,Ethiopia
@@ -4803,6 +4830,7 @@ Q891367,Bolivarian Revolution,uprising,revolution,1999 AD,己卯,9,29,Other,Vene
 Q714320,1999 Jiji earthquake,disaster,disaster,1999 AD,己卯,11,28,Other,Taiwan
 Q2352036,1999 Pakistani coup d'état,uprising,revolution,1999 AD,己卯,11,17,Other,Pakistan
 Q497157,1999 Athens earthquake,disaster,disaster,1999 AD,己卯,11,13,West,Greece
+Q3149853,fire of the Mont Blanc tunnel,fire,fire,1999 AD,己卯,11,13,West,France
 Q21296156,Republic of Venezuela,state ended,state,1999 AD,己卯,9,10,Other,Venezuela
 Q2441400,2001 Gujarat earthquake,disaster,disaster,2000 AD,庚辰,11,29,Other,India
 Q859770,2000 Mozambique flood,disaster,disaster,2000 AD,庚辰,10,19,Other,Mozambique
@@ -4822,6 +4850,7 @@ Q834456,2002–2004 SARS outbreak,disaster,disaster,2002 AD,壬午,11,27,Unknown
 Q1021175,First Ivorian Civil War,war began,war,2002 AD,壬午,11,25,Other,Ivory Coast
 Q86929,2002 European floods,disaster,disaster,2002 AD,壬午,10,25,Unknown,
 Q632787,Insurgency in the Maghreb,war began,war,2002 AD,壬午,11,21,Unknown,
+Q2566144,2002 Mecca girls' school fire,fire,fire,2002 AD,壬午,11,11,Other,Saudi Arabia
 Q37024,Serbia and Montenegro,state founded,state,2003 AD,癸未,9,121,West,
 Q545449,Iraq War,war began,war,2003 AD,癸未,11,111,Other,Iraq
 Q190758,War in Darfur,war began,war,2003 AD,癸未,11,58,Unknown,Republic of Sudan
@@ -4833,7 +4862,9 @@ Q4689103,Transitional Islamic State of Afghanistan,state ended,state,2003 AD,癸
 Q1990627,2003 Bam earthquake,disaster,disaster,2003 AD,癸未,11,26,Other,Iran
 Q965174,Coalition Provisional Authority,state founded,state,2003 AD,癸未,9,25,Other,
 Q1202792,conflict in the Niger Delta,war began,war,2003 AD,癸未,11,23,Other,Nigeria
+Q490811,Daegu subway fire,fire,fire,2003 AD,癸未,11,17,Other,South Korea
 Q47015896,Iraqi conflict,war began,war,2003 AD,癸未,11,15,Other,Iraq
+Q288229,The Station nightclub fire,fire,fire,2003 AD,癸未,11,14,West,United States
 Q116688,2003 Boumerdès earthquake,disaster,disaster,2003 AD,癸未,11,13,Other,Algeria
 Q130754,2004 Indian Ocean earthquake,disaster,disaster,2004 AD,甲申,11,87,West,Bangladesh; Chagos Archipelago; Comoros; France; French Southern and Antarctic Lands; India; Indonesia; Kenya; Madagascar; Malaysia; Maldives; Mauritius; Myanmar; Seychelles; Somalia; South Africa; Sri Lanka; Tanzania; Thailand; Yemen
 Q836386,Orange Revolution,uprising,revolution,2004 AD,甲申,11,69,West,Ukraine
@@ -4846,6 +4877,7 @@ Q2883469,2004 Haitian coup d'état,uprising,revolution,2004 AD,甲申,10,18,West
 Q3118963,Central African Republic Bush War,war began,war,2004 AD,甲申,9,17,Other,Central African Republic
 Q1260080,drone strikes in Pakistan,war began,war,2004 AD,甲申,11,13,Other,Pakistan
 Q4115048,2004 Morocco earthquake,disaster,disaster,2004 AD,甲申,11,13,Other,Morocco
+Q1786733,República Cromañón nightclub fire,fire,fire,2004 AD,甲申,11,10,Other,Argentina
 Q210137,2005 Kashmir earthquake,disaster,disaster,2005 AD,乙酉,11,53,Other,Afghanistan; India; Pakistan
 Q459162,Tulip Revolution,uprising,revolution,2005 AD,乙酉,9,39,Other,Kyrgyzstan
 Q184310,Cedar Revolution,uprising,revolution,2005 AD,乙酉,11,27,Other,Lebanon
@@ -4853,6 +4885,7 @@ Q1149912,2005 Belize unrest,uprising,revolution,2005 AD,乙酉,9,19,West,Belize
 Q945700,Chad–Sudan Conflict,war began,war,2005 AD,乙酉,11,18,Other,Chad
 Q939106,2005 Sumatra earthquake,disaster,disaster,2005 AD,乙酉,11,17,Other,Indonesia
 Q2436689,2005 Miyagi earthquake,disaster,disaster,2005 AD,乙酉,11,14,Unknown,
+Q19184,Buncefield fire,fire,fire,2005 AD,乙酉,11,14,West,United Kingdom
 Q3495710,2005 Mauritanian coup d'état,uprising,revolution,2005 AD,乙酉,11,11,Other,Mauritania
 Q4604346,2005 Fukuoka earthquake,disaster,disaster,2005 AD,乙酉,11,10,Other,Japan
 Q37024,Serbia and Montenegro,state ended,state,2006 AD,丙戌,11,121,West,
@@ -4860,8 +4893,8 @@ Q49104,2006 Lebanon War,war began,war,2006 AD,丙戌,11,74,Other,Israel; Lebanon
 Q860423,2006 Thai coup d'état,uprising,revolution,2006 AD,丙戌,11,30,Other,Thailand
 Q867691,2006 Yogyakarta earthquake,disaster,disaster,2006 AD,丙戌,11,30,Other,Indonesia
 Q1072042,War in Somalia,war began,war,2006 AD,丙戌,11,20,Other,Somalia
-Q1348976,July 2006 Java earthquake,disaster,disaster,2006 AD,丙戌,11,18,Other,Indonesia
 Q698921,2006 Hengchun earthquake,disaster,disaster,2006 AD,丙戌,11,18,Other,Taiwan
+Q1348976,July 2006 Java earthquake,disaster,disaster,2006 AD,丙戌,11,18,Other,Indonesia
 Q3272771,2006 Kuril Islands earthquake,disaster,disaster,2006 AD,丙戌,11,14,West,Russia
 Q2567468,2006 Fijian coup d'état,uprising,revolution,2006 AD,丙戌,10,13,Other,Fiji
 Q17183365,Iraqi Civil War of 2006–2008,war began,war,2006 AD,丙戌,11,12,Other,Iraq
@@ -4874,8 +4907,9 @@ Q1322424,Maakhir,state founded,state,2007 AD,丁亥,11,21,Other,Somalia
 Q924005,2007 Solomon Islands earthquake,disaster,disaster,2007 AD,丁亥,11,16,Other,Solomon Islands
 Q10292592,Insurgency in Ingushetia,war began,war,2007 AD,丁亥,11,15,West,Russia
 Q786595,2007 Lebanon conflict,war began,war,2007 AD,丁亥,11,14,Unknown,
-Q986103,2007 Noto earthquake,disaster,disaster,2007 AD,丁亥,11,12,Other,Japan
 Q1744007,2008 Lake Kivu earthquake,disaster,disaster,2007 AD,丁亥,11,12,Other,Democratic Republic of the Congo
+Q986103,2007 Noto earthquake,disaster,disaster,2007 AD,丁亥,11,12,Other,Japan
+Q65946907,October 2007 California wildfires,fire,fire,2007 AD,丁亥,10,12,West,United States
 Q1636055,September 2007 Sumatra earthquakes,disaster,disaster,2007 AD,丁亥,11,11,Other,Indonesia
 Q3180145,Tuareg rebellion,uprising,revolution,2007 AD,丁亥,10,10,Unknown,
 Q2380859,2007 United Kingdom floods,disaster,disaster,2007 AD,丁亥,11,10,West,United Kingdom
@@ -4894,6 +4928,7 @@ Q748301,2008 Iwate-Miyagi Nairiku earthquake,disaster,disaster,2008 AD,戊子,11
 Q1196733,2008 Chechnya earthquake,disaster,disaster,2008 AD,戊子,11,15,West,Russia
 Q2282672,2008 Guinean coup d'état,uprising,revolution,2008 AD,戊子,11,13,Other,Guinea
 Q2465567,2008 Mauritanian coup d'état,uprising,revolution,2008 AD,戊子,11,12,Other,Mauritania
+Q483875,2008 Namdaemun fire,fire,fire,2008 AD,戊子,11,11,Other,South Korea
 Q2470182,2008 Kyrgyzstan earthquake,disaster,disaster,2008 AD,戊子,11,10,Other,Kyrgyzstan
 Q43777,2010 Haiti earthquake,disaster,disaster,2009 AD,己丑,11,82,West,Haiti
 Q207918,2009 L'Aquila earthquake,disaster,disaster,2009 AD,己丑,11,40,West,Italy
@@ -4920,19 +4955,22 @@ Q837833,2010–2011 Queensland floods,disaster,disaster,2010 AD,庚寅,11,23,Oth
 Q1049092,October 2010 Sumatra earthquake and tsunami,disaster,disaster,2010 AD,庚寅,11,20,Other,Indonesia
 Q924948,Elâzığ earthquake of 2010,disaster,disaster,2010 AD,庚寅,11,19,West,Turkey
 Q924625,2010 Nigerien coup d'état,uprising,revolution,2010 AD,庚寅,11,18,Other,Niger
+Q1322189,Mount Carmel forest fire,fire,fire,2010 AD,庚寅,11,18,Other,Israel
 Q909819,2010–2011 Ivorian crisis,war began,war,2010 AD,庚寅,11,16,Other,Ivory Coast
 Q1087909,Second Ivorian Civil War,war began,war,2010 AD,庚寅,11,15,Other,Ivory Coast
 Q1538397,2010 Baja California earthquake,disaster,disaster,2010 AD,庚寅,11,15,West,Mexico
 Q2097061,2010 Kaohsiung earthquakes,disaster,disaster,2010 AD,庚寅,11,15,Other,Taiwan
-Q1348836,2011 Pakistan earthquake,disaster,disaster,2010 AD,庚寅,11,13,Other,Pakistan
 Q282140,2010 Serbia earthquake,disaster,disaster,2010 AD,庚寅,11,13,West,Serbia
+Q1348836,2011 Pakistan earthquake,disaster,disaster,2010 AD,庚寅,11,13,Other,Pakistan
 Q282940,2010 Central European floods,disaster,disaster,2010 AD,庚寅,11,13,West,Austria; Czech Republic; Germany; Hungary; Poland; Serbia; Slovakia; Ukraine
 Q2732058,2010 Madeira floods and mudslides,disaster,disaster,2010 AD,庚寅,11,12,Unknown,
+Q196618,2010 Dhaka fire,fire,fire,2010 AD,庚寅,11,12,Unknown,
 Q2741550,2010 China floods,disaster,disaster,2010 AD,庚寅,11,10,China,North Korea; People's Republic of China
 Q3116941,2010 eruptions of Mount Merapi,disaster,disaster,2010 AD,庚寅,11,10,Other,Indonesia
 Q178810,Syrian Civil War,war began,war,2011 AD,辛卯,11,118,Other,Syria
 Q81545,Libyan Civil War,war began,war,2011 AD,辛卯,11,89,Other,Libya
 Q2946372,Mali War,war began,war,2011 AD,辛卯,11,47,Other,Mali
+Q29065,2011 England riots,fire,fire,2011 AD,辛卯,10,47,West,United Kingdom
 Q151850,February 2011 Christchurch earthquake,disaster,disaster,2011 AD,辛卯,11,40,Other,New Zealand
 Q189079,Van earthquake of 2011,disaster,disaster,2011 AD,辛卯,11,39,West,Armenia; Azerbaijan; Iran; Turkey
 Q4843701,Great Socialist People's Libyan Arab Jamahiriya,state ended,state,2011 AD,辛卯,11,37,Other,Libya
@@ -4957,6 +4995,7 @@ Q17512479,Arab Winter,war began,war,2012 AD,壬辰,9,29,Unknown,
 Q3411181,Central African Republic Civil War,war began,war,2012 AD,壬辰,11,28,Other,Central African Republic
 Q38821,2012 Northern Italy earthquakes,disaster,disaster,2012 AD,壬辰,11,28,West,Italy
 Q875912,2012 Malian coup d'état,uprising,revolution,2012 AD,壬辰,11,22,Other,Mali
+Q3750271,Kiss nightclub fire,fire,fire,2012 AD,壬辰,11,19,Other,Brazil
 Q1525846,2012 Tuareg rebellion,uprising,revolution,2012 AD,壬辰,9,17,Other,Mali
 Q27608,2012 Guatemala earthquake,disaster,disaster,2012 AD,壬辰,11,16,West,Guatemala
 Q1434437,2012 Krasnodar Krai floods,disaster,disaster,2012 AD,壬辰,11,14,West,Russia
@@ -4964,6 +5003,8 @@ Q82962,M23 Rebellion,uprising,revolution,2012 AD,壬辰,11,13,Other,Democratic R
 Q621827,2012 Guinea-Bissau coup d'état,uprising,revolution,2012 AD,壬辰,11,13,Other,Guinea-Bissau
 Q1553270,2012 Guerrero–Oaxaca earthquake,disaster,disaster,2012 AD,壬辰,11,13,West,Mexico
 Q679519,2012 Visayas earthquake,disaster,disaster,2012 AD,壬辰,11,12,Other,Philippines
+Q136935,2012 Dhaka fire,fire,fire,2012 AD,壬辰,11,11,Other,Bangladesh
+Q1368313,Comayagua prison fire,fire,fire,2012 AD,壬辰,11,10,West,Honduras
 Q15224558,Euromaidan,uprising,revolution,2013 AD,癸巳,11,77,West,Ukraine
 Q15989108,Western African Ebola virus epidemic,disaster,disaster,2013 AD,癸巳,10,60,West,Guinea; Italy; Liberia; Mali; Nigeria; Senegal; Sierra Leone; Spain; United Kingdom; United States
 Q15733401,Revolution of Dignity,uprising,revolution,2013 AD,癸巳,10,47,West,Ukraine
@@ -4980,6 +5021,7 @@ Q10798381,2013 Bushehr earthquake,disaster,disaster,2013 AD,癸巳,11,15,Other,I
 Q4201978,2013 Solomon Islands earthquake,disaster,disaster,2013 AD,癸巳,11,13,Unknown,
 Q14168886,2013 Dingxi earthquakes,disaster,disaster,2013 AD,癸巳,11,12,Unknown,
 Q15215530,2013 Sardinia floods,disaster,disaster,2013 AD,癸巳,11,11,West,Italy
+Q13581412,Yarnell Hill Fire,fire,fire,2013 AD,癸巳,11,11,West,United States
 Q13593376,2013 Aceh earthquake,disaster,disaster,2013 AD,癸巳,11,10,Other,Indonesia
 Q15860072,Russo-Ukrainian war,war began,war,2014 AD,甲午,11,122,West,Belarus; Donetsk People's Republic; Luhansk People's Republic; Russia; Ukraine
 Q19686631,Yemeni Civil War,war began,war,2014 AD,甲午,11,62,Other,Yemen
@@ -5003,13 +5045,18 @@ Q19898749,May 2015 Nepal earthquake,disaster,disaster,2015 AD,乙未,11,17,Other
 Q21528743,November 2015 South Indian floods,disaster,disaster,2015 AD,乙未,11,16,Other,India
 Q21963506,2016 Northeast India earthquake,disaster,disaster,2015 AD,乙未,11,15,Unknown,
 Q89035147,Jihadist insurgency in Burkina Faso,war began,war,2015 AD,乙未,11,14,Other,Burkina Faso
+Q20962419,British Airways Flight 2276,fire,fire,2015 AD,乙未,11,14,West,United States
 Q139236054,Ngogo chimpanzee war,war began,war,2015 AD,乙未,9,13,Other,Uganda
 Q20051451,2015 Sabah earthquake,disaster,disaster,2015 AD,乙未,11,12,Other,Malaysia
 Q20024455,2015 South Korea respiratory syndrome coronavirus outbreak,disaster,disaster,2015 AD,乙未,9,10,Other,South Korea
+Q20035680,2015 Accra explosion,fire,fire,2015 AD,乙未,11,10,Other,Ghana
 Q26689701,August 2016 Central Italy earthquake,disaster,disaster,2016 AD,丙申,11,47,West,Italy
 Q23825118,2016 Kumamoto earthquakes,disaster,disaster,2016 AD,丙申,10,37,Other,Japan
 Q23835355,2016 Ecuador earthquake,disaster,disaster,2016 AD,丙申,11,35,Other,Ecuador
 Q22662663,2016 Kaohsiung earthquake,disaster,disaster,2016 AD,丙申,11,32,Other,Taiwan
+Q26212179,Emirates Flight 521,fire,fire,2016 AD,丙申,11,28,Other,United Arab Emirates
+Q23772755,Kollam temple fire,fire,fire,2016 AD,丙申,11,25,Other,India
+Q24004490,2016 Fort McMurray Wildfire,fire,fire,2016 AD,丙申,10,23,West,Canada
 Q27850765,2016 North Canterbury earthquake,disaster,disaster,2016 AD,丙申,11,20,Other,New Zealand
 Q26234218,2016 Macedonian floods,disaster,disaster,2016 AD,丙申,11,18,West,North Macedonia
 Q27575005,October 2016 Central Italy earthquakes,disaster,disaster,2016 AD,丙申,11,16,West,Italy
@@ -5017,19 +5064,24 @@ Q26690160,2016 Chauk earthquake,disaster,disaster,2016 AD,丙申,11,15,Other,Mya
 Q28220588,famine in Yemen (2016–),disaster,disaster,2016 AD,丙申,9,15,Other,Yemen
 Q24287229,2016 European floods,disaster,disaster,2016 AD,丙申,10,15,Unknown,
 Q23809830,2016 Myanmar earthquake,disaster,disaster,2016 AD,丙申,11,13,Other,Myanmar
+Q27950749,2016 Oakland warehouse fire,fire,fire,2016 AD,丙申,11,12,West,United States
 Q27970555,2016 Aceh earthquake,disaster,disaster,2016 AD,丙申,11,11,Other,Indonesia
+Q28472137,2017 Chile wildfires,fire,fire,2016 AD,丙申,10,11,Other,Chile
 Q106575438,Insurgency in Northern Chad,war began,war,2016 AD,丙申,9,10,Other,Chad
 Q28380533,January 2017 Central Italy earthquakes,disaster,disaster,2016 AD,丙申,11,10,West,Italy
 Q43041167,2017 Iran–Iraq earthquake,disaster,disaster,2017 AD,丁酉,11,36,Other,Iran
 Q38982786,2017 Oaxaca and Chiapas Earthquake,disaster,disaster,2017 AD,丁酉,11,35,West,Mexico
+Q30327722,2017 Pedrógão Grande Wildfire,fire,fire,2017 AD,丁酉,11,34,West,Portugal
 Q40355642,2017 Central Mexico earthquake,disaster,disaster,2017 AD,丁酉,11,32,West,Mexico
 Q35519507,2017 Jiuzhaigou earthquake,disaster,disaster,2017 AD,丁酉,11,19,China,People's Republic of China
 Q42161041,2017 Iraqi–Kurdish conflict,war began,war,2017 AD,丁酉,11,17,Unknown,
 Q38130629,2017 South Asian floods,disaster,disaster,2017 AD,丁酉,10,17,Unknown,
+Q41799654,October 2017 Northern California wildfires,fire,fire,2017 AD,丁酉,10,17,West,United States
 Q36687031,Sierra Leone mudslides,disaster,disaster,2017 AD,丁酉,11,16,Other,Sierra Leone
 Q33129341,Greek–Turkish earthquake of 2017,disaster,disaster,2017 AD,丁酉,11,14,West,Greece; Turkey
 Q43946258,2017–2018 eruptions of Mount Agung,disaster,disaster,2017 AD,丁酉,9,14,Other,Indonesia
 Q28810727,2017 South Sudan famine,disaster,disaster,2017 AD,丁酉,9,13,Other,South Sudan
+Q30106156,Resorts World Manila attack,fire,fire,2017 AD,丁酉,11,13,Other,Philippines
 Q36302993,Gorakhpur hospital deaths,disaster,disaster,2017 AD,丁酉,11,12,Other,India
 Q47486452,2018 Gulf of Alaska earthquake,disaster,disaster,2017 AD,丁酉,11,11,West,United States
 Q41603851,2017 Benue State flooding,disaster,disaster,2017 AD,丁酉,10,10,Other,Nigeria
@@ -5050,15 +5102,20 @@ Q55808122,July 2018 Lombok earthquake,disaster,disaster,2018 AD,戊戌,11,17,Oth
 Q54802312,2018 Volcán de Fuego eruption,disaster,disaster,2018 AD,戊戌,11,14,West,Guatemala
 Q52640364,2018 Hawaii earthquake,disaster,disaster,2018 AD,戊戌,11,13,West,United States
 Q56976152,2018 Haiti earthquake,disaster,disaster,2018 AD,戊戌,11,13,West,Haiti
+Q58416875,Camp Fire,fire,fire,2018 AD,戊戌,11,13,West,United States
 Q48936616,2018 Oaxaca earthquake,disaster,disaster,2018 AD,戊戌,11,12,West,Mexico
 Q54448834,2018 Armenian–Azerbaijani clashes,war began,war,2018 AD,戊戌,11,11,Other,Azerbaijan
 Q59313976,2018 Anchorage earthquake,disaster,disaster,2018 AD,戊戌,11,10,West,United States
+Q56273318,Harbin hotel fire,fire,fire,2018 AD,戊戌,11,10,China,People's Republic of China
 Q81068910,COVID-19 pandemic,disaster,disaster,2019 AD,己亥,11,215,China,Afghanistan; Albania; Algeria; Andorra; Antigua and Barbuda; Argentina; Armenia; Aruba; Australia; Austria; Azerbaijan; Bahrain; Bangladesh; Belarus; Belgium; Bhutan; Bolivia; Bosnia and Herzegovina; Brazil; Brunei; Bulgaria; Cambodia; Cameroon; Canada; Chile; Colombia; Costa Rica; Croatia; Cuba; Curaçao; Cyprus; Czech Republic; Denmark; Dominican Republic; Ecuador; Egypt; El Salvador; Estonia; Eswatini; Finland; France; Georgia; Germany; Greece; Guatemala; Guinea; Guyana; Honduras; Hungary; Iceland; India; Indonesia; Iran; Iraq; Ireland; Israel; Italy; Jamaica; Japan; Jordan; Kazakhstan; Kenya; Kosovo; Kuwait; Latvia; Lebanon; Liechtenstein; Lithuania; Luxembourg; Macau; Malaysia; Maldives; Malta; Mauritania; Mexico; Moldova; Monaco; Mongolia; Morocco; Nepal; Netherlands; New Zealand; Nicaragua; Nigeria; North Korea; North Macedonia; Norway; Oman; Pakistan; Palestine; Panama; Paraguay; People's Republic of China; Peru; Philippines; Poland; Portugal; Qatar; Romania; Russia; Rwanda; Saint Lucia; Saint Vincent and the Grenadines; San Marino; Saudi Arabia; Senegal; Serbia; Singapore; Slovakia; Slovenia; South Africa; South Korea; Spain; Sri Lanka; Sudan; Suriname; Sweden; Switzerland; Taiwan; Thailand; Timor-Leste; Togo; Trinidad and Tobago; Tunisia; Turkey; Ukraine; United Arab Emirates; United Kingdom; United States; Uruguay; Vatican City; Venezuela; Vietnam
+Q65640303,Kyoto Animation arson attack,fire,fire,2019 AD,己亥,11,38,Other,Japan
+Q66677938,2019 Amazon rainforest wildfires,fire,fire,2019 AD,己亥,9,37,Other,Bolivia; Brazil; Peru; Venezuela
 Q83557758,Elazığ–Sivrice earthquake of 2020,disaster,disaster,2019 AD,己亥,11,35,West,Turkey
 Q76529995,2019 Albania earthquake,disaster,disaster,2019 AD,己亥,11,31,West,Albania
 Q86458103,COVID-19 pandemic in Europe,disaster,disaster,2019 AD,己亥,11,30,West,Albania; Andorra; Austria; Belarus; Belgium; Bosnia and Herzegovina; Bulgaria; Croatia; Cyprus; Czech Republic; Denmark; Estonia; Faroe Islands; Finland; France; Germany; Greece; Hungary; Iceland; Ireland; Italy; Kosovo; Latvia; Liechtenstein; Lithuania; Luxembourg; Malta; Moldova; Monaco; Montenegro; Netherlands; North Macedonia; Norway; Poland; Portugal; Romania; Russia; San Marino; Serbia; Slovakia; Slovenia; Spain; Sweden; Switzerland; Turkey; Ukraine; United Kingdom; Vatican City
 Q63096026,2019 Sudanese coup d'état,uprising,revolution,2019 AD,己亥,11,23,Other,Sudan
 Q65034920,2019 Ridgecrest earthquakes,disaster,disaster,2019 AD,己亥,11,17,West,United States
+Q80438042,2019–20 attack on the United States embassy in Baghdad,fire,fire,2019 AD,己亥,11,17,Other,Iraq
 Q62521190,2019 Iran Floods,disaster,disaster,2019 AD,己亥,10,15,Other,Iran
 Q68512664,2019 Kashmir earthquake,disaster,disaster,2019 AD,己亥,11,15,Other,Pakistan
 Q68746792,2019 Ambon earthquake,disaster,disaster,2019 AD,己亥,11,15,Other,Indonesia
@@ -5068,6 +5125,7 @@ Q64031974,2019 Peru earthquake,disaster,disaster,2019 AD,己亥,11,13,Other,Ecua
 Q77929275,2019 Whakaari / White Island eruption,disaster,disaster,2019 AD,己亥,11,13,Other,New Zealand
 Q63254483,2019 Luzon earthquake,disaster,disaster,2019 AD,己亥,11,12,Other,Philippines
 Q71241011,2019 Cotabato earthquakes,disaster,disaster,2019 AD,己亥,10,12,Other,Philippines
+Q98073118,2020 Beirut explosions,fire,fire,2020 AD,庚子,11,84,Other,Lebanon
 Q104705419,January 6 United States Capitol attack,uprising,revolution,2020 AD,庚子,11,75,West,United States
 Q99659280,Second Nagorno-Karabakh War,war began,war,2020 AD,庚子,11,72,Other,Armenia; Azerbaijan; Republic of Artsakh
 Q105180889,2021 Myanmar coup d'état,uprising,revolution,2020 AD,庚子,11,61,Other,Myanmar
@@ -5080,6 +5138,7 @@ Q104828966,2021 West Sulawesi earthquake,disaster,disaster,2020 AD,庚子,11,22,
 Q96981356,2020 Kyushu floods,disaster,disaster,2020 AD,庚子,11,22,Other,Japan
 Q98929935,2020 Sudan floods,disaster,disaster,2020 AD,庚子,9,18,Other,Sudan
 Q96784050,2020 China floods,disaster,disaster,2020 AD,庚子,10,15,China,People's Republic of China
+Q90413566,2020 Chernobyl wildfires,fire,fire,2020 AD,庚子,11,14,West,Ukraine
 Q100606487,2020 Hyderabad floods,disaster,disaster,2020 AD,庚子,9,13,Other,India
 Q96609935,2020 Oaxaca earthquake,disaster,disaster,2020 AD,庚子,11,12,West,Mexico
 Q30747910,Islamic Republic of Afghanistan,state ended,state,2021 AD,辛丑,11,48,Other,Afghanistan
@@ -5093,9 +5152,17 @@ Q105358710,2021 Uttarakhand glacial outburst flood,disaster,disaster,2021 AD,辛
 Q107695056,2021 Maharashtra floods,disaster,disaster,2021 AD,辛丑,11,22,Other,India
 Q107596384,2021 Henan floods,disaster,disaster,2021 AD,辛丑,9,20,China,People's Republic of China
 Q109922209,2021 Semeru eruption,disaster,disaster,2021 AD,辛丑,11,18,Other,Indonesia
+Q109423195,2021 Sierra Leone oil tanker collision,fire,fire,2021 AD,辛丑,11,18,Other,Sierra Leone
 Q108822258,2021 Balochistan earthquake,disaster,disaster,2021 AD,辛丑,11,17,Other,Pakistan
+Q106615555,Baghdad hospital fire,fire,fire,2021 AD,辛丑,11,17,Other,Iraq
 Q106975429,2021 Malian coup d'état,uprising,revolution,2021 AD,辛丑,11,16,Other,Mali
 Q110184654,December 2021 Malaysian floods,disaster,disaster,2021 AD,辛丑,11,16,Other,Malaysia
+Q108887922,2021 Kaohsiung tower fire,fire,fire,2021 AD,辛丑,11,16,Other,Taiwan
+Q110157827,2021 Osaka building fire,fire,fire,2021 AD,辛丑,11,16,Other,Japan
+Q110253606,2021 Bangladesh ferry fire,fire,fire,2021 AD,辛丑,11,16,Other,Bangladesh
+Q110106709,Cap-Haïtien fuel tanker explosion,fire,fire,2021 AD,辛丑,11,14,West,Haiti
+Q110494678,2022 Bronx apartment fire,fire,fire,2021 AD,辛丑,11,14,West,United States
+Q106543515,Table Mountain Fire (2021),fire,fire,2021 AD,辛丑,11,13,Other,South Africa
 Q110604288,January 2022 Afghanistan earthquake,disaster,disaster,2021 AD,辛丑,11,12,Other,Afghanistan
 Q108647613,2021 Mansfield earthquake,disaster,disaster,2021 AD,辛丑,11,11,Other,Australia
 Q108708406,2021 Crete earthquake,disaster,disaster,2021 AD,辛丑,11,10,West,Greece
@@ -5110,9 +5177,13 @@ Q113717492,2022 Luding earthquake,disaster,disaster,2022 AD,壬寅,11,19,China,P
 Q110932715,2022 Petrópolis floods,disaster,disaster,2022 AD,壬寅,11,18,Other,Brazil
 Q111014585,West Pasaman earthquake 2022,disaster,disaster,2022 AD,壬寅,11,18,Other,Indonesia
 Q111598844,2022 KwaZulu-Natal floods,disaster,disaster,2022 AD,壬寅,11,18,Other,South Africa
+Q115442440,2022 Ürümqi fire,fire,fire,2022 AD,壬寅,11,16,China,People's Republic of China
+Q116679472,Forest fires in Chile of 2023,fire,fire,2022 AD,壬寅,11,16,Other,Chile
 Q113297332,2022 Luzon earthquake,disaster,disaster,2022 AD,壬寅,11,13,Other,Philippines
+Q112245187,2022 Sitakunda fire,fire,fire,2022 AD,壬寅,11,13,Other,Bangladesh
 Q111695243,2022 Stolac earthquake,disaster,disaster,2022 AD,壬寅,11,12,Unknown,
 Q89277064,2020 COVID-19 pandemic in Nauru,disaster,disaster,2022 AD,壬寅,11,11,Other,Nauru
+Q111994263,2022 Siberia wildfires,fire,fire,2022 AD,壬寅,9,11,West,Russia
 Q114024810,September 2022 Taitung earthquakes,disaster,disaster,2022 AD,壬寅,11,10,Other,Taiwan
 Q113482445,2022 Central Korean floods,disaster,disaster,2022 AD,壬寅,11,10,Other,South Korea
 Q244165,Republic of Artsakh,state ended,state,2023 AD,癸卯,9,133,Other,
@@ -5124,7 +5195,9 @@ Q117100709,2023 Nigerien coup d'état,uprising,revolution,2023 AD,癸卯,11,46,O
 Q124060919,2024 Noto earthquake,disaster,disaster,2023 AD,癸卯,11,46,Other,Japan
 Q122311648,Storm Daniel,disaster,disaster,2023 AD,癸卯,10,45,West,Bulgaria; Egypt; Libya; Turkey
 Q119123254,destruction of the Kakhovka Dam,disaster,disaster,2023 AD,癸卯,11,35,West,Ukraine
+Q121324595,2023 Hawaii wildfires,fire,fire,2023 AD,癸卯,10,33,West,United States
 Q129099995,2023-2024 mpox epidemic,disaster,disaster,2023 AD,癸卯,10,29,West,United States
+Q122146423,80 Albert Street Fire,fire,fire,2023 AD,癸卯,11,29,Other,South Africa
 Q123308737,2023 Nepal earthquake,disaster,disaster,2023 AD,癸卯,11,25,Other,Nepal
 Q123913022,2023 Jishishan earthquake,disaster,disaster,2023 AD,癸卯,11,23,China,People's Republic of China
 Q124302798,Gaza Strip famine,disaster,disaster,2023 AD,癸卯,10,20,Other,Israel and The Occupied Territories; Palestine
@@ -5134,38 +5207,54 @@ Q120669170,2023 South Korea floods,disaster,disaster,2023 AD,癸卯,11,14,Other,
 Q117202252,2023 Guayas earthquake,disaster,disaster,2023 AD,癸卯,11,13,Other,Ecuador
 Q118153783,2023 Noto earthquake,disaster,disaster,2023 AD,癸卯,11,13,Other,Japan
 Q124337072,2024 Uqturpan earthquake,disaster,disaster,2023 AD,癸卯,11,13,China,People's Republic of China
+Q122452764,2023 Hanoi building fire,fire,fire,2023 AD,癸卯,11,13,Other,Vietnam
+Q122834522,Qaraqosh wedding fire,fire,fire,2023 AD,癸卯,11,13,Other,Iraq
 Q123668173,2023 eruption of Mount Marapi,disaster,disaster,2023 AD,癸卯,11,12,Other,Indonesia
 Q120641852,2023 North India floods,disaster,disaster,2023 AD,癸卯,10,11,Other,India
+Q123521339,2023 Dublin riot,fire,fire,2023 AD,癸卯,11,11,West,Ireland
 Q123474732,November 2023 Mindanao earthquake,disaster,disaster,2023 AD,癸卯,11,10,Other,Philippines
 Q123614250,December 2023 Mindanao earthquake,disaster,disaster,2023 AD,癸卯,11,10,Other,Philippines
 Q123992305,2023–2025 Sundhnúkur eruptions,disaster,disaster,2023 AD,癸卯,11,10,West,Iceland
+Q117320430,Ciudad Juárez migrant center fire,fire,fire,2023 AD,癸卯,11,10,West,Mexico
+Q125092492,Crocus City Hall attack,fire,fire,2024 AD,甲辰,11,72,West,Russia
 Q125289722,2024 Hualien earthquake,disaster,disaster,2024 AD,甲辰,11,44,Other,Taiwan
 Q130731262,2024 Spain floods,disaster,disaster,2024 AD,甲辰,11,43,West,Spain
+Q131704535,January 2025 Southern California wildfires,fire,fire,2024 AD,甲辰,11,43,West,United States
 Q131692964,2025 Tibet earthquake,disaster,disaster,2024 AD,甲辰,11,41,China,People's Republic of China
 Q131404661,Ba'athist Syria,state ended,state,2024 AD,甲辰,11,37,Other,Syria
 Q130388076,2024 Lebanon War,war began,war,2024 AD,甲辰,11,28,Other,Israel; Lebanon; Syria
+Q131839191,Grand Kartal fire,fire,fire,2024 AD,甲辰,11,27,West,Turkey
 Q125504601,2024 Persian Gulf floods,disaster,disaster,2024 AD,甲辰,10,26,Unknown,
 Q125772990,2024 Rio Grande do Sul floods,disaster,disaster,2024 AD,甲辰,11,21,Other,Brazil
 Q130297776,2024 Central European floods,disaster,disaster,2024 AD,甲辰,10,19,West,Austria; Czech Republic; Germany; Poland; Romania; Slovenia
+Q124415411,Wildfires in Chile of 2024,fire,fire,2024 AD,甲辰,9,17,Other,Chile
 Q131645357,HMPV outbreak in Northeast Asia,disaster,disaster,2024 AD,甲辰,10,16,China,People's Republic of China
 Q131457095,2024 Port Vila earthquake,disaster,disaster,2024 AD,甲辰,11,15,Other,Vanuatu
 Q125394103,2024 Orsk Dam collapse,disaster,disaster,2024 AD,甲辰,11,13,West,Russia
 Q130386843,2024 Nepal floods,disaster,disaster,2024 AD,甲辰,9,13,Other,Nepal
 Q125698224,2024 Kenya floods,disaster,disaster,2024 AD,甲辰,9,13,Unknown,
 Q125349769,2024 New Jersey earthquake,disaster,disaster,2024 AD,甲辰,11,12,West,United States
+Q126140767,Tel al-Sultan camp airstrike,fire,fire,2024 AD,甲辰,11,12,Other,Palestine
+Q126539425,2024 Mangaf Building Fire,fire,fire,2024 AD,甲辰,11,12,Other,Kuwait
 Q125360359,2024 Central Asian floods,disaster,disaster,2024 AD,甲辰,10,10,West,Kazakhstan; Russia
 Q130425716,2024 Bosnia and Herzegovina floods,disaster,disaster,2024 AD,甲辰,11,10,West,Bosnia and Herzegovina
+Q131930345,Air Busan Flight 391,fire,fire,2024 AD,甲辰,11,10,Other,South Korea
 Q134900605,Twelve-Day War,war began,war,2025 AD,乙巳,11,77,Other,Iran; Israel
 Q133574091,2025 Myanmar earthquake,disaster,disaster,2025 AD,乙巳,11,73,Other,Myanmar
 Q137612545,2025–2026 Iranian protests,uprising,revolution,2025 AD,乙巳,11,65,Other,Iran
+Q137652531,2026 Crans-Montana bar fire,fire,fire,2025 AD,乙巳,11,45,West,Switzerland
+Q132132116,2025 Risbergska school shooting,fire,fire,2025 AD,乙巳,11,35,West,Sweden
 Q136033573,August 2025 Afghanistan earthquake,disaster,disaster,2025 AD,乙巳,11,34,Other,Afghanistan
 Q135218122,July 2025 Central Texas floods,disaster,disaster,2025 AD,乙巳,11,25,West,United States
+Q134125330,Port of Shahid Rajaee explosion,fire,fire,2025 AD,乙巳,11,20,Other,Iran
 Q137036104,2025 Guinea-Bissau coup d'état,uprising,revolution,2025 AD,乙巳,11,19,Other,Guinea-Bissau
 Q136409338,2025 Cebu earthquake,disaster,disaster,2025 AD,乙巳,11,18,Other,Philippines
 Q134055936,İstanbul earthquake of 2025,disaster,disaster,2025 AD,乙巳,11,17,West,Turkey
 Q136487699,2025 Malagasy coup d'état,uprising,revolution,2025 AD,乙巳,11,15,Other,Madagascar
+Q132871847,Ōfunato wildfire,fire,fire,2025 AD,乙巳,11,14,Other,Japan
 Q136695875,November 2025 Afghanistan earthquake,disaster,disaster,2025 AD,乙巳,11,12,Other,Afghanistan
 Q135264642,2025 Pakistan floods,disaster,disaster,2025 AD,乙巳,9,11,Other,Pakistan
+Q134065126,2025 Israel–West Bank fires,fire,fire,2025 AD,乙巳,9,11,Other,Israel
 Q134617311,2025 Mokwa flood,disaster,disaster,2025 AD,乙巳,10,10,Other,Nigeria
 Q135687052,2025 Balıkesir earthquakes,disaster,disaster,2025 AD,乙巳,11,10,West,Turkey
 Q136891140,2025 Bangladesh earthquake,disaster,disaster,2025 AD,乙巳,11,10,Other,Bangladesh; India
