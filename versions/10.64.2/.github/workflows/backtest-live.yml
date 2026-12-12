@@ -1,0 +1,83 @@
+name: Backtest Lab live test
+
+# The live forward test. Before each session opens, the rules' calls for that session are committed, so the commit
+# time proves the call came first; a call made after the open is marked late and never scored. After both markets
+# close, the scorer fetches the bars and adds the outcomes to the ledger. Cron is UTC:
+#   00:30 UTC = 08:30 Singapore, before SGX opens at 09:00
+#   12:30 UTC = 08:30 New York in summer, 07:30 in winter, before the 09:30 open
+#   21:30 UTC Sun–Thu = 05:30 Singapore: Market Forecast calls for commodities and FX, before their day begins
+#   23:30 UTC = after both closes
+
+on:
+  schedule:
+    - cron: '30 0 * * 1-5'
+    - cron: '30 12 * * 1-5'
+    - cron: '30 23 * * 1-5'
+    - cron: '30 21 * * 0-4'
+  workflow_dispatch:
+    inputs:
+      step:
+        description: 'predict-SG, predict-US, predict-GL (commodities and FX) or score'
+        type: choice
+        options: [predict-SG, predict-US, predict-GL, score]
+        default: score
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest-live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Which step
+        id: step
+        run: |
+          S="${{ inputs.step }}"
+          case "${{ github.event.schedule }}" in
+            '30 0 * * 1-5')  S=predict-SG ;;
+            '30 12 * * 1-5') S=predict-US ;;
+            '30 23 * * 1-5') S=score ;;
+            '30 21 * * 0-4') S=predict-GL ;;
+          esac
+          echo "step=$S" >> "$GITHUB_OUTPUT"
+          echo "Step: $S"
+
+      - name: Calls before the open
+        if: startsWith(steps.step.outputs.step, 'predict')
+        run: node tools/backtest.js predict --market "${STEP#predict-}"
+        env:
+          STEP: ${{ steps.step.outputs.step }}
+
+      - uses: actions/setup-python@v5
+        if: steps.step.outputs.step == 'score'
+        with:
+          python-version: '3.12'
+
+      - name: Score closed sessions
+        if: steps.step.outputs.step == 'score'
+        run: |
+          pip install yfinance pandas
+          eval "$(node tools/backtest.js symbols)"
+          python tools/market_data.py --daily "$DAILY" --hourly "$HOURLY" --out .cache/markets --recent
+          node tools/backtest.js score --data .cache/markets
+
+      - name: Commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/backtest
+          if git diff --staged --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Backtest Lab live: ${{ steps.step.outputs.step }} $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

@@ -9000,6 +9000,7 @@
   function weLoad(force) {
     if (weState.loading) return;
     if (!force && !weState.data) { try { weState.data = JSON.parse(localStorage.getItem(WE_CACHE) || 'null'); } catch (e) { weState.data = null; } }
+    if (weState.data && !('history' in weState.data)) weState.data = null;   // cached before 10.64: fetch again for the history test
     if (!force && weState.data) return;
     weState.loading = true; weState.err = null;
     Promise.all([btFetch('world.json'), btFetch('history.json').catch(function () { return null; })]).then(function (r) {
@@ -9176,9 +9177,9 @@
     var T = H.tests, p = T.primary, pct = function (x) { return (Math.round(x * 1000) / 10) + '%'; };
     var nr = (T.checks || []).filter(function (t) { return /round/.test(t.label); })[0];
     var topHolds = p.pTop < 0.05 && (!nr || nr.pTop < 0.05);
-    var anyYear = p.pUniform >= 0.05 && !topHolds ? 'Across all 60 years of the cycle the spread is even, so there is no sign of events repeating every 60 years.'
-      : topHolds ? 'One year of the cycle, ' + esc(p.topYear) + ', has more than its share (' + p.topCount + ' years against ' + btNum(p.topExpected, 0) + ' expected), which the Fire Horse and Fire Goat claim does not predict.'
-      : 'The busiest year of the cycle, ' + esc(p.topYear) + ', looks high at first, but that goes away once round-number dates (estimates such as 1200 BC) are left out, so there is no sign of events repeating every 60 years.';
+    var anyYear = topHolds ? 'One year of the cycle, ' + esc(p.topYear) + ', has more than its share (' + p.topCount + ' years against ' + btNum(p.topExpected, 0) + ' expected), which the Fire Horse and Fire Goat claim does not predict.'
+      : p.pTop < 0.05 ? 'The tallest bar, ' + esc(p.topYear) + ', looks high at first, but it goes away once round-number dates (estimates such as 1200 BC, which keep landing on the same year of the cycle) are left out. Across all 60 years the spread is even, so there is no sign of events repeating every 60 years.'
+      : 'Across all 60 years of the cycle the spread is even, so there is no sign of events repeating every 60 years.';
     var html = '<div class="plain">We took the wars, revolutions, rebellions and coups, the founding and fall of states and dynasties, and the earthquakes, eruptions, floods, famines and epidemics in Wikidata that Wikipedia covers in at least ' + H.primaryThreshold + ' languages: <b>' + btComma(p.n) + ' events in ' + btComma(p.years) + ' different years</b>, chosen without looking at the years. ' +
       'Fire Horse and Fire Goat years were <b>' + p.red + '</b> of those years (' + pct(p.share) + '), where chance gives ' + btNum(p.expected, 0) + ' (3.3%). That is <b>' + esc(weHistVerdict(p)) + '</b>. ' + anyYear + '</div>' +
       weCycleChart(p) +

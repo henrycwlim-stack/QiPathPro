@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.64.2 — History test: first results on screen
+Version folder 10.64.2 (versionCode 143), copied from 10.64.1.
+- World Events data cached before 10.64 had no history test and was never refetched; it is now fetched again.
+- The client wording explains the tallest bar of the cycle (辛酉) when it comes from round-number dates rather than
+  history.
+- First full run (5,170 Wikidata events): 44 of 1,157 years with major events were 丙午 or 丁未, where chance gives 39
+  (p 0.21). The 60 years of the cycle are evenly spread (p 0.84). 辛酉 tops the cycle (corrected p 0.011) only while
+  round-number dates are counted (p 0.29 without them, 0.14 at 10+ languages, 0.22 at 40+).
+
 ### 10.64.1 — History test: count years, not events
 Version folder 10.64.1 (versionCode 142), copied from 10.64.0.
 - The first real run showed that events bunch in busy years (1918 alone ends one empire after another), so counting
