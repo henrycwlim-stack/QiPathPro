@@ -54,7 +54,9 @@ def sparql(q, tries=3):
 
 # Each group: (kind, category, classes, date property, follow one level of subclasses)
 GROUPS = [
-    ("war began", "war", ["Q198", "Q8465", "Q103495"], "P580", True),
+    ("war began", "war", ["Q198"], "P580", False),
+    ("war began", "war", ["Q8465"], "P580", False),
+    ("war began", "war", ["Q103495"], "P580", False),
     ("uprising began", "revolution", ["Q10931", "Q124734", "Q45382"], "P580", False),
     ("uprising", "revolution", ["Q10931", "Q124734", "Q45382"], "P585", False),
     ("state founded", "state", ["Q3024240", "Q164950"], "P571", False),
@@ -172,28 +174,39 @@ def chi2_sf(x, k):
     return min(1.0, math.exp(-x2 + a * math.log(x2) - gln) * h)
 
 
+def round_year(ay):
+    """A round-number year (ending in 00 or 50, BC or AD) before 1500: usually an estimate, not a recorded date."""
+    hy = ay if ay > 0 else 1 - ay
+    return ay < 1500 and hy % 50 == 0
+
+
 def test(events, label):
-    """The Red Sheep test and the any-year-of-the-cycle test on one set of events."""
+    """The Red Sheep test and the any-year-of-the-cycle test. The unit is the year: a year with any major event counts
+    once, because events bunch (1918 alone ends one empire after another), so counting events would treat one busy
+    year as many independent hits. Events are reported alongside."""
     n = len(events)
     if n == 0:
         return {"label": label, "n": 0}
-    counts = [0] * 60
-    for e in events:
-        counts[e["gz"]] += 1
-    k = counts[42] + counts[43]
-    exp = n * 2 / 60
+    ev = [0] * 60
     years = {}
     for e in events:
-        years[e["ay"]] = e["gz"]
-    ny, ky = len(years), sum(1 for g in years.values() if g in RED)
-    chi = sum((c - n / 60) ** 2 / (n / 60) for c in counts)
-    p_each = [binom_sf(c, n, 1 / 60) for c in counts]
+        ev[e["gz"]] += 1
+        years[e["gzYear"]] = e["gz"]
+    counts = [0] * 60
+    for g in years.values():
+        counts[g] += 1
+    ny = len(years)
+    k = counts[42] + counts[43]
+    exp = ny * 2 / 60
+    chi = sum((c - ny / 60) ** 2 / (ny / 60) for c in counts)
+    p_each = [binom_sf(c, ny, 1 / 60) for c in counts]
     top = min(range(60), key=lambda i: p_each[i])
-    return {"label": label, "n": n, "red": k, "expected": round(exp, 2), "ratio": round(k / exp, 3) if exp else None,
-            "share": round(k / n, 4), "p": round(binom_sf(k, n, 2 / 60), 4),
-            "years": ny, "redYears": ky, "pYears": round(binom_sf(ky, ny, 2 / 60), 4) if ny else None,
+    kev = ev[42] + ev[43]
+    return {"label": label, "n": n, "years": ny, "red": k, "expected": round(exp, 2), "ratio": round(k / exp, 3) if exp else None,
+            "share": round(k / ny, 4), "p": round(binom_sf(k, ny, 2 / 60), 4),
+            "redEvents": kev, "expectedEvents": round(n * 2 / 60, 2), "pEvents": round(binom_sf(kev, n, 2 / 60), 4),
             "chi2": round(chi, 2), "pUniform": round(chi2_sf(chi, 59), 4),
-            "topYear": gz_name(top), "topCount": counts[top], "topExpected": round(n / 60, 2),
+            "topYear": gz_name(top), "topCount": counts[top], "topExpected": round(ny / 60, 2),
             "pTop": round(min(1.0, 60 * p_each[top]), 4), "counts": counts}
 
 
@@ -248,7 +261,7 @@ def main():
             ay -= 1
         elif rec["prec"] == 10 and rec["mo"] == 1:
             ay -= 1
-        if ay > dt.date.today().year:
+        if ay >= dt.date.today().year:     # the current year is not over (and 2026 is itself a 丙午 year)
             continue
         rec["gzYear"] = ay
         rec["gz"] = gz_index(ay)
@@ -262,9 +275,11 @@ def main():
         for e in events:
             w.writerow([e["qid"], e["label"], e["kind"], e["cat"], label_year(e["gzYear"]), gz_name(e["gz"]), e["prec"], e["sl"], e["region"], "; ".join(sorted(e["countries"]))])
 
-    def pick(th, cat=None, region=None, era=None):
+    def pick(th, cat=None, region=None, era=None, noround=False):
         out = []
         for e in events:
+            if noround and round_year(e["gzYear"]):
+                continue
             if e["sl"] < th or (cat and e["cat"] != cat) or (region and e["region"] != region):
                 continue
             y = e["gzYear"]
@@ -282,7 +297,8 @@ def main():
         return out
 
     tests = {"primary": test(pick(PRIMARY), f"All events, Wikipedia in {PRIMARY}+ languages")}
-    tests["checks"] = [test(pick(th), f"All events, {th}+ languages") for th in CHECKS]
+    tests["checks"] = [test(pick(th), f"All events, {th}+ languages") for th in CHECKS] + \
+        [test(pick(PRIMARY, noround=True), "Without round-number years before 1500")]
     tests["byCategory"] = [test(pick(PRIMARY, cat=c), lab) for c, lab in
                            (("war", "Wars"), ("revolution", "Revolutions, rebellions and coups"), ("state", "States and dynasties founded or ended"), ("disaster", "Disasters and epidemics"))]
     tests["byRegion"] = [test(pick(PRIMARY, region=r), lab) for r, lab in (("China", "China"), ("West", "Europe and North America"), ("Other", "Elsewhere"))]
@@ -301,13 +317,16 @@ def main():
            "notes": ["Events and the threshold for 'major' (Wikipedia articles in at least 20 languages) were fixed before any year was checked.",
                      "Stem-branch years before the Han dynasty are applied backwards, and nothing before 841 BC is precisely dated.",
                      "A date before 4 February belongs to the previous stem-branch year; a date known only to the year is taken as that year, so a few early-year events may sit one year late.",
-                     "By chance, 2 years in every 60 (3.3%) are Fire Horse or Fire Goat years."]}
+                     "By chance, 2 years in every 60 (3.3%) are Fire Horse or Fire Goat years.",
+                     "The unit is the year: a year with any major event counts once, because events bunch in busy years.",
+                     "Old dates are often round-number estimates (1200 BC, 1500 BC), which fall on the same years of the cycle; a check leaves them out.",
+                     "The current year is left out until it is over."]}
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     print("\n".join(report))
     p = tests["primary"]
-    print(f"{len(events)} events; primary: {p.get('red')} of {p.get('n')} in 丙午/丁未 years, expected {p.get('expected')}, p {p.get('p')}; "
+    print(f"{len(events)} events; primary: {p.get('red')} of {p.get('years')} years with events are 丙午/丁未, expected {p.get('expected')}, p {p.get('p')}; "
           f"any year of the cycle: chi2 p {p.get('pUniform')}, top {p.get('topYear')} p {p.get('pTop')}")
 
 

@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.64.1 — History test: count years, not events
+Version folder 10.64.1 (versionCode 142), copied from 10.64.0.
+- The first real run showed that events bunch in busy years (1918 alone ends one empire after another), so counting
+  events made the 60-year cycle look uneven when it is not. The unit is now the year: a year with any major event
+  counts once. Event counts are still shown in the practitioner view, marked as overstating certainty.
+- New check without round-number years before 1500 (estimates such as 1200 BC or 1500 BC land on the same years of the
+  cycle). The current year is left out until it is over (2026 is itself a 丙午 year).
+- Wars are fetched one class at a time (the combined query timed out on Wikidata).
+
 ### 10.64 — World Events: the history test of the Fire Horse and Fire Goat years
 Version folder 10.64.0 (versionCode 141), copied from 10.63.4.
 - New History test section in World Events (tools/history_events.py, data/backtest/history.json). It checks the

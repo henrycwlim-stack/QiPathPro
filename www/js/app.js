@@ -9148,24 +9148,24 @@
   function weGz(i) { return WE_STEMS.charAt(i % 10) + WE_BRANCHES.charAt(i % 12); }
   function weCycleChart(t) {
     if (!t || !t.counts) return '';
-    var W = 330, H = 120, n = t.n, e = n / 60, mx = 0, i;
+    var W = 330, H = 120, n = t.years, e = n / 60, mx = 0, i;
     for (i = 0; i < 60; i++) mx = Math.max(mx, t.counts[i] / e);
     mx = Math.max(mx, 1.5);
     var bw = (W - 10) / 60, bars = '';
     for (i = 0; i < 60; i++) {
       var r = t.counts[i] / e, h = r / mx * (H - 26), red = i === 42 || i === 43;
-      bars += '<rect x="' + (5 + i * bw).toFixed(1) + '" y="' + (H - 16 - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (red ? 'var(--brass)' : 'var(--line)') + '"><title>' + weGz(i) + ': ' + t.counts[i] + ' events (' + r.toFixed(2) + '× chance)</title></rect>';
+      bars += '<rect x="' + (5 + i * bw).toFixed(1) + '" y="' + (H - 16 - h).toFixed(1) + '" width="' + (bw - 1).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (red ? 'var(--brass)' : 'var(--line)') + '"><title>' + weGz(i) + ': ' + t.counts[i] + ' years with major events (' + r.toFixed(2) + '× chance)</title></rect>';
     }
     var y1 = H - 16 - (1 / mx) * (H - 26);
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto">' + bars +
       '<line x1="5" x2="' + (W - 5) + '" y1="' + y1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="var(--muted)" stroke-dasharray="3 3"/>' +
       '<text x="5" y="' + (H - 3) + '" font-size="9" fill="var(--muted)">甲子</text><text x="' + (5 + 42 * bw).toFixed(1) + '" y="' + (H - 3) + '" font-size="9" fill="var(--brass)">丙午 丁未</text>' +
       '<text x="' + (W - 5) + '" y="' + (H - 3) + '" font-size="9" fill="var(--muted)" text-anchor="end">癸亥</text></svg>' +
-      '<div class="lp-status">Each bar is one year of the 60-year cycle: how many major events fell in it, against what chance gives (dashed line). Gold: 丙午 and 丁未.</div>';
+      '<div class="lp-status">Each bar is one year of the 60-year cycle: how many calendar years in that position had a major event, against what chance gives (dashed line). Gold: 丙午 and 丁未.</div>';
   }
   function weHistVerdict(t) {
     if (!t || !t.n) return 'no events';
-    if (t.n < 120) return 'too few events to judge';
+    if (t.years < 120) return 'too few years to judge';
     if (t.p < 0.01) return 'clearly more than chance';
     if (t.p < 0.05) return 'slightly more than chance';
     if (t.ratio < 1) return 'no more than chance (fewer than expected)';
@@ -9174,16 +9174,19 @@
   function weHistory(H, pract) {
     if (!H || !H.tests || !H.tests.primary || !H.tests.primary.n) return '';
     var T = H.tests, p = T.primary, pct = function (x) { return (Math.round(x * 1000) / 10) + '%'; };
-    var anyYear = p.pTop < 0.05 ? 'One year of the cycle, ' + esc(p.topYear) + ', did stand out (' + p.topCount + ' events against ' + btNum(p.topExpected, 0) + ' expected), which no tradition singles out.'
-      : 'No year of the 60-year cycle stands out from chance either, so there is no sign of events repeating every 60 years.';
-    var html = '<div class="plain">We took every war, revolution, rebellion and coup, every founding and fall of a state or dynasty, and every major earthquake, eruption, flood, famine and epidemic in Wikidata that Wikipedia covers in at least ' + H.primaryThreshold + ' languages: <b>' + btComma(p.n) + ' events</b>, chosen without looking at their years. ' +
-      'Fire Horse and Fire Goat years held <b>' + btComma(p.red) + '</b> of them (' + pct(p.share) + '), where chance gives ' + btComma(Math.round(p.expected)) + ' (3.3%). That is <b>' + esc(weHistVerdict(p)) + '</b>. ' + anyYear + '</div>' +
+    var nr = (T.checks || []).filter(function (t) { return /round/.test(t.label); })[0];
+    var topHolds = p.pTop < 0.05 && (!nr || nr.pTop < 0.05);
+    var anyYear = p.pUniform >= 0.05 && !topHolds ? 'Across all 60 years of the cycle the spread is even, so there is no sign of events repeating every 60 years.'
+      : topHolds ? 'One year of the cycle, ' + esc(p.topYear) + ', has more than its share (' + p.topCount + ' years against ' + btNum(p.topExpected, 0) + ' expected), which the Fire Horse and Fire Goat claim does not predict.'
+      : 'The busiest year of the cycle, ' + esc(p.topYear) + ', looks high at first, but that goes away once round-number dates (estimates such as 1200 BC) are left out, so there is no sign of events repeating every 60 years.';
+    var html = '<div class="plain">We took the wars, revolutions, rebellions and coups, the founding and fall of states and dynasties, and the earthquakes, eruptions, floods, famines and epidemics in Wikidata that Wikipedia covers in at least ' + H.primaryThreshold + ' languages: <b>' + btComma(p.n) + ' events in ' + btComma(p.years) + ' different years</b>, chosen without looking at the years. ' +
+      'Fire Horse and Fire Goat years were <b>' + p.red + '</b> of those years (' + pct(p.share) + '), where chance gives ' + btNum(p.expected, 0) + ' (3.3%). That is <b>' + esc(weHistVerdict(p)) + '</b>. ' + anyYear + '</div>' +
       weCycleChart(p) +
-      '<ul class="oflist">' + T.byRegion.concat([T.chinaStates]).map(function (t) { return t && t.n ? '<li><b>' + esc(t.label) + ':</b> ' + btComma(t.red) + ' of ' + btComma(t.n) + ' (' + pct(t.share) + '), ' + esc(weHistVerdict(t)) + '.</li>' : ''; }).join('') + '</ul>';
+      '<ul class="oflist">' + T.byRegion.concat([T.chinaStates]).map(function (t) { return t && t.n ? '<li><b>' + esc(t.label) + ':</b> ' + t.red + ' of ' + btComma(t.years) + ' years (' + pct(t.share) + '), ' + esc(weHistVerdict(t)) + '.</li>' : ''; }).join('') + '</ul>';
     if (pract) {
       var row = function (t) {
-        return t && t.n ? '<div class="row"><span class="k">' + esc(t.label) + '</span><span class="v">' + btComma(t.red) + ' of ' + btComma(t.n) + ' · ' + btNum(t.ratio) + '× chance<small>p ' + btNum(t.p, 3) +
-          ' · as distinct years: ' + t.redYears + ' of ' + t.years + ', p ' + btNum(t.pYears, 3) + ' · all 60 years even: p ' + btNum(t.pUniform, 3) + ' · busiest year ' + esc(t.topYear) + ' (' + t.topCount + ' vs ' + btNum(t.topExpected, 1) + ', corrected p ' + btNum(t.pTop, 3) + ')</small></span></div>' : '';
+        return t && t.n ? '<div class="row"><span class="k">' + esc(t.label) + '</span><span class="v">' + t.red + ' of ' + btComma(t.years) + ' years · ' + btNum(t.ratio) + '× chance<small>p ' + btNum(t.p, 3) +
+          ' · counting events: ' + t.redEvents + ' of ' + btComma(t.n) + ', p ' + btNum(t.pEvents, 3) + ' (events bunch, so this overstates certainty) · all 60 years even: p ' + btNum(t.pUniform, 3) + ' · busiest year ' + esc(t.topYear) + ' (' + t.topCount + ' vs ' + btNum(t.topExpected, 1) + ', corrected p ' + btNum(t.pTop, 3) + ')</small></span></div>' : '';
       };
       html += '<h3>Every cut</h3><div class="rows xk">' + [T.primary].concat(T.checks, T.byCategory, T.byRegion, T.byEra, [T.chinaStates]).map(row).join('') + '</div>' +
         '<h3>Major events in 丙午 and 丁未 years</h3><ul class="oflist">' + (H.hits || []).slice(0, 30).map(function (e) { return '<li>' + esc(e.y) + ' ' + esc(e.gz) + ': ' + esc(e.l) + ' <span class="lp-status">(' + esc(e.k) + ', ' + e.sl + ' languages, ' + esc(e.r) + ')</span></li>'; }).join('') + '</ul>' +
