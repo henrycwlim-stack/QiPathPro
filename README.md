@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.67 — Minute Oracle: which record does not fit, and why
+Version folder 10.67.0 (versionCode 147), copied from 10.66.0.
+- When your recorded hexagrams disagree, Minute Oracle now names each record that does not fit instead of only
+  counting them. New QPMinuteOracle.check(): it sets aside, one at a time, the record whose removal clears the most
+  disagreement until the rest agree, then judges each set-aside record against the records that agree.
+- For each one it says what you recorded and what the other records give for that minute pillar in that double-hour
+  (with both trigrams, and whether the upper, the lower or both differ), and how many charts that rests on.
+- Likely cause: if a step 4 or 8 minutes earlier or later, or the same step an hour away, shows exactly the recorded
+  hexagram, it says the record was probably taken a step (or an hour) early or late.
+- Two records that only clash with each other are flagged as a pair, with a note that one more step from that
+  double-hour will settle which is right. A minute pillar that does not belong to the recorded time is flagged too.
+- Each flagged record has a "Go to this step" button, and is marked in the list of your records.
+
 ### 10.66 — History test: changes of period (三元九運)
 Version folder 10.66.0 (versionCode 146), copied from 10.65.1.
 - New "Changes of period" section in World Events. A Xuan Kong period begins every 20 years at 立春 (Period 1 in

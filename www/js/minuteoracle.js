@@ -304,8 +304,80 @@
     return out;
   }
 
+
+  /**
+   * Check each of the user's records against all the other records (built-in charts plus the rest of the user's).
+   * A record that does not fit says which one, what it shows, what the others give for that step, which half of the
+   * hexagram differs, and the likely cause where one can be found (a neighbouring step or hour gives the recorded
+   * hexagram, so the record is probably a step or an hour out; or the minute pillar written is not the one for that
+   * time). Returns one entry per record that does not fit, oldest first.
+   */
+  var TRI_EN = { 乾: 'Heaven', 兌: 'Lake', 離: 'Fire', 震: 'Thunder', 巽: 'Wind', 坎: 'Water', 艮: 'Mountain', 坤: 'Earth' };
+  function check(rows) {
+    rows = rows || [];
+    var out = [], pad = function (n) { return ('0' + n).slice(-2); };
+    var stamp = function (d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+    var keep = [], flagged = {};
+    rows.forEach(function (r, i) { if (parseLog([r]).length) keep.push(i); });
+    var pick = function (ids) { return ids.map(function (i) { return rows[i]; }); };
+    // Remove, one at a time, the record whose removal clears the most disagreement, until the rest agree. When two or
+    // more records clear it equally (they only disagree with each other), all of them are flagged as a group.
+    for (var guard = 0; guard < rows.length; guard++) {
+      var cur = model(pick(keep)).conflicts.length;
+      if (!cur) break;
+      var best = cur, tied = [];
+      keep.forEach(function (i) {
+        var c = model(pick(keep.filter(function (j) { return j !== i; }))).conflicts.length;
+        if (c < best) { best = c; tied = [i]; } else if (c === best && c < cur) tied.push(i);
+      });
+      if (!tied.length) break;
+      tied.forEach(function (i) { flagged[i] = true; });
+      keep = keep.filter(function (i) { return tied.indexOf(i) < 0; });
+    }
+    var m = model(pick(keep));
+    rows.forEach(function (row, idx) {
+      var me = parseLog([row])[0];
+      if (!me) return;
+      var at = pillarsAt(me.w);
+      var rec = { key: me.key, cn: HEX[me.key][0], en: HEX[me.key][1], upper: me.key[0], lower: me.key[1] };
+      var item = { index: idx, row: row, w: me.w, recorded: rec, pillar: me.pillar, pillarNow: at.minute.cn, pillarOk: me.ok, why: [] };
+      if (!me.ok) item.why.push('pillar');
+      if (flagged[idx]) {
+        item.why.push('hexagram');
+        var exp = predict(m, me.minute, me.dh);
+        if (exp.ok && exp.key !== me.key) {
+          item.expected = { key: exp.key, cn: exp.cn, en: exp.en, upper: exp.upper, lower: exp.lower };
+          item.differs = exp.upper !== rec.upper && exp.lower !== rec.lower ? 'both' : exp.upper !== rec.upper ? 'upper' : 'lower';
+        }
+        // A record that fits the agreeing records on its own was set aside only because it clashes with another set-aside
+        // record: those are its partners, and nothing on record says which of them is right.
+        var clean = pick(keep), fits = function (extra) { return !model(clean.concat(extra)).conflicts.length; };
+        item.partners = fits([row]) ? Object.keys(flagged).map(Number).filter(function (j) {
+          return j !== idx && fits([rows[j]]) && !fits([row, rows[j]]);
+        }).map(function (j) { return parseLog([rows[j]])[0].w; }) : [];
+        // What the agreeing records rest on: the same double-hour and the same minute pillar.
+        item.sameHour = m.obs.filter(function (o) { return o.dh === me.dh; }).map(function (o) { return o.w; });
+        item.samePillar = m.obs.filter(function (o) { return o.minute === me.minute; }).map(function (o) { return o.w; });
+        // A likely cause: a nearby step or hour gives exactly the recorded hexagram.
+        var base = new Date(me.w.y, me.w.m - 1, me.w.d, me.w.hour, me.w.min);
+        [-4, 4, -8, 8, -60, 60].some(function (dm) {
+          var t = new Date(base.getTime() + dm * 60000);
+          var w2 = { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), hour: t.getHours(), min: t.getMinutes() };
+          var a2 = pillarsAt(w2), p2 = predict(m, a2.minute.i, a2.dhKey);
+          if (p2.ok && p2.key === me.key) {
+            item.near = { minutes: dm, at: w2, label: stamp(a2.stepStart) + '–' + stamp(a2.stepEnd), pillar: a2.minute.cn };
+            return true;
+          }
+          return false;
+        });
+      }
+      if (item.why.length) out.push(item);
+    });
+    return out;
+  }
+
   global.QPMinuteOracle = {
     STEMS: STEMS, BR: BR, PALACE: PALACE, RING: RING, HEX: HEX, MEAN: MEAN, TRI: TRI, TRI_IMG: TRI_IMG, LOG: LOG,
-    pillarsAt: pillarsAt, board: board, model: model, predict: predict, stepsOf: stepsOf, hexOf: hexOf, parseLog: parseLog, BY_SHORT: BY_SHORT
+    pillarsAt: pillarsAt, board: board, model: model, predict: predict, check: check, TRI_EN: TRI_EN, stepsOf: stepsOf, hexOf: hexOf, parseLog: parseLog, BY_SHORT: BY_SHORT
   };
 })(typeof window !== 'undefined' ? window : globalThis);

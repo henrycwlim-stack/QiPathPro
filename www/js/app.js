@@ -4403,6 +4403,40 @@
       pils: '<div class="mo-pils">' + col('Minute', at.minute.cn) + col('Hour', P.hour.cn) + col('Day', P.day.cn) + col('Month', P.month.cn) + col('Year', P.year.cn) + '</div>',
       board: '<div class="mo-board">' + cell(4) + cell(9) + cell(2) + cell(3) + centre + cell(7) + cell(8) + cell(1) + cell(6) + '</div>' };
   }
+
+  /* The records that do not fit the others, each with what it shows, what the others give, and the likely cause. */
+  function moMisfits(M, list) {
+    if (!list.length) return '';
+    var pad = function (n) { return ('0' + n).slice(-2); };
+    var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var when = function (w) { return w.d + ' ' + MON3[w.m - 1] + ' ' + pad(w.hour) + ':' + pad(w.min); };
+    var tri = function (t) { return t + ' ' + M.TRI_EN[t]; };
+    var hex = function (h) { return '<span style="font-weight:600">' + h.cn + '</span> ' + esc(h.en) + ' (' + tri(h.upper) + ' over ' + tri(h.lower) + ')'; };
+    var n = function (k, one, many) { return k + ' ' + (k === 1 ? one : many); };
+    return '<div class="notice">' + n(list.length, 'of your records does', 'of your records do') + ' not fit the others:</div>' + list.map(function (x, k) {
+      var why = [];
+      if (x.why.indexOf('hexagram') >= 0) {
+        if (x.expected) {
+          why.push('The hexagram does not match. You recorded ' + hex(x.recorded) + ', but the other records give ' + hex(x.expected) + ' for ' + x.pillar + ' in this double-hour. ' +
+            (x.differs === 'both' ? 'Both trigrams differ.' : x.differs === 'upper' ? 'The upper trigram differs; the lower one matches.' : 'The lower trigram differs; the upper one matches.') +
+            ' This rests on ' + n(x.sameHour.length, 'other chart', 'other charts') + ' in the same double-hour and ' + n(x.samePillar.length, 'chart', 'charts') + ' with the same minute pillar.');
+        } else if (x.partners && x.partners.length) {
+          why.push('You recorded ' + hex(x.recorded) + ', which clashes with your record at ' + x.partners.map(when).join(', ') + ': both cannot be right, and no other chart in this double-hour decides which. Record one more step from this double-hour and the app will settle it.');
+        } else {
+          why.push('You recorded ' + hex(x.recorded) + ', which clashes with the other records, but they do not yet give a hexagram for this step.');
+        }
+        if (x.near) {
+          var dm = x.near.minutes, step = Math.abs(dm) === 60 ? 'an hour' : Math.abs(dm) === 8 ? 'two steps' : 'one step';
+          why.push('<span style="font-weight:600">Likely cause:</span> ' + x.recorded.cn + ' is what the board shows at ' + x.near.label + ' (' + x.near.pillar + '), ' + Math.abs(dm) + ' minutes ' + (dm < 0 ? 'earlier' : 'later') +
+            ', so this record was probably taken ' + step + ' ' + (dm < 0 ? 'late' : 'early') + '.');
+        }
+      }
+      if (x.why.indexOf('pillar') >= 0) why.push('The minute pillar written, ' + x.pillar + ', is not the pillar for this time, ' + x.pillarNow + ', so the time may be wrong.');
+      return '<div class="find bad" style="margin-top:8px"><b>' + when(x.w) + ' · ' + x.pillar + ' · ' + x.recorded.cn + '</b>' +
+        why.map(function (t) { return '<span style="display:block;margin-top:4px">' + t + '</span>'; }).join('') +
+        '<button class="btn ghost mo-goto" data-k="' + k + '" style="margin-top:6px">Go to this step</button></div>';
+    }).join('');
+  }
   function renderMinuteOracle(host) {
     var M = window.QPMinuteOracle;
     if (moTimer) { clearInterval(moTimer); moTimer = null; }
@@ -4411,7 +4445,8 @@
     var iso = w.y + '-' + pad(w.m) + '-' + pad(w.d) + 'T' + pad(w.hour) + ':' + pad(w.min);
     var parts = moParts(w), mine = parts.mine, model = parts.model, at = parts.at, bd = parts.bd;
     var pred = parts.pred, P = at.p;
-    var conflictsMine = model.conflicts.filter(function (o) { return mine.some(function (r) { return r.indexOf(o.w.y + '-' + pad(o.w.m) + '-' + pad(o.w.d) + ' ' + pad(o.w.hour) + ':' + pad(o.w.min)) === 0; }); });
+    var misfits = M.check ? M.check(mine) : [], misfitAt = {};
+    misfits.forEach(function (x) { misfitAt[x.index] = x; });
     var col = function (lab, cn) {
       return '<div class="mo-pil"><small>' + lab + '</small><b>' + cn[0] + '</b><b>' + cn[1] + '</b></div>'; };
     var cell = function (n) {
@@ -4462,9 +4497,10 @@
       block('Record Joey\'s hexagram', pred.ok ? 'optional check' : 'sets this double-hour',
         '<div class="panel"><label for="moHex">Hexagram Joey shows at ' + stepLabel + ' (' + at.minute.joey + ')</label><select id="moHex">' + opts + '</select>' +
         '<button class="btn" id="moRec">Record</button></div>' +
-        (conflictsMine.length ? '<div class="notice">' + conflictsMine.length + ' of your records do not fit the others. Check them below.</div>' : '') +
+        moMisfits(M, misfits) +
         (mine.length ? '<div class="hint">Your records (' + mine.length + '):</div><div class="mo-log">' + mine.slice().reverse().map(function (r, k) {
-          return '<div>' + esc(r) + ' <button class="btn ghost mo-del" data-i="' + (mine.length - 1 - k) + '">Remove</button></div>'; }).join('') + '</div>' +
+          var bad = misfitAt[mine.length - 1 - k];
+          return '<div' + (bad ? ' class="mo-misfit"' : '') + '>' + esc(r) + (bad ? ' <small class="bad-t" style="white-space:nowrap">⚠ does not fit</small>' : '') + ' <button class="btn ghost mo-del" data-i="' + (mine.length - 1 - k) + '">Remove</button></div>'; }).join('') + '</div>' +
           '<button class="btn ghost" id="moCopy">Copy my records</button>' : '<div class="hint">No records yet. Built in: ' + M.LOG.length + ' charts from 27 Oct, 28 Nov and 29 Nov 2026.</div>') +
         '<div class="hint">Not decoded yet: the Seven Stars levels and the 28 mansions on the rim, so they are not shown.</div>');
     var moGo = function (dt) {
@@ -4485,6 +4521,9 @@
       var list = moLoad().filter(function (r) { return r.slice(0, 16) !== row.slice(0, 16); });
       list.push(row); moSave(list); renderMinuteOracle(host);
     };
+    host.querySelectorAll('.mo-goto').forEach(function (b) {
+      b.onclick = function () { var x = misfits[+b.dataset.k].w; moGo(new Date(x.y, x.m - 1, x.d, x.hour, x.min)); };
+    });
     host.querySelectorAll('.mo-del').forEach(function (b) {
       b.onclick = function () { var list = moLoad(); list.splice(+b.dataset.i, 1); moSave(list); renderMinuteOracle(host); }; });
     if ($('moCopy')) $('moCopy').onclick = function () {
