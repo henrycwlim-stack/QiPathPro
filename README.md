@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.67.1 — Minute Oracle: 14 more of Joey's charts
+Version folder 10.67.1 (versionCode 148), copied from 10.67.0.
+- Added 14 charts from Henry's screenshots of Joey's board (13 to 20 Dec 2026, including the 23:00 and 00:00 hours):
+  236 built-in charts, no conflicts. All 14 minute pillars matched, :00, :24 and :48 repeated their hexagram as
+  expected, and 00:00 differed from 23:xx on the same pillar, as the separate 23h and 00h keys assume.
+- The rim (the eight levels with their dot icons, and the 28 mansions) was read from the same screenshots: no rule
+  found yet; the same minute pillar at 10:00, 10:24 and 10:48 shows three different rims. Still not shown.
+
 ### 10.67 — Minute Oracle: which record does not fit, and why
 Version folder 10.67.0 (versionCode 147), copied from 10.66.0.
 - When your recorded hexagrams disagree, Minute Oracle now names each record that does not fit instead of only
