@@ -9,8 +9,9 @@ sandbox cannot reach them), and merges the hand-curated data/events/curated.csv.
   Rate decisions   FRED daily series: the Fed funds target (DFEDTAR, then the upper bound DFEDTARU), the ECB deposit
                    facility rate (ECBDFR, for France); the Bank of England Bank Rate (IUDBEDR) from the Bank's own
                    database
-  US data          With a FRED_API_KEY secret: the first-release dates of CPI and payrolls from ALFRED, kept when the
-                   change was unusually large (top fifth against the previous year's average change)
+  US data          With a FRED_API_KEY secret: CPI and payrolls from ALFRED, dated by their first release, with each
+                   month's change taken within that release; kept when it was unusually far from the previous year's
+                   average change (the top fifth over the previous five years)
 
 Market turmoil (VIX spikes, oil shocks) is derived from market data in tools/backtest.js. Each event is dated by the
 day the world learned of it, in UTC; a source that fails is skipped and reported, never guessed.
@@ -132,30 +133,40 @@ def boe():
 
 
 def alfred(series, label, key, pct):
+    """Monthly changes as first published. Each month's change compares it with the previous month as both stood in
+    that same release, so annual benchmark and seasonal revisions are not mistaken for a month's change."""
     url = (f"https://api.stlouisfed.org/fred/series/observations?series_id={series}&api_key={key}&file_type=json"
-           "&output_type=4&realtime_start=1990-01-01&realtime_end=9999-12-31")
-    obs = json.loads(get(url, 90)).get("observations", [])
-    vals = []
+           "&output_type=1&realtime_start=1990-01-01&realtime_end=9999-12-31&limit=100000")
+    obs = json.loads(get(url, 120)).get("observations", [])
+    by = {}
     for o in obs:
         try:
-            vals.append((o["date"], o["realtime_start"], float(o["value"])))
+            by.setdefault(o["date"], []).append((o["realtime_start"], o["realtime_end"], float(o["value"])))
         except (ValueError, KeyError):
             continue
-    vals.sort()
+    months = sorted(by)
     ch = []
-    for i in range(1, len(vals)):
-        a, b = vals[i - 1][2], vals[i][2]
-        ch.append((vals[i][0], vals[i][1], (b / a - 1) * 100 if pct else b - a))
+    for i in range(1, len(months)):
+        t, prev = months[i], months[i - 1]
+        first = min(by[t], key=lambda v: v[0])            # the first release of month t
+        rel = first[0]
+        same = [v for v in by[prev] if v[0] <= rel <= v[1]]  # month t-1 as it stood in that release
+        if not same:
+            continue
+        a, b = same[0][2], first[2]
+        if a == 0:
+            continue
+        ch.append((t, rel, (b / a - 1) * 100 if pct else b - a))
     out = []
     for i in range(12, len(ch)):
         prev = [c[2] for c in ch[i - 12:i]]
         avg = sum(prev) / 12
-        dev = [abs(c[2] - sum(prev) / 12) for c in ch[max(0, i - 60):i]]
+        dev = [abs(ch[j][2] - sum(c[2] for c in ch[j - 12:j]) / 12) for j in range(max(12, i - 60), i)]
         cut = sorted(dev)[int(len(dev) * 0.8)] if len(dev) >= 20 else None
         d = abs(ch[i][2] - avg)
-        if cut is not None and d >= cut and ch[i][1] >= START:
+        if cut is not None and d > cut and ch[i][1] >= START:
             out.append({"date": ch[i][1], "time_utc": "13:30", "countries": "US;WORLD", "category": "economy",
-                        "title": f"{label} for {ch[i][0][:7]}: {ch[i][2]:+.2f}{'%' if pct else 'k'} (unusually large change)",
+                        "title": f"{label} for {ch[i][0][:7]}: {ch[i][2]:+.2f}{'%' if pct else 'k'} as first published (unusually far from the past year's average)",
                         "severity": f"{d:.2f}", "source": "ALFRED"})
     return out
 

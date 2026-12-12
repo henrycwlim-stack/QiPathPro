@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.63.2 — World Events: US data changes measured within each release
+Version folder 10.63.2 (versionCode 138), copied from 10.63.1.
+- With the FRED key in place, CPI and payrolls releases entered the catalogue, but each month's change was taken
+  between two different releases, so the annual benchmark revision in February's payrolls release showed up as a fake
+  monthly change (January 2026: −899k). Each month is now compared with the previous month as it stood in the same
+  release (ALFRED real-time periods, one request per series), and a release counts as unusual only when its change is
+  strictly beyond the top-fifth cut-off.
+
 ### 10.63.1 — World Events: a fairer short answer
 Version folder 10.63.1 (versionCode 137), copied from 10.63.0.
 - The Client view's short answer now says which kinds of event moved markets (on the first real run: economic shocks
