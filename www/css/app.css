@@ -1243,3 +1243,12 @@ h2.tgdiv{margin:22px 0 6px;font-size:1rem;color:var(--muted);border-top:1px soli
 .mfhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
 .mflist .plain{margin:2px 0}
 .mflist .chip{margin-top:6px}
+/* Taiyi 太乙: the sixteen spirits round the nine palaces */
+.ty-board{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:8px 0;border:2px solid var(--line);border-radius:var(--r);padding:3px;background:var(--raised)}
+.ty-cell{background:var(--lacquer);border-radius:4px;padding:4px 3px;min-height:74px;font-size:.68rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.ty-cell .sp{display:block;font-family:var(--serif);font-size:.95rem;color:var(--muted)}
+.ty-cell.pal .sp{color:var(--brass)}
+.ty-cell.ty{outline:2px solid var(--cinnabar);outline-offset:-2px}
+.ty-cell.mid{grid-column:2 / span 3;grid-row:2 / span 3;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:.75rem}
+.ty-cell b{font-weight:600}
+.ty-cell .h{color:var(--celadon)} .ty-cell .g{color:var(--cinnabar)}

@@ -88,7 +88,9 @@ jobs:
       # The Wikidata history test: on demand, and with the first Monday refresh of each month.
       - name: History test
         if: steps.mode.outputs.mode == 'history' || (steps.mode.outputs.mode == 'world' && github.event_name == 'schedule' && steps.day.outputs.first == 'true')
-        run: python tools/history_events.py
+        run: |
+          python tools/history_events.py
+          node tools/taiyi_history.js
 
       - name: Commit the results
         run: |

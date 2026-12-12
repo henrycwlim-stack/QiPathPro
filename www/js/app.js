@@ -4950,6 +4950,134 @@
     if ($('qpIcsAll')) $('qpIcsAll').onclick = function () { qpExportIcs(qpEvents().filter(function (e) { return e.end > Date.now(); })).catch(function (e) { $('qpPlanMsg').innerHTML = '<div class="notice">' + esc(e && e.message || e) + '</div>'; }); };
   }
 
+  /* ---------------- Taiyi 太乙: year and month charts for the state and the world ---------------- */
+  var tyState = { year: null, month: null, epoch: 'jinjing', bt: undefined };
+  var TY_TALENT = { '無天': 'no Heaven: omens in the sky, eclipses, comets and hail', '無地': 'no Earth: earthquakes, landslides, rivers running dry, locusts',
+    '無人': 'no Man: rumours, feuds, epidemics and people uprooted' };
+  var TY_LEAN = { host: ['The host holds', 'good', 'The incumbent side (the state, the defender, whoever already holds the ground) has the stronger position.'],
+    guest: ['The guest presses', 'bad', 'The challenging side (outside forces, the attacker, the newcomer) has the stronger position.'],
+    even: ['Evenly matched', 'mid', 'Neither host nor guest has a clear edge.'] };
+  function tyGods(ch, yr) {
+    // which gods sit in each of the 16 cells (palace gods go to their palace's cell)
+    var T = window.QPTaiyi, cell = {}, put = function (sp, txt, cls) { (cell[sp] = cell[sp] || []).push('<span class="' + (cls || '') + '">' + txt + '</span>'); };
+    var palSp = function (p) { return p === 5 ? 'mid' : T.PAL_SP[p] || 'mid'; };
+    var walkSp = function (w) { return typeof w === 'number' ? palSp(w) : 'mid'; };
+    put(palSp(ch.ty), '<b>太乙</b>', 'g');
+    put(ch.wc, '文昌', 'h'); put(ch.sf, '始擊', 'g'); put(ch.dm, '定目'); put(ch.js, '計神'); put(ch.tai, '太歲'); put(ch.he, '合神');
+    put(palSp(ch.gen.hg), '主大', 'h'); put(palSp(ch.gen.hv), '主參', 'h'); put(palSp(ch.gen.ag), '客大', 'g'); put(palSp(ch.gen.av), '客參', 'g');
+    put(palSp(ch.gen.sg), '定大'); put(palSp(ch.gen.sv), '定參');
+    [['四神', ch.sishen], ['天乙', ch.tianyi], ['地乙', ch.diyi], ['直符', ch.zhifu]].forEach(function (g) { put(walkSp(g[1]), g[0] + (typeof g[1] === 'number' ? '' : ' (' + g[1] + ')')); });
+    if (yr && yr.wufu) put(palSp(yr.wufu.pal), '五福', 'h');
+    if (yr && yr.dayou) put(palSp(yr.dayou.pal), '大游', 'g');
+    return cell;
+  }
+  function tyBoard(ch, yr) {
+    var T = window.QPTaiyi, cell = tyGods(ch, yr), tySp = T.PAL_SP[ch.ty];
+    var layout = [['巽', '巳', '午', '未', '坤'], ['辰', 'mid', null, null, '申'], ['卯', null, null, null, '酉'], ['寅', null, null, null, '戌'], ['艮', '丑', '子', '亥', '乾']];
+    var html = '';
+    layout.forEach(function (row) {
+      row.forEach(function (sp) {
+        if (sp === null) return;
+        if (sp === 'mid') { html += '<div class="ty-cell mid"><span class="sp">中 5</span>' + (cell.mid || []).join(' ') + '<small>' + esc(ch.dun + ch.ju + '局 · ' + ch.yuan + '元 第' + ch.ji + '紀') + '</small></div>'; return; }
+        var p = T.PAL[sp];
+        html += '<div class="ty-cell' + (p ? ' pal' : '') + (sp === tySp ? ' ty' : '') + '"><span class="sp">' + sp + (p ? ' ' + p : '') + '</span>' + (cell[sp] || []).join(' ') + '</div>';
+      });
+    });
+    return '<div class="ty-board">' + html + '</div><div class="hint">South is at the top, as in the classical plate. <span class="h">Green</span> is the host\'s side (文昌 and the host generals), <span class="g">red</span> the guest\'s (始擊 and the guest generals) and 太乙. 絳宮, 明堂 and 玉堂 lie outside the nine palaces and are listed in the centre.</div>';
+  }
+  function tyLeanHtml(ch) {
+    var L = TY_LEAN[ch.reading.lean], rd = ch.reading;
+    var talents = Object.keys(rd.talents);
+    return '<div class="verdictbar"><span class="big ' + L[1] + '">' + L[0] + '</span><span class="sub">Host ' + rd.host + ' · guest ' + rd.guest + '<br>主算 ' + ch.home + ' · 客算 ' + ch.away + ' · 定算 ' + ch.set + '</span></div>' +
+      '<div class="plain" style="margin:8px 0">' + esc(L[2]) + (rd.grave && rd.lean !== 'guest' ? ' But 太乙, the ruler itself, is under ' + ch.forms.filter(function (f) { return f.key === 'yan' || f.key === 'ji' || f.key === 'qiu' && f.who === 'host'; }).map(function (f) { return f.cn; }).join(' and ') + ' below: even with the host ahead, those in power face a serious challenge.' : '') + '</div>' +
+      (ch.forms.length ? ch.forms.map(function (f) { return '<div class="find ' + (f.tone <= -2 ? 'danger' : 'neutral') + '"><b>' + esc(f.cn + ' ' + f.en) + '</b><span>' + esc(f.text) + '</span></div>'; }).join('')
+        : '<div class="plain">No clash with 太乙: neither eye nor any general covers, strikes, presses or holds the ruler.</div>') +
+      (talents.length ? '<div class="plain" style="margin-top:8px"><b>Missing talents in the 算</b>: ' + talents.map(function (t) { return esc(t + ' (' + TY_TALENT[t] + ')'); }).join('; ') + '.</div>' : '');
+  }
+  function tyMeanings(ch, yr) {
+    var T = window.QPTaiyi, dir = function (p) { return typeof p === 'number' ? T.PAL_NAME[p] + ' (' + T.PAL_DIR[p] + ')' : p + ' (outside the nine palaces)'; };
+    var r = [];
+    if (yr && yr.wufu) r.push(['五福 Five Blessings', dir(yr.wufu.pal) + ', year ' + (yr.wufu.years + 1) + ' of 45. Blessing, good harvests and peace for the region in this direction.']);
+    if (yr && yr.dayou) r.push(['大游 Great Wanderer', dir(yr.dayou.pal) + ', year ' + (yr.dayou.years + 1) + ' of 36. A calamity star: war, flood and hardship for the region it sits over.']);
+    r.push(['四神 Four Spirits', dir(ch.sishen) + '. A water spirit: in a misgoverned land it brings flood, war and famine.']);
+    r.push(['天乙 Heaven Yi', dir(ch.tianyi) + '. Bloodshed and violence where it sits, worse beside an unlucky star.']);
+    r.push(['地乙 Earth Yi', dir(ch.diyi) + '. Upheaval of the land: earthquakes, floods, drought, unrest.']);
+    r.push(['直符 Direct Talisman', dir(ch.zhifu) + '. The year\'s agent of 太乙.']);
+    r.push(['直使 Door', ch.door + '門 ' + T.DOOR_EN[ch.door] + ' rules the ' + (ch.kind === 'month' ? 'month' : 'year') + '.']);
+    return xkRows(r.map(function (x) { return [x[0], '<div class="plain">' + esc(x[1]) + '</div>']; }));
+  }
+  function tyTech(ch) {
+    var rd = ch.reading, s = function (x) { return x.n + (x.cls ? ' ' + x.cls : '') + (x.flags.length ? ' · ' + x.flags.join(' ') : '') + (x.du ? ' · 杜' : ''); };
+    return xkRows([
+      ['Count', (ch.kind === 'month' ? '積月 ' : '積年 ') + ch.A + ' · ' + ch.yuan + '元 第' + ch.ji + '紀 (' + ch.jiYear + ')'],
+      ['局', ch.dun + ch.ju + '局 · 太乙 ' + ch.ty + ' ' + window.QPTaiyi.PAL_NAME[ch.ty] + ' · ' + ch.tyYearName],
+      ['Eyes', '文昌 ' + ch.wc + ' ' + window.QPTaiyi.SPIRIT[ch.wc] + ' · 始擊 ' + ch.sf + ' · 定目 ' + ch.dm + ' · 計神 ' + ch.js + ' · 太歲 ' + ch.tai + ' · 合神 ' + ch.he],
+      ['主算', s(rd.H) + ' → 主大 ' + ch.gen.hg + ', 主參 ' + ch.gen.hv],
+      ['客算', s(rd.G) + ' → 客大 ' + ch.gen.ag + ', 客參 ' + ch.gen.av],
+      ['定算', s(rd.S) + ' → 定大 ' + ch.gen.sg + ', 定參 ' + ch.gen.sv],
+      ['Why', esc(rd.why.join('; ') + '.')]
+    ]);
+  }
+  function renderTaiyi(host) {
+    var T = window.QPTaiyi, t = now(), pract = lensGet() === 'practitioner';
+    var L = T.lunarYearOf(t.y, t.m, t.d);
+    if (tyState.year === null) { tyState.year = L.y; tyState.month = L.month; }
+    var Y = tyState.year, yr = T.year(Y, tyState.epoch), mo = T.month(Y, tyState.month, tyState.epoch);
+    if (tyState.bt === undefined) { tyState.bt = null; btFetch('taiyi.json').then(function (j) { tyState.bt = j; if (consultK === 'taiyi') renderConsult(); }).catch(function () {}); }
+    var monthsHtml = xkRows([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+      var c = T.month(Y, m, tyState.epoch), Ln = TY_LEAN[c.reading.lean];
+      return ['Month ' + m + '<small>' + c.tai + '月 · ' + c.ju + '局</small>', '<b class="' + Ln[1] + '-t">' + Ln[0] + '</b> <small>主' + c.home + ' 客' + c.away + '</small>' +
+        (c.forms.length ? '<div class="plain">' + esc(c.forms.map(function (f) { return f.cn; }).join(' ')) + '</div>' : '')];
+    }));
+    var aheadHtml = xkRows([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) {
+      var c = T.year(L.y + i, tyState.epoch), Ln = TY_LEAN[c.reading.lean];
+      return [(L.y + i) + '<small>' + c.stemBranch + ' · ' + c.ju + '局 · 太乙 ' + c.ty + '</small>', '<b class="' + Ln[1] + '-t">' + Ln[0] + '</b> <small>主' + c.home + ' 客' + c.away + '</small>' +
+        (c.forms.length ? '<div class="plain">' + esc(c.forms.map(function (f) { return f.cn; }).join(' ')) + '</div>' : '')];
+    }));
+    var classic = [1929, 1939, 1971, 2008, 2020].map(function (y) {
+      var c = T.year(y, tyState.epoch), Ln = TY_LEAN[c.reading.lean];
+      return [y + '<small>' + c.stemBranch + ' · ' + c.ju + '局</small>', '<b class="' + Ln[1] + '-t">' + Ln[0] + '</b> <small>主' + c.home + ' 客' + c.away + '</small><div class="plain">' +
+        esc((c.forms.map(function (f) { return f.cn; }).join(' ') || 'no clash') + (Object.keys(c.reading.talents).length ? ' · ' + Object.keys(c.reading.talents).join(' ') : '')) + '</div>'];
+    });
+    var bt = tyState.bt, btHtml;
+    if (!bt) btHtml = '<div class="plain">The history test runs on GitHub with the World Events history data (Backtest Lab › mode <b>history</b>). Its results appear here once it has run.</div>';
+    else btHtml = '<div class="plain" style="margin-bottom:8px">Each classical omen was tested against ' + bt.events + ' major events from Wikidata (AD 1–2025, events covered in at least 20 languages), with the Taiyi calendar slid against history as the comparison. A ratio of 1 means no difference; the bar is p below 0.017.</div>' +
+      xkRows(bt.primary.map(function (r) {
+        var pass = r.p < 0.05 / 3 && r.ratio > 1;
+        return [esc(r.label) + '<small>' + esc(r.events) + '</small>', '<b class="' + (pass ? 'good-t' : 'mid-t') + '">' + (pass ? 'Held up' : 'No effect') + '</b> <small>' + r.ratio + '× · p ' + r.p + ' · ' + r.flaggedYears + ' years</small>'];
+      })) + '<div class="hint">None of the omens comes with more events than other years, and the checks (10 and 40 languages, 1800–2025 only) agree. The classics read Taiyi for states and dynasties, which a count of events cannot fully capture, so treat the year reading as a traditional perspective, not a forecast.</div>';
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">Taiyi 太乙神數, the oldest of the Three Styles, reads the fortunes of states and the world year by year and month by month. Calculation follows the Tang 《太乙金鏡式經》, with its continuous count from the 上元; the reading follows the 《太乙統宗寶鑑》.</div>' +
+      block('The year ' + Y, yr.stemBranch + ' · ' + yr.dun + yr.ju + '局 · 太乙 in ' + T.PAL_NAME[yr.ty] + ' (' + yr.tyYearName + ')',
+        '<div class="panel" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div><label for="tyYear">Year</label><input id="tyYear" type="number" min="-2000" max="3000" value="' + Y + '" style="width:110px"></div>' +
+        '<div><label for="tyMonth">Lunar month</label><select id="tyMonth">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return '<option value="' + m + '"' + (m === tyState.month ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+        (pract ? '<div><label for="tyEpoch">Count</label><select id="tyEpoch"><option value="jinjing"' + (tyState.epoch === 'jinjing' ? ' selected' : '') + '>金鏡 / 統宗</option><option value="taojin"' + (tyState.epoch === 'taojin' ? ' selected' : '') + '>淘金歌</option></select></div>' : '') +
+        '<button class="btn ghost" id="tyNow">This year</button></div>' + tyLeanHtml(yr)) +
+      block('The year chart', '歲計 · the sixteen spirits', tyBoard(yr, yr) + (pract ? tyTech(yr) : '')) +
+      block('Blessings and calamities', 'where the year\'s gods sit', tyMeanings(yr, yr)) +
+      block('Lunar month ' + tyState.month, '月計 · ' + mo.tai + '月 · ' + mo.dun + mo.ju + '局', tyLeanHtml(mo) + tyBoard(mo, null) + (pract ? tyTech(mo) : '')) +
+      block('The twelve months of ' + Y, 'host against guest, month by month', monthsHtml) +
+      block('The next ten years', 'from ' + L.y, aheadHtml) +
+      block('Years to compare', 'the years often cited in Taiyi studies', xkRows(classic) +
+        '<div class="hint">These years are well known because a lot happened in them, so matching them proves little. The history test below checks every year instead.</div>') +
+      block('Does it work?', 'the history test', btHtml) +
+      '<div class="hint">The count is continuous from the 上元, never reset to 1984 (2027 is 積年 ' + T.accYear(2027) + ' in the Jinjing count and ' + T.accYear(2027, 'tongzong') + ' in the 統宗 count, the same chart: 局 ' + T.year(2027).ju + '). The year turns at the lunar new year. The host is the side that holds the ground; the guest is the side that moves against it. How the conditions add up to a lean is this app\'s own weighting of the 統宗 rules.</div>';
+    var y = $('tyYear'); if (y) y.onchange = function () { var v = parseInt(this.value, 10); if (isFinite(v) && v !== 0) { tyState.year = v; renderConsult(); } };
+    var m = $('tyMonth'); if (m) m.onchange = function () { tyState.month = +this.value; renderConsult(); };
+    var e = $('tyEpoch'); if (e) e.onchange = function () { tyState.epoch = this.value; renderConsult(); };
+    var n = $('tyNow'); if (n) n.onclick = function () { tyState.year = L.y; tyState.month = L.month; renderConsult(); };
+  }
+  /** A short Taiyi note for World Events: this year and next. */
+  function tyWorldHtml() {
+    var T = window.QPTaiyi; if (!T) return '';
+    var t = now(), L = T.lunarYearOf(t.y, t.m, t.d);
+    return block('Taiyi 太乙 on the years', 'the classical state-level reading', xkRows([L.y, L.y + 1].map(function (y) {
+      var c = T.year(y), Ln = TY_LEAN[c.reading.lean];
+      return [y + '<small>' + c.stemBranch + ' · ' + c.ju + '局</small>', '<b class="' + Ln[1] + '-t">' + Ln[0] + '</b><div class="plain">' + esc((c.forms.map(function (f) { return f.cn + ' ' + f.en; }).join(', ') || 'no clash with 太乙') +
+        (Object.keys(c.reading.talents).length ? '; ' + Object.keys(c.reading.talents).join(' ') : '')) + '</div>'];
+    })) + '<div class="hint">In the history test, Taiyi omen years show no more wars, uprisings or disasters than other years. See Strategy › Taiyi for the full chart.</div>');
+  }
+
   /* ---------------- Warcraft: Sun Tzu on the hour plate ---------------- */
   var warLast = null;
   function renderWar(host) {
@@ -6100,6 +6228,7 @@
     if (consultK === 'mforecast') { renderMForecast(host); return; }
     if (consultK === 'world') { renderWorld(host); return; }
     if (consultK === 'warcraft') { renderWar(host); return; }
+    if (consultK === 'taiyi') { renderTaiyi(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
 
@@ -9273,6 +9402,7 @@
       html += weHistory(st.data.history, pract);
       html += wePeriods(st.data.history, pract);
     }
+    html += tyWorldHtml();
     if (st.err) html += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '); showing the last ones saved on this phone.</div>';
     html += '<button class="btn ghost" id="weRefresh">Refresh</button>';
     host.innerHTML = html;
@@ -13387,7 +13517,7 @@
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
       { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },
-      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' }, { g: 'Markets', label: 'World Events', s: 'consult', k: 'world' },
+      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' }, { g: 'Markets', label: 'World Events', s: 'consult', k: 'world' }, { g: 'Markets', label: 'Taiyi', s: 'consult', k: 'taiyi' },
       { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
     { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
       { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },

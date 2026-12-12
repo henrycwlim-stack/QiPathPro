@@ -1,0 +1,247 @@
+{
+ "generatedAt": "2026-12-12T13:48:50.176Z",
+ "source": "Wikidata via data/history/events.csv",
+ "events": 5306,
+ "method": "Events per flagged year against events per other year; null = the Taiyi calendar shifted 1–359 years (not multiples of 72). Bar: p < 0.05 / 3.",
+ "primary": [
+  {
+   "id": "ruler",
+   "label": "The ruler under attack (掩 or 擊)",
+   "events": "wars begun, uprisings and states ended",
+   "flaggedYears": 616,
+   "flaggedEvents": 543,
+   "otherYears": 1409,
+   "otherEvents": 1218,
+   "ratio": 1.02,
+   "p": 0.438,
+   "shifts": 355
+  },
+  {
+   "id": "noEarth",
+   "label": "Host 算 lacks Earth (無地)",
+   "events": "natural disasters",
+   "flaggedYears": 787,
+   "flaggedEvents": 60,
+   "otherYears": 1238,
+   "otherEvents": 97,
+   "ratio": 0.973,
+   "p": 0.593,
+   "shifts": 355
+  },
+  {
+   "id": "guest",
+   "label": "The reading leans to the guest",
+   "events": "uprisings",
+   "flaggedYears": 1010,
+   "flaggedEvents": 94,
+   "otherYears": 1015,
+   "otherEvents": 109,
+   "ratio": 0.867,
+   "p": 0.817,
+   "shifts": 355
+  }
+ ],
+ "checks": {
+  "links10": [
+   {
+    "id": "ruler",
+    "label": "The ruler under attack (掩 or 擊)",
+    "events": "wars begun, uprisings and states ended",
+    "flaggedYears": 616,
+    "flaggedEvents": 899,
+    "otherYears": 1409,
+    "otherEvents": 1977,
+    "ratio": 1.04,
+    "p": 0.326,
+    "shifts": 355
+   },
+   {
+    "id": "noEarth",
+    "label": "Host 算 lacks Earth (無地)",
+    "events": "natural disasters",
+    "flaggedYears": 787,
+    "flaggedEvents": 152,
+    "otherYears": 1238,
+    "otherEvents": 272,
+    "ratio": 0.879,
+    "p": 0.775,
+    "shifts": 355
+   },
+   {
+    "id": "guest",
+    "label": "The reading leans to the guest",
+    "events": "uprisings",
+    "flaggedYears": 1010,
+    "flaggedEvents": 238,
+    "otherYears": 1015,
+    "otherEvents": 221,
+    "ratio": 1.082,
+    "p": 0.242,
+    "shifts": 355
+   }
+  ],
+  "links40": [
+   {
+    "id": "ruler",
+    "label": "The ruler under attack (掩 or 擊)",
+    "events": "wars begun, uprisings and states ended",
+    "flaggedYears": 616,
+    "flaggedEvents": 206,
+    "otherYears": 1409,
+    "otherEvents": 520,
+    "ratio": 0.906,
+    "p": 0.733,
+    "shifts": 355
+   },
+   {
+    "id": "noEarth",
+    "label": "Host 算 lacks Earth (無地)",
+    "events": "natural disasters",
+    "flaggedYears": 787,
+    "flaggedEvents": 14,
+    "otherYears": 1238,
+    "otherEvents": 24,
+    "ratio": 0.918,
+    "p": 0.579,
+    "shifts": 355
+   },
+   {
+    "id": "guest",
+    "label": "The reading leans to the guest",
+    "events": "uprisings",
+    "flaggedYears": 1010,
+    "flaggedEvents": 38,
+    "otherYears": 1015,
+    "otherEvents": 31,
+    "ratio": 1.232,
+    "p": 0.185,
+    "shifts": 355
+   }
+  ],
+  "modern": [
+   {
+    "id": "ruler",
+    "label": "The ruler under attack (掩 or 擊)",
+    "events": "wars begun, uprisings and states ended",
+    "flaggedYears": 66,
+    "flaggedEvents": 318,
+    "otherYears": 160,
+    "otherEvents": 690,
+    "ratio": 1.117,
+    "p": 0.256,
+    "shifts": 355
+   },
+   {
+    "id": "noEarth",
+    "label": "Host 算 lacks Earth (無地)",
+    "events": "natural disasters",
+    "flaggedYears": 88,
+    "flaggedEvents": 53,
+    "otherYears": 138,
+    "otherEvents": 88,
+    "ratio": 0.944,
+    "p": 0.663,
+    "shifts": 355
+   },
+   {
+    "id": "guest",
+    "label": "The reading leans to the guest",
+    "events": "uprisings",
+    "flaggedYears": 110,
+    "flaggedEvents": 73,
+    "otherYears": 116,
+    "otherEvents": 88,
+    "ratio": 0.875,
+    "p": 0.747,
+    "shifts": 355
+   }
+  ]
+ },
+ "years": [
+  {
+   "year": 1929,
+   "ju": 30,
+   "forms": [
+    "客囚"
+   ],
+   "home": 10,
+   "away": 32,
+   "lean": "guest",
+   "events": {
+    "war": 0,
+    "uprising": 0,
+    "ended": 1,
+    "disaster": 0
+   }
+  },
+  {
+   "year": 1939,
+   "ju": 40,
+   "forms": [
+    "主囚",
+    "客囚"
+   ],
+   "home": 27,
+   "away": 19,
+   "lean": "host",
+   "events": {
+    "war": 4,
+    "uprising": 0,
+    "ended": 8,
+    "disaster": 1
+   }
+  },
+  {
+   "year": 1971,
+   "ju": 72,
+   "forms": [
+    "宮擊",
+    "主囚",
+    "客格"
+   ],
+   "home": 29,
+   "away": 31,
+   "lean": "even",
+   "events": {
+    "war": 2,
+    "uprising": 0,
+    "ended": 3,
+    "disaster": 0
+   }
+  },
+  {
+   "year": 2008,
+   "ju": 37,
+   "forms": [
+    "宮擊",
+    "內辰迫",
+    "客挾"
+   ],
+   "home": 1,
+   "away": 7,
+   "lean": "guest",
+   "events": {
+    "war": 3,
+    "uprising": 1,
+    "ended": 3,
+    "disaster": 1
+   }
+  },
+  {
+   "year": 2020,
+   "ju": 49,
+   "forms": [
+    "客將杜塞"
+   ],
+   "home": 24,
+   "away": 25,
+   "lean": "host",
+   "events": {
+    "war": 1,
+    "uprising": 3,
+    "ended": 0,
+    "disaster": 6
+   }
+  }
+ ]
+}

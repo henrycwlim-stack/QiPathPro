@@ -49,6 +49,21 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.69 — Taiyi 太乙神數: year and month charts
+Version folder 10.69.0 (versionCode 153), copied from 10.68.1.
+- New screen, Strategy › Markets › Taiyi, with the year chart (歲計) and month chart (月計) on the sixteen spirits. It shows
+  太乙, 文昌, 始擊, 定目, 計神, 太歲 and 合神, the 主, 客 and 定 算 with their generals, 五福, 大游, 四神, 天乙, 地乙, 直符 and the door.
+- Calculation follows 《太乙金鏡式經》: a continuous count from the 上元 (1,937,281 at 724), never reset to 1984. Year for
+  year it gives the same chart as the 《太乙統宗寶鑑》 count of 10,153,917 + year. 五福 uses Jinjing's own count. 《太乙淘金歌》's
+  count is offered in the practitioner view.
+- Checked against the classical 72-局 tables (主算 142/144, 客算 72/72, 文昌 144/144) and dated records (《景祐太一福應集要》 22/22,
+  《太乙兵法元集》 44/53, 《太乙淘金歌》 59/68 on its own count). The misses are almost all a 局 or 算 off by ten in the old text.
+- The reading follows 《太乙統宗寶鑑》: host against guest, the 算 classes, 無天/無地/無人, 杜塞, and 掩, 擊, 迫, 囚, 關, 格/對 and 挾.
+- History test (tools/taiyi_history.js, data/backtest/taiyi.json): against 5,307 Wikidata events, 掩/擊 years, 無地 years and
+  guest-lean years show no more wars, uprisings, regime ends or disasters than other years (ratios 1.02, 0.97 and 0.87;
+  p 0.44, 0.59 and 0.82). The screen says so. It reruns with the monthly history refresh.
+- World Events shows the Taiyi reading for this year and next.
+
 ### 10.68.1 — Feng Shui: 24 Mountains boundaries as Joey Yap's table
 Version folder 10.68.1 (versionCode 152), copied from 10.68.0.
 - A bearing exactly on a mountain boundary (7.5°, 22.5°, … 352.5°) now belongs to the mountain below it, as on Joey
