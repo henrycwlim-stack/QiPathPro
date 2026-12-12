@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.65 — History test: fires
+Version folder 10.65.0 (versionCode 144), copied from 10.64.2.
+- Fires join the history test: every Wikidata item that is a fire or a kind of fire (wildfire, conflagration, city
+  fire and so on), dated by when it happened or began.
+- Fires get their own cuts (20+ languages; 10+ languages, since fires are fewer; and since 1500) and a list of the
+  most-covered fires with their stem-branch years, 丙午 and 丁未 in bold.
+
 ### 10.64.2 — History test: first results on screen
 Version folder 10.64.2 (versionCode 143), copied from 10.64.1.
 - World Events data cached before 10.64 had no history test and was never refetched; it is now fetched again.

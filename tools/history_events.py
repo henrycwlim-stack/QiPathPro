@@ -63,6 +63,9 @@ GROUPS = [
     ("state ended", "state", ["Q3024240", "Q164950"], "P576", False),
     ("disaster", "disaster", ["Q7944", "Q7692360", "Q8068", "Q168247", "Q44512", "Q12184"], "P585", False),
     ("disaster began", "disaster", ["Q7944", "Q7692360", "Q8068", "Q168247", "Q44512", "Q12184"], "P580", False),
+    # Fires: anything that is an instance of fire (Q3196) or of a kind of fire (wildfire, conflagration, city fire, ...).
+    ("fire", "fire", ["Q3196"], "P585", True),
+    ("fire began", "fire", ["Q3196"], "P580", True),
 ]
 
 
@@ -249,7 +252,7 @@ def main():
     merged = {}
     for (qid, kind), rec in recs.items():
         base = {"war began": "war began", "uprising began": "uprising", "uprising": "uprising", "state founded": "state founded",
-                "state ended": "state ended", "disaster": "disaster", "disaster began": "disaster"}[kind]
+                "state ended": "state ended", "disaster": "disaster", "disaster began": "disaster", "fire": "fire", "fire began": "fire"}[kind]
         k = (qid, base)
         if k not in merged or (rec["ay"], rec["mo"], rec["d"]) < (merged[k]["ay"], merged[k]["mo"], merged[k]["d"]):
             merged[k] = dict(rec, kind=base)
@@ -300,7 +303,10 @@ def main():
     tests["checks"] = [test(pick(th), f"All events, {th}+ languages") for th in CHECKS] + \
         [test(pick(PRIMARY, noround=True), "Without round-number years before 1500")]
     tests["byCategory"] = [test(pick(PRIMARY, cat=c), lab) for c, lab in
-                           (("war", "Wars"), ("revolution", "Revolutions, rebellions and coups"), ("state", "States and dynasties founded or ended"), ("disaster", "Disasters and epidemics"))]
+                           (("war", "Wars"), ("revolution", "Revolutions, rebellions and coups"), ("state", "States and dynasties founded or ended"), ("disaster", "Disasters and epidemics"), ("fire", "Fires"))]
+    # Fires are few, so they are also tested at the 10-language threshold, and from 1500 on (older fires are rarely dated).
+    tests["fires"] = [test(pick(PRIMARY, cat="fire"), f"Fires, {PRIMARY}+ languages"), test(pick(10, cat="fire"), "Fires, 10+ languages"),
+                      test([e for e in pick(10, cat="fire") if e["gzYear"] >= 1500], "Fires since 1500, 10+ languages")]
     tests["byRegion"] = [test(pick(PRIMARY, region=r), lab) for r, lab in (("China", "China"), ("West", "Europe and North America"), ("Other", "Elsewhere"))]
     tests["byEra"] = [test(pick(PRIMARY, era=e), lab) for e, lab in
                       (("pre841", "Before 841 BC (no reliable dates)"), ("841bc-ad1", "841 BC to 1 BC"), ("1-1500", "AD 1 to 1500"), ("1501-1900", "1501 to 1900"), ("1901-", "1901 to today"))]
@@ -310,10 +316,11 @@ def main():
         return {"q": e["qid"], "l": e["label"], "k": e["kind"], "y": label_year(e["gzYear"]), "gz": gz_name(e["gz"]), "sl": e["sl"], "r": e["region"]}
     prim = pick(PRIMARY)
     hits = sorted([e for e in prim if e["gz"] in RED], key=lambda e: -e["sl"])
+    fire_all = sorted(pick(10, cat="fire"), key=lambda e: -e["sl"])
     biggest = sorted(prim, key=lambda e: -e["sl"])[:40]
     out = {"kind": "history", "generatedAt": dt.datetime.utcnow().isoformat() + "Z", "source": "Wikidata (CC0)", "report": report,
            "events": len(events), "primaryThreshold": PRIMARY, "tests": tests,
-           "hits": [brief(e) for e in hits[:60]], "biggest": [brief(e) for e in biggest],
+           "hits": [brief(e) for e in hits[:60]], "fireList": [brief(e) for e in fire_all[:80]], "biggest": [brief(e) for e in biggest],
            "notes": ["Events and the threshold for 'major' (Wikipedia articles in at least 20 languages) were fixed before any year was checked.",
                      "Stem-branch years before the Han dynasty are applied backwards, and nothing before 841 BC is precisely dated.",
                      "A date before 4 February belongs to the previous stem-branch year; a date known only to the year is taken as that year, so a few early-year events may sit one year late.",
