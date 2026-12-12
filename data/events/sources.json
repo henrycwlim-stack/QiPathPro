@@ -1,0 +1,12 @@
+{
+ "generatedAt": "2026-12-12T03:38:26.652962Z",
+ "report": [
+  "US CPI and payrolls: skipped (add a FRED_API_KEY repository secret to include them)",
+  "USGS earthquakes: 555",
+  "Fed rate decisions: 110",
+  "ECB rate decisions: 63",
+  "Bank of England rate decisions: 95",
+  "Curated: 51"
+ ],
+ "events": 874
+}

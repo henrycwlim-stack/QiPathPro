@@ -1,0 +1,875 @@
+date,time_utc,countries,category,title,severity,source
+1990-03-03,12:16,WORLD,nature,"Magnitude 7.6 earthquake, south of the Fiji Islands",7.6,USGS
+1990-03-05,16:38,WORLD,nature,"Magnitude 7.1 earthquake, 69 km SSW of Port-Vila, Vanuatu",7.1,USGS
+1990-03-25,13:22,WORLD,nature,"Magnitude 7.3 earthquake, 7 km SSE of Puntarenas, Costa Rica",7.3,USGS
+1990-04-05,21:12,US;WORLD,nature,"Magnitude 7.6 earthquake, 198 km E of Saipan, Northern Mariana Islands",7.6,USGS
+1990-04-18,13:39,WORLD,nature,"Magnitude 7.8 earthquake, 75 km NNW of Gorontalo, Indonesia",7.8,USGS
+1990-05-12,04:50,RU;WORLD,nature,"Magnitude 7.2 earthquake, 16 km WSW of Uglegorsk, Russia",7.2,USGS
+1990-05-20,02:22,WORLD,nature,"Magnitude 7.2 earthquake, 69 km ENE of Juba, South Sudan",7.2,USGS
+1990-05-24,20:00,WORLD,nature,"Magnitude 7.1 earthquake, 63 km NNE of Juba, South Sudan",7.1,USGS
+1990-05-24,20:09,WORLD,nature,"Magnitude 7.1 earthquake, 135 km NNE of Labuan Bajo, Indonesia",7.1,USGS
+1990-05-30,10:40,WORLD,nature,"Magnitude 7.0 earthquake, 5 km W of Nistore?ti, Romania",7.0,USGS
+1990-06-14,07:40,WORLD,nature,"Magnitude 7.1 earthquake, 0 km ESE of Union, Philippines",7.1,USGS
+1990-06-20,21:00,WORLD,nature,"Magnitude 7.4 earthquake, 23 km N of P?deg?n-e Manj?l, Iran",7.4,USGS
+1990-07-13,,US;WORLD,policy,Fed funds target cut by 0.25 points to 8.00%,0.25,FRED
+1990-07-16,07:26,WORLD,nature,"Magnitude 7.7 earthquake, 4 km E of Macapsing, Philippines",7.7,USGS
+1990-07-27,12:37,WORLD,nature,"Magnitude 7.2 earthquake, 37 km ENE of Luganville, Vanuatu",7.2,USGS
+1990-08-02,,SA;WORLD,conflict,Iraq invades Kuwait,,curated: Invasion of Kuwait
+1990-08-12,21:25,WORLD,nature,"Magnitude 7.1 earthquake, 19 km NW of Isangel, Vanuatu",7.1,USGS
+1990-10-08,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 13.88%,1.00,FRED
+1990-10-17,14:30,WORLD,nature,"Magnitude 7.0 earthquake, 130 km W of Iñapari, Peru",7.0,USGS
+1990-10-29,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.75%,0.25,FRED
+1990-11-06,20:14,US;WORLD,nature,"Magnitude 7.1 earthquake, 231 km WNW of Attu Station, Alaska",7.1,USGS
+1990-11-14,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.50%,0.25,FRED
+1990-12-07,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.25%,0.25,FRED
+1990-12-19,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.00%,0.25,FRED
+1990-12-30,19:14,WORLD,nature,"Magnitude 7.5 earthquake, 104 km ENE of Kimbe, Papua New Guinea",7.5,USGS
+1991-01-05,14:57,WORLD,nature,"Magnitude 7.0 earthquake, 99 km NW of Mogok, Myanmar",7.0,USGS
+1991-01-09,,US;WORLD,policy,Fed funds target cut by 0.25 points to 6.75%,0.25,FRED
+1991-01-17,,US;UK;FR;SA;WORLD,conflict,Gulf War air campaign begins,,curated: Gulf War
+1991-02-01,,US;WORLD,policy,Fed funds target cut by 0.50 points to 6.25%,0.50,FRED
+1991-02-13,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 13.38%,0.50,FRED
+1991-02-18,02:37,WORLD,nature,"Magnitude 7.0 earthquake, 18 km E of Aras-asan, Philippines",7.0,USGS
+1991-02-27,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 12.88%,0.50,FRED
+1991-03-08,,US;WORLD,policy,Fed funds target cut by 0.25 points to 6.00%,0.25,FRED
+1991-03-22,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 12.38%,0.50,FRED
+1991-04-05,04:19,WORLD,nature,"Magnitude 7.1 earthquake, 11 km NE of Rioja, Peru",7.1,USGS
+1991-04-12,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 11.88%,0.50,FRED
+1991-04-22,21:56,WORLD,nature,"Magnitude 7.6 earthquake, 34 km S of Limón, Costa Rica",7.6,USGS
+1991-04-29,09:12,WORLD,nature,"Magnitude 7.0 earthquake, 22 km WNW of Java, Georgia",7.0,USGS
+1991-04-30,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.75%,0.25,FRED
+1991-05-19,00:58,WORLD,nature,"Magnitude 7.0 earthquake, 69 km N of Gorontalo, Indonesia",7.0,USGS
+1991-05-24,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 11.38%,0.50,FRED
+1991-05-30,13:17,US;WORLD,nature,"Magnitude 7.0 earthquake, 71 km SE of King Cove, Alaska",7.0,USGS
+1991-06-09,07:45,WORLD,nature,"Magnitude 7.0 earthquake, 144 km NW of Nuku‘alofa, Tonga",7.0,USGS
+1991-06-20,05:18,WORLD,nature,"Magnitude 7.5 earthquake, 79 km NNW of Gorontalo, Indonesia",7.5,USGS
+1991-06-23,21:22,WORLD,nature,"Magnitude 7.3 earthquake, 27 km NNW of El Hoyo, Argentina",7.3,USGS
+1991-07-06,12:19,WORLD,nature,"Magnitude 7.0 earthquake, 15 km W of Lares, Peru",7.0,USGS
+1991-07-12,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 10.88%,0.50,FRED
+1991-07-24,,IN,policy,India's liberalisation budget,,curated: Economic liberalisation in India
+1991-08-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.50%,0.25,FRED
+1991-08-17,22:17,US;WORLD,nature,"Magnitude 7.0 earthquake, 136 km WSW of Brookings, Oregon",7.0,USGS
+1991-08-19,,RU;WORLD,conflict,Soviet coup attempt in Moscow,,curated: 1991 Soviet coup attempt
+1991-09-04,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 10.38%,0.50,FRED
+1991-09-13,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.25%,0.25,FRED
+1991-09-30,00:21,WORLD,nature,"Magnitude 7.0 earthquake, Fiji region",7.0,USGS
+1991-10-14,15:58,WORLD,nature,"Magnitude 7.2 earthquake, 155 km WNW of Malango, Solomon Islands",7.2,USGS
+1991-10-31,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.00%,0.25,FRED
+1991-11-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.75%,0.25,FRED
+1991-11-19,22:28,WORLD,nature,"Magnitude 7.2 earthquake, 33 km NNW of Santa Genoveva de Docordó, Colombia",7.2,USGS
+1991-12-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.50%,0.25,FRED
+1991-12-20,,US;WORLD,policy,Fed funds target cut by 0.50 points to 4.00%,0.50,FRED
+1991-12-22,08:43,RU;WORLD,nature,"Magnitude 7.6 earthquake, 248 km E of Kuril’sk, Russia",7.6,USGS
+1991-12-27,04:05,WORLD,nature,"Magnitude 7.2 earthquake, South Sandwich Islands region",7.2,USGS
+1992-04-09,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.75%,0.25,FRED
+1992-04-25,18:06,US;WORLD,nature,"Magnitude 7.2 earthquake, The 1992 Petrolia, California Earthquake",7.2,USGS
+1992-05-05,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 9.88%,0.50,FRED
+1992-05-15,07:05,WORLD,nature,"Magnitude 7.2 earthquake, 61 km NNW of Finschhafen, Papua New Guinea",7.2,USGS
+1992-05-17,09:49,WORLD,nature,"Magnitude 7.1 earthquake, 9 km SE of Santiago, Philippines",7.1,USGS
+1992-05-17,10:15,WORLD,nature,"Magnitude 7.3 earthquake, 23 km ESE of Santiago, Philippines",7.3,USGS
+1992-05-27,05:13,WORLD,nature,"Magnitude 7.0 earthquake, 75 km SW of Lata, Solomon Islands",7.0,USGS
+1992-06-28,11:57,US;WORLD,nature,"Magnitude 7.3 earthquake, The 1992 Landers, California Earthquake",7.3,USGS
+1992-07-02,,US;WORLD,policy,Fed funds target cut by 0.50 points to 3.25%,0.50,FRED
+1992-07-11,10:44,WORLD,nature,"Magnitude 7.2 earthquake, south of the Fiji Islands",7.2,USGS
+1992-08-19,02:04,WORLD,nature,"Magnitude 7.3 earthquake, 60 km ENE of Toktogul, Kyrgyzstan",7.3,USGS
+1992-09-02,00:16,WORLD,nature,"Magnitude 7.7 earthquake, 83 km SSW of Corinto, Nicaragua",7.7,USGS
+1992-09-04,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.00%,0.25,FRED
+1992-09-16,,UK,economy,Black Wednesday: the pound leaves the ERM,,curated: Black Wednesday
+1992-09-22,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 8.88%,1.00,FRED
+1992-10-11,19:24,WORLD,nature,"Magnitude 7.4 earthquake, 47 km NW of Isangel, Vanuatu",7.4,USGS
+1992-10-16,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 7.88%,1.00,FRED
+1992-10-18,15:11,WORLD,nature,"Magnitude 7.2 earthquake, 11 km NNW of Murindó, Colombia",7.2,USGS
+1992-11-13,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 6.88%,1.00,FRED
+1992-12-12,05:29,WORLD,nature,"Magnitude 7.8 earthquake, 37 km WNW of Maumere, Indonesia",7.8,USGS
+1992-12-20,20:52,WORLD,nature,"Magnitude 7.3 earthquake, 281 km WSW of Tual, Indonesia",7.3,USGS
+1993-01-15,11:06,JP;WORLD,nature,"Magnitude 7.6 earthquake, 52 km NE of Otofuke, Japan",7.6,USGS
+1993-01-26,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 5.88%,1.00,FRED
+1993-03-06,03:05,WORLD,nature,"Magnitude 7.1 earthquake, 178 km W of Lata, Solomon Islands",7.1,USGS
+1993-05-11,18:26,WORLD,nature,"Magnitude 7.0 earthquake, 3 km E of Manay, Philippines",7.0,USGS
+1993-05-24,23:51,WORLD,nature,"Magnitude 7.0 earthquake, 87 km W of Abra Pampa, Argentina",7.0,USGS
+1993-06-08,13:03,RU;WORLD,nature,"Magnitude 7.5 earthquake, 97 km ESE of Ozernovskiy, Russia",7.5,USGS
+1993-07-12,13:17,JP;WORLD,nature,"Magnitude 7.7 earthquake, 107 km W of Iwanai, Japan",7.7,USGS
+1993-08-08,08:34,US;WORLD,nature,"Magnitude 7.8 earthquake, 32 km S of Inarajan Village, Guam",7.8,USGS
+1993-08-09,12:42,WORLD,nature,"Magnitude 7.0 earthquake, 53 km S of Jurm, Afghanistan",7.0,USGS
+1993-08-10,00:51,WORLD,nature,"Magnitude 7.0 earthquake, 63 km WNW of Te Anau, New Zealand",7.0,USGS
+1993-09-10,19:12,WORLD,nature,"Magnitude 7.2 earthquake, 24 km W of Puerto Madero, Mexico",7.2,USGS
+1993-11-13,01:18,RU;WORLD,nature,"Magnitude 7.0 earthquake, 112 km S of Vilyuchinsk, Russia",7.0,USGS
+1993-11-23,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 5.38%,0.50,FRED
+1993-12-29,07:48,WORLD,nature,"Magnitude 7.0 earthquake, 92 km SE of Isangel, Vanuatu",7.0,USGS
+1994-01-21,02:24,WORLD,nature,"Magnitude 7.0 earthquake, 36 km NNE of Sofifi, Indonesia",7.0,USGS
+1994-02-04,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.25%,0.25,FRED
+1994-02-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.12%,0.25,FRED
+1994-02-12,17:58,WORLD,nature,"Magnitude 7.0 earthquake, 112 km S of Isangel, Vanuatu",7.0,USGS
+1994-03-09,23:28,WORLD,nature,"Magnitude 7.6 earthquake, 240 km E of Levuka, Fiji",7.6,USGS
+1994-03-14,04:30,WORLD,nature,"Magnitude 7.0 earthquake, central Mid-Atlantic Ridge",7.0,USGS
+1994-03-22,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.50%,0.25,FRED
+1994-04-18,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.75%,0.25,FRED
+1994-05-17,,US;WORLD,policy,Fed funds target raised by 0.50 points to 4.25%,0.50,FRED
+1994-06-02,18:17,WORLD,nature,"Magnitude 7.8 earthquake, 249 km SSW of Kencong, Indonesia",7.8,USGS
+1994-06-09,00:33,WORLD,nature,"Magnitude 8.2 earthquake, 1994 Bolivia Earthquake",8.2,USGS
+1994-07-13,02:35,WORLD,nature,"Magnitude 7.2 earthquake, 58 km S of Lakatoro, Vanuatu",7.2,USGS
+1994-07-21,18:36,RU;WORLD,nature,"Magnitude 7.3 earthquake, 46 km SSW of Vrangel’, Russia",7.3,USGS
+1994-08-16,,US;WORLD,policy,Fed funds target raised by 0.50 points to 4.75%,0.50,FRED
+1994-09-01,15:15,US;WORLD,nature,"Magnitude 7.1 earthquake, 121 km W of Ferndale, California",7.1,USGS
+1994-09-12,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 5.62%,0.50,FRED
+1994-10-04,13:22,WORLD,nature,"Magnitude 8.3 earthquake, 1994 Hokkaido Toho-oki Earthquake (1994 East off Hokkaido Earthquake)",8.3,USGS
+1994-10-09,07:55,RU;WORLD,nature,"Magnitude 7.3 earthquake, 96 km E of Shikotan, Russia",7.3,USGS
+1994-11-14,19:15,WORLD,nature,"Magnitude 7.1 earthquake, 10 km E of Sabang, Philippines",7.1,USGS
+1994-11-15,,US;WORLD,policy,Fed funds target raised by 0.75 points to 5.50%,0.75,FRED
+1994-12-07,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 6.12%,0.50,FRED
+1994-12-11,,RU,conflict,First Chechen War begins,,curated: First Chechen War
+1994-12-28,12:19,JP;WORLD,nature,"Magnitude 7.8 earthquake, off the east coast of Honshu, Japan",7.8,USGS
+1995-01-06,22:37,JP;WORLD,nature,"Magnitude 7.0 earthquake, 63 km ESE of Hachinohe, Japan",7.0,USGS
+1995-01-17,,JP,nature,Great Hanshin (Kobe) earthquake,,curated: Great Hanshin earthquake
+1995-02-01,,US;WORLD,policy,Fed funds target raised by 0.50 points to 6.00%,0.50,FRED
+1995-02-02,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 6.62%,0.50,FRED
+1995-02-05,22:51,WORLD,nature,"Magnitude 7.1 earthquake, 118 km NNE of Gisborne, New Zealand",7.1,USGS
+1995-04-07,22:06,WORLD,nature,"Magnitude 7.4 earthquake, 88 km NNE of Hihifo, Tonga",7.4,USGS
+1995-04-21,00:34,WORLD,nature,"Magnitude 7.2 earthquake, 10 km E of Dapdap, Philippines",7.2,USGS
+1995-05-05,03:53,WORLD,nature,"Magnitude 7.1 earthquake, 14 km NE of Cabatuan, Philippines",7.1,USGS
+1995-05-16,20:12,WORLD,nature,"Magnitude 7.7 earthquake, 249 km E of Vao, New Caledonia",7.7,USGS
+1995-05-27,13:03,RU;WORLD,nature,"Magnitude 7.1 earthquake, 85 km S of Tungor, Russia",7.1,USGS
+1995-07-03,19:50,WORLD,nature,"Magnitude 7.2 earthquake, Kermadec Islands, New Zealand",7.2,USGS
+1995-07-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.75%,0.25,FRED
+1995-07-30,05:11,WORLD,nature,"Magnitude 8.0 earthquake, 1995 Antofagasta, Chile Earthquake",8.0,USGS
+1995-08-16,10:27,WORLD,nature,"Magnitude 7.7 earthquake, 155 km WNW of Panguna, Papua New Guinea",7.7,USGS
+1995-08-16,23:10,WORLD,nature,"Magnitude 7.2 earthquake, 139 km WNW of Panguna, Papua New Guinea",7.2,USGS
+1995-08-23,07:06,US;WORLD,nature,"Magnitude 7.1 earthquake, Pagan region, Northern Mariana Islands",7.1,USGS
+1995-09-14,14:04,WORLD,nature,"Magnitude 7.4 earthquake, 5 km N of Azoyú, Mexico",7.4,USGS
+1995-10-03,01:51,WORLD,nature,"Magnitude 7.0 earthquake, 45 km SE of Sucúa, Ecuador",7.0,USGS
+1995-10-09,15:35,WORLD,nature,"Magnitude 8.0 earthquake, 1995 Colima-Jalisco, Mexico Earthquake",8.0,USGS
+1995-10-18,10:37,JP;WORLD,nature,"Magnitude 7.1 earthquake, 83 km SE of Naze, Japan",7.1,USGS
+1995-10-21,02:38,WORLD,nature,"Magnitude 7.2 earthquake, 13 km NW of Ocozocoautla de Espinosa, Mexico",7.2,USGS
+1995-11-22,04:15,WORLD,nature,"Magnitude 7.2 earthquake, 27 km SSE of Nuwaybi‘a, Egypt",7.2,USGS
+1995-12-03,18:01,RU;WORLD,nature,"Magnitude 7.9 earthquake, 128 km ESE of Kuril’sk, Russia",7.9,USGS
+1995-12-13,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 6.38%,0.25,FRED
+1995-12-19,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.50%,0.25,FRED
+1995-12-25,04:43,WORLD,nature,"Magnitude 7.1 earthquake, 297 km NE of Lospalos, Timor Leste",7.1,USGS
+1996-01-01,08:05,WORLD,nature,"Magnitude 7.9 earthquake, 181 km N of Palu, Indonesia",7.9,USGS
+1996-01-18,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 6.12%,0.25,FRED
+1996-01-31,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.25%,0.25,FRED
+1996-02-07,21:36,RU;WORLD,nature,"Magnitude 7.2 earthquake, 158 km E of Kuril’sk, Russia",7.2,USGS
+1996-02-17,05:59,WORLD,nature,"Magnitude 8.1 earthquake, 1996 Biak, Indonesia Earthquake",8.1,USGS
+1996-02-21,12:51,WORLD,nature,"Magnitude 7.5 earthquake, 123 km WSW of Puerto Santa, Peru",7.5,USGS
+1996-02-25,03:08,WORLD,nature,"Magnitude 7.1 earthquake, 24 km SSW of Santa María Chico Ometepec, Mexico",7.1,USGS
+1996-03-08,,UK,policy,Bank of England Bank Rate cut by 0.19 points to 5.94%,0.19,FRED
+1996-04-16,00:30,WORLD,nature,"Magnitude 7.2 earthquake, south of the Fiji Islands",7.2,USGS
+1996-04-29,14:40,WORLD,nature,"Magnitude 7.2 earthquake, 58 km WSW of Panguna, Papua New Guinea",7.2,USGS
+1996-06-02,02:52,WORLD,nature,"Magnitude 7.0 earthquake, northern Mid-Atlantic Ridge",7.0,USGS
+1996-06-06,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.69%,0.25,FRED
+1996-06-10,04:03,US;WORLD,nature,"Magnitude 7.9 earthquake, 77 km WSW of Adak, Alaska",7.9,USGS
+1996-06-10,15:24,US;WORLD,nature,"Magnitude 7.3 earthquake, 46 km SSW of Adak, Alaska",7.3,USGS
+1996-06-11,18:22,WORLD,nature,"Magnitude 7.1 earthquake, 8 km NNE of Palapag, Philippines",7.1,USGS
+1996-06-17,11:22,WORLD,nature,"Magnitude 7.9 earthquake, 169 km NNE of Maumere, Indonesia",7.9,USGS
+1996-07-22,14:19,WORLD,nature,"Magnitude 7.0 earthquake, 220 km NNE of Palu, Indonesia",7.0,USGS
+1996-08-05,22:38,WORLD,nature,"Magnitude 7.4 earthquake, Fiji region",7.4,USGS
+1996-10-30,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.94%,0.25,FRED
+1996-11-12,16:59,WORLD,nature,"Magnitude 7.7 earthquake, 60 km SW of Changuillo, Peru",7.7,USGS
+1997-01-11,20:28,WORLD,nature,"Magnitude 7.2 earthquake, 46 km WNW of El Habillal, Mexico",7.2,USGS
+1997-01-23,02:15,WORLD,nature,"Magnitude 7.1 earthquake, 16 km NW of Villazón, Bolivia",7.1,USGS
+1997-02-27,21:08,WORLD,nature,"Magnitude 7.1 earthquake, 29 km ESE of Harnai, Pakistan",7.1,USGS
+1997-03-25,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.50%,0.25,FRED
+1997-04-21,12:02,WORLD,nature,"Magnitude 7.7 earthquake, 171 km NNW of Sola, Vanuatu",7.7,USGS
+1997-05-06,,UK,policy,Bank of England Bank Rate raised by 0.31 points to 6.25%,0.31,FRED
+1997-05-10,07:57,WORLD,nature,"Magnitude 7.3 earthquake, 58 km E of Q?’en, Iran",7.3,USGS
+1997-05-25,23:22,WORLD,nature,"Magnitude 7.1 earthquake, south of the Kermadec Islands",7.1,USGS
+1997-06-06,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 6.50%,0.25,FRED
+1997-07-02,,SG;WORLD,economy,Thailand floats the baht: Asian financial crisis begins,,curated: 1997 Asian financial crisis
+1997-07-09,19:24,WORLD,nature,"Magnitude 7.0 earthquake, 26 km WSW of Carúpano, Venezuela",7.0,USGS
+1997-07-10,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 6.75%,0.25,FRED
+1997-08-07,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 7.00%,0.25,FRED
+1997-09-20,16:11,WORLD,nature,"Magnitude 7.0 earthquake, Kermadec Islands region",7.0,USGS
+1997-10-14,09:53,WORLD,nature,"Magnitude 7.8 earthquake, 192 km WSW of Haveluloto, Tonga",7.8,USGS
+1997-10-15,01:03,WORLD,nature,"Magnitude 7.1 earthquake, 36 km SW of Monte Patria, Chile",7.1,USGS
+1997-10-28,06:15,WORLD,nature,"Magnitude 7.2 earthquake, 51 km N of Barranca, Peru",7.2,USGS
+1997-11-06,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 7.25%,0.25,FRED
+1997-11-08,10:02,WORLD,nature,"Magnitude 7.5 earthquake, western Xizang",7.5,USGS
+1997-11-15,18:59,WORLD,nature,"Magnitude 7.0 earthquake, 34 km ESE of Port-Olry, Vanuatu",7.0,USGS
+1997-11-25,12:14,WORLD,nature,"Magnitude 7.0 earthquake, 97 km NW of Gorontalo, Indonesia",7.0,USGS
+1997-12-05,11:26,RU;WORLD,nature,"Magnitude 7.8 earthquake, 156 km S of Ust’-Kamchatsk Staryy, Russia",7.8,USGS
+1997-12-22,02:05,WORLD,nature,"Magnitude 7.2 earthquake, 117 km N of Finschhafen, Papua New Guinea",7.2,USGS
+1998-01-04,06:11,WORLD,nature,"Magnitude 7.5 earthquake, southeast of the Loyalty Islands",7.5,USGS
+1998-01-30,12:16,WORLD,nature,"Magnitude 7.1 earthquake, 34 km SSE of Antofagasta, Chile",7.1,USGS
+1998-03-25,03:12,WORLD,nature,"Magnitude 8.1 earthquake, 1998 Balleny Islands Earthquake",8.1,USGS
+1998-03-29,19:48,WORLD,nature,"Magnitude 7.2 earthquake, 178 km ENE of Levuka, Fiji",7.2,USGS
+1998-04-01,17:56,WORLD,nature,"Magnitude 7.0 earthquake, 95 km W of Pariaman, Indonesia",7.0,USGS
+1998-05-03,23:30,JP;WORLD,nature,"Magnitude 7.5 earthquake, 254 km SSE of Ishigaki, Japan",7.5,USGS
+1998-06-04,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 7.50%,0.25,FRED
+1998-07-16,11:56,WORLD,nature,"Magnitude 7.0 earthquake, 52 km SE of Lata, Solomon Islands",7.0,USGS
+1998-07-17,08:49,WORLD,nature,"Magnitude 7.0 earthquake, 50 km WNW of Aitape, Papua New Guinea",7.0,USGS
+1998-08-04,18:59,WORLD,nature,"Magnitude 7.2 earthquake, 3 km E of Bahía de Caráquez, Ecuador",7.2,USGS
+1998-08-17,,RU;WORLD,economy,Russia defaults and devalues the rouble,,curated: 1998 Russian financial crisis
+1998-08-20,06:40,JP;WORLD,nature,"Magnitude 7.1 earthquake, Bonin Islands, Japan region",7.1,USGS
+1998-09-29,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.25%,0.25,FRED
+1998-10-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 7.25%,0.25,FRED
+1998-10-15,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.00%,0.25,FRED
+1998-11-05,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 6.75%,0.50,FRED
+1998-11-09,05:38,WORLD,nature,"Magnitude 7.0 earthquake, 278 km NE of Lospalos, Timor Leste",7.0,USGS
+1998-11-17,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.75%,0.25,FRED
+1998-11-29,14:10,WORLD,nature,"Magnitude 7.7 earthquake, 264 km ESE of Luwuk, Indonesia",7.7,USGS
+1998-12-10,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 6.25%,0.50,FRED
+1999-01-04,,FR,policy,ECB deposit facility rate raised by 0.75 points to 2.75%,0.75,FRED
+1999-01-07,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 6.00%,0.25,FRED
+1999-01-19,03:35,WORLD,nature,"Magnitude 7.0 earthquake, 110 km ESE of Kokopo, Papua New Guinea",7.0,USGS
+1999-01-22,,FR,policy,ECB deposit facility rate cut by 0.75 points to 2.00%,0.75,FRED
+1999-02-04,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 5.50%,0.50,FRED
+1999-02-06,21:47,WORLD,nature,"Magnitude 7.3 earthquake, 146 km NW of Sola, Vanuatu",7.3,USGS
+1999-03-04,08:52,WORLD,nature,"Magnitude 7.1 earthquake, 69 km S of Tabiauan, Philippines",7.1,USGS
+1999-04-05,11:08,WORLD,nature,"Magnitude 7.4 earthquake, 63 km W of Kimbe, Papua New Guinea",7.4,USGS
+1999-04-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.25%,0.25,FRED
+1999-04-08,13:10,WORLD,nature,"Magnitude 7.1 earthquake, 57 km ENE of Wangqing, China",7.1,USGS
+1999-04-09,,FR,policy,ECB deposit facility rate cut by 0.50 points to 1.50%,0.50,FRED
+1999-05-10,20:33,WORLD,nature,"Magnitude 7.1 earthquake, 92 km ENE of Kimbe, Papua New Guinea",7.1,USGS
+1999-05-16,00:51,WORLD,nature,"Magnitude 7.1 earthquake, 51 km SSE of Kokopo, Papua New Guinea",7.1,USGS
+1999-06-10,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.00%,0.25,FRED
+1999-06-15,20:42,WORLD,nature,"Magnitude 7.0 earthquake, 1 km SE of Texcala, Mexico",7.0,USGS
+1999-06-30,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.00%,0.25,FRED
+1999-08-17,00:01,WORLD,nature,"Magnitude 7.6 earthquake, 4 km ESE of Derince, Turkey",7.6,USGS
+1999-08-24,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.25%,0.25,FRED
+1999-09-08,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.25%,0.25,FRED
+1999-09-20,17:47,WORLD,nature,"Magnitude 7.7 earthquake, 21 km S of Puli, Taiwan",7.7,USGS
+1999-09-30,16:31,WORLD,nature,"Magnitude 7.5 earthquake, 15 km W of San Baltazar Loxicha, Mexico",7.5,USGS
+1999-10-16,09:46,US;WORLD,nature,"Magnitude 7.1 earthquake, The 1999 Hector Mine, California Earthquake",7.1,USGS
+1999-11-04,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.50%,0.25,FRED
+1999-11-05,,FR,policy,ECB deposit facility rate raised by 0.50 points to 2.00%,0.50,FRED
+1999-11-12,16:57,WORLD,nature,"Magnitude 7.2 earthquake, 8 km S of Düzce, Turkey",7.2,USGS
+1999-11-15,05:42,WORLD,nature,"Magnitude 7.0 earthquake, South Indian Ocean",7.0,USGS
+1999-11-16,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.50%,0.25,FRED
+1999-11-19,13:56,WORLD,nature,"Magnitude 7.0 earthquake, 88 km W of Kandrian, Papua New Guinea",7.0,USGS
+1999-11-26,13:21,WORLD,nature,"Magnitude 7.5 earthquake, 92 km ESE of Lakatoro, Vanuatu",7.5,USGS
+1999-12-06,23:12,US;WORLD,nature,"Magnitude 7.0 earthquake, 26 km SSE of Karluk, Alaska",7.0,USGS
+1999-12-11,18:03,WORLD,nature,"Magnitude 7.3 earthquake, 14 km WNW of Bolitoc, Philippines",7.3,USGS
+2000-01-08,16:47,WORLD,nature,"Magnitude 7.2 earthquake, 117 km SSW of Hihifo, Tonga",7.2,USGS
+2000-01-13,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.75%,0.25,FRED
+2000-02-02,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.75%,0.25,FRED
+2000-02-04,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.25%,0.25,FRED
+2000-02-10,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 6.00%,0.25,FRED
+2000-02-25,01:43,WORLD,nature,"Magnitude 7.1 earthquake, Vanuatu region",7.1,USGS
+2000-03-17,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.50%,0.25,FRED
+2000-03-21,,US;WORLD,policy,Fed funds target raised by 0.25 points to 6.00%,0.25,FRED
+2000-03-28,11:00,JP;WORLD,nature,"Magnitude 7.6 earthquake, Volcano Islands, Japan region",7.6,USGS
+2000-04-23,09:27,WORLD,nature,"Magnitude 7.0 earthquake, 22 km NW of Añatuya, Argentina",7.0,USGS
+2000-04-28,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.75%,0.25,FRED
+2000-05-04,04:21,WORLD,nature,"Magnitude 7.6 earthquake, 89 km E of Luwuk, Indonesia",7.6,USGS
+2000-05-12,18:43,WORLD,nature,"Magnitude 7.2 earthquake, 75 km N of San Antonio de los Cobres, Argentina",7.2,USGS
+2000-05-16,,US;WORLD,policy,Fed funds target raised by 0.50 points to 6.50%,0.50,FRED
+2000-06-04,16:28,WORLD,nature,"Magnitude 7.9 earthquake, 103 km S of Bengkulu, Indonesia",7.9,USGS
+2000-06-09,,FR,policy,ECB deposit facility rate raised by 0.50 points to 3.25%,0.50,FRED
+2000-06-18,14:44,WORLD,nature,"Magnitude 7.9 earthquake, South Indian Ocean",7.9,USGS
+2000-08-06,07:27,JP;WORLD,nature,"Magnitude 7.4 earthquake, Bonin Islands, Japan region",7.4,USGS
+2000-09-01,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.50%,0.25,FRED
+2000-10-04,16:58,WORLD,nature,"Magnitude 7.0 earthquake, 29 km WNW of Luganville, Vanuatu",7.0,USGS
+2000-10-06,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.75%,0.25,FRED
+2000-10-29,08:37,WORLD,nature,"Magnitude 7.0 earthquake, 191 km ESE of Kokopo, Papua New Guinea",7.0,USGS
+2000-11-16,04:54,WORLD,nature,"Magnitude 8.0 earthquake, 2000 New Ireland Earthquake",8.0,USGS
+2000-11-16,07:42,WORLD,nature,"Magnitude 7.8 earthquake, 135 km SE of Kokopo, Papua New Guinea",7.8,USGS
+2000-11-17,21:01,WORLD,nature,"Magnitude 7.8 earthquake, 138 km SSW of Kokopo, Papua New Guinea",7.8,USGS
+2000-12-06,17:11,WORLD,nature,"Magnitude 7.0 earthquake, 37 km E of Balkanabat, Turkmenistan",7.0,USGS
+2001-01-01,06:57,WORLD,nature,"Magnitude 7.5 earthquake, 21 km SE of Lukatan, Philippines",7.5,USGS
+2001-01-03,,US;WORLD,policy,Fed funds target cut by 0.50 points to 6.00%,0.50,FRED
+2001-01-09,16:49,WORLD,nature,"Magnitude 7.1 earthquake, 16 km NE of Port-Olry, Vanuatu",7.1,USGS
+2001-01-13,17:33,WORLD,nature,"Magnitude 7.7 earthquake, 28 km SSW of Puerto El Triunfo, El Salvador",7.7,USGS
+2001-01-26,03:16,IN;WORLD,nature,"Magnitude 7.7 earthquake, 17 km NW of Bhach?u, India",7.7,USGS
+2001-01-31,,US;WORLD,policy,Fed funds target cut by 0.50 points to 5.50%,0.50,FRED
+2001-02-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.75%,0.25,FRED
+2001-02-13,19:28,WORLD,nature,"Magnitude 7.4 earthquake, 102 km SSE of Bengkulu, Indonesia",7.4,USGS
+2001-02-24,07:23,WORLD,nature,"Magnitude 7.1 earthquake, 137 km WNW of Ternate, Indonesia",7.1,USGS
+2001-03-20,,US;WORLD,policy,Fed funds target cut by 0.50 points to 5.00%,0.50,FRED
+2001-04-05,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.50%,0.25,FRED
+2001-04-18,,US;WORLD,policy,Fed funds target cut by 0.50 points to 4.50%,0.50,FRED
+2001-05-10,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.25%,0.25,FRED
+2001-05-11,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.50%,0.25,FRED
+2001-05-15,,US;WORLD,policy,Fed funds target cut by 0.50 points to 4.00%,0.50,FRED
+2001-06-03,02:41,WORLD,nature,"Magnitude 7.2 earthquake, Kermadec Islands, New Zealand",7.2,USGS
+2001-06-23,20:33,WORLD,nature,"Magnitude 8.4 earthquake, 2001 Arequipa, Peru Earthquake",8.4,USGS
+2001-06-27,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.75%,0.25,FRED
+2001-07-07,09:38,WORLD,nature,"Magnitude 7.6 earthquake, 51 km SW of Punta de Bombón, Peru",7.6,USGS
+2001-08-02,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.00%,0.25,FRED
+2001-08-21,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.50%,0.25,FRED
+2001-08-21,06:52,WORLD,nature,"Magnitude 7.1 earthquake, 295 km NE of Gisborne, New Zealand",7.1,USGS
+2001-08-31,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.25%,0.25,FRED
+2001-09-11,,US;WORLD,conflict,September 11 attacks,,curated: September 11 attacks
+2001-09-17,,US;WORLD,policy,Fed funds target cut by 0.50 points to 3.00%,0.50,FRED
+2001-09-18,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.75%,0.25,FRED
+2001-09-18,,FR,policy,ECB deposit facility rate cut by 0.50 points to 2.75%,0.50,FRED
+2001-10-02,,US;WORLD,policy,Fed funds target cut by 0.50 points to 2.50%,0.50,FRED
+2001-10-04,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.50%,0.25,FRED
+2001-10-12,15:02,US;WORLD,nature,"Magnitude 7.0 earthquake, 69 km SSE of Inarajan Village, Guam",7.0,USGS
+2001-10-19,03:28,WORLD,nature,"Magnitude 7.5 earthquake, 155 km E of Kendari, Indonesia",7.5,USGS
+2001-10-31,09:10,WORLD,nature,"Magnitude 7.0 earthquake, 40 km S of Kimbe, Papua New Guinea",7.0,USGS
+2001-11-06,,US;WORLD,policy,Fed funds target cut by 0.50 points to 2.00%,0.50,FRED
+2001-11-08,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 4.00%,0.50,FRED
+2001-11-09,,FR,policy,ECB deposit facility rate cut by 0.50 points to 2.25%,0.50,FRED
+2001-11-14,09:26,WORLD,nature,"Magnitude 7.8 earthquake, Southern Qinghai, China",7.8,USGS
+2001-12-11,,US;WORLD,policy,Fed funds target cut by 0.25 points to 1.75%,0.25,FRED
+2001-12-12,14:02,WORLD,nature,"Magnitude 7.1 earthquake, south of Australia",7.1,USGS
+2002-01-02,17:22,WORLD,nature,"Magnitude 7.2 earthquake, 50 km WNW of Port-Vila, Vanuatu",7.2,USGS
+2002-03-03,12:08,WORLD,nature,"Magnitude 7.4 earthquake, 51 km SW of Jurm, Afghanistan",7.4,USGS
+2002-03-05,21:16,WORLD,nature,"Magnitude 7.5 earthquake, Mindanao, Philippines",7.5,USGS
+2002-03-31,06:52,WORLD,nature,"Magnitude 7.1 earthquake, 67 km ENE of Hualien City, Taiwan",7.1,USGS
+2002-04-26,16:06,US;WORLD,nature,"Magnitude 7.1 earthquake, 20 km SSW of Merizo Village, Guam",7.1,USGS
+2002-06-28,17:19,WORLD,nature,"Magnitude 7.3 earthquake, 50 km SW of Dongning, China",7.3,USGS
+2002-08-19,11:01,WORLD,nature,"Magnitude 7.7 earthquake, Fiji region",7.7,USGS
+2002-08-19,11:08,WORLD,nature,"Magnitude 7.7 earthquake, south of the Fiji Islands",7.7,USGS
+2002-09-08,18:44,WORLD,nature,"Magnitude 7.6 earthquake, 68 km ESE of Aitape, Papua New Guinea",7.6,USGS
+2002-10-10,10:50,WORLD,nature,"Magnitude 7.6 earthquake, 102 km SSE of Manokwari, Indonesia",7.6,USGS
+2002-11-02,01:26,WORLD,nature,"Magnitude 7.4 earthquake, 50 km NW of Sinabang, Indonesia",7.4,USGS
+2002-11-03,22:12,US;WORLD,nature,"Magnitude 7.9 earthquake, 2002 Denali Fault, Alaska Earthquake",7.9,USGS
+2002-11-06,,US;WORLD,policy,Fed funds target cut by 0.50 points to 1.25%,0.50,FRED
+2002-11-17,04:53,RU;WORLD,nature,"Magnitude 7.3 earthquake, 262 km E of Dolinsk, Russia",7.3,USGS
+2002-12-06,,FR,policy,ECB deposit facility rate cut by 0.50 points to 1.75%,0.50,FRED
+2003-01-20,08:43,WORLD,nature,"Magnitude 7.3 earthquake, 126 km W of Kirakira, Solomon Islands",7.3,USGS
+2003-01-22,02:06,WORLD,nature,"Magnitude 7.6 earthquake, 16 km SSW of Cuyutlán, Mexico",7.6,USGS
+2003-02-06,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 3.75%,0.25,FRED
+2003-03-07,,FR,policy,ECB deposit facility rate cut by 0.25 points to 1.50%,0.25,FRED
+2003-03-12,,SG;WORLD,nature,WHO issues a global alert on SARS,,curated: 2002–2004 SARS outbreak
+2003-03-17,16:36,US;WORLD,nature,"Magnitude 7.1 earthquake, Rat Islands, Aleutian Islands, Alaska",7.1,USGS
+2003-03-20,,US;UK;WORLD,conflict,Iraq War begins,,curated: 2003 invasion of Iraq
+2003-05-26,09:24,JP;WORLD,nature,"Magnitude 7.0 earthquake, 27 km SSW of ?funato, Japan",7.0,USGS
+2003-05-26,19:23,WORLD,nature,"Magnitude 7.0 earthquake, 116 km NE of Tobelo, Indonesia",7.0,USGS
+2003-06-06,,FR,policy,ECB deposit facility rate cut by 0.50 points to 1.00%,0.50,FRED
+2003-06-20,06:19,WORLD,nature,"Magnitude 7.1 earthquake, 105 km E of Cruzeiro do Sul, Brazil",7.1,USGS
+2003-06-25,,US;WORLD,policy,Fed funds target cut by 0.25 points to 1.00%,0.25,FRED
+2003-07-10,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 3.50%,0.25,FRED
+2003-07-15,20:27,WORLD,nature,"Magnitude 7.6 earthquake, Carlsberg Ridge",7.6,USGS
+2003-08-04,04:37,WORLD,nature,"Magnitude 7.6 earthquake, Scotia Sea",7.6,USGS
+2003-08-21,12:12,WORLD,nature,"Magnitude 7.2 earthquake, 56 km NW of Te Anau, New Zealand",7.2,USGS
+2003-09-25,19:50,WORLD,nature,"Magnitude 8.2 earthquake, 2003 Tokachi-Oki Earthquake",8.2,USGS
+2003-09-25,21:08,JP;WORLD,nature,"Magnitude 7.4 earthquake, 119 km ESE of Shizunai-furukawach?, Japan",7.4,USGS
+2003-09-27,11:33,RU;WORLD,nature,"Magnitude 7.3 earthquake, 29 km S of Aktash, Russia",7.3,USGS
+2003-10-31,01:06,JP;WORLD,nature,"Magnitude 7.0 earthquake, 133 km ESE of Ishinomaki, Japan",7.0,USGS
+2003-11-06,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 3.75%,0.25,FRED
+2003-11-17,06:43,US;WORLD,nature,"Magnitude 7.8 earthquake, Rat Islands, Aleutian Islands, Alaska",7.8,USGS
+2003-12-27,16:00,WORLD,nature,"Magnitude 7.3 earthquake, 201 km ESE of Tadine, New Caledonia",7.3,USGS
+2004-01-03,16:23,WORLD,nature,"Magnitude 7.1 earthquake, 202 km ESE of Tadine, New Caledonia",7.1,USGS
+2004-02-05,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.00%,0.25,FRED
+2004-02-05,21:05,WORLD,nature,"Magnitude 7.0 earthquake, 28 km S of Nabire, Indonesia",7.0,USGS
+2004-02-07,02:42,WORLD,nature,"Magnitude 7.3 earthquake, Near the south coast of Papua, Indonesia",7.3,USGS
+2004-05-06,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.25%,0.25,FRED
+2004-06-10,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.50%,0.25,FRED
+2004-06-30,,US;WORLD,policy,Fed funds target raised by 0.25 points to 1.25%,0.25,FRED
+2004-07-15,04:27,WORLD,nature,"Magnitude 7.1 earthquake, 208 km ENE of Levuka, Fiji",7.1,USGS
+2004-07-25,14:35,WORLD,nature,"Magnitude 7.3 earthquake, 100 km SSE of Jambi City, Indonesia",7.3,USGS
+2004-08-05,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.75%,0.25,FRED
+2004-08-10,,US;WORLD,policy,Fed funds target raised by 0.25 points to 1.50%,0.25,FRED
+2004-09-05,10:07,JP;WORLD,nature,"Magnitude 7.2 earthquake, 94 km SE of Shing?, Japan",7.2,USGS
+2004-09-05,14:57,JP;WORLD,nature,"Magnitude 7.4 earthquake, 118 km ESE of Shing?, Japan",7.4,USGS
+2004-09-21,,US;WORLD,policy,Fed funds target raised by 0.25 points to 1.75%,0.25,FRED
+2004-10-09,21:26,WORLD,nature,"Magnitude 7.0 earthquake, 43 km SSW of Masachapa, Nicaragua",7.0,USGS
+2004-11-10,,US;WORLD,policy,Fed funds target raised by 0.25 points to 2.00%,0.25,FRED
+2004-11-11,21:26,WORLD,nature,"Magnitude 7.5 earthquake, 63 km NW of Maubara, Timor Leste",7.5,USGS
+2004-11-15,09:06,WORLD,nature,"Magnitude 7.2 earthquake, 32 km SSW of Pizarro, Colombia",7.2,USGS
+2004-11-22,20:26,WORLD,nature,"Magnitude 7.1 earthquake, 255 km W of Riverton, New Zealand",7.1,USGS
+2004-11-26,02:25,WORLD,nature,"Magnitude 7.1 earthquake, 29 km SSW of Nabire, Indonesia",7.1,USGS
+2004-11-28,18:32,JP;WORLD,nature,"Magnitude 7.0 earthquake, 51 km SW of Nemuro, Japan",7.0,USGS
+2004-12-14,,US;WORLD,policy,Fed funds target raised by 0.25 points to 2.25%,0.25,FRED
+2004-12-23,14:59,WORLD,nature,"Magnitude 8.1 earthquake, 2004 Tasman Sea Earthquake",8.1,USGS
+2004-12-26,,IN;WORLD,nature,Indian Ocean earthquake and tsunami,,curated: 2004 Indian Ocean earthquake and tsunami
+2004-12-26,00:58,IN;WORLD,nature,"Magnitude 9.1 earthquake, 2004 Great Sumatra-Andaman Islands Earthquake",9.1,USGS
+2004-12-26,04:21,WORLD,nature,"Magnitude 7.2 earthquake, 284 km WNW of Sabang, Indonesia",7.2,USGS
+2005-02-02,,US;WORLD,policy,Fed funds target raised by 0.25 points to 2.50%,0.25,FRED
+2005-02-05,12:23,WORLD,nature,"Magnitude 7.1 earthquake, 138 km SW of Palimbang, Philippines",7.1,USGS
+2005-03-02,10:42,WORLD,nature,"Magnitude 7.1 earthquake, Banda Sea",7.1,USGS
+2005-03-22,,US;WORLD,policy,Fed funds target raised by 0.25 points to 2.75%,0.25,FRED
+2005-03-28,16:09,WORLD,nature,"Magnitude 8.6 earthquake, 2005 Nias-Simeulue Earthquake",8.6,USGS
+2005-05-03,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.00%,0.25,FRED
+2005-06-13,22:44,WORLD,nature,"Magnitude 7.8 earthquake, 102 km ENE of Iquique, Chile",7.8,USGS
+2005-06-15,02:50,US;WORLD,nature,"Magnitude 7.2 earthquake, 153 km W of Big Lagoon, California",7.2,USGS
+2005-06-30,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.25%,0.25,FRED
+2005-07-07,,UK,conflict,London bombings,,curated: 7 July 2005 London bombings
+2005-07-24,15:42,IN;WORLD,nature,"Magnitude 7.2 earthquake, Nicobar Islands, India region",7.2,USGS
+2005-08-04,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.50%,0.25,FRED
+2005-08-09,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.50%,0.25,FRED
+2005-08-16,02:46,JP;WORLD,nature,"Magnitude 7.2 earthquake, 66 km ESE of Ishinomaki, Japan",7.2,USGS
+2005-08-29,,US,nature,Hurricane Katrina makes landfall,,curated: Hurricane Katrina
+2005-09-09,07:26,WORLD,nature,"Magnitude 7.6 earthquake, 135 km E of Kokopo, Papua New Guinea",7.6,USGS
+2005-09-20,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.75%,0.25,FRED
+2005-09-26,01:55,WORLD,nature,"Magnitude 7.5 earthquake, 39 km NW of Yurimaguas, Peru",7.5,USGS
+2005-10-08,03:50,WORLD,nature,"Magnitude 7.6 earthquake, 21 km NNE of Muzaffar?b?d, Pakistan",7.6,USGS
+2005-11-01,,US;WORLD,policy,Fed funds target raised by 0.25 points to 4.00%,0.25,FRED
+2005-11-14,21:38,JP;WORLD,nature,"Magnitude 7.0 earthquake, 293 km ESE of Kamaishi, Japan",7.0,USGS
+2005-12-06,,FR,policy,ECB deposit facility rate raised by 0.25 points to 1.25%,0.25,FRED
+2005-12-13,,US;WORLD,policy,Fed funds target raised by 0.25 points to 4.25%,0.25,FRED
+2006-01-02,06:10,WORLD,nature,"Magnitude 7.4 earthquake, east of the South Sandwich Islands",7.4,USGS
+2006-01-02,22:13,WORLD,nature,"Magnitude 7.2 earthquake, Fiji region",7.2,USGS
+2006-01-27,16:58,WORLD,nature,"Magnitude 7.6 earthquake, 196 km S of Ambon, Indonesia",7.6,USGS
+2006-01-31,,US;WORLD,policy,Fed funds target raised by 0.25 points to 4.50%,0.25,FRED
+2006-02-22,22:19,WORLD,nature,"Magnitude 7.0 earthquake, 160 km SE of Chipinge, Zimbabwe",7.0,USGS
+2006-03-08,,FR,policy,ECB deposit facility rate raised by 0.25 points to 1.50%,0.25,FRED
+2006-03-28,,US;WORLD,policy,Fed funds target raised by 0.25 points to 4.75%,0.25,FRED
+2006-04-20,23:25,RU;WORLD,nature,"Magnitude 7.6 earthquake, 80 km NE of Tilichiki, Russia",7.6,USGS
+2006-05-03,15:26,WORLD,nature,"Magnitude 8.0 earthquake, 2006 Tonga Earthquake",8.0,USGS
+2006-05-10,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.00%,0.25,FRED
+2006-05-16,10:39,WORLD,nature,"Magnitude 7.4 earthquake, Kermadec Islands region",7.4,USGS
+2006-06-15,,FR,policy,ECB deposit facility rate raised by 0.25 points to 1.75%,0.25,FRED
+2006-06-29,,US;WORLD,policy,Fed funds target raised by 0.25 points to 5.25%,0.25,FRED
+2006-07-17,08:19,WORLD,nature,"Magnitude 7.7 earthquake, 226 km SSW of Singaparna, Indonesia",7.7,USGS
+2006-08-03,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.75%,0.25,FRED
+2006-08-09,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.00%,0.25,FRED
+2006-08-20,03:41,WORLD,nature,"Magnitude 7.0 earthquake, Scotia Sea",7.0,USGS
+2006-10-11,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.25%,0.25,FRED
+2006-11-09,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.00%,0.25,FRED
+2006-11-15,11:14,RU;WORLD,nature,"Magnitude 8.3 earthquake, 2006 Kuril Islands Earthquake",8.3,USGS
+2006-12-13,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.50%,0.25,FRED
+2006-12-26,12:26,WORLD,nature,"Magnitude 7.1 earthquake, 30 km SW of Hengchun, Taiwan",7.1,USGS
+2007-01-11,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.25%,0.25,FRED
+2007-01-13,04:23,RU;WORLD,nature,"Magnitude 8.1 earthquake, 2007 Kuril Islands Earthquake",8.1,USGS
+2007-01-21,11:27,WORLD,nature,"Magnitude 7.5 earthquake, 126 km WNW of Ternate, Indonesia",7.5,USGS
+2007-03-14,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.75%,0.25,FRED
+2007-03-25,00:40,WORLD,nature,"Magnitude 7.1 earthquake, 119 km S of Isangel, Vanuatu",7.1,USGS
+2007-04-01,20:39,WORLD,nature,"Magnitude 8.1 earthquake, 2007 Solomon Islands Earthquake",8.1,USGS
+2007-05-10,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.50%,0.25,FRED
+2007-06-13,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.00%,0.25,FRED
+2007-07-05,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.75%,0.25,FRED
+2007-08-01,17:08,WORLD,nature,"Magnitude 7.2 earthquake, 56 km E of Luganville, Vanuatu",7.2,USGS
+2007-08-08,17:05,WORLD,nature,"Magnitude 7.5 earthquake, 35 km NNE of Rengasdengklok, Indonesia",7.5,USGS
+2007-08-15,23:40,WORLD,nature,"Magnitude 8.0 earthquake, 2007 Pisco, Peru Earthquake",8.0,USGS
+2007-09-02,01:05,WORLD,nature,"Magnitude 7.2 earthquake, 97 km S of Lata, Solomon Islands",7.2,USGS
+2007-09-12,11:10,WORLD,nature,"Magnitude 8.4 earthquake, 2007 Bengkulu Earthquake",8.4,USGS
+2007-09-12,23:49,WORLD,nature,"Magnitude 7.9 earthquake, 87 km SW of Sungai Penuh, Indonesia",7.9,USGS
+2007-09-13,03:35,WORLD,nature,"Magnitude 7.0 earthquake, 153 km SSW of Padang, Indonesia",7.0,USGS
+2007-09-18,,US;WORLD,policy,Fed funds target cut by 0.50 points to 4.75%,0.50,FRED
+2007-09-28,13:38,JP;WORLD,nature,"Magnitude 7.5 earthquake, Volcano Islands, Japan region",7.5,USGS
+2007-09-30,05:23,WORLD,nature,"Magnitude 7.4 earthquake, Auckland Islands, New Zealand region",7.4,USGS
+2007-10-31,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.50%,0.25,FRED
+2007-10-31,03:30,US;WORLD,nature,"Magnitude 7.2 earthquake, Pagan region, Northern Mariana Islands",7.2,USGS
+2007-11-14,15:40,WORLD,nature,"Magnitude 7.7 earthquake, 36 km ESE of Tocopilla, Chile",7.7,USGS
+2007-11-29,19:00,WORLD,nature,"Magnitude 7.4 earthquake, 18 km WNW of Basse-Pointe, Martinique",7.4,USGS
+2007-12-06,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.50%,0.25,FRED
+2007-12-09,07:28,WORLD,nature,"Magnitude 7.8 earthquake, south of the Fiji Islands",7.8,USGS
+2007-12-11,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.25%,0.25,FRED
+2007-12-19,09:30,US;WORLD,nature,"Magnitude 7.2 earthquake, 207 km WSW of Adak, Alaska",7.2,USGS
+2008-01-22,,US;WORLD,policy,Fed funds target cut by 0.75 points to 3.50%,0.75,FRED
+2008-01-30,,US;WORLD,policy,Fed funds target cut by 0.50 points to 3.00%,0.50,FRED
+2008-02-07,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.25%,0.25,FRED
+2008-02-20,08:08,WORLD,nature,"Magnitude 7.4 earthquake, 56 km NW of Sinabang, Indonesia",7.4,USGS
+2008-02-25,08:36,WORLD,nature,"Magnitude 7.2 earthquake, 164 km WSW of Sungai Penuh, Indonesia",7.2,USGS
+2008-03-18,,US;WORLD,policy,Fed funds target cut by 0.75 points to 2.25%,0.75,FRED
+2008-03-20,22:32,WORLD,nature,"Magnitude 7.2 earthquake, 226 km SE of Hotan, China",7.2,USGS
+2008-04-09,12:46,WORLD,nature,"Magnitude 7.3 earthquake, 71 km SW of Isangel, Vanuatu",7.3,USGS
+2008-04-10,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.00%,0.25,FRED
+2008-04-12,00:30,WORLD,nature,"Magnitude 7.1 earthquake, Macquarie Island region",7.1,USGS
+2008-04-30,,US;WORLD,policy,Fed funds target cut by 0.25 points to 2.00%,0.25,FRED
+2008-05-12,06:28,WORLD,nature,"Magnitude 7.9 earthquake, 58 km W of Tianpeng, China",7.9,USGS
+2008-06-30,06:17,WORLD,nature,"Magnitude 7.0 earthquake, South Sandwich Islands region",7.0,USGS
+2008-07-05,02:12,WORLD,nature,"Magnitude 7.7 earthquake, Sea of Okhotsk",7.7,USGS
+2008-07-09,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.25%,0.25,FRED
+2008-07-19,02:39,JP;WORLD,nature,"Magnitude 7.0 earthquake, 107 km E of Namie, Japan",7.0,USGS
+2008-08-08,,RU,conflict,Russo-Georgian War begins,,curated: Russo-Georgian War
+2008-09-15,,US;WORLD,economy,Lehman Brothers files for bankruptcy,,curated: Bankruptcy of Lehman Brothers
+2008-09-29,15:19,WORLD,nature,"Magnitude 7.0 earthquake, Kermadec Islands, New Zealand",7.0,USGS
+2008-10-08,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 4.50%,0.50,FRED
+2008-10-08,,FR,policy,ECB deposit facility rate cut by 0.50 points to 2.75%,0.50,FRED
+2008-10-08,,US;WORLD,policy,Fed funds target cut by 0.50 points to 1.50%,0.50,FRED
+2008-10-09,,FR,policy,ECB deposit facility rate raised by 0.50 points to 3.25%,0.50,FRED
+2008-10-29,,US;WORLD,policy,Fed funds target cut by 0.50 points to 1.00%,0.50,FRED
+2008-11-06,,UK,policy,Bank of England Bank Rate cut by 1.50 points to 3.00%,1.50,FRED
+2008-11-12,,FR,policy,ECB deposit facility rate cut by 0.50 points to 2.75%,0.50,FRED
+2008-11-16,17:02,WORLD,nature,"Magnitude 7.4 earthquake, 135 km NW of Gorontalo, Indonesia",7.4,USGS
+2008-11-24,09:02,RU;WORLD,nature,"Magnitude 7.3 earthquake, 284 km WSW of Mil’kovo, Russia",7.3,USGS
+2008-11-26,,IN,conflict,Mumbai attacks,,curated: 2008 Mumbai attacks
+2008-12-04,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 2.00%,1.00,FRED
+2008-12-10,,FR,policy,ECB deposit facility rate cut by 0.75 points to 2.00%,0.75,FRED
+2009-01-03,19:43,WORLD,nature,"Magnitude 7.7 earthquake, 140 km WNW of Manokwari, Indonesia",7.7,USGS
+2009-01-03,22:33,WORLD,nature,"Magnitude 7.4 earthquake, 86 km WNW of Manokwari, Indonesia",7.4,USGS
+2009-01-08,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 1.50%,0.50,FRED
+2009-01-15,17:49,RU;WORLD,nature,"Magnitude 7.4 earthquake, east of the Kuril Islands",7.4,USGS
+2009-01-21,,FR,policy,ECB deposit facility rate cut by 1.00 points to 1.00%,1.00,FRED
+2009-02-05,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 1.00%,0.50,FRED
+2009-02-11,17:34,WORLD,nature,"Magnitude 7.2 earthquake, 196 km SSE of Sarangani, Philippines",7.2,USGS
+2009-02-18,21:53,WORLD,nature,"Magnitude 7.0 earthquake, Kermadec Islands region",7.0,USGS
+2009-03-05,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 0.50%,0.50,FRED
+2009-03-11,,FR,policy,ECB deposit facility rate cut by 0.50 points to 0.50%,0.50,FRED
+2009-03-19,18:17,WORLD,nature,"Magnitude 7.6 earthquake, 191 km S of ‘Ohonua, Tonga",7.6,USGS
+2009-04-08,,FR,policy,ECB deposit facility rate cut by 0.25 points to 0.25%,0.25,FRED
+2009-05-28,08:24,WORLD,nature,"Magnitude 7.3 earthquake, 46 km NW of Guanaja, Honduras",7.3,USGS
+2009-07-15,09:22,WORLD,nature,"Magnitude 7.8 earthquake, 97 km WSW of Te Anau, New Zealand",7.8,USGS
+2009-08-09,10:55,JP;WORLD,nature,"Magnitude 7.1 earthquake, 161 km S of ?yama, Japan",7.1,USGS
+2009-08-10,19:55,IN;WORLD,nature,"Magnitude 7.5 earthquake, 266 km N of Bamboo Flat, India",7.5,USGS
+2009-09-02,07:55,WORLD,nature,"Magnitude 7.0 earthquake, 66 km SSW of Banjar, Indonesia",7.0,USGS
+2009-09-29,17:48,WORLD,nature,"Magnitude 8.1 earthquake, 2009 Samoa Earthquake",8.1,USGS
+2009-09-30,10:16,WORLD,nature,"Magnitude 7.6 earthquake, 30 km WSW of Pariaman, Indonesia",7.6,USGS
+2009-10-07,22:03,WORLD,nature,"Magnitude 7.7 earthquake, 148 km NW of Sola, Vanuatu",7.7,USGS
+2009-10-07,22:18,WORLD,nature,"Magnitude 7.8 earthquake, 196 km NW of Sola, Vanuatu",7.8,USGS
+2009-10-07,23:13,WORLD,nature,"Magnitude 7.4 earthquake, 143 km NW of Sola, Vanuatu",7.4,USGS
+2009-11-09,10:44,WORLD,nature,"Magnitude 7.3 earthquake, 77 km ENE of Ba, Fiji",7.3,USGS
+2010-01-03,22:36,WORLD,nature,"Magnitude 7.1 earthquake, 94 km SE of Gizo, Solomon Islands",7.1,USGS
+2010-01-12,21:53,WORLD,nature,"Magnitude 7.0 earthquake, 10 km SE of Léogâne, Haiti",7.0,USGS
+2010-02-26,20:31,JP;WORLD,nature,"Magnitude 7.0 earthquake, 70 km SE of Katsuren-haebaru, Japan",7.0,USGS
+2010-02-27,06:34,WORLD,nature,"Magnitude 8.8 earthquake, 2010 Maule, Chile Earthquake",8.8,USGS
+2010-02-27,08:01,WORLD,nature,"Magnitude 7.4 earthquake, 124 km W of Lebu, Chile",7.4,USGS
+2010-03-11,14:55,WORLD,nature,"Magnitude 7.0 earthquake, 52 km NW of Santa Cruz, Chile",7.0,USGS
+2010-04-04,22:40,WORLD,nature,"Magnitude 7.2 earthquake, The 2010 Sierra El Mayor, B.C., Mexico Earthquake",7.2,USGS
+2010-04-06,22:15,WORLD,nature,"Magnitude 7.8 earthquake, 75 km E of Sinabang, Indonesia",7.8,USGS
+2010-04-15,,UK;FR;WORLD,nature,Eyjafjallajökull ash closes European airspace,,curated: Air travel disruption after the 2010 Eyjafjallajökull eruption
+2010-05-09,05:59,WORLD,nature,"Magnitude 7.2 earthquake, 45 km SSW of Meulaboh, Indonesia",7.2,USGS
+2010-05-27,17:14,WORLD,nature,"Magnitude 7.2 earthquake, 100 km WNW of Sola, Vanuatu",7.2,USGS
+2010-06-12,19:26,IN;WORLD,nature,"Magnitude 7.5 earthquake, Nicobar Islands, India region",7.5,USGS
+2010-06-16,03:16,WORLD,nature,"Magnitude 7.0 earthquake, 121 km SSE of Biak, Indonesia",7.0,USGS
+2010-07-18,13:34,WORLD,nature,"Magnitude 7.3 earthquake, New Britain region, Papua New Guinea",7.3,USGS
+2010-07-23,22:08,WORLD,nature,"Magnitude 7.3 earthquake, 68 km W of Gadung, Philippines",7.3,USGS
+2010-07-23,22:51,WORLD,nature,"Magnitude 7.6 earthquake, 61 km W of Bantogon, Philippines",7.6,USGS
+2010-07-23,23:15,WORLD,nature,"Magnitude 7.5 earthquake, 72 km S of Panubigan, Philippines",7.5,USGS
+2010-08-04,22:01,WORLD,nature,"Magnitude 7.0 earthquake, 72 km ESE of Kimbe, Papua New Guinea",7.0,USGS
+2010-08-10,05:23,WORLD,nature,"Magnitude 7.3 earthquake, 33 km NW of Port-Vila, Vanuatu",7.3,USGS
+2010-08-12,11:54,WORLD,nature,"Magnitude 7.1 earthquake, Ecuador",7.1,USGS
+2010-09-03,16:35,WORLD,nature,"Magnitude 7.0 earthquake, 19 km NE of Methven, New Zealand",7.0,USGS
+2010-09-29,17:11,WORLD,nature,"Magnitude 7.0 earthquake, Near the south coast of Papua, Indonesia",7.0,USGS
+2010-10-25,14:42,WORLD,nature,"Magnitude 7.8 earthquake, 215 km SW of Sungai Penuh, Indonesia",7.8,USGS
+2010-12-21,17:19,JP;WORLD,nature,"Magnitude 7.4 earthquake, Bonin Islands, Japan region",7.4,USGS
+2010-12-25,13:16,WORLD,nature,"Magnitude 7.3 earthquake, 141 km W of Isangel, Vanuatu",7.3,USGS
+2011-01-01,09:56,WORLD,nature,"Magnitude 7.0 earthquake, 26 km NNE of El Hoyo, Argentina",7.0,USGS
+2011-01-02,20:20,WORLD,nature,"Magnitude 7.2 earthquake, 42 km NNW of Carahue, Chile",7.2,USGS
+2011-01-13,16:16,WORLD,nature,"Magnitude 7.0 earthquake, 118 km NNE of Tadine, New Caledonia",7.0,USGS
+2011-01-18,20:23,WORLD,nature,"Magnitude 7.2 earthquake, 46 km WSW of Dalbandin, Pakistan",7.2,USGS
+2011-03-09,02:45,JP;WORLD,nature,"Magnitude 7.3 earthquake, 120 km SE of ?funato, Japan",7.3,USGS
+2011-03-11,05:46,JP;WORLD,nature,"Magnitude 9.1 earthquake, 2011 Great Tohoku Earthquake, Japan",9.1,USGS
+2011-03-11,06:15,JP;WORLD,nature,"Magnitude 7.9 earthquake, 47 km E of ?arai, Japan",7.9,USGS
+2011-03-11,06:25,JP;WORLD,nature,"Magnitude 7.7 earthquake, 272 km ESE of Kamaishi, Japan",7.7,USGS
+2011-04-07,14:32,JP;WORLD,nature,"Magnitude 7.1 earthquake, 29 km ESE of Ishinomaki, Japan",7.1,USGS
+2011-04-13,,FR,policy,ECB deposit facility rate raised by 0.25 points to 0.50%,0.25,FRED
+2011-06-24,03:09,US;WORLD,nature,"Magnitude 7.3 earthquake, Fox Islands, Aleutian Islands, Alaska",7.3,USGS
+2011-07-06,19:03,WORLD,nature,"Magnitude 7.6 earthquake, Kermadec Islands region",7.6,USGS
+2011-07-10,00:57,JP;WORLD,nature,"Magnitude 7.0 earthquake, 177 km ESE of Ishinomaki, Japan",7.0,USGS
+2011-07-13,,FR,policy,ECB deposit facility rate raised by 0.25 points to 0.75%,0.25,FRED
+2011-08-08,,US;WORLD,economy,S&P downgrades the US credit rating (announced after the close on Friday 5 August),,curated: United States federal government credit-rating downgrades
+2011-08-20,16:55,WORLD,nature,"Magnitude 7.2 earthquake, 71 km SSW of Port-Vila, Vanuatu",7.2,USGS
+2011-08-20,18:19,WORLD,nature,"Magnitude 7.1 earthquake, 64 km S of Port-Vila, Vanuatu",7.1,USGS
+2011-08-24,17:46,WORLD,nature,"Magnitude 7.0 earthquake, 64 km ESE of Contamana, Peru",7.0,USGS
+2011-09-03,22:55,WORLD,nature,"Magnitude 7.0 earthquake, 133 km SSE of Isangel, Vanuatu",7.0,USGS
+2011-09-15,19:31,WORLD,nature,"Magnitude 7.3 earthquake, Fiji region",7.3,USGS
+2011-10-21,17:57,WORLD,nature,"Magnitude 7.4 earthquake, Kermadec Islands region",7.4,USGS
+2011-10-23,10:41,WORLD,nature,"Magnitude 7.1 earthquake, 27 km NNE of Van, Turkey",7.1,USGS
+2011-11-09,,FR,policy,ECB deposit facility rate cut by 0.25 points to 0.50%,0.25,FRED
+2011-12-14,,FR,policy,ECB deposit facility rate cut by 0.25 points to 0.25%,0.25,FRED
+2011-12-14,05:04,WORLD,nature,"Magnitude 7.1 earthquake, 25 km SSE of Wau, Papua New Guinea",7.1,USGS
+2012-01-10,18:36,WORLD,nature,"Magnitude 7.2 earthquake, off the west coast of northern Sumatra",7.2,USGS
+2012-02-02,13:34,WORLD,nature,"Magnitude 7.1 earthquake, 125 km W of Port-Vila, Vanuatu",7.1,USGS
+2012-03-20,18:02,WORLD,nature,"Magnitude 7.4 earthquake, 6 km E of Santiago Llano Grande, Mexico",7.4,USGS
+2012-03-25,22:37,WORLD,nature,"Magnitude 7.1 earthquake, 23 km NE of Constitución, Chile",7.1,USGS
+2012-04-11,08:38,WORLD,nature,"Magnitude 8.6 earthquake, 2012 Wharton Basin Earthquake",8.6,USGS
+2012-04-11,10:43,WORLD,nature,"Magnitude 8.2 earthquake, 2012 Wharton Basin Aftershock",8.2,USGS
+2012-04-12,07:15,WORLD,nature,"Magnitude 7.0 earthquake, 69 km ENE of San Luis, Mexico",7.0,USGS
+2012-07-11,,FR,policy,ECB deposit facility rate cut by 0.25 points to 0.00%,0.25,FRED
+2012-08-14,02:59,RU;WORLD,nature,"Magnitude 7.7 earthquake, 156 km ENE of Poronaysk, Russia",7.7,USGS
+2012-08-27,04:37,WORLD,nature,"Magnitude 7.3 earthquake, 126 km S of Puerto El Triunfo, El Salvador",7.3,USGS
+2012-08-31,12:47,WORLD,nature,"Magnitude 7.6 earthquake, 89 km E of Sulangan, Philippines",7.6,USGS
+2012-09-05,14:42,WORLD,nature,"Magnitude 7.6 earthquake, 11 km ENE of Hojancha, Costa Rica",7.6,USGS
+2012-09-30,16:31,WORLD,nature,"Magnitude 7.3 earthquake, 11 km WNW of San Agustín, Colombia",7.3,USGS
+2012-10-28,03:04,WORLD,nature,"Magnitude 7.8 earthquake, 206 km SW of Prince Rupert, Canada",7.8,USGS
+2012-10-29,,US,nature,Hurricane Sandy makes landfall,,curated: Hurricane Sandy
+2012-11-07,16:35,WORLD,nature,"Magnitude 7.4 earthquake, 33 km S of Champerico, Guatemala",7.4,USGS
+2012-12-07,08:18,JP;WORLD,nature,"Magnitude 7.3 earthquake, 234 km SE of ?funato, Japan",7.3,USGS
+2012-12-10,16:53,WORLD,nature,"Magnitude 7.1 earthquake, Banda Sea",7.1,USGS
+2013-01-05,08:58,US;WORLD,nature,"Magnitude 7.5 earthquake, 110 km SW of Edna Bay, Alaska",7.5,USGS
+2013-02-06,01:12,WORLD,nature,"Magnitude 8.0 earthquake, 2013 Santa Cruz Islands Earthquake",8.0,USGS
+2013-02-06,01:23,WORLD,nature,"Magnitude 7.1 earthquake, 112 km WSW of Lata, Solomon Islands",7.1,USGS
+2013-02-06,01:54,WORLD,nature,"Magnitude 7.0 earthquake, 33 km NW of Lata, Solomon Islands",7.0,USGS
+2013-02-08,15:26,WORLD,nature,"Magnitude 7.1 earthquake, 32 km SE of Lata, Solomon Islands",7.1,USGS
+2013-04-04,,JP,policy,Bank of Japan launches quantitative and qualitative easing,,curated: Abenomics
+2013-04-06,04:42,WORLD,nature,"Magnitude 7.0 earthquake, 260 km WSW of Abepura, Indonesia",7.0,USGS
+2013-04-16,10:44,WORLD,nature,"Magnitude 7.7 earthquake, 79 km ESE of Kh?sh, Iran",7.7,USGS
+2013-04-19,03:05,RU;WORLD,nature,"Magnitude 7.2 earthquake, 252 km ENE of Kuril’sk, Russia",7.2,USGS
+2013-05-23,17:19,WORLD,nature,"Magnitude 7.4 earthquake, 292 km SW of Vaini, Tonga",7.4,USGS
+2013-05-24,05:44,WORLD,nature,"Magnitude 8.3 earthquake, 2013 Sea of Okhotsk Earthquake",8.3,USGS
+2013-07-07,18:35,WORLD,nature,"Magnitude 7.3 earthquake, 190 km ENE of Kokopo, Papua New Guinea",7.3,USGS
+2013-07-15,14:03,WORLD,nature,"Magnitude 7.3 earthquake, South Sandwich Islands region",7.3,USGS
+2013-08-30,16:25,US;WORLD,nature,"Magnitude 7.0 earthquake, 101 km SW of Atka, Alaska",7.0,USGS
+2013-09-24,11:29,WORLD,nature,"Magnitude 7.7 earthquake, 113 km NW of Bela, Pakistan",7.7,USGS
+2013-09-25,16:42,WORLD,nature,"Magnitude 7.1 earthquake, 16 km WSW of Atiquipa, Peru",7.1,USGS
+2013-10-15,00:12,WORLD,nature,"Magnitude 7.1 earthquake, 4 km SE of Sagbayan, Philippines",7.1,USGS
+2013-10-25,17:10,JP;WORLD,nature,"Magnitude 7.1 earthquake, off the east coast of Honshu, Japan",7.1,USGS
+2013-11-17,09:04,WORLD,nature,"Magnitude 7.7 earthquake, Scotia Sea",7.7,USGS
+2013-11-25,06:27,WORLD,nature,"Magnitude 7.0 earthquake, Falkland Islands region",7.0,USGS
+2014-02-27,,RU;WORLD,conflict,Armed men seize Crimea's parliament,,curated: Annexation of Crimea by the Russian Federation
+2014-04-01,23:46,WORLD,nature,"Magnitude 8.2 earthquake, 2014 Iquique, Chile Earthquake",8.2,USGS
+2014-04-03,02:43,WORLD,nature,"Magnitude 7.7 earthquake, 53 km SW of Iquique, Chile",7.7,USGS
+2014-04-11,07:07,WORLD,nature,"Magnitude 7.1 earthquake, 56 km WSW of Panguna, Papua New Guinea",7.1,USGS
+2014-04-12,20:14,WORLD,nature,"Magnitude 7.6 earthquake, 93 km SSE of Kirakira, Solomon Islands",7.6,USGS
+2014-04-13,12:36,WORLD,nature,"Magnitude 7.4 earthquake, 112 km S of Kirakira, Solomon Islands",7.4,USGS
+2014-04-18,14:27,WORLD,nature,"Magnitude 7.2 earthquake, 9 km ENE of Coyuquilla Norte, Mexico",7.2,USGS
+2014-04-19,13:28,WORLD,nature,"Magnitude 7.5 earthquake, 70 km SW of Panguna, Papua New Guinea",7.5,USGS
+2014-06-11,,FR,policy,ECB deposit facility rate cut by 0.10 points to -0.10%,0.10,FRED
+2014-06-23,20:53,US;WORLD,nature,"Magnitude 7.9 earthquake, Rat Islands, Aleutian Islands, Alaska",7.9,USGS
+2014-09-10,,FR,policy,ECB deposit facility rate cut by 0.10 points to -0.20%,0.10,FRED
+2014-09-27,,JP,nature,Mount Ontake erupts,,curated: 2014 Mount Ontake eruption
+2014-10-09,02:14,WORLD,nature,"Magnitude 7.0 earthquake, southern East Pacific Rise",7.0,USGS
+2014-10-14,03:51,WORLD,nature,"Magnitude 7.3 earthquake, 74 km S of Intipucá, El Salvador",7.3,USGS
+2014-11-01,18:57,WORLD,nature,"Magnitude 7.1 earthquake, Fiji region",7.1,USGS
+2014-11-15,02:31,WORLD,nature,"Magnitude 7.1 earthquake, 155 km NW of Ternate, Indonesia",7.1,USGS
+2014-12-16,,RU,policy,Bank of Russia raises its key rate to 17%,,curated: Russian financial crisis (2014–2016)
+2015-01-07,,FR,conflict,Charlie Hebdo shooting,,curated: Charlie Hebdo shooting
+2015-02-13,18:59,WORLD,nature,"Magnitude 7.1 earthquake, northern Mid-Atlantic Ridge",7.1,USGS
+2015-02-27,13:45,WORLD,nature,"Magnitude 7.0 earthquake, 150 km NNE of Maumere, Indonesia",7.0,USGS
+2015-03-29,23:48,WORLD,nature,"Magnitude 7.5 earthquake, 53 km SE of Kokopo, Papua New Guinea",7.5,USGS
+2015-04-25,06:11,WORLD,nature,"Magnitude 7.8 earthquake, 67 km NNE of Bharatpur, Nepal",7.8,USGS
+2015-05-05,01:44,WORLD,nature,"Magnitude 7.5 earthquake, 131 km SSW of Kokopo, Papua New Guinea",7.5,USGS
+2015-05-07,07:10,WORLD,nature,"Magnitude 7.1 earthquake, 143 km SW of Panguna, Papua New Guinea",7.1,USGS
+2015-05-12,07:05,WORLD,nature,"Magnitude 7.3 earthquake, Nepal",7.3,USGS
+2015-05-30,11:23,JP;WORLD,nature,"Magnitude 7.8 earthquake, Bonin Islands, Japan region",7.8,USGS
+2015-06-17,12:51,WORLD,nature,"Magnitude 7.0 earthquake, southern Mid-Atlantic Ridge",7.0,USGS
+2015-07-18,02:27,WORLD,nature,"Magnitude 7.0 earthquake, 80 km WNW of Lata, Solomon Islands",7.0,USGS
+2015-07-27,21:41,WORLD,nature,"Magnitude 7.0 earthquake, 234 km W of Abepura, Indonesia",7.0,USGS
+2015-09-16,22:54,WORLD,nature,"Magnitude 8.3 earthquake, 2015 Illapel Earthquake, Chile",8.3,USGS
+2015-09-16,23:18,WORLD,nature,"Magnitude 7.0 earthquake, 25 km WNW of Illapel, Chile",7.0,USGS
+2015-10-20,21:52,WORLD,nature,"Magnitude 7.1 earthquake, 31 km NE of Port-Olry, Vanuatu",7.1,USGS
+2015-10-26,09:09,WORLD,nature,"Magnitude 7.5 earthquake, Hindu Kush region, Afghanistan",7.5,USGS
+2015-11-13,,FR;WORLD,conflict,Paris attacks,,curated: November 2015 Paris attacks
+2015-11-24,22:45,WORLD,nature,"Magnitude 7.6 earthquake, 155 km WNW of Iñapari, Peru",7.6,USGS
+2015-11-24,22:50,WORLD,nature,"Magnitude 7.6 earthquake, 185 km WNW of Iñapari, Peru",7.6,USGS
+2015-12-04,22:25,WORLD,nature,"Magnitude 7.1 earthquake, southeast Indian Ridge",7.1,USGS
+2015-12-07,07:50,WORLD,nature,"Magnitude 7.2 earthquake, 104 km W of Murghob, Tajikistan",7.2,USGS
+2015-12-09,,FR,policy,ECB deposit facility rate cut by 0.10 points to -0.30%,0.10,FRED
+2015-12-16,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 0.50%,0.25,FRED
+2016-01-24,10:30,US;WORLD,nature,"Magnitude 7.1 earthquake, 47 km ESE of Pedro Bay, Alaska",7.1,USGS
+2016-01-29,,JP,policy,Bank of Japan adopts negative interest rates,,curated: Abenomics
+2016-01-30,03:25,RU;WORLD,nature,"Magnitude 7.2 earthquake, 80 km S of Mil’kovo, Russia",7.2,USGS
+2016-03-02,12:49,WORLD,nature,"Magnitude 7.8 earthquake, southwest of Sumatra, Indonesia",7.8,USGS
+2016-03-16,,FR,policy,ECB deposit facility rate cut by 0.10 points to -0.40%,0.10,FRED
+2016-04-15,16:25,JP;WORLD,nature,"Magnitude 7.0 earthquake, 6 km ESE of Kumamoto, Japan",7.0,USGS
+2016-04-16,23:58,WORLD,nature,"Magnitude 7.8 earthquake, 27 km SSE of Muisne, Ecuador",7.8,USGS
+2016-04-28,19:33,WORLD,nature,"Magnitude 7.0 earthquake, 3 km NW of Norsup, Vanuatu",7.0,USGS
+2016-05-28,09:46,WORLD,nature,"Magnitude 7.2 earthquake, South Sandwich Islands region",7.2,USGS
+2016-06-24,,UK;WORLD,policy,Brexit referendum result,,curated: 2016 United Kingdom European Union membership referendum
+2016-07-14,,FR,conflict,Nice truck attack,,curated: 2016 Nice truck attack
+2016-07-29,21:18,US;WORLD,nature,"Magnitude 7.7 earthquake, Pagan region, Northern Mariana Islands",7.7,USGS
+2016-08-04,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 0.25%,0.25,FRED
+2016-08-12,01:26,WORLD,nature,"Magnitude 7.2 earthquake, southeast of the Loyalty Islands",7.2,USGS
+2016-08-19,07:32,WORLD,nature,"Magnitude 7.4 earthquake, South Georgia Island region",7.4,USGS
+2016-08-29,04:29,WORLD,nature,"Magnitude 7.1 earthquake, north of Ascension Island",7.1,USGS
+2016-09-01,16:37,WORLD,nature,"Magnitude 7.0 earthquake, 175 km NE of Gisborne, New Zealand",7.0,USGS
+2016-11-09,,IN,policy,India's demonetisation of 500 and 1000 rupee notes (announced the evening before),,curated: 2016 Indian banknote demonetisation
+2016-11-13,11:02,WORLD,nature,"Magnitude 7.8 earthquake, 53 km NNE of Amberley, New Zealand",7.8,USGS
+2016-12-08,17:38,WORLD,nature,"Magnitude 7.8 earthquake, 69 km WSW of Kirakira, Solomon Islands",7.8,USGS
+2016-12-14,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 0.75%,0.25,FRED
+2016-12-17,10:51,WORLD,nature,"Magnitude 7.9 earthquake, 140 km E of Kokopo, Papua New Guinea",7.9,USGS
+2016-12-25,14:22,WORLD,nature,"Magnitude 7.6 earthquake, 41 km SW of Quellón, Chile",7.6,USGS
+2017-01-10,06:13,WORLD,nature,"Magnitude 7.3 earthquake, 189 km SSE of Tabiauan, Philippines",7.3,USGS
+2017-01-22,04:30,WORLD,nature,"Magnitude 7.9 earthquake, 35 km WNW of Panguna, Papua New Guinea",7.9,USGS
+2017-03-16,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 1.00%,0.25,FRED
+2017-06-14,,UK,nature,Grenfell Tower fire,,curated: Grenfell Tower fire
+2017-06-15,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 1.25%,0.25,FRED
+2017-07-17,23:34,RU;WORLD,nature,"Magnitude 7.7 earthquake, Komandorskiye Ostrova, Russia region",7.7,USGS
+2017-09-08,04:49,WORLD,nature,"Magnitude 8.2 earthquake, 2017 Tehuantepec, Mexico Earthquake",8.2,USGS
+2017-09-19,18:14,WORLD,nature,"Magnitude 7.1 earthquake, 1 km S of Matzaco, Mexico",7.1,USGS
+2017-11-02,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 0.50%,0.25,FRED
+2017-11-04,,SA,policy,Saudi anti-corruption arrests,,curated: 2017–2019 Saudi Arabian purge
+2017-11-12,18:18,WORLD,nature,"Magnitude 7.3 earthquake, 29 km S of ?alabja, Iraq",7.3,USGS
+2017-11-19,22:43,WORLD,nature,"Magnitude 7.0 earthquake, 85 km ENE of Tadine, New Caledonia",7.0,USGS
+2017-12-14,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 1.50%,0.25,FRED
+2018-01-10,02:51,WORLD,nature,"Magnitude 7.5 earthquake, 203 km NNE of Barra Patuca, Honduras",7.5,USGS
+2018-01-14,09:18,WORLD,nature,"Magnitude 7.1 earthquake, 37 km W of Atiquipa, Peru",7.1,USGS
+2018-01-23,09:31,US;WORLD,nature,"Magnitude 7.9 earthquake, 261 km SE of Chiniak, Alaska",7.9,USGS
+2018-02-16,23:39,WORLD,nature,"Magnitude 7.2 earthquake, 4 km S of Pinotepa de Don Luis, Mexico",7.2,USGS
+2018-02-25,17:44,WORLD,nature,"Magnitude 7.5 earthquake, 32 km SW of Tari, Papua New Guinea",7.5,USGS
+2018-03-22,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 1.75%,0.25,FRED
+2018-06-14,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 2.00%,0.25,FRED
+2018-07-06,,US;WORLD,policy,US tariffs on Chinese goods take effect,,curated: China–United States trade war
+2018-08-02,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 0.75%,0.25,FRED
+2018-08-19,00:19,WORLD,nature,"Magnitude 8.2 earthquake, 2018 Fiji Earthquake",8.2,USGS
+2018-08-21,21:31,WORLD,nature,"Magnitude 7.3 earthquake, 40 km ENE of Carúpano, Venezuela",7.3,USGS
+2018-08-24,09:04,WORLD,nature,"Magnitude 7.1 earthquake, 136 km W of Iñapari, Peru",7.1,USGS
+2018-08-29,03:51,WORLD,nature,"Magnitude 7.1 earthquake, 238 km ESE of Tadine, New Caledonia",7.1,USGS
+2018-09-06,15:49,WORLD,nature,"Magnitude 7.9 earthquake, 45 km S of Levuka, Fiji",7.9,USGS
+2018-09-27,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 2.25%,0.25,FRED
+2018-09-28,10:02,WORLD,nature,"Magnitude 7.5 earthquake, 72 km N of Palu, Indonesia",7.5,USGS
+2018-10-10,20:48,WORLD,nature,"Magnitude 7.0 earthquake, 119 km E of Kimbe, Papua New Guinea",7.0,USGS
+2018-11-08,,US,nature,Camp Fire in California,,curated: Camp Fire (2018)
+2018-11-30,17:29,US;WORLD,nature,"Magnitude 7.1 earthquake, 1 km SE of Point MacKenzie, Alaska",7.1,USGS
+2018-12-05,04:18,WORLD,nature,"Magnitude 7.5 earthquake, 166 km ESE of Tadine, New Caledonia",7.5,USGS
+2018-12-11,02:26,WORLD,nature,"Magnitude 7.1 earthquake, South Sandwich Islands region",7.1,USGS
+2018-12-20,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 2.50%,0.25,FRED
+2018-12-20,17:01,RU;WORLD,nature,"Magnitude 7.3 earthquake, 187 km SE of Ust’-Kamchatsk Staryy, Russia",7.3,USGS
+2018-12-29,03:39,WORLD,nature,"Magnitude 7.0 earthquake, 96 km ESE of Pondaguitan, Philippines",7.0,USGS
+2019-02-22,10:17,WORLD,nature,"Magnitude 7.5 earthquake, 115 km ESE of Palora, Ecuador",7.5,USGS
+2019-02-26,,IN,conflict,Balakot airstrike,,curated: 2019 Balakot airstrike
+2019-03-01,08:50,WORLD,nature,"Magnitude 7.0 earthquake, 22 km NNE of Azángaro, Peru",7.0,USGS
+2019-04-15,,FR,nature,Notre-Dame de Paris fire,,curated: Notre-Dame de Paris fire
+2019-05-06,21:19,WORLD,nature,"Magnitude 7.1 earthquake, 32 km NW of Bulolo, Papua New Guinea",7.1,USGS
+2019-05-14,12:58,WORLD,nature,"Magnitude 7.6 earthquake, 48 km NE of Kokopo, Papua New Guinea",7.6,USGS
+2019-05-26,07:41,WORLD,nature,"Magnitude 8.0 earthquake, 2019 Northern Peru Earthquake",8.0,USGS
+2019-06-15,22:55,WORLD,nature,"Magnitude 7.3 earthquake, Kermadec Islands, New Zealand",7.3,USGS
+2019-06-24,02:53,WORLD,nature,"Magnitude 7.3 earthquake, Banda Sea",7.3,USGS
+2019-07-06,03:19,WORLD,nature,"Magnitude 7.1 earthquake, Ridgecrest Earthquake Sequence",7.1,USGS
+2019-07-14,09:10,WORLD,nature,"Magnitude 7.2 earthquake, 155 km SSE of Sofifi, Indonesia",7.2,USGS
+2019-08-01,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 2.25%,0.25,FRED
+2019-09-14,,SA;WORLD,conflict,Drone attack on Abqaiq oil facilities,,curated: Abqaiq–Khurais attack
+2019-09-18,,FR,policy,ECB deposit facility rate cut by 0.10 points to -0.50%,0.10,FRED
+2019-09-19,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 2.00%,0.25,FRED
+2019-10-31,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 1.75%,0.25,FRED
+2019-11-14,16:17,WORLD,nature,"Magnitude 7.1 earthquake, 141 km NW of Ternate, Indonesia",7.1,USGS
+2020-01-23,,WORLD,nature,Wuhan is locked down,,curated: COVID-19 lockdown in Hubei
+2020-01-28,19:10,WORLD,nature,"Magnitude 7.7 earthquake, 123 km NNW of Lucea, Jamaica",7.7,USGS
+2020-02-13,10:33,RU;WORLD,nature,"Magnitude 7.0 earthquake, 95 km ENE of Kuril’sk, Russia",7.0,USGS
+2020-03-04,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.50 points to 1.25%,0.50,FRED
+2020-03-09,,SA;RU;WORLD,economy,Saudi–Russian oil price war crash,,curated: 2020 Russia–Saudi Arabia oil price war
+2020-03-11,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 0.25%,0.50,FRED
+2020-03-11,,US;UK;FR;SA;JP;IN;RU;SG;WORLD,nature,WHO declares COVID-19 a pandemic,,curated: COVID-19 pandemic
+2020-03-16,,US;WORLD,policy,Fed funds target (upper bound) cut by 1.00 points to 0.25%,1.00,FRED
+2020-03-19,,UK,policy,Bank of England Bank Rate cut by 0.15 points to 0.10%,0.15,FRED
+2020-03-24,,IN,policy,India announces a national lockdown,,curated: COVID-19 lockdown in India
+2020-03-25,02:49,RU;WORLD,nature,"Magnitude 7.5 earthquake, 221 km SSE of Severo-Kuril’sk, Russia",7.5,USGS
+2020-04-07,,SG,policy,Singapore's circuit breaker begins,,curated: 2020 Singapore circuit breaker measures
+2020-06-18,12:49,WORLD,nature,"Magnitude 7.4 earthquake, south of the Kermadec Islands",7.4,USGS
+2020-06-23,15:29,WORLD,nature,"Magnitude 7.4 earthquake, 9 km SE of Santa María Xadani, Mexico",7.4,USGS
+2020-07-17,02:50,WORLD,nature,"Magnitude 7.0 earthquake, 114 km NNW of Popondetta, Papua New Guinea",7.0,USGS
+2020-07-22,06:12,US;WORLD,nature,"Magnitude 7.8 earthquake, 2020 Perryville, Alaska Earthquake",7.8,USGS
+2020-10-19,20:54,US;WORLD,nature,"Magnitude 7.6 earthquake, 2020 Sand Point, Alaska Earthquake",7.6,USGS
+2020-10-30,11:51,WORLD,nature,"Magnitude 7.0 earthquake, 13 km NNE of Néon Karlovásion, Greece",7.0,USGS
+2021-01-21,12:23,WORLD,nature,"Magnitude 7.0 earthquake, 211 km SE of Pondaguitan, Philippines",7.0,USGS
+2021-02-10,13:19,WORLD,nature,"Magnitude 7.7 earthquake, southeast of the Loyalty Islands",7.7,USGS
+2021-02-13,14:07,JP;WORLD,nature,"Magnitude 7.1 earthquake, 73 km ENE of Namie, Japan",7.1,USGS
+2021-03-04,13:27,WORLD,nature,"Magnitude 7.3 earthquake, 182 km NE of Gisborne, New Zealand",7.3,USGS
+2021-03-04,17:41,WORLD,nature,"Magnitude 7.4 earthquake, Kermadec Islands, New Zealand",7.4,USGS
+2021-03-04,19:28,WORLD,nature,"Magnitude 8.1 earthquake, 2021 Kermadec Islands, New Zealand Earthquake",8.1,USGS
+2021-03-20,09:09,JP;WORLD,nature,"Magnitude 7.0 earthquake, 30 km E of Ishinomaki, Japan",7.0,USGS
+2021-05-21,18:04,WORLD,nature,"Magnitude 7.3 earthquake, Southern Qinghai, China",7.3,USGS
+2021-07-29,06:15,US;WORLD,nature,"Magnitude 8.2 earthquake, 2021 Chignik, Alaska Earthquake",8.2,USGS
+2021-08-11,17:46,WORLD,nature,"Magnitude 7.1 earthquake, 60 km ENE of Pondaguitan, Philippines",7.1,USGS
+2021-08-12,18:32,WORLD,nature,"Magnitude 7.5 earthquake, South Sandwich Islands region",7.5,USGS
+2021-08-12,18:35,WORLD,nature,"Magnitude 8.1 earthquake, 2021 South Sandwich Islands Earthquake",8.1,USGS
+2021-08-14,12:29,WORLD,nature,"Magnitude 7.2 earthquake, Nippes, Haiti",7.2,USGS
+2021-08-22,21:33,WORLD,nature,"Magnitude 7.1 earthquake, South Sandwich Islands region",7.1,USGS
+2021-09-08,01:47,WORLD,nature,"Magnitude 7.0 earthquake, Acapulco, Mexico",7.0,USGS
+2021-10-02,06:29,WORLD,nature,"Magnitude 7.3 earthquake, Vanuatu region",7.3,USGS
+2021-11-28,10:52,WORLD,nature,"Magnitude 7.5 earthquake, 43 km NNW of Barranca, Peru",7.5,USGS
+2021-12-14,03:20,WORLD,nature,"Magnitude 7.3 earthquake, Flores Sea",7.3,USGS
+2021-12-16,,UK,policy,Bank of England Bank Rate raised by 0.15 points to 0.25%,0.15,FRED
+2021-12-29,18:25,WORLD,nature,"Magnitude 7.3 earthquake, 125 km NNE of Lospalos, Timor Leste",7.3,USGS
+2022-02-03,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 0.50%,0.25,FRED
+2022-02-24,,RU;WORLD,conflict,Russia invades Ukraine,,curated: Russian invasion of Ukraine
+2022-02-28,,RU,policy,Bank of Russia raises its key rate to 20%,,curated: Russian financial crisis (2022–present)
+2022-03-16,14:36,JP;WORLD,nature,"Magnitude 7.3 earthquake, 57 km ENE of Namie, Japan",7.3,USGS
+2022-03-17,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 0.75%,0.25,FRED
+2022-03-17,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 0.50%,0.25,FRED
+2022-03-31,05:44,WORLD,nature,"Magnitude 7.0 earthquake, southeast of the Loyalty Islands",7.0,USGS
+2022-05-05,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 1.00%,0.25,FRED
+2022-05-05,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.50 points to 1.00%,0.50,FRED
+2022-05-26,12:02,WORLD,nature,"Magnitude 7.2 earthquake, 10 km W of Azángaro, Peru",7.2,USGS
+2022-06-16,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 1.25%,0.25,FRED
+2022-06-16,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.75 points to 1.75%,0.75,FRED
+2022-07-27,,FR,policy,ECB deposit facility rate raised by 0.50 points to 0.00%,0.50,FRED
+2022-07-27,00:43,WORLD,nature,"Magnitude 7.0 earthquake, 11 km NE of Bantay, Philippines",7.0,USGS
+2022-07-28,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.75 points to 2.50%,0.75,FRED
+2022-08-04,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 1.75%,0.50,FRED
+2022-09-10,23:47,WORLD,nature,"Magnitude 7.6 earthquake, 70 km E of Kainantu, Papua New Guinea",7.6,USGS
+2022-09-14,,FR,policy,ECB deposit facility rate raised by 0.75 points to 0.75%,0.75,FRED
+2022-09-14,11:04,WORLD,nature,"Magnitude 7.0 earthquake, 209 km SSE of Isangel, Vanuatu",7.0,USGS
+2022-09-19,18:05,WORLD,nature,"Magnitude 7.6 earthquake, 35 km SSW of Aguililla, Mexico",7.6,USGS
+2022-09-22,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 2.25%,0.50,FRED
+2022-09-22,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.75 points to 3.25%,0.75,FRED
+2022-09-23,,UK,policy,UK mini-budget,,curated: September 2022 United Kingdom mini-budget
+2022-11-02,,FR,policy,ECB deposit facility rate raised by 0.75 points to 1.50%,0.75,FRED
+2022-11-03,,UK,policy,Bank of England Bank Rate raised by 0.75 points to 3.00%,0.75,FRED
+2022-11-03,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.75 points to 4.00%,0.75,FRED
+2022-11-09,09:51,WORLD,nature,"Magnitude 7.0 earthquake, south of the Fiji Islands",7.0,USGS
+2022-11-11,10:48,WORLD,nature,"Magnitude 7.3 earthquake, 205 km ESE of Neiafu, Tonga",7.3,USGS
+2022-11-12,07:09,WORLD,nature,"Magnitude 7.0 earthquake, Fiji region",7.0,USGS
+2022-11-22,02:03,WORLD,nature,"Magnitude 7.0 earthquake, 18 km SW of Malango, Solomon Islands",7.0,USGS
+2022-12-15,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 3.50%,0.50,FRED
+2022-12-15,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.50 points to 4.50%,0.50,FRED
+2022-12-21,,FR,policy,ECB deposit facility rate raised by 0.50 points to 2.00%,0.50,FRED
+2023-01-08,12:32,WORLD,nature,"Magnitude 7.0 earthquake, 23 km WNW of Port-Olry, Vanuatu",7.0,USGS
+2023-01-09,17:47,WORLD,nature,"Magnitude 7.6 earthquake, Pulau Pulau Tanimbar, Indonesia",7.6,USGS
+2023-01-18,06:06,WORLD,nature,"Magnitude 7.0 earthquake, 156 km NW of Tobelo, Indonesia",7.0,USGS
+2023-02-02,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 4.00%,0.50,FRED
+2023-02-02,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 4.75%,0.25,FRED
+2023-02-06,01:17,WORLD,nature,"Magnitude 7.8 earthquake, Pazarcik earthquake, Kahramanmaras earthquake sequence",7.8,USGS
+2023-02-06,10:24,WORLD,nature,"Magnitude 7.5 earthquake, Elbistan earthquake, Kahramanmaras earthquake sequence",7.5,USGS
+2023-02-08,,FR,policy,ECB deposit facility rate raised by 0.50 points to 2.50%,0.50,FRED
+2023-03-10,,US;WORLD,economy,Silicon Valley Bank collapses,,curated: Collapse of Silicon Valley Bank
+2023-03-16,00:56,WORLD,nature,"Magnitude 7.0 earthquake, Kermadec Islands region",7.0,USGS
+2023-03-22,,FR,policy,ECB deposit facility rate raised by 0.50 points to 3.00%,0.50,FRED
+2023-03-23,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.25%,0.25,FRED
+2023-03-23,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 5.00%,0.25,FRED
+2023-04-02,18:04,WORLD,nature,"Magnitude 7.0 earthquake, 40 km ESE of Ambunti, Papua New Guinea",7.0,USGS
+2023-04-14,09:55,WORLD,nature,"Magnitude 7.0 earthquake, Java, Indonesia",7.0,USGS
+2023-04-24,00:41,WORLD,nature,"Magnitude 7.1 earthquake, Kermadec Islands, New Zealand",7.1,USGS
+2023-04-24,20:00,WORLD,nature,"Magnitude 7.1 earthquake, 171 km SSE of Teluk Dalam, Indonesia",7.1,USGS
+2023-05-04,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 5.25%,0.25,FRED
+2023-05-10,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.25%,0.25,FRED
+2023-05-10,16:02,WORLD,nature,"Magnitude 7.6 earthquake, 82 km WNW of Hihifo, Tonga",7.6,USGS
+2023-05-11,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.50%,0.25,FRED
+2023-05-19,02:57,WORLD,nature,"Magnitude 7.7 earthquake, southeast of the Loyalty Islands",7.7,USGS
+2023-05-20,01:50,WORLD,nature,"Magnitude 7.1 earthquake, southeast of the Loyalty Islands",7.1,USGS
+2023-06-15,18:06,WORLD,nature,"Magnitude 7.2 earthquake, 274 km SW of Houma, Tonga",7.2,USGS
+2023-06-21,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.50%,0.25,FRED
+2023-06-22,,UK,policy,Bank of England Bank Rate raised by 0.50 points to 5.00%,0.50,FRED
+2023-07-16,06:48,US;WORLD,nature,"Magnitude 7.2 earthquake, 2023 Sand Point, Alaska Earthquake",7.2,USGS
+2023-07-27,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 5.50%,0.25,FRED
+2023-08-02,,FR,policy,ECB deposit facility rate raised by 0.25 points to 3.75%,0.25,FRED
+2023-08-03,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 5.25%,0.25,FRED
+2023-08-28,19:55,WORLD,nature,"Magnitude 7.1 earthquake, 180 km NNE of Gili Air, Indonesia",7.1,USGS
+2023-09-20,,FR,policy,ECB deposit facility rate raised by 0.25 points to 4.00%,0.25,FRED
+2023-10-07,,WORLD,conflict,Hamas attack on Israel,,curated: October 7 attacks
+2023-11-08,04:53,WORLD,nature,"Magnitude 7.1 earthquake, Banda Sea",7.1,USGS
+2023-12-02,14:37,WORLD,nature,"Magnitude 7.6 earthquake, 19 km E of Gamut, Philippines",7.6,USGS
+2023-12-07,12:56,WORLD,nature,"Magnitude 7.1 earthquake, 118 km S of Isangel, Vanuatu",7.1,USGS
+2024-01-01,07:10,JP;WORLD,nature,"Magnitude 7.5 earthquake, 2024 Noto Peninsula, Japan Earthquake",7.5,USGS
+2024-01-22,18:09,WORLD,nature,"Magnitude 7.0 earthquake, 128 km WNW of Aykol, China",7.0,USGS
+2024-03-19,,JP,policy,Bank of Japan ends negative interest rates,,curated: Monetary policy of Japan
+2024-04-02,23:58,WORLD,nature,"Magnitude 7.4 earthquake, 15 km S of Hualien City, Taiwan",7.4,USGS
+2024-06-09,,FR,policy,President dissolves the National Assembly,,curated: 2024 French legislative election
+2024-06-12,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.75%,0.25,FRED
+2024-06-28,05:36,WORLD,nature,"Magnitude 7.2 earthquake, 10 km WSW of Atiquipa, Peru",7.2,USGS
+2024-07-11,02:13,WORLD,nature,"Magnitude 7.1 earthquake, 106 km WSW of Sangay, Philippines",7.1,USGS
+2024-07-19,01:50,WORLD,nature,"Magnitude 7.4 earthquake, 41 km ESE of San Pedro de Atacama, Chile",7.4,USGS
+2024-08-01,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.00%,0.25,FRED
+2024-08-08,07:42,JP;WORLD,nature,"Magnitude 7.1 earthquake, 2024 Hyuganada Sea, Japan Earthquake",7.1,USGS
+2024-08-17,19:10,RU;WORLD,nature,"Magnitude 7.0 earthquake, 102 km E of Petropavlovsk-Kamchatsky, Russia",7.0,USGS
+2024-09-18,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.50%,0.25,FRED
+2024-09-19,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.50 points to 5.00%,0.50,FRED
+2024-10-23,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.25%,0.25,FRED
+2024-11-07,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.75%,0.25,FRED
+2024-11-08,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 4.75%,0.25,FRED
+2024-12-05,18:44,US;WORLD,nature,"Magnitude 7.0 earthquake, 2024 Offshore Cape Mendocino, California Earthquake",7.0,USGS
+2024-12-17,01:47,WORLD,nature,"Magnitude 7.3 earthquake, 24 km WNW of Port-Vila, Vanuatu",7.3,USGS
+2024-12-18,,FR,policy,ECB deposit facility rate cut by 0.25 points to 3.00%,0.25,FRED
+2024-12-19,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 4.50%,0.25,FRED
+2025-01-07,,US,nature,Los Angeles wildfires,,curated: January 2025 Southern California wildfires
+2025-01-07,01:05,WORLD,nature,"Magnitude 7.1 earthquake, 2025 Southern Tibetan Plateau Earthquake",7.1,USGS
+2025-02-05,,FR,policy,ECB deposit facility rate cut by 0.25 points to 2.75%,0.25,FRED
+2025-02-06,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.50%,0.25,FRED
+2025-02-08,23:23,WORLD,nature,"Magnitude 7.6 earthquake, 210 km SSW of George Town, Cayman Islands",7.6,USGS
+2025-03-12,,FR,policy,ECB deposit facility rate cut by 0.25 points to 2.50%,0.25,FRED
+2025-03-28,06:20,WORLD,nature,"Magnitude 7.7 earthquake, 2025 Mandalay, Burma (Myanmar) Earthquake",7.7,USGS
+2025-03-30,12:18,WORLD,nature,"Magnitude 7.0 earthquake, 61 km SSE of Pangai, Tonga",7.0,USGS
+2025-04-23,,FR,policy,ECB deposit facility rate cut by 0.25 points to 2.25%,0.25,FRED
+2025-05-02,12:58,WORLD,nature,"Magnitude 7.4 earthquake, 2025 Drake Passage Earthquake",7.4,USGS
+2025-05-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.25%,0.25,FRED
+2025-06-11,,FR,policy,ECB deposit facility rate cut by 0.25 points to 2.00%,0.25,FRED
+2025-07-16,20:37,US;WORLD,nature,"Magnitude 7.3 earthquake, 2025 Sand Point, Alaska Earthquake",7.3,USGS
+2025-07-20,06:49,RU;WORLD,nature,"Magnitude 7.4 earthquake, 2025 Eastern Kamchatka, Russia Earthquake",7.4,USGS
+2025-07-28,22:10,WORLD,nature,"Magnitude 7.0 earthquake, Macquarie Island region",7.0,USGS
+2025-07-29,23:24,RU;WORLD,nature,"Magnitude 8.8 earthquake, 2025 Kamchatka Peninsula, Russia Earthquake",8.8,USGS
+2025-08-07,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 4.00%,0.25,FRED
+2025-08-22,02:16,WORLD,nature,"Magnitude 7.5 earthquake, 2025 Southern Drake Passage Earthquake",7.5,USGS
+2025-09-13,02:37,RU;WORLD,nature,"Magnitude 7.4 earthquake, 105 km E of Petropavlovsk-Kamchatsky, Russia",7.4,USGS
+2025-09-18,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 4.25%,0.25,FRED
+2025-09-18,18:58,RU;WORLD,nature,"Magnitude 7.8 earthquake, 140 km E of Petropavlovsk-Kamchatsky, Russia",7.8,USGS
+2025-10-10,01:43,WORLD,nature,"Magnitude 7.4 earthquake, 12 km E of Santiago, Philippines",7.4,USGS
+2025-10-10,20:29,WORLD,nature,"Magnitude 7.6 earthquake, Drake Passage",7.6,USGS
+2025-10-30,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 4.00%,0.25,FRED
+2025-12-06,20:41,WORLD,nature,"Magnitude 7.0 earthquake, 2025 Hubbard Glacier Earthquake",7.0,USGS
+2025-12-08,14:15,JP;WORLD,nature,"Magnitude 7.6 earthquake, 2025 Aomori Prefecture, Japan Earthquake",7.6,USGS
+2025-12-11,,US;WORLD,policy,Fed funds target (upper bound) cut by 0.25 points to 3.75%,0.25,FRED
+2025-12-18,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 3.75%,0.25,FRED
+2026-02-22,16:57,WORLD,nature,"Magnitude 7.1 earthquake, 57 km NNW of Kota Belud, Malaysia",7.1,USGS
+2026-03-24,04:37,WORLD,nature,"Magnitude 7.5 earthquake, 158 km W of Neiafu, Tonga",7.5,USGS
+2026-03-30,08:44,WORLD,nature,"Magnitude 7.3 earthquake, 51 km ENE of Luganville, Vanuatu",7.3,USGS
+2026-04-01,22:48,WORLD,nature,"Magnitude 7.4 earthquake, 129 km ESE of Bitung, Indonesia",7.4,USGS
+2026-04-20,07:52,JP;WORLD,nature,"Magnitude 7.4 earthquake, 102 km ENE of Miyako, Japan",7.4,USGS
+2026-06-07,23:37,WORLD,nature,"Magnitude 7.8 earthquake, 25 km SW of Kablalan, Philippines",7.8,USGS
+2026-06-17,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.25%,0.25,FRED
+2026-06-24,22:04,WORLD,nature,"Magnitude 7.2 earthquake, 20 km E of San Felipe, Venezuela",7.2,USGS
+2026-06-24,22:05,WORLD,nature,"Magnitude 7.5 earthquake, 20 km W of Catia La Mar, Venezuela",7.5,USGS
+2026-07-17,14:48,WORLD,nature,"Magnitude 7.3 earthquake, 60 km WSW of Puerto Madero, Mexico",7.3,USGS
+2026-08-10,12:34,WORLD,nature,"Magnitude 7.4 earthquake, 4 km SSW of San José del Palmar, Colombia",7.4,USGS
+2026-08-14,21:58,WORLD,nature,"Magnitude 7.8 earthquake, 66 km NNW of Ende, Indonesia",7.8,USGS
+2026-09-16,,FR,policy,ECB deposit facility rate raised by 0.25 points to 2.50%,0.25,FRED
+2026-09-17,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 4.00%,0.25,FRED
+2026-10-09,17:56,WORLD,nature,"Magnitude 7.7 earthquake, 15 km WSW of Pitaloza Arriba, Panama",7.7,USGS
+2026-10-22,14:33,WORLD,nature,"Magnitude 7.0 earthquake, 192 km ENE of Nagqu, China",7.0,USGS
+2026-11-05,,UK,policy,Bank of England Bank Rate raised by 0.25 points to 4.00%,0.25,FRED
+2026-11-30,03:07,US;WORLD,nature,"Magnitude 7.4 earthquake, 295 km ESE of Attu Station, Alaska",7.4,USGS
+2026-12-10,,US;WORLD,policy,Fed funds target (upper bound) raised by 0.25 points to 4.25%,0.25,FRED
