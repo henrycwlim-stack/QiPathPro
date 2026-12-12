@@ -329,9 +329,10 @@ def main():
     os.makedirs(os.path.dirname(OUT_CSV), exist_ok=True)
     with open(OUT_CSV, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["qid", "label", "kind", "category", "year", "stem_branch", "precision", "sitelinks", "region", "countries"])
+        w.writerow(["qid", "label", "kind", "category", "year", "stem_branch", "precision", "sitelinks", "region", "countries", "date"])
         for e in events:
-            w.writerow([e["qid"], e["label"], e["kind"], e["cat"], label_year(e["gzYear"]), gz_name(e["gz"]), e["prec"], e["sl"], e["region"], "; ".join(sorted(e["countries"]))])
+            w.writerow([e["qid"], e["label"], e["kind"], e["cat"], label_year(e["gzYear"]), gz_name(e["gz"]), e["prec"], e["sl"], e["region"], "; ".join(sorted(e["countries"])),
+                        f"{e['ay']:04d}-{e['mo']:02d}-{e['d']:02d}" if e["prec"] >= 11 and e["ay"] > 0 else ""])
 
     def pick(th, cat=None, region=None, era=None, noround=False):
         out = []

@@ -4951,10 +4951,11 @@
   }
 
   /* ---------------- Integrated Forecast: eight tiers, sharpened by AI, answered by the 5 Ws and 1 H ---------------- */
-  var ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: undefined, elo: undefined };
+  var ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: undefined, elo: undefined, hist: undefined };
   function ifTzNow() { return -new Date().getTimezoneOffset() / 60; }
   function ifToday() { var t = now(); return t.y + '-' + ('0' + t.m).slice(-2) + '-' + ('0' + t.d).slice(-2); }
   function ifLoadSide() {
+    if (ifState.hist === undefined) { ifState.hist = null; btFetch('iforecast_history.json').then(function (j) { ifState.hist = j; if (consultK === 'iforecast' || consultK === 'world') renderConsult(); }).catch(function () {}); }
     if (ifState.bt === undefined) { ifState.bt = null; btFetch('forecast.json').then(function (j) { ifState.bt = j; if (consultK === 'iforecast') renderConsult(); }).catch(function () {}); }
     if (ifState.elo === undefined) {
       ifState.elo = null;
@@ -5056,6 +5057,16 @@
       (aiReady() ? '' : '<div class="hint">Without an AI key, follow-ups answer from the 5 Ws above. Add a key on the Profile screen for a full conversation.</div>'));
     return html;
   }
+  function ifHistoryHtml() {
+    var h = ifState.hist; if (!h || !h.primary) return '';
+    return block('Integrated Forecast on history', 'major world events, ' + h.span,
+      '<div class="plain" style="margin-bottom:8px">Each event was read on its exact day with the date-based tiers (Taiyi, Qi Zheng Si Yu, the Qi Men day plate), the established order as host. If the forecast works, these days should read worse for the host than the same events moved a few days or months either way. Ordinary days average C_net ' + Math.round(h.allDaysMean * 10) / 10 + '.</div>' +
+      xkRows(h.primary.map(function (t) {
+        var pass = t.p < 0.05 / 3, pct = t.id === 'adverse';
+        return [esc(t.label) + '<small>' + t.events + ' events</small>', '<b class="' + (pass ? 'good-t' : 'mid-t') + '">' + (pass ? 'Held up' : 'No effect') + '</b> <small>' +
+          (pct ? Math.round(t.observed * 100) + '% of event days against ' + Math.round(t.shiftedMean * 100) + '% when moved' : 'C_net ' + Math.round(t.observed * 10) / 10 + ' on event days against ' + Math.round(t.shiftedMean * 10) / 10 + ' when moved') + ' · p ' + t.p + '</small>'];
+      })) + '<div class="hint">The test reruns with the monthly history refresh (Backtest Lab › mode <b>history</b>). Method in tools/iforecast_history.js.</div>');
+  }
   function ifBacktestHtml() {
     var bt = ifState.bt; if (!bt || !bt.tournaments) return block('Does it work?', 'the backtest', '<div class="plain">The backtest runs on GitHub (Backtest Lab › mode <b>forecast</b>); its results appear here once it has run.</div>');
     var d = bt.tournaments.day, h = bt.tournaments.hour, m = bt.markets, pc = function (x) { return x === null || x === undefined ? '–' : Math.round(x * 1000) / 10 + '%'; };
@@ -5086,7 +5097,7 @@
       html += ifResultHtml() + '<button class="btn ghost" id="ifEdit">Change the question</button> <button class="btn ghost" id="ifRestart">New question</button>';
     }
     if (st.busy && st.step !== 'result') html += '<div class="panel"><div class="plain">Thinking&hellip;</div><div class="meter"><i style="width:40%"></i></div></div>';
-    html += ifBacktestHtml();
+    html += ifBacktestHtml() + ifHistoryHtml();
     host.innerHTML = html;
     var on = function (id, fn) { var el = $(id); if (el) el.onclick = fn; };
     var keepRaw = function () { var el = $('ifQ'); if (el) st.raw = el.value.trim(); };
@@ -5106,7 +5117,7 @@
         .then(function () { st.busy = false; renderConsult(); });
     });
     on('ifGo', function () { st.j = ifReadForm(); ifRun(st.j); });
-    on('ifRestart', function () { ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: st.bt, elo: st.elo }; renderConsult(); });
+    on('ifRestart', function () { ifState = { step: 'ask', raw: '', j: null, answers: [], busy: false, err: null, r: null, main: null, thread: [], bt: st.bt, elo: st.elo, hist: st.hist }; renderConsult(); });
     on('ifEdit', function () { st.step = 'refine'; renderConsult(); });
     var ask = function (q) {
       if (!q || st.busy) return;
@@ -9578,6 +9589,7 @@
       html += wePeriods(st.data.history, pract);
     }
     html += tyWorldHtml();
+    ifLoadSide(); html += ifHistoryHtml();
     if (st.err) html += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '); showing the last ones saved on this phone.</div>';
     html += '<button class="btn ghost" id="weRefresh">Refresh</button>';
     host.innerHTML = html;

@@ -91,6 +91,7 @@ jobs:
         run: |
           python tools/history_events.py
           node tools/taiyi_history.js
+          node tools/iforecast_history.js
 
       # The Integrated Forecast backtest: on demand, and with the first Monday refresh of each month.
       - name: Forecast backtest

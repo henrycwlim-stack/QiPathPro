@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.71 — Integrated Forecast on world history
+Version folder 10.71.0 (versionCode 155), copied from 10.70.0.
+- tools/history_events.py now keeps each event's exact date when Wikidata gives the day (a new date column in
+  data/history/events.csv).
+- New test, tools/iforecast_history.js (data/backtest/iforecast_history.json), run with the history refresh:
+  - Every major event from 1900 to 2025 is read on its exact day with the Integrated Forecast's date-based tiers
+    (Taiyi, Qi Zheng Si Yu, the Qi Men day plate), with the established order as host.
+  - Its days are compared with the same events moved by 1 to 365 days either way.
+  - The tests are fixed in advance: wars begun, uprisings and states ended; disasters; and the share of adverse
+    days.
+- World Events and the Integrated Forecast show the result.
+
 ### 10.70 — Integrated Forecast: eight tiers, sharpened by AI, answered by the 5 Ws and 1 H
 Version folder 10.70.0 (versionCode 154), copied from 10.69.0.
 - New screen, Strategy › Ask › Integrated Forecast, built on the "Integrated Forecast Module Architecture v2" document.
