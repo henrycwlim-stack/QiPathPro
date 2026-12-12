@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.67.3 — Minute Oracle: the rim checked, and two more charts
+Version folder 10.67.3 (versionCode 150), copied from 10.67.2.
+- Two more of Joey's charts (16 Dec 10:10 and 16:53). 10:10 is 水風井, as the app had predicted from the last batch.
+- The rim of Joey's board was tested on 23 boards: the same on reopening and for every minute of a 4-minute step
+  (10:00 to 10:03), so it is fixed per step, but no rule links it to the step, pillar, hexagram, day or a repeating
+  cycle. It stays off the board, and the note on screen now says why.
+- 10.67.2 was published with only its version number changed (the edit did not apply); this version carries the change.
+
 ### 10.67.1 — Minute Oracle: 14 more of Joey's charts
 Version folder 10.67.1 (versionCode 148), copied from 10.67.0.
 - Added 14 charts from Henry's screenshots of Joey's board (13 to 20 Dec 2026, including the 23:00 and 00:00 hours):

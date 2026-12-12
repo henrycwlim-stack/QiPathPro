@@ -4502,7 +4502,7 @@
           var bad = misfitAt[mine.length - 1 - k];
           return '<div' + (bad ? ' class="mo-misfit"' : '') + '>' + esc(r) + (bad ? ' <small class="bad-t" style="white-space:nowrap">⚠ does not fit</small>' : '') + ' <button class="btn ghost mo-del" data-i="' + (mine.length - 1 - k) + '">Remove</button></div>'; }).join('') + '</div>' +
           '<button class="btn ghost" id="moCopy">Copy my records</button>' : '<div class="hint">No records yet. Built in: ' + M.LOG.length + ' charts from 27 Oct, 28 Nov and 29 Nov 2026.</div>') +
-        '<div class="hint">Not decoded yet: the Seven Stars levels and the 28 mansions on the rim, so they are not shown.</div>');
+        '<div class="hint">Not shown: the rim of Joey\'s board (the eight levels and the 28 mansions). It is fixed for each 4-minute step but follows no rule that 23 of his boards reveal, so it cannot be worked out here.</div>');
     var moGo = function (dt) {
       moWhen = { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate(), hour: dt.getHours(), min: dt.getMinutes() };
       moFollow = false; renderMinuteOracle(host);

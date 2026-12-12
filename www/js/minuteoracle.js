@@ -10,7 +10,9 @@
  *  - Centre hexagram: in Xian Tian numbers (乾1 兌2 離3 震4 巽5 坎6 艮7 坤8), each trigram is a fixed base for the
  *    minute pillar plus one offset for the double-hour on that day. Bases and offsets are solved from the log of real
  *    charts below; a double-hour with no logged chart needs one chart (Joey's hexagram) to set its offset.
- *  - Not solved: the Seven Stars levels and the 28 mansions on the rim.
+ *  - Not solved: the rim (eight levels, SURVIVAL to DAO, each with its dot icon, and eight of the 28 mansions). Checked
+ *    on 23 of Joey's boards, 13-20 Dec 2026: fixed for each 4-minute step (10:00-10:03 identical, the same on reopening),
+ *    but no rule links it to the step, pillar, hexagram, day or a repeating cycle, so it reads as a scrambling formula.
  */
 (function (global) {
   'use strict';
@@ -123,7 +125,7 @@
   // Real Joey Yap Oracle charts (clock time of the step, true minute pillar, hexagram).
   var LOG = ('2026-10-27 11:28 丁丑 師|' +
     // Henry's screenshots of Joey's board, 12 Dec 2026 (future dates; minute pillars all matched).
-    '2026-12-13 10:04 己未 屯|2026-12-14 10:04 癸未 大壯|2026-12-15 10:04 丁未 漸|2026-12-16 10:00 庚午 遯|2026-12-16 10:04 辛未 隨|2026-12-16 10:24 庚午 遯|2026-12-16 10:48 庚午 遯|2026-12-16 23:00 戊子 豫|2026-12-16 23:12 辛卯 蒙|2026-12-16 23:24 戊子 豫|2026-12-16 23:48 戊子 豫|2026-12-17 00:00 戊子 萃|2026-12-20 00:24 庚子 兌|2026-12-20 00:47 乙巳 巽|' +
+    '2026-12-13 10:04 己未 屯|2026-12-14 10:04 癸未 大壯|2026-12-15 10:04 丁未 漸|2026-12-16 10:00 庚午 遯|2026-12-16 10:04 辛未 隨|2026-12-16 10:24 庚午 遯|2026-12-16 10:48 庚午 遯|2026-12-16 23:00 戊子 豫|2026-12-16 23:12 辛卯 蒙|2026-12-16 23:24 戊子 豫|2026-12-16 23:48 戊子 豫|2026-12-17 00:00 戊子 萃|2026-12-20 00:24 庚子 兌|2026-12-20 00:47 乙巳 巽|2026-12-16 10:10 壬申 井|2026-12-16 16:53 丁未 遯|' +
     '2026-11-28 10:08 庚申 蒙|2026-11-28 11:00 甲子 井|2026-11-28 11:04 乙丑 恆|2026-11-28 11:08 丙寅 漸|2026-11-28 11:12 丁卯 家人|2026-11-28 11:16 戊辰 無妄|2026-11-28 11:20 己巳 隨|' +
     '2026-11-28 14:00 壬午 謙|2026-11-28 14:04 癸未 復|2026-11-28 14:08 甲申 大壯|2026-11-28 14:12 乙酉 坎|2026-11-28 14:16 丙戌 咸|2026-11-28 14:20 丁亥 既濟|' +
     '2026-11-28 15:00 戊子 節|2026-11-28 15:04 己丑 賁|2026-11-28 15:08 庚寅 坤|2026-11-28 15:12 辛卯 否|2026-11-28 15:16 壬辰 渙|2026-11-28 15:20 癸巳 蠱|' +
