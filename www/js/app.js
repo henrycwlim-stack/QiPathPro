@@ -5489,7 +5489,7 @@
     }
     return null;
   }
-  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1, backtest: 1 };
+  var NO_OPENING = { areas: 1, sources: 1, insights: 1, affinity: 1, compat: 1, palm: 1, face: 1, compass: 1, office: 1, coach: 1, crisis: 1, invest: 1, backtest: 1, mforecast: 1 };
   function plainOpening(screen) {
     if (!user) return;
     var host = $(screen === 'chart' ? 'chartBody' : 'consultBody'), key = screen === 'chart' ? chartK : consultK;
@@ -6058,6 +6058,7 @@
     if (consultK === 'crisis') { renderCrisis(host); return; }
     if (consultK === 'invest') { renderInvest(host); return; }
     if (consultK === 'backtest') { renderBacktest(host); return; }
+    if (consultK === 'mforecast') { renderMForecast(host); return; }
     if (consultK === 'warcraft') { renderWar(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
@@ -8846,6 +8847,148 @@
       }, [{ label: 'In short', path: 'summary' }, { label: 'The classical rules', path: 'tradition' }, { label: 'The wider search', path: 'search' },
           { label: 'Live so far', path: 'live' }, { label: 'What it means', path: 'meaning' }, { label: 'What this cannot see', path: 'limits' }]);
     }
+  }
+
+  /* ---------- Market Forecast 市運: the traditional reading for each market, beside its own track record ----------
+   * Readings are computed on the phone (js/mforecast.js); the track record comes from the history and live ledger the
+   * GitHub jobs commit (data/backtest/forecast/). Client view: plain English with dated steps. Practitioner view: the
+   * plate behind each reading, the hour scores and the statistics. */
+  var mfState = { date: null, data: null, loading: false, err: null, open: {} };
+  var MF_CACHE = 'qipath.mforecast.cache';
+  var MF_GROUP_CN = { Indices: '指數', ETFs: '基金', Equities: '股票', Commodities: '商品', FX: '外匯' };
+  var MF_FIRST_LIVE = { y: 2026, m: 12, d: 14 };
+
+  function mfLoad(force) {
+    if (mfState.loading) return;
+    if (!force && !mfState.data) { try { mfState.data = JSON.parse(localStorage.getItem(MF_CACHE) || 'null'); } catch (e) { mfState.data = null; } }
+    if (!force && mfState.data) return;
+    mfState.loading = true; mfState.err = null;
+    Promise.all([btFetch('forecast/history.json'), btFetch('forecast/ledger.json')]).then(function (a) {
+      mfState.data = { history: a[0], ledger: a[1], fetchedAt: new Date().toISOString() };
+      try { localStorage.setItem(MF_CACHE, JSON.stringify(mfState.data)); } catch (e) { /* fine */ }
+    }).catch(function (e) { mfState.err = e.message || String(e); }).then(function () {
+      mfState.loading = false;
+      if (consultK === 'mforecast') renderConsult();
+    });
+  }
+  function mfDefaultDate() {
+    var t = now(), d = btNextWeekday({ y: t.y, m: t.m, d: t.d });
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+  }
+  function mfShift(dt, dir) {
+    var d = new Date(Date.UTC(dt.y, dt.m - 1, dt.d));
+    do { d.setUTCDate(d.getUTCDate() + dir); } while (d.getUTCDay() === 0 || d.getUTCDay() === 6);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+  }
+  // A plain verdict on a record: right `rate` of `n` sessions, where chance gives `chance`.
+  function mfVerdict(r) {
+    if (!r || !r.n || r.n < 30) return { text: 'Not enough sessions yet to judge', tone: '' };
+    if (r.z === null || Math.abs(r.z) < 2) return { text: 'No better than chance', tone: '' };
+    if (r.z <= -2) return { text: 'Worse than chance', tone: 'bad-t' };
+    return r.rate - r.chance < 0.02 ? { text: 'Better than chance, but by too little to trade on', tone: 'warn-t' } : { text: 'Better than chance on past data (not yet confirmed live)', tone: 'good-t' };
+  }
+  function mfRec(r, what) {
+    if (!r || !r.n) return '';
+    return 'right ' + Math.round(r.rate * 100) + '% of ' + btComma(r.n) + ' ' + (what || 'sessions') + ' (chance: ' + Math.round(r.chance * 100) + '%)';
+  }
+  function mfPill(l) {
+    var cls = l.lean > 0 ? 'good-t' : l.lean < 0 ? 'bad-t' : '';
+    return '<b class="' + cls + '">' + (l.lean > 0 ? '↑ ' : l.lean < 0 ? '↓ ' : '↔ ') + esc(l.label) + ' ' + esc(l.cn) + '</b>';
+  }
+  function mfHoursLine(F, ins, f, dt) {
+    if (f.hours.flat) return 'No hour stands out from the others.';
+    var b = F.clock(f.hours.best, ins, dt), w = F.clock(f.hours.worst, ins, dt);
+    return 'Best hours: ' + b.sg + ' · weakest: ' + w.sg + ' (Singapore time)';
+  }
+
+  function renderMForecast(host) {
+    var F = window.QPMForecast, st = mfState, pract = lensGet() === 'practitioner';
+    mfLoad(false);
+    if (!st.date) st.date = mfDefaultDate();
+    var dt = st.date, dd = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)), d = st.data || {}, H = d.history, L = d.ledger;
+    var fc = {};
+    F.INSTRUMENTS.forEach(function (ins) { fc[ins.id] = areasSafe(function () { return F.forecast(dt, ins); }); });
+    var html = '<div class="seg" style="margin:0 0 10px"><button data-mf-day="-1">‹ Previous</button><button data-mf-day="0">Next session</button><button data-mf-day="1">Next ›</button></div>';
+
+    // --- read this first ---
+    var od = H && H.overall ? H.overall.day : null, v = mfVerdict(od);
+    var first = 'Each reading below is the traditional Qimen view of that trading day for that market: whether it leans up, down or sideways, and which hours look strongest and weakest. ';
+    first += od && od.n ? 'QiPath has scored this exact reading on every trading day since 1990: ' + btComma(od.n) + ' sessions across ' + Object.keys(H.instruments || {}).length +
+      ' markets. It was right ' + Math.round(od.rate * 100) + '% of the time, where chance alone gives ' + Math.round(od.chance * 100) + '%. <b>' + esc(v.text) + '.</b> '
+      : 'Its track record is still being calculated, so for now treat every reading as untested. ';
+    first += 'So read these as a traditional view of the day, not as a forecast to trade on.';
+    html += block('Market Forecast 市運', 'readings for ' + btDay(dd), '<h3>Read this first</h3><div class="plain">' + first + '</div>' +
+      (L && L.overall && L.overall.day.n ? '<div class="plain">Live so far, with each reading locked in before its market opened: ' + mfRec(L.overall.day) + (L.overall.day.n < 250 ? ', still too few to judge' : ', ' + mfVerdict(L.overall.day).text.toLowerCase()) + '.</div>' : ''));
+
+    // --- each group ---
+    F.GROUPS.forEach(function (g) {
+      var items = F.INSTRUMENTS.filter(function (i) { return i.group === g; });
+      var gr = H && H.groups && H.groups[g] ? H.groups[g].day : null;
+      html += block(g + ' ' + MF_GROUP_CN[g], gr && gr.n ? 'past record ' + Math.round(gr.rate * 100) + '% vs chance ' + Math.round(gr.chance * 100) + '%' : '',
+        '<ul class="mflist">' + items.map(function (ins) {
+          var f = fc[ins.id];
+          if (!f) return '<li><div class="btwhat">' + esc(ins.name) + '</div><div class="plain">Could not read this market for this date.</div></li>';
+          var hr = H && H.instruments ? H.instruments[ins.id] : null, lr = L && L.instruments ? L.instruments[ins.id] : null, vv = mfVerdict(hr ? hr.day : null);
+          var reason = f.lean.nudges.length ? f.lean.nudges.map(function (n) { return n[1]; }).join(' ') + (f.lean.lean !== f.lean.base ? ' ' + f.lean.reasons[f.lean.reasons.length - 1] : '') : f.lean.reasons[0];
+          var li = '<li><div class="mfhead"><span class="btwhat">' + esc(ins.name) + '</span>' + mfPill(f.lean) + '</div>' +
+            '<div class="btwhen">' + esc(mfHoursLine(F, ins, f, dt)) + '</div>' +
+            '<div class="plain">' + esc(pract ? f.lean.reasons.join(' ') : reason) + '</div>' +
+            '<div class="lp-status">' + (hr ? 'Past record: ' + mfRec(hr.day, 'days') + ' · <span class="' + vv.tone + '">' + esc(vv.text) + '</span>' : 'Past record: not calculated yet') +
+            (lr && lr.day.n ? ' · Live: ' + mfRec(lr.day) + (lr.day.n < 30 ? ', too few to judge' : '') : '') + '</div>';
+          if (pract) {
+            var open = !!st.open[ins.id];
+            li += '<button class="chip" data-mf-open="' + ins.id + '">' + (open ? 'Hide' : 'Show') + ' the plate</button>';
+            if (open) {
+              li += '<div class="rows xk" style="margin-top:6px">' +
+                '<div class="row"><span class="k">Day plate</span><span class="v">' + esc(f.lean.dayPillar) + ' day · verdict ' + esc(f.lean.verdict) + '<small>Capital ' + esc(f.lean.capital) + ' · yield ' + esc(f.lean.yieldStatus) +
+                ' · base ' + (f.lean.base > 0 ? '+1' : f.lean.base) + (f.lean.nudges.length ? ' · nudges ' + f.lean.nudges.map(function (n) { return n[0] > 0 ? '+1' : '−1'; }).join(' ') : '') + ' · ' + esc(ins.zone === 'America/New_York' ? 'New York date' : 'Singapore date') + (ins.star ? ' · ruling star ' + esc(ins.star) : '') + '</small></span></div>' +
+                f.hours.blocks.map(function (b) {
+                  var c = F.clock(b.branch, ins, dt), tag = b.branch === f.hours.best && !f.hours.flat ? ' · best' : b.branch === f.hours.worst && !f.hours.flat ? ' · weakest' : '';
+                  return '<div class="row"><span class="k">' + window.QPBacktest.BRANCH_CN[b.branch] + ' ' + esc(c.sg) + '</span><span class="v">Score ' + b.score + esc(tag) + '<small>' + esc(b.pillar) + ' hour · capital ' + esc(b.capital) + ' · yield ' + esc(b.yieldStatus) + ' · ' + esc(b.verdict) + '</small></span></div>';
+                }).join('') +
+                (hr ? '<div class="row"><span class="k">History</span><span class="v">' + esc(hr.from) + ' to ' + esc(hr.to) + '<small>Day: ' + mfRec(hr.day, 'days') + ', z ' + btNum(hr.day.z) +
+                  ' · when rising: ' + (hr.by['1'].n ? mfRec(hr.by['1'], 'days') + ', z ' + btNum(hr.by['1'].z) : '–') +
+                  ' · when falling: ' + (hr.by['-1'].n ? mfRec(hr.by['-1'], 'days') + ', z ' + btNum(hr.by['-1'].z) : '–') +
+                  ' · when choppy: ' + (hr.by['0'].n ? mfRec(hr.by['0'], 'days') + ', z ' + btNum(hr.by['0'].z) : '–') +
+                  ' · best hour beat the weakest: ' + (hr.hours.n ? mfRec(hr.hours, 'days') + ', z ' + btNum(hr.hours.z) : 'no hourly data') + '</small></span></div>' : '') +
+                (lr ? '<div class="row"><span class="k">Live</span><span class="v">' + esc(lr.from) + ' to ' + esc(lr.to) + '<small>Day: ' + mfRec(lr.day) + ', z ' + btNum(lr.day.z) + ' · hours: ' + (lr.hours.n ? mfRec(lr.hours) + ', z ' + btNum(lr.hours.z) : '–') + '</small></span></div>' : '') +
+                '</div>';
+            }
+          }
+          return li + '</li>';
+        }).join('') + '</ul>');
+    });
+
+    // --- how to use these readings, with dates ---
+    var t = now(), today = new Date(Date.UTC(t.y, t.m - 1, t.d));
+    var monthStart = new Date(Date.UTC(t.y, t.m, 1)), confirmDate = btAddWeekdays(MF_FIRST_LIVE, 249);
+    var steps = [
+      ['From today, ' + btDay(today), 'Treat each reading as background, not as a trade signal.', 'Decide entries, exits and position size from your own price plan and risk limits. A rising or falling reading is not a reason to buy, sell or add size.'],
+      ['Each trading day', 'Readings are locked in before each market opens.', 'Singapore markets at 08:30, US markets before 09:30 New York time, commodities and FX at 05:30 Singapore time. After each close they are scored against what actually happened. Nothing for you to do.'],
+      ['On the 1st of each month, next ' + btDay(monthStart), 'Look at the live record on this screen.', 'Each market shows how often its reading was right, next to what chance would give.'],
+      ['About ' + btDay(confirmDate), 'The first full year of live readings is complete.', 'If any market\'s reading has beaten chance over those 250 sessions, Backtest Lab will say so and explain the only way it may be used: to lower the risk taken on its warning days.'],
+      ['Before any large decision', 'Speak to a licensed financial adviser.', 'QiPath is not a financial adviser and these readings are not investment advice.']
+    ];
+    html += block('How to use these readings', 'what to do, and when', '<ol class="btsteps">' + steps.map(function (s) {
+      return '<li><div class="btwhen">' + esc(s[0]) + '</div><div class="btwhat">' + esc(s[1]) + '</div><div class="plain">' + esc(s[2]) + '</div></li>';
+    }).join('') + '</ol>');
+    html += block('Good to know', '', '<div class="plain">Rising means the price is read as closing higher that session; for currency pairs, the first currency strengthening (USD/SGD rising means the US dollar buys more Singapore dollars). ' +
+      'Choppy means a smaller move than usual. Commodities and FX are read on Singapore time. Patterns from the past are no promise about the future. This is information, not financial advice.</div>');
+    if (st.err) html += '<div class="notice">Could not fetch the newest track record (' + esc(st.err) + '); showing the last one saved on this phone.</div>';
+    if (H && H.synthetic) html += '<div class="notice">This track record comes from synthetic test data, not real markets.</div>';
+    html += '<button class="btn ghost" id="mfRefresh">Refresh the track record</button>' +
+      (pract ? '<div class="lp-status">' + (H ? esc((H.notes || []).join(' ')) + ' Rule version ' + H.ruleVersion + ', computed ' + esc(String(H.generatedAt).slice(0, 10)) + '.' : '') + '</div>' : '');
+    host.innerHTML = html;
+
+    host.onclick = function (ev) {
+      var el = ev.target.closest ? ev.target.closest('[data-mf-day],[data-mf-open],#mfRefresh') : null;
+      if (!el) return;
+      if (el.id === 'mfRefresh') { mfLoad(true); renderConsult(); return; }
+      if (el.getAttribute('data-mf-open')) { var id = el.getAttribute('data-mf-open'); st.open[id] = !st.open[id]; renderConsult(); return; }
+      var k = +el.getAttribute('data-mf-day');
+      st.date = k === 0 ? mfDefaultDate() : mfShift(st.date, k);
+      renderConsult();
+    };
   }
 
   /* ---------- Invest, part 2: your instruments, the monthly circuit breaker, the all-clear, and the on-device audit log ---------- */
@@ -12950,7 +13093,8 @@
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
       { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },
-      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
+      { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' },
+      { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
     { id: 'calibrate', ic: '校', en: 'Calibrate', cn: '校準', items: [
       { label: 'Sources', s: 'chart', k: 'sources' }, { label: 'Accuracy', s: 'chart', k: 'converge' }, { label: 'Birth Time', s: 'chart', k: 'rectify' }] },
     { id: 'space', ic: '风', en: 'Space', cn: '风水', items: [
@@ -13001,7 +13145,7 @@
       (shown.length > 1 ? '<div class="seg scroll" role="tablist">' + shown.map(function (it) {
         return '<button role="tab" aria-selected="' + (it === hit.item) + '" data-nav="' + hit.cat.items.indexOf(it) + '">' + it.label + '</button>'; }).join('') + '</div>' : '') +
       (hit.item.s === 'chart' || hit.item.s === 'consult' ? lensBarHtml() : '');
-    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); if (current === 'consult' && consultK === 'backtest') renderConsult(); }; });
+    bar.querySelectorAll('[data-lens]').forEach(function (b) { b.onclick = function () { lensSet(b.dataset.lens); if (current === 'chart' && /^(insights|affinity|compat)$/.test(chartK)) renderChart(); if (current === 'consult' && (consultK === 'backtest' || consultK === 'mforecast')) renderConsult(); }; });
     bar.querySelectorAll('[data-pdf]').forEach(function (b) { b.onclick = function () { screenPdf(b.dataset.pdf, hit.item.label); }; });
     bar.querySelectorAll('[data-nav]').forEach(function (b) {
       b.onclick = function () { navOpen(hit.cat.items[+b.dataset.nav]); };

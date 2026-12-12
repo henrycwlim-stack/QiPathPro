@@ -15,9 +15,9 @@ const fs = require('fs'), vm = require('vm'), path = require('path'), crypto = r
 const root = path.join(__dirname, '..'), jsDir = path.join(root, 'www', 'js');
 global.window = globalThis;
 global.localStorage = { getItem() { return null; }, setItem() {} };
-for (const f of ['qpdata', 'structures', 'ephem-terms', 'astro', 'core', 'systems', 'fengshui', 'bazi', 'xiu', 'guidance', 'qmdj', 'zwfly', 'invest', 'backtest'])
+for (const f of ['qpdata', 'structures', 'ephem-terms', 'astro', 'core', 'systems', 'fengshui', 'bazi', 'xiu', 'guidance', 'qmdj', 'zwfly', 'invest', 'backtest', 'mforecast'])
   vm.runInThisContext(fs.readFileSync(path.join(jsDir, f + '.js'), 'utf8'), { filename: f });
-const B = QPBacktest, A = QPAstro;
+const B = QPBacktest, A = QPAstro, F = QPMForecast;
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 /* ---------------- arguments ---------------- */
@@ -410,7 +410,8 @@ function seriesFor(scope, market) {
   if (scope === 'asset') return B.INSTRUMENTS.filter((i) => i.birth && i.role !== 'tracker' && m(i)).map((i) => i.id);
   return [];
 }
-const SESSION_BRANCHES = [5, 6, 7, 8];   // 巳 午 未 申: the double-hours both exchanges trade in
+const SESSION_BRANCHES = [5, 6, 7, 8];
+const zoneOfGroup = (g) => (g === 'SG' ? 'Asia/Singapore' : g === 'GL' ? 'Asia/Singapore' : 'America/New_York');   // 巳 午 未 申: the double-hours both exchanges trade in
 
 function localDate(zone) {
   const now = new Date(), off = B.tzOffset(zone, { y: now.getUTCFullYear(), m: now.getUTCMonth() + 1, d: now.getUTCDate() });
@@ -419,7 +420,9 @@ function localDate(zone) {
 }
 
 function predict() {
-  const market = (opt('market', 'US') || 'US').toUpperCase(), zone = market === 'SG' ? 'Asia/Singapore' : 'America/New_York';
+  const market = (opt('market', 'US') || 'US').toUpperCase(), zone = zoneOfGroup(market);
+  forecastPredict(market);
+  if (market === 'GL') return;
   const date = opt('date', localDate(zone)), dt = B.parseIso(date);
   const wd = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)).getUTCDay();
   if (wd === 0 || wd === 6) { log('Weekend in', market, '— no session.'); return; }
@@ -490,6 +493,151 @@ function score() {
   log('Scored', added, 'new calls; ledger has', ledger.entries.length);
 }
 
+
+/* ================= Market Forecast: history, calls before the open, scoring ================= */
+// Scoring, the same for history and live. A rising call is right when the session closes up, a falling call when it
+// closes down, a choppy call when the move is smaller than the median move of the previous 250 sessions. The chance
+// of being right by luck is the instrument's own share of up (or down) sessions over those 250 sessions, and 50% for
+// a choppy call. The hour call is right when the best double-hour beats the worst one; chance is 50%.
+function fcDailyTable(bars) {
+  const out = {}, rets = [];
+  for (let i = 1; i < bars.length; i++) {
+    const ret = lr(bars[i - 1].c, bars[i].c);
+    if (!isFinite(ret)) continue;
+    const prev = rets.slice(-250);
+    if (prev.length >= 60) {
+      const up = prev.filter((r) => r > 0).length / prev.length, abs = prev.map(Math.abs).sort((a, b) => a - b);
+      out[bars[i].t.slice(0, 10)] = { ret, pUp: up, pDown: prev.filter((r) => r < 0).length / prev.length, med: abs[Math.floor(abs.length / 2)] };
+    }
+    rets.push(ret);
+  }
+  return out;
+}
+function fcScoreDay(lean, row) {
+  if (!row) return null;
+  if (lean === 1) return { hit: row.ret > 0 ? 1 : 0, p: row.pUp };
+  if (lean === -1) return { hit: row.ret < 0 ? 1 : 0, p: row.pDown };
+  return { hit: Math.abs(row.ret) < row.med ? 1 : 0, p: 0.5 };
+}
+function fcBlocks(file) {
+  const bars = readCsv(file), out = {};
+  if (!bars) return out;
+  hourBlocks(bars).forEach((k) => { out[k.date + '|' + k.branch] = k.y.ret; });
+  return out;
+}
+function fcScoreHours(best, worst, flat, blocks, date) {
+  if (flat || best === worst) return null;
+  const a = blocks[date + '|' + best], b = blocks[date + '|' + worst];
+  if (!isFinite(a) || !isFinite(b) || a === b) return null;
+  return { hit: a > b ? 1 : 0, p: 0.5 };
+}
+function fcAcc() { return { n: 0, hits: 0, exp: 0, v: 0 }; }
+function fcAdd(a, sc) { if (!sc) return; a.n++; a.hits += sc.hit; a.exp += sc.p; a.v += sc.p * (1 - sc.p); }
+function fcOut(a) { return { n: a.n, hits: a.hits, rate: a.n ? r3(a.hits / a.n) : null, chance: a.n ? r3(a.exp / a.n) : null, z: a.v > 0 ? r3((a.hits - a.exp) / Math.sqrt(a.v)) : null }; }
+
+function forecastHistory() {
+  const t0 = Date.now(), daily = {}, blocks = {}, per = {};
+  F.INSTRUMENTS.forEach((ins) => {
+    const b = readCsv(path.join(DATA, ins.id + '_1d.csv'));
+    if (b && b.length > 100) daily[ins.id] = fcDailyTable(b.filter((x) => x.t >= '1989-06-01'));
+    blocks[ins.id] = fcBlocks(path.join(DATA, ins.id + '_1h.csv'));
+    per[ins.id] = { day: fcAcc(), by: { '1': fcAcc(), '0': fcAcc(), '-1': fcAcc() }, hours: fcAcc(), from: null, to: null };
+  });
+  // dates outer, instruments inner, so each day's plates are read once
+  const dates = {};
+  Object.keys(daily).forEach((id) => Object.keys(daily[id]).forEach((d) => (dates[d] = 1)));
+  const list = Object.keys(dates).filter((d) => d >= B.PERIODS.start).sort();
+  list.forEach((date, k) => {
+    const dt = B.parseIso(date);
+    F.INSTRUMENTS.forEach((ins) => {
+      const row = daily[ins.id] && daily[ins.id][date];
+      if (!row) return;
+      let l;
+      try { l = F.lean(dt, ins); } catch (e) { return; }
+      const sc = fcScoreDay(l.lean, row), P = per[ins.id];
+      fcAdd(P.day, sc); fcAdd(P.by[String(l.lean)], sc);
+      P.from = P.from || date; P.to = date;
+      const hasHour = F.sessionBranches(ins).some((b) => blocks[ins.id][date + '|' + b] !== undefined);
+      if (hasHour) { const h = F.hours(dt, ins); fcAdd(P.hours, fcScoreHours(h.best, h.worst, h.flat, blocks[ins.id], date)); }
+    });
+    if (k % 1000 === 0) log('  forecast history', date, ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  });
+  const groups = {}, all = { day: fcAcc(), hours: fcAcc() };
+  const merge = (a, b) => { a.n += b.n; a.hits += b.hits; a.exp += b.exp; a.v += b.v; };
+  const instruments = {};
+  F.INSTRUMENTS.forEach((ins) => {
+    const P = per[ins.id];
+    if (!P.day.n) return;
+    instruments[ins.id] = { from: P.from, to: P.to, day: fcOut(P.day), hours: fcOut(P.hours), by: { '1': fcOut(P.by['1']), '0': fcOut(P.by['0']), '-1': fcOut(P.by['-1']) } };
+    const g = groups[ins.group] = groups[ins.group] || { day: fcAcc(), hours: fcAcc() };
+    merge(g.day, P.day); merge(g.hours, P.hours); merge(all.day, P.day); merge(all.hours, P.hours);
+  });
+  const out = { kind: 'forecast-history', ruleVersion: F.RULE_VERSION, engine: pkg.version, generatedAt: new Date().toISOString(),
+    synthetic: fs.existsSync(path.join(DATA, 'SYNTHETIC')), instruments,
+    groups: Object.keys(groups).reduce((o, g) => ((o[g] = { day: fcOut(groups[g].day), hours: fcOut(groups[g].hours) }), o), {}),
+    overall: { day: fcOut(all.day), hours: fcOut(all.hours) },
+    notes: ['The rule was fixed on 2026-12-12 (rule version 1) before any session was scored, and has not been tuned to this history.',
+      'Hours are scored only where 60-minute bars exist (about the last two years). Each 60-minute bar counts in the double-hour its start falls in.',
+      'Commodities and FX are read on Singapore time and scored on their daily bars as the data source dates them.'] };
+  writeJson(path.join(OUT, 'forecast', 'history.json'), out);
+  log('Forecast history: ' + out.overall.day.n + ' sessions scored, right ' + out.overall.day.rate + ' vs chance ' + out.overall.day.chance + ' (z ' + out.overall.day.z + '), ' + ((Date.now() - t0) / 1000).toFixed(0) + 's');
+}
+
+function forecastPredict(group) {
+  const zone = zoneOfGroup(group), date = opt('date', localDate(zone)), dt = B.parseIso(date);
+  const wd = new Date(Date.UTC(dt.y, dt.m - 1, dt.d)).getUTCDay();
+  if (wd === 0 || wd === 6) { log('Weekend: no forecast for', date, group); return; }
+  const file = path.join(OUT, 'forecast', 'calls', date + '-' + group + '.json');
+  if (fs.existsSync(file)) { log('Forecast calls for', date, group, 'already committed.'); return; }
+  // The session opens 09:00 Singapore (SG), 09:30 New York (US), and for commodities and FX at 06:00 Singapore, when the
+  // futures evening session and the FX day begin. A call written after that is marked late and never scored.
+  const off = B.tzOffset(zone, dt), openLocal = group === 'US' ? 9.5 : group === 'SG' ? 9 : 6;
+  const late = Date.now() > Date.UTC(dt.y, dt.m - 1, dt.d) + (openLocal - off) * 3600e3;
+  const calls = F.INSTRUMENTS.filter((i) => F.callGroup(i) === group).map((ins) => {
+    const f = F.forecast(dt, ins);
+    return { id: ins.id, lean: f.lean.lean, best: f.hours.best, worst: f.hours.worst, flat: f.hours.flat ? 1 : 0 };
+  });
+  writeJson(file, { date, group, createdAt: new Date().toISOString(), late: late || undefined, ruleVersion: F.RULE_VERSION, engine: pkg.version, calls });
+  log('Committed', calls.length, 'forecast calls for', date, group + (late ? ' — LATE, not scored' : ''));
+}
+
+function forecastScore() {
+  const dir = path.join(OUT, 'forecast', 'calls'), file = path.join(OUT, 'forecast', 'ledger.json');
+  if (!fs.existsSync(dir)) return;
+  const L = readJson(file, { entries: [] }), have = {};
+  L.entries.forEach((e) => (have[e[0] + '|' + e[1]] = e));
+  const daily = {}, blocks = {};
+  F.INSTRUMENTS.forEach((ins) => { const b = readCsv(path.join(DATA, ins.id + '_1d.csv')); daily[ins.id] = b ? fcDailyTable(b) : {}; blocks[ins.id] = fcBlocks(path.join(DATA, ins.id + '_1h.csv')); });
+  let added = 0;
+  fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().forEach((f) => {
+    const c = readJson(path.join(dir, f), null);
+    if (!c || (c.late && !process.env.BT_SCORE_LATE)) return;
+    c.calls.forEach((k) => {
+      const key = c.date + '|' + k.id;
+      const d = fcScoreDay(k.lean, (daily[k.id] || {})[c.date]);
+      const h = fcScoreHours(k.best, k.worst, k.flat, blocks[k.id] || {}, c.date);
+      const e = have[key];
+      if (e) { if (e[5] === null && h) { e[5] = h.hit; added++; } return; }
+      if (!d) return;                                   // the session has not closed, or the bar is not out yet
+      const row = [c.date, k.id, k.lean, d.hit, r3(d.p), h ? h.hit : null];
+      L.entries.push(row); have[key] = row; added++;
+    });
+  });
+  const per = {}, all = { day: fcAcc(), hours: fcAcc() };
+  L.entries.forEach((e) => {
+    const P = per[e[1]] = per[e[1]] || { day: fcAcc(), hours: fcAcc(), from: e[0], to: e[0] };
+    const sd = { hit: e[3], p: e[4] };
+    fcAdd(P.day, sd); fcAdd(all.day, sd);
+    if (e[5] !== null) { fcAdd(P.hours, { hit: e[5], p: 0.5 }); fcAdd(all.hours, { hit: e[5], p: 0.5 }); }
+    if (e[0] < P.from) P.from = e[0]; if (e[0] > P.to) P.to = e[0];
+  });
+  L.instruments = Object.keys(per).reduce((o, id) => ((o[id] = { from: per[id].from, to: per[id].to, day: fcOut(per[id].day), hours: fcOut(per[id].hours) }), o), {});
+  L.overall = { day: fcOut(all.day), hours: fcOut(all.hours) };
+  L.updatedAt = new Date().toISOString();
+  writeJson(file, L);
+  log('Forecast: scored', added, 'new; ledger has', L.entries.length);
+}
+
 /* ---------------- synthetic data: a pipeline test with nothing real in it ---------------- */
 function synthetic() {
   mkdir(DATA);
@@ -498,7 +646,8 @@ function synthetic() {
   const gauss = () => { let u = 0, v = 0; while (!u) u = R(); v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const days = [];
   for (let t = Date.UTC(1989, 11, 1); t <= Date.UTC(2026, 10, 30); t += 864e5) { const d = new Date(t); if (d.getUTCDay() % 6) days.push(d.toISOString().slice(0, 10)); }
-  B.INSTRUMENTS.forEach((ins) => {
+  const synthList = B.INSTRUMENTS.concat(F.INSTRUMENTS.filter((i) => !B.inst(i.id)).map((i) => Object.assign({ hourly: true, market: i.zone === 'America/New_York' ? 'US' : 'SG' }, i)));
+  synthList.forEach((ins) => {
     let c = 100, lines = ['Date,Open,High,Low,Close'];
     days.forEach((d) => { const r = gauss() * 0.011, o = c; c = c * Math.exp(r); lines.push([d, o.toFixed(4), (Math.max(o, c) * 1.003).toFixed(4), (Math.min(o, c) * 0.997).toFixed(4), c.toFixed(4)].join(',')); });
     fs.writeFileSync(path.join(DATA, ins.id + '_1d.csv'), lines.join('\n'));
@@ -514,11 +663,16 @@ function synthetic() {
 
 /* ---------------- dispatch ---------------- */
 if (mode === 'symbols') {
-  console.log('DAILY=' + B.INSTRUMENTS.filter((i) => i.daily).map((i) => i.id + '=' + i.symbol).join(','));
-  console.log('HOURLY=' + B.INSTRUMENTS.filter((i) => i.hourly).map((i) => i.id + '=' + i.symbol).join(','));
+  const daily = {}, hourly = {};
+  B.INSTRUMENTS.filter((i) => i.daily).forEach((i) => (daily[i.id] = i.symbol));
+  B.INSTRUMENTS.filter((i) => i.hourly).forEach((i) => (hourly[i.id] = i.symbol));
+  F.INSTRUMENTS.forEach((i) => { daily[i.id] = daily[i.id] || i.symbol; hourly[i.id] = i.symbol + (i.global ? '@Asia/Singapore' : ''); });
+  console.log('DAILY=' + Object.keys(daily).map((k) => k + '=' + daily[k]).join(','));
+  console.log('HOURLY=' + Object.keys(hourly).map((k) => k + '=' + hourly[k]).join(','));
 } else if (mode === 'synthetic') synthetic();
 else if (mode === 'discovery') discovery();
 else if (mode === 'holdout') holdout();
 else if (mode === 'predict') predict();
-else if (mode === 'score') score();
+else if (mode === 'score') { score(); forecastScore(); }
+else if (mode === 'forecast-history') forecastHistory();
 else { log('Usage: node tools/backtest.js symbols|synthetic|discovery|holdout|predict|score [--data DIR] [--out DIR] [--shifts N]'); process.exit(1); }

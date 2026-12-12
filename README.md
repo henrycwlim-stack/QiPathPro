@@ -49,6 +49,30 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.62 — Market Forecast: a traditional reading for every market, beside its own track record
+Version folder 10.62.0 (versionCode 133), copied from 10.61.0.
+- New Strategy › Markets › Market Forecast screen (js/mforecast.js, QPMForecast) covering 27 markets in five groups:
+  indices (S&P 500, Nasdaq 100, STI), ETFs (SPY, QQQ, ES3, XLK, XLF, XLE, XLV), equities (DBS, OCBC, UOB, Singtel,
+  CICT, Apple, Microsoft, Nvidia), commodities (gold, silver, copper, WTI crude) and FX (USD/SGD, EUR/USD, USD/JPY,
+  GBP/USD, AUD/USD).
+- Each session's reading: a leaning (rising 升, falling 跌 or choppy 盤) from the Qimen day plate as Invest reads it
+  (rising on a favourable set-up with secure capital and real yield; falling when capital is blocked; choppy otherwise),
+  nudged one step by the market's ruling star from the Invest sector map (in an empty palace or with 生门; dead or
+  prosperous in the month) and by its own Useful God where it has a listing-day chart; and the best and weakest
+  double-hours from the hour plates, shown in Singapore time. The rule is fixed as rule version 1 and was not tuned.
+- Every reading sits beside its own track record. `forecast-history` scores the same rule on every trading day since
+  1990 (a rising call is right when the session closes up, falling when down, choppy when the move is smaller than the
+  median of the previous 250 sessions; chance is the market's own up or down share over those sessions, or 50%), and
+  the best hour against the weakest where hourly data exists. Plain verdicts: no better than chance, worse, or better.
+- Live: calls are committed before each open (Singapore 08:30, US before 09:30 New York, commodities and FX at 05:30
+  Singapore through a new 21:30 UTC job), marked late and never scored if written after the open, and scored after
+  the close into `data/backtest/forecast/ledger.json`.
+- Client view: read-this-first with the overall record, each market's reading, hours and one-line reason with its own
+  record, and dated steps on how to use the readings (background only; monthly look at the live record; the
+  first-year check; a licensed adviser before any large decision). Practitioner view adds the day plate, every
+  double-hour's score and the record split by leaning, hours and live. No entries, stops, sizes or price targets.
+- Market data now covers both lists; hourly bars for commodities and FX are written in Singapore time.
+
 ### 10.61 — Backtest Lab: a plain-English Client view with dated next steps
 Version folder 10.61.0 (versionCode 132), copied from 10.60.0.
 - Backtest Lab now follows the Client view / Practitioner lens. The Client view is one plain-English report built from

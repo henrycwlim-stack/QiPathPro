@@ -1235,3 +1235,11 @@ h2.tgdiv{margin:22px 0 6px;font-size:1rem;color:var(--muted);border-top:1px soli
 .btwhen{color:var(--brass);font-size:.86rem;font-weight:600;margin-bottom:2px}
 .btwhat{font-weight:700;color:var(--ink);margin-bottom:2px}
 .btsteps .plain{margin:0}
+
+/* ---------- Market Forecast (10.62) ---------- */
+.mflist{list-style:none;margin:6px 0 0;padding:0}
+.mflist>li{padding:10px 0;border-bottom:1px solid var(--line)}
+.mflist>li:last-child{border-bottom:0}
+.mfhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.mflist .plain{margin:2px 0}
+.mflist .chip{margin-top:6px}

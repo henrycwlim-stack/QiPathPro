@@ -5,7 +5,8 @@ Downloads daily and 60-minute bars for the Backtest Lab instruments with yfinanc
 in exchange local time:
 
     <id>_1d.csv   Date,Open,High,Low,Close            (prices adjusted for splits and dividends)
-    <id>_1h.csv   Datetime,Open,High,Low,Close        (last ~730 days, the free intraday limit)
+    <id>_1h.csv   Datetime,Open,High,Low,Close        (last ~730 days, the free intraday limit; an ID=SYMBOL@Zone
+                                                         pair is written in that zone's clock, used for commodities and FX)
 
 The price data is written to a working folder and is not committed: Backtest Lab commits only the statistics it
 derives. Run by .github/workflows/backtest.yml and backtest-live.yml; the instrument list comes from
@@ -45,7 +46,9 @@ def fetch(yf, symbol, **kw):
     return None
 
 
-def write(df, path, intraday):
+def write(df, path, intraday, tz=None):
+    if tz and intraday:
+        df = df.tz_convert(tz)  # commodities and FX are read on Singapore time
     with open(path, "w") as f:
         f.write(("Datetime" if intraday else "Date") + ",Open,High,Low,Close\n")
         for ts, row in df.iterrows():
@@ -78,9 +81,10 @@ def main():
             ok += 1
         time.sleep(1)
     for ident, sym in pairs(a.hourly):
+        sym, _, tz = sym.partition("@")  # ID=SYMBOL@Zone: write the bars in that zone's clock
         df = fetch(yf, sym, period="1mo" if a.recent else "730d", interval="60m")
         if df is not None:
-            write(df, os.path.join(a.out, f"{ident}_1h.csv"), True)
+            write(df, os.path.join(a.out, f"{ident}_1h.csv"), True, tz or None)
             print(f"  {ident} ({sym}) hourly: {len(df)} bars")
         time.sleep(1)
     if not ok:

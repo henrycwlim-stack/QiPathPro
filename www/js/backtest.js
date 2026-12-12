@@ -520,7 +520,7 @@
   global.QPBacktest = {
     VERSION: VERSION, PERIODS: PERIODS, INSTRUMENTS: INSTRUMENTS, inst: inst, HYPOTHESES: HYPOTHESES, OUTCOMES: OUTCOMES,
     EXPLORE_OUTCOMES: EXPLORE_OUTCOMES, PLACEBOS: PLACEBOS, placeboOn: placeboOn, REPO_RAW: REPO_RAW, REPO_ACTIONS: REPO_ACTIONS,
-    tzOffset: tzOffset, marketDay: marketDay, assetDayKeys: assetDayKeys, hourBlockKeys: hourBlockKeys, assetChart: assetChart,
+    tzOffset: tzOffset, withTz: withTz, plateStemChar: plateStemChar, marketDay: marketDay, assetDayKeys: assetDayKeys, hourBlockKeys: hourBlockKeys, assetChart: assetChart,
     branchOfHour: branchOfHour, hourOfBranch: hourOfBranch, BRANCH_CN: BRANCH_CN, iso: iso, parseIso: parseIso,
     Design: Design, effect: effect, shiftNull: shiftNull, holm: holm, bh: bh, stouffer: stouffer, normCdf: normCdf, twoSided: twoSided,
     mde: mde, tooRare: tooRare, CHECKPOINTS: CHECKPOINTS, boundary: boundary, welch: welch, journal: journal, verdictOf: verdictOf, today: today

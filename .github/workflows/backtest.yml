@@ -9,7 +9,7 @@ on:
   # Feature definitions changed: the old results are no longer comparable, so discovery runs again.
   push:
     branches: [ main ]
-    paths: [ 'www/js/backtest.js', 'tools/backtest.js', 'tools/market_data.py' ]
+    paths: [ 'www/js/backtest.js', 'www/js/mforecast.js', 'tools/backtest.js', 'tools/market_data.py' ]
   workflow_dispatch:
     inputs:
       mode:
@@ -55,6 +55,10 @@ jobs:
 
       - name: Run ${{ inputs.mode || 'discovery' }}
         run: node tools/backtest.js "${{ inputs.mode || 'discovery' }}" --data .cache/markets --shifts "${{ inputs.shifts || '1000' }}"
+
+      - name: Market Forecast track record
+        if: (inputs.mode || 'discovery') == 'discovery'
+        run: node tools/backtest.js forecast-history --data .cache/markets
 
       - name: Commit the results
         run: |

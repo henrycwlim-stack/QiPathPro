@@ -5,6 +5,7 @@ name: Backtest Lab live test
 # close, the scorer fetches the bars and adds the outcomes to the ledger. Cron is UTC:
 #   00:30 UTC = 08:30 Singapore, before SGX opens at 09:00
 #   12:30 UTC = 08:30 New York in summer, 07:30 in winter, before the 09:30 open
+#   21:30 UTC Sun–Thu = 05:30 Singapore: Market Forecast calls for commodities and FX, before their day begins
 #   23:30 UTC = after both closes
 
 on:
@@ -12,12 +13,13 @@ on:
     - cron: '30 0 * * 1-5'
     - cron: '30 12 * * 1-5'
     - cron: '30 23 * * 1-5'
+    - cron: '30 21 * * 0-4'
   workflow_dispatch:
     inputs:
       step:
-        description: 'predict-SG, predict-US or score'
+        description: 'predict-SG, predict-US, predict-GL (commodities and FX) or score'
         type: choice
-        options: [predict-SG, predict-US, score]
+        options: [predict-SG, predict-US, predict-GL, score]
         default: score
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
             '30 0 * * 1-5')  S=predict-SG ;;
             '30 12 * * 1-5') S=predict-US ;;
             '30 23 * * 1-5') S=score ;;
+            '30 21 * * 0-4') S=predict-GL ;;
           esac
           echo "step=$S" >> "$GITHUB_OUTPUT"
           echo "Step: $S"
