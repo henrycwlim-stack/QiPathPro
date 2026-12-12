@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.65.1 — History test: the whole tree of fires
+Version folder 10.65.1 (versionCode 145), copied from 10.65.0.
+- The first fire run found only 89 fires, nearly all modern: historic fires such as London 1666 are filed under kinds
+  of fire two or more steps below "fire" in Wikidata. The fire query now follows the whole tree of kinds, and the run
+  report lists which kinds of fire were matched.
+
 ### 10.65 — History test: fires
 Version folder 10.65.0 (versionCode 144), copied from 10.64.2.
 - Fires join the history test: every Wikidata item that is a fire or a kind of fire (wildfire, conflagration, city

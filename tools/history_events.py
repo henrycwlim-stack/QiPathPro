@@ -64,15 +64,18 @@ GROUPS = [
     ("disaster", "disaster", ["Q7944", "Q7692360", "Q8068", "Q168247", "Q44512", "Q12184"], "P585", False),
     ("disaster began", "disaster", ["Q7944", "Q7692360", "Q8068", "Q168247", "Q44512", "Q12184"], "P580", False),
     # Fires: anything that is an instance of fire (Q3196) or of a kind of fire (wildfire, conflagration, city fire, ...).
-    ("fire", "fire", ["Q3196"], "P585", True),
-    ("fire began", "fire", ["Q3196"], "P580", True),
+    ("fire", "fire", ["Q3196"], "P585", "all"),
+    ("fire began", "fire", ["Q3196"], "P580", "all"),
 ]
 
 
 def group_query(classes, prop, sub):
     vals = " ".join("wd:" + c for c in classes)
-    cls = "?item wdt:P31 ?c . ?c wdt:P279? ?cls ." if sub else "?item wdt:P31 ?cls ."
-    return f"""SELECT ?item ?itemLabel ?cls ?sl ?t ?prec ?cont ?countryLabel ?icont WHERE {{
+    if sub == "all":                       # the whole tree of kinds (fire → conflagration → urban fire → ...)
+        cls = "?item wdt:P31 ?c . ?c wdt:P279* ?cls ."
+    else:
+        cls = "?item wdt:P31 ?c . ?c wdt:P279? ?cls ." if sub else "?item wdt:P31 ?cls . BIND(?cls AS ?c)"
+    return f"""SELECT ?item ?itemLabel ?cls ?c ?cLabel ?sl ?t ?prec ?cont ?countryLabel ?icont WHERE {{
   VALUES ?cls {{ {vals} }}
   {cls}
   ?item wikibase:sitelinks ?sl . FILTER(?sl >= {MIN_SITELINKS})
@@ -228,7 +231,7 @@ def main():
         except Exception as e:
             report.append(f"{kind} ({prop}): FAILED ({e})")
             continue
-        per = {}
+        per, kinds = {}, {}
         for r in rows:
             qid = r["item"]["value"].rsplit("/", 1)[1]
             ay, mo, d = parse_time(r["t"]["value"], int(r["prec"]["value"]), shift)
@@ -246,7 +249,10 @@ def main():
                     rec["conts"].add(r[f]["value"].rsplit("/", 1)[1])
             cl = r["cls"]["value"].rsplit("/", 1)[1]
             per[cl] = per.get(cl, 0) + 1
-        report.append(f"{kind} ({prop}): {len(rows)} rows; by class {per}")
+            if cat == "fire":
+                kl = r.get("cLabel", {}).get("value", "?")
+                kinds[kl] = kinds.get(kl, 0) + 1
+        report.append(f"{kind} ({prop}): {len(rows)} rows; by class {per}" + (f"; kinds {dict(sorted(kinds.items(), key=lambda x: -x[1])[:25])}" if kinds else ""))
         time.sleep(5)
     # Merge "uprising" and "uprising began", "disaster" and "disaster began": one event per item, its earliest date.
     merged = {}
