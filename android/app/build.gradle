@@ -7,8 +7,8 @@ android {
         applicationId "com.qipath.pro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 148
-        versionName "10.67.1"
+        versionCode 149
+        versionName "10.67.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     aaptOptions {
