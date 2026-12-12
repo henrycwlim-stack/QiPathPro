@@ -540,7 +540,16 @@ function forecastHistory() {
   const t0 = Date.now(), daily = {}, blocks = {}, per = {};
   F.INSTRUMENTS.forEach((ins) => {
     const b = readCsv(path.join(DATA, ins.id + '_1d.csv'));
-    if (b && b.length > 100) daily[ins.id] = fcDailyTable(b.filter((x) => x.t >= '1989-06-01'));
+    if (b && b.length > 100) {
+      daily[ins.id] = fcDailyTable(b.filter((x) => x.t >= '1989-06-01'));
+      // For the history, chance is how often each outcome happened on all of this market's scored days, so a reading is
+      // compared with what simply calling every day the same way would have scored. (Live scoring keeps the trailing
+      // 250-session rates, which use no future data.)
+      const rows = Object.keys(daily[ins.id]).filter((d) => d >= B.PERIODS.start).map((d) => daily[ins.id][d]);
+      const fr = (f) => rows.filter(f).length / Math.max(1, rows.length);
+      const base = { up: fr((r) => r.ret > 0), down: fr((r) => r.ret < 0), chop: fr((r) => Math.abs(r.ret) < r.med) };
+      rows.forEach((r) => { r.pUp = base.up; r.pDown = base.down; r.pChop = base.chop; });
+    }
     blocks[ins.id] = fcBlocks(path.join(DATA, ins.id + '_1h.csv'));
     per[ins.id] = { day: fcAcc(), by: { '1': fcAcc(), '0': fcAcc(), '-1': fcAcc() }, hours: fcAcc(), from: null, to: null };
   });
@@ -581,7 +590,8 @@ function forecastHistory() {
     synthetic: fs.existsSync(path.join(DATA, 'SYNTHETIC')), instruments,
     groups: Object.keys(groups).reduce((o, g) => ((o[g] = { day: Object.assign(fcOut(groups[g].day), { z: zClu(clu[g]), zIndependent: fcOut(groups[g].day).z }), hours: fcOut(groups[g].hours) }), o), {}),
     overall: { day: Object.assign(fcOut(all.day), { z: zClu(clu.all), zIndependent: fcOut(all.day).z }), hours: fcOut(all.hours) },
-    notes: ['The rule was fixed on 2026-12-12 (rule version 1) before any session was scored, and has not been tuned to this history.',
+    notes: ['Chance for each call is how often that outcome happened on all of the market\'s scored days since 1990.',
+      'The rule was fixed on 2026-12-12 (rule version 1) before any session was scored, and has not been tuned to this history.',
       'Hours are scored only where 60-minute bars exist (about the last two years). Each 60-minute bar counts in the double-hour its start falls in.',
       'Commodities and FX are read on Singapore time and scored on their daily bars as the data source dates them.',
       'Group and overall z-scores group the errors by date, because markets read from the same day plate move together.'] };

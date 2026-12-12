@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.62.2 — Market Forecast: chance measured over each market's whole history
+Version folder 10.62.2 (versionCode 135), copied from 10.62.1.
+- In the track record, the chance of each call being right is now how often that outcome (up, down, or a smaller move
+  than usual) happened on all of the market's scored days since 1990, so a reading is compared with what calling
+  every day the same way would have scored. The trailing 250-session estimate drifted when volatility trended and
+  still flattered the choppy calls on the Singapore banks. Live scoring keeps the trailing rates, which use no future
+  data. Rule version 1 is unchanged.
+
 ### 10.62.1 — Market Forecast: fairer chance figures
 Version folder 10.62.1 (versionCode 134), copied from 10.62.0.
 - The chance of a choppy call being right is now measured from each market's own previous 250 sessions instead of

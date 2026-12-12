@@ -1,0 +1,71 @@
+name: Backtest Lab
+
+# Runs the Backtest Lab search on GitHub's servers: the phone only reads the results. Discovery tests every feature
+# on data up to 2015. The holdout tests the confirmatory rules and the discovery candidates on 2016–2025, once per
+# candidate list: a second run on the same list is refused, and the result is committed even when it is bad.
+# Price data is downloaded fresh each run and never committed; only derived statistics are.
+
+on:
+  # Feature definitions changed: the old results are no longer comparable, so discovery runs again.
+  push:
+    branches: [ main ]
+    paths: [ 'www/js/backtest.js', 'www/js/mforecast.js', 'tools/backtest.js', 'tools/market_data.py' ]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'discovery, or holdout (runs once per candidate list)'
+        type: choice
+        options: [discovery, holdout]
+        default: discovery
+      shifts:
+        description: 'Shifted-calendar null runs'
+        type: string
+        default: '1000'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backtest-lab
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install yfinance
+        run: pip install yfinance pandas
+
+      - name: Download market data
+        run: |
+          eval "$(node tools/backtest.js symbols)"
+          python tools/market_data.py --daily "$DAILY" --hourly "$HOURLY" --out .cache/markets
+          ls -la .cache/markets
+
+      - name: Run ${{ inputs.mode || 'discovery' }}
+        run: node tools/backtest.js "${{ inputs.mode || 'discovery' }}" --data .cache/markets --shifts "${{ inputs.shifts || '1000' }}"
+
+      - name: Market Forecast track record
+        if: (inputs.mode || 'discovery') == 'discovery'
+        run: node tools/backtest.js forecast-history --data .cache/markets
+
+      - name: Commit the results
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/backtest
+          if git diff --staged --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "Backtest Lab ${{ inputs.mode || 'discovery' }}: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
