@@ -9172,6 +9172,30 @@
     if (t.ratio < 1) return 'no more than chance (fewer than expected)';
     return 'no more than chance';
   }
+
+  /* Changes of period (三元九運): the year before, of and after each change (1864, 1884, ... 2024) against other years. */
+  function wePeriods(H, pract) {
+    var P = H && H.tests && H.tests.periods;
+    if (!P || !P.length || !P[0].winYears) return '';
+    var m = P[0], all = P.filter(function (t) { return /since AD 4$/.test(t.label) && /^Every/.test(t.label); })[0];
+    var x = function (v) { return btNum(v, 2) + '×'; };
+    var verdict = function (t) { return t.pRate < 0.05 ? 'busier than chance' : t.ratio >= 1 ? 'no busier than chance' : 'quieter than other years'; };
+    var html = '<div class="plain">A new Xuan Kong period begins every 20 years at 立春: Period 1 in 1864, then 1884, 1904, 1924, 1944, 1964, 1984, 2004, and Period 9 in 2024. ' +
+      'In the year before, the year of and the year after each change there were <b>' + btNum(m.rateWin, 1) + ' major events a year</b>, against ' + btNum(m.rateOther, 1) + ' in other years from 1863 to 2025 (' + x(m.ratio) + '). ' +
+      'Moving the changes to any other year of the 20-year cycle gives a figure that high ' + Math.round(m.pRate * 20) + ' times in 20, so the change years are <b>' + verdict(m) + '</b>. ' +
+      (all ? 'Going back to AD 4, across every change of period, it is the same: ' + x(all.ratio) + ' a normal year. ' : '') +
+      'The busiest 3-year stretches of the last 160 years were 1918 to 1920 and 1938 to 1940, at the end of the First World War and the start of the Second; neither is a change of period. The end of the Second World War (1944 to 1945) does fall in one.</div>' +
+      '<ul class="oflist">' + m.detail.map(function (d) {
+        return '<li><b>' + d.year + ' (Period ' + ((d.year - 1864) / 20 % 9 + 1) + ' begins):</b> ' + d.events + ' events in ' + (d.year - 1) + ' to ' + (d.year + 1) + '. ' +
+          esc(d.top.slice(0, 3).map(function (e) { return e.l + ' (' + e.y + ')'; }).join('; ')) + '</li>';
+      }).join('') + '</ul>';
+    if (pract) {
+      html += '<h3>Every cut</h3><div class="rows xk">' + P.map(function (t) {
+        return '<div class="row"><span class="k">' + esc(t.label) + '</span><span class="v">' + x(t.ratio) + ' events a year<small>' + btNum(t.rateWin, 2) + ' vs ' + btNum(t.rateOther, 2) + ' a year · shifted changes as high: ' + Math.round(t.pRate * 20) + ' of 20 · years with any event ' + Math.round(t.shareWin * 100) + '% vs ' + Math.round(t.shareOther * 100) + '%, p ' + btNum(t.pShare, 3) + ' · ' + t.changes + ' changes, ' + t.winYears + ' window years</small></span></div>';
+      }).join('') + '</div><div class="lp-status">Shifted ratios for Period 1 to Period 9 (offset 0 is the real changes): ' + esc(m.shiftRatios.join(' · ')) + '. Recent years are covered far more heavily on Wikipedia, and the start of Period 9 sits in them, so the cuts before 2023 are the fair ones for disasters.</div>';
+    }
+    return block('Changes of period 三元九運: Period 1 to Period 9', 'from Wikidata, the same events as above', html);
+  }
   function weHistory(H, pract) {
     if (!H || !H.tests || !H.tests.primary || !H.tests.primary.n) return '';
     var T = H.tests, p = T.primary, pct = function (x) { return (Math.round(x * 1000) / 10) + '%'; };
@@ -9208,6 +9232,7 @@
       if (Wd.synthetic) html += '<div class="notice">These results come from synthetic test data, not real events.</div>';
       html += pract ? wePract(Wd) : weClient(Wd);
       html += weHistory(st.data.history, pract);
+      html += wePeriods(st.data.history, pract);
     }
     if (st.err) html += '<div class="notice">Could not fetch the newest results (' + esc(st.err) + '); showing the last ones saved on this phone.</div>';
     html += '<button class="btn ghost" id="weRefresh">Refresh</button>';

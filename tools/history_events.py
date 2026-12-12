@@ -216,6 +216,55 @@ def test(events, label):
             "pTop": round(min(1.0, 60 * p_each[top]), 4), "counts": counts}
 
 
+# ---- 三元九運: the changes of Xuan Kong period, every 20 years at 立春 (Period 1 began 1864, Period 9 in 2024) ----
+def hypergeom_sf(k, N, K, n):
+    """P(X >= k) for X ~ Hypergeometric(population N, K successes, n drawn)."""
+    def lc(a, b):
+        return math.lgamma(a + 1) - math.lgamma(b + 1) - math.lgamma(a - b + 1)
+    tot = lc(N, n)
+    return min(1.0, sum(math.exp(lc(K, j) + lc(N - K, n - j) - tot) for j in range(max(k, 0), min(K, n) + 1)))
+
+
+def period_test(events, label, first, last, step=20, anchor=1864, half=1):
+    """Years within `half` of a period change (anchor + k*step) against all other years from `first` to `last`.
+    Two measures: events per year (the size of what happened) and the share of years with any major event (robust to
+    one busy year). The chance comparison shifts the changes by every other offset within the cycle, so the long rise
+    in recorded events affects the real and shifted windows alike."""
+    per = {}
+    for e in events:
+        y = e["gzYear"]
+        if first <= y <= last:
+            per[y] = per.get(y, 0) + 1
+    years = list(range(first, last + 1))
+
+    def stat(shift):
+        win = set(y for y in years if (y - anchor - shift + half) % step <= 2 * half)
+        a = [per.get(y, 0) for y in years if y in win]
+        b = [per.get(y, 0) for y in years if y not in win]
+        ka = sum(1 for v in a if v)
+        kb = sum(1 for v in b if v)
+        ra = sum(a) / len(a) if a else 0
+        rb = sum(b) / len(b) if b else 0
+        return ra, rb, ka, len(a), kb, len(b)
+    ra, rb, ka, na, kb, nb = stat(0)
+    shifted = [stat(s) for s in range(step)]
+    ratio = lambda t: (t[0] / t[1]) if t[1] else 0
+    share = lambda t: (t[2] / t[3]) if t[3] else 0
+    p_rate = sum(1 for t in shifted if ratio(t) >= ratio(shifted[0]) - 1e-12) / step
+    p_share = sum(1 for t in shifted if share(t) >= share(shifted[0]) - 1e-12) / step
+    changes = [y for y in years if (y - anchor) % step == 0]
+    detail = []
+    for c in changes:
+        ws = [y for y in range(c - half, c + half + 1) if first <= y <= last]
+        evs = sorted([e for e in events if e["gzYear"] in ws], key=lambda e: -e["sl"])
+        detail.append({"year": c, "events": len(evs), "top": [{"l": e["label"], "y": label_year(e["gzYear"]), "sl": e["sl"]} for e in evs[:4]]})
+    return {"label": label, "first": label_year(first), "last": label_year(last), "changes": len(changes), "half": half,
+            "winYears": na, "otherYears": nb, "rateWin": round(ra, 3), "rateOther": round(rb, 3), "ratio": round(ra / rb, 3) if rb else None,
+            "pRate": round(p_rate, 3), "shareWin": round(ka / na, 3) if na else None, "shareOther": round(kb / nb, 3) if nb else None,
+            "pShare": round(hypergeom_sf(ka, na + nb, ka + kb, na), 4), "pShareShift": round(p_share, 3),
+            "shiftRatios": [round(ratio(t), 3) for t in shifted], "detail": detail}
+
+
 def main():
     report = []
     try:
@@ -318,6 +367,21 @@ def main():
                       (("pre841", "Before 841 BC (no reliable dates)"), ("841bc-ad1", "841 BC to 1 BC"), ("1-1500", "AD 1 to 1500"), ("1501-1900", "1501 to 1900"), ("1901-", "1901 to today"))]
     tests["chinaStates"] = test(pick(PRIMARY, cat="state", region="China"), "Chinese states and dynasties founded or ended")
 
+    # The changes of period: years within one of a change (the year before, of and after), and the change year alone.
+    prim20 = pick(PRIMARY)
+    tests["periods"] = [
+        period_test(prim20, "Period 1 to Period 9 (1864 to 2024)", 1863, 2025),
+        period_test(prim20, "Period 1 to Period 9, change year only", 1864, 2025, half=0),
+        period_test(pick(10), "Period 1 to Period 9, 10+ languages", 1863, 2025),
+        period_test(prim20, "Every change of period since AD 4", 3, 2025),
+        period_test([e for e in prim20 if e["cat"] in ("war", "revolution")], "Wars and uprisings, every change since AD 4", 3, 2025),
+        period_test([e for e in prim20 if e["cat"] in ("disaster", "fire")], "Disasters and fires, every change since AD 4", 3, 2025),
+        # The latest years are the most heavily covered on Wikipedia, and the start of Period 9 (2024) sits in them.
+        period_test([e for e in prim20 if e["cat"] in ("disaster", "fire")], "Disasters and fires, every change since AD 4, before 2023", 3, 2022),
+        period_test(prim20, "Every change of period since AD 4, before 2023", 3, 2022),
+        period_test(prim20, "Changes of 元 (every 180 years: 1864, 1684, 1504, ...)", 3, 2025, step=180),
+    ]
+
     def brief(e):
         return {"q": e["qid"], "l": e["label"], "k": e["kind"], "y": label_year(e["gzYear"]), "gz": gz_name(e["gz"]), "sl": e["sl"], "r": e["region"]}
     prim = pick(PRIMARY)
@@ -331,6 +395,7 @@ def main():
                      "Stem-branch years before the Han dynasty are applied backwards, and nothing before 841 BC is precisely dated.",
                      "A date before 4 February belongs to the previous stem-branch year; a date known only to the year is taken as that year, so a few early-year events may sit one year late.",
                      "By chance, 2 years in every 60 (3.3%) are Fire Horse or Fire Goat years.",
+                     "Changes of period (三元九運) fall every 20 years at 立春 from 1864; the window is the year before, of and after each change.",
                      "The unit is the year: a year with any major event counts once, because events bunch in busy years.",
                      "Old dates are often round-number estimates (1200 BC, 1500 BC), which fall on the same years of the cycle; a check leaves them out.",
                      "The current year is left out until it is over."]}

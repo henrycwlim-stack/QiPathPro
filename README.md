@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.66 — History test: changes of period (三元九運)
+Version folder 10.66.0 (versionCode 146), copied from 10.65.1.
+- New "Changes of period" section in World Events. A Xuan Kong period begins every 20 years at 立春 (Period 1 in
+  1864, Period 9 in 2024). The test compares the year before, of and after each change with all other years, by events
+  a year and by share of years with any major event. Chance is measured by moving the changes to each of the other 19
+  years of the 20-year cycle, so the long rise in recorded events affects real and moved windows alike.
+- Cuts: Period 1 to Period 9 (1863 to 2025), the change year alone, 10+ languages, every change since AD 4, wars and
+  uprisings, disasters and fires, both again without 2023 to 2025 (recent years are covered far more heavily on
+  Wikipedia), and the 180-year changes of 元 (1864, 1684, 1504, ...).
+- Client view: the plain answer and each change from 1864 to 2024 with its biggest events. Practitioner view: every
+  cut with its figures and the ratio at each moved offset.
+
 ### 10.65.1 — History test: the whole tree of fires
 Version folder 10.65.1 (versionCode 145), copied from 10.65.0.
 - The first fire run found only 89 fires, nearly all modern: historic fires such as London 1666 are filed under kinds
