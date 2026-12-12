@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-12T05:34:19.726540Z",
+ "generatedAt": "2026-12-12T05:39:37.181350Z",
  "report": [
   "USGS earthquakes: 555",
   "Fed rate decisions: 110",
   "ECB rate decisions: 63",
   "Bank of England rate decisions: 95",
-  "US CPI releases: 162",
-  "US payrolls releases: 207",
+  "US CPI releases: 77",
+  "US payrolls releases: 86",
   "Curated: 51"
  ],
- "events": 1243
+ "events": 1037
 }

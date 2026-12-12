@@ -1,162 +1,33 @@
 date,time_utc,countries,category,title,severity,source
-1990-01-01,13:30,US;WORLD,economy,US CPI for 1989-01: +0.58% as first published (unusually far from the past year's typical change),0.24,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US CPI for 1989-04: +0.65% as first published (unusually far from the past year's typical change),0.23,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US CPI for 1989-06: +0.16% as first published (unusually far from the past year's typical change),0.26,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US CPI for 1989-08: +0.00% as first published (unusually far from the past year's typical change),0.42,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US CPI for 1989-09: +0.16% as first published (unusually far from the past year's typical change),0.26,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1941-10: +39.00k as first published (unusually far from the past year's typical change),353.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1941-11: +25.00k as first published (unusually far from the past year's typical change),339.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1943-04: +20.00k as first published (unusually far from the past year's typical change),243.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1943-05: -66.00k as first published (unusually far from the past year's typical change),301.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1943-07: -106.00k as first published (unusually far from the past year's typical change),320.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1945-04: -314.00k as first published (unusually far from the past year's typical change),266.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1945-08: -309.00k as first published (unusually far from the past year's typical change),260.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1945-09: -1945.00k as first published (unusually far from the past year's typical change),1840.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1945-11: +380.00k as first published (unusually far from the past year's typical change),485.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1945-12: +193.00k as first published (unusually far from the past year's typical change),298.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-01: +740.00k as first published (unusually far from the past year's typical change),845.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-02: -531.00k as first published (unusually far from the past year's typical change),426.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-03: +993.00k as first published (unusually far from the past year's typical change),1190.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-04: +629.00k as first published (unusually far from the past year's typical change),826.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-05: +432.00k as first published (unusually far from the past year's typical change),350.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1946-12: +84.00k as first published (unusually far from the past year's typical change),325.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1947-04: -120.00k as first published (unusually far from the past year's typical change),401.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1948-02: -188.00k as first published (unusually far from the past year's typical change),328.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1948-04: -281.00k as first published (unusually far from the past year's typical change),421.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1949-01: -401.00k as first published (unusually far from the past year's typical change),516.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1949-09: +218.00k as first published (unusually far from the past year's typical change),330.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1949-10: -885.00k as first published (unusually far from the past year's typical change),773.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1949-11: +325.00k as first published (unusually far from the past year's typical change),492.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1949-12: +349.00k as first published (unusually far from the past year's typical change),516.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1950-03: +641.00k as first published (unusually far from the past year's typical change),753.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1950-04: +422.00k as first published (unusually far from the past year's typical change),447.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1951-05: -46.00k as first published (unusually far from the past year's typical change),338.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1952-06: -348.00k as first published (unusually far from the past year's typical change),438.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1952-08: +695.00k as first published (unusually far from the past year's typical change),669.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1953-08: -113.00k as first published (unusually far from the past year's typical change),336.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1953-11: -290.00k as first published (unusually far from the past year's typical change),333.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1954-11: +274.00k as first published (unusually far from the past year's typical change),371.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1956-07: -690.00k as first published (unusually far from the past year's typical change),851.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1956-08: +632.00k as first published (unusually far from the past year's typical change),471.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-01: -279.00k as first published (unusually far from the past year's typical change),241.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-02: -554.00k as first published (unusually far from the past year's typical change),516.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-03: -317.00k as first published (unusually far from the past year's typical change),265.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-04: -344.00k as first published (unusually far from the past year's typical change),251.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-07: +93.00k as first published (unusually far from the past year's typical change),245.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-08: +203.00k as first published (unusually far from the past year's typical change),355.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-09: +241.00k as first published (unusually far from the past year's typical change),393.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1958-11: +452.00k as first published (unusually far from the past year's typical change),479.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1959-01: +442.00k as first published (unusually far from the past year's typical change),380.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1959-08: -453.00k as first published (unusually far from the past year's typical change),674.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1959-10: -62.00k as first published (unusually far from the past year's typical change),254.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1959-12: +530.00k as first published (unusually far from the past year's typical change),338.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1960-03: -58.00k as first published (unusually far from the past year's typical change),279.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1960-05: -195.00k as first published (unusually far from the past year's typical change),387.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1961-06: +258.00k as first published (unusually far from the past year's typical change),320.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1964-02: +340.00k as first published (unusually far from the past year's typical change),213.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1964-10: -119.00k as first published (unusually far from the past year's typical change),279.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1964-11: +422.00k as first published (unusually far from the past year's typical change),268.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1966-08: +140.00k as first published (unusually far from the past year's typical change),137.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1966-09: +61.00k as first published (unusually far from the past year's typical change),216.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1967-02: -16.00k as first published (unusually far from the past year's typical change),241.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1967-03: +81.00k as first published (unusually far from the past year's typical change),122.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1967-04: +68.00k as first published (unusually far from the past year's typical change),130.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1967-10: +17.00k as first published (unusually far from the past year's typical change),147.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1967-11: +479.00k as first published (unusually far from the past year's typical change),338.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1968-01: -111.00k as first published (unusually far from the past year's typical change),252.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1968-02: +370.00k as first published (unusually far from the past year's typical change),253.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1969-09: +58.00k as first published (unusually far from the past year's typical change),170.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1969-11: -36.00k as first published (unusually far from the past year's typical change),253.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-01: -60.00k as first published (unusually far from the past year's typical change),237.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-04: -80.00k as first published (unusually far from the past year's typical change),237.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-05: -285.00k as first published (unusually far from the past year's typical change),436.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-06: -110.00k as first published (unusually far from the past year's typical change),252.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-08: -177.00k as first published (unusually far from the past year's typical change),235.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-10: -432.00k as first published (unusually far from the past year's typical change),471.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1970-12: +397.00k as first published (unusually far from the past year's typical change),457.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1971-04: +203.00k as first published (unusually far from the past year's typical change),266.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1971-09: +331.00k as first published (unusually far from the past year's typical change),266.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1972-01: +380.00k as first published (unusually far from the past year's typical change),289.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1972-07: -63.00k as first published (unusually far from the past year's typical change),317.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1973-07: -30.00k as first published (unusually far from the past year's typical change),300.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1974-11: -365.00k as first published (unusually far from the past year's typical change),427.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1974-12: -703.00k as first published (unusually far from the past year's typical change),760.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-01: -378.00k as first published (unusually far from the past year's typical change),433.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-02: -410.00k as first published (unusually far from the past year's typical change),459.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-03: -314.00k as first published (unusually far from the past year's typical change),345.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-07: +240.00k as first published (unusually far from the past year's typical change),310.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-08: +394.00k as first published (unusually far from the past year's typical change),464.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1975-10: +263.00k as first published (unusually far from the past year's typical change),333.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1976-01: +439.00k as first published (unusually far from the past year's typical change),302.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1978-04: +725.00k as first published (unusually far from the past year's typical change),372.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1979-04: -50.00k as first published (unusually far from the past year's typical change),368.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1979-09: +18.00k as first published (unusually far from the past year's typical change),283.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1980-04: -223.00k as first published (unusually far from the past year's typical change),328.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1980-05: -478.00k as first published (unusually far from the past year's typical change),583.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1980-06: -338.00k as first published (unusually far from the past year's typical change),441.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1980-07: -261.00k as first published (unusually far from the past year's typical change),354.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1981-10: -95.00k as first published (unusually far from the past year's typical change),204.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1981-11: -239.00k as first published (unusually far from the past year's typical change),337.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1981-12: -270.00k as first published (unusually far from the past year's typical change),360.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1982-01: -359.00k as first published (unusually far from the past year's typical change),419.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1982-07: -334.00k as first published (unusually far from the past year's typical change),239.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-01: +163.00k as first published (unusually far from the past year's typical change),326.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-03: +204.00k as first published (unusually far from the past year's typical change),354.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-04: +325.00k as first published (unusually far from the past year's typical change),475.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-05: +314.00k as first published (unusually far from the past year's typical change),406.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-06: +412.00k as first published (unusually far from the past year's typical change),504.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-07: +434.00k as first published (unusually far from the past year's typical change),461.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-08: -339.00k as first published (unusually far from the past year's typical change),502.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1983-09: +1149.00k as first published (unusually far from the past year's typical change),986.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1986-06: -110.00k as first published (unusually far from the past year's typical change),298.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1987-10: +530.00k as first published (unusually far from the past year's typical change),307.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1988-02: +444.00k as first published (unusually far from the past year's typical change),205.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1988-06: +470.00k as first published (unusually far from the past year's typical change),213.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1989-08: +120.00k as first published (unusually far from the past year's typical change),148.00,ALFRED
-1990-01-01,13:30,US;WORLD,economy,US payrolls for 1989-10: +93.00k as first published (unusually far from the past year's typical change),175.00,ALFRED
-1990-02-21,13:30,US;WORLD,economy,US CPI for 1990-01: +1.11% as first published (unusually far from the past year's typical change),0.70,ALFRED
 1990-03-03,12:16,WORLD,nature,"Magnitude 7.6 earthquake, south of the Fiji Islands",7.6,USGS
 1990-03-05,16:38,WORLD,nature,"Magnitude 7.1 earthquake, 69 km SSW of Port-Vila, Vanuatu",7.1,USGS
-1990-03-09,13:30,US;WORLD,economy,US payrolls for 1990-02: +372.00k as first published (unusually far from the past year's typical change),163.00,ALFRED
 1990-03-25,13:22,WORLD,nature,"Magnitude 7.3 earthquake, 7 km SSE of Puntarenas, Costa Rica",7.3,USGS
 1990-04-05,21:12,US;WORLD,nature,"Magnitude 7.6 earthquake, 198 km E of Saipan, Northern Mariana Islands",7.6,USGS
-1990-04-06,13:30,US;WORLD,economy,US payrolls for 1990-03: +26.00k as first published (unusually far from the past year's typical change),183.00,ALFRED
 1990-04-18,13:39,WORLD,nature,"Magnitude 7.8 earthquake, 75 km NNW of Gorontalo, Indonesia",7.8,USGS
-1990-05-04,13:30,US;WORLD,economy,US payrolls for 1990-04: +64.00k as first published (unusually far from the past year's typical change),145.00,ALFRED
 1990-05-12,04:50,RU;WORLD,nature,"Magnitude 7.2 earthquake, 16 km WSW of Uglegorsk, Russia",7.2,USGS
-1990-05-16,13:30,US;WORLD,economy,US CPI for 1990-04: +0.16% as first published (unusually far from the past year's typical change),0.31,ALFRED
 1990-05-20,02:22,WORLD,nature,"Magnitude 7.2 earthquake, 69 km ENE of Juba, South Sudan",7.2,USGS
 1990-05-24,20:00,WORLD,nature,"Magnitude 7.1 earthquake, 63 km NNE of Juba, South Sudan",7.1,USGS
 1990-05-24,20:09,WORLD,nature,"Magnitude 7.1 earthquake, 135 km NNE of Labuan Bajo, Indonesia",7.1,USGS
 1990-05-30,10:40,WORLD,nature,"Magnitude 7.0 earthquake, 5 km W of Nistore?ti, Romania",7.0,USGS
 1990-06-14,07:40,WORLD,nature,"Magnitude 7.1 earthquake, 0 km ESE of Union, Philippines",7.1,USGS
 1990-06-20,21:00,WORLD,nature,"Magnitude 7.4 earthquake, 23 km N of P?deg?n-e Manj?l, Iran",7.4,USGS
-1990-07-06,13:30,US;WORLD,economy,US payrolls for 1990-06: +40.00k as first published (unusually far from the past year's typical change),124.00,ALFRED
 1990-07-13,,US;WORLD,policy,Fed funds target cut by 0.25 points to 8.00%,0.25,FRED
 1990-07-16,07:26,WORLD,nature,"Magnitude 7.7 earthquake, 4 km E of Macapsing, Philippines",7.7,USGS
 1990-07-27,12:37,WORLD,nature,"Magnitude 7.2 earthquake, 37 km ENE of Luganville, Vanuatu",7.2,USGS
 1990-08-02,,SA;WORLD,conflict,Iraq invades Kuwait,,curated: Invasion of Kuwait
-1990-08-03,13:30,US;WORLD,economy,US payrolls for 1990-07: -219.00k as first published (unusually far from the past year's typical change),379.00,ALFRED
 1990-08-12,21:25,WORLD,nature,"Magnitude 7.1 earthquake, 19 km NW of Isangel, Vanuatu",7.1,USGS
-1990-09-07,13:30,US;WORLD,economy,US payrolls for 1990-08: -75.00k as first published (unusually far from the past year's typical change),217.00,ALFRED
-1990-09-18,13:30,US;WORLD,economy,US CPI for 1990-08: +0.77% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1990-10-05,13:30,US;WORLD,economy,US payrolls for 1990-09: -101.00k as first published (unusually far from the past year's typical change),243.00,ALFRED
 1990-10-08,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 13.88%,1.00,FRED
 1990-10-17,14:30,WORLD,nature,"Magnitude 7.0 earthquake, 130 km W of Iñapari, Peru",7.0,USGS
-1990-10-18,13:30,US;WORLD,economy,US CPI for 1990-09: +0.76% as first published (unusually far from the past year's typical change),0.29,ALFRED
 1990-10-29,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.75%,0.25,FRED
-1990-11-02,13:30,US;WORLD,economy,US payrolls for 1990-10: -68.00k as first published (unusually far from the past year's typical change),161.00,ALFRED
 1990-11-06,20:14,US;WORLD,nature,"Magnitude 7.1 earthquake, 231 km WNW of Attu Station, Alaska",7.1,USGS
 1990-11-14,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.50%,0.25,FRED
 1990-12-07,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.25%,0.25,FRED
-1990-12-07,13:30,US;WORLD,economy,US payrolls for 1990-11: -267.00k as first published (unusually far from the past year's typical change),331.00,ALFRED
 1990-12-19,,US;WORLD,policy,Fed funds target cut by 0.25 points to 7.00%,0.25,FRED
 1990-12-30,19:14,WORLD,nature,"Magnitude 7.5 earthquake, 104 km ENE of Kimbe, Papua New Guinea",7.5,USGS
 1991-01-05,14:57,WORLD,nature,"Magnitude 7.0 earthquake, 99 km NW of Mogok, Myanmar",7.0,USGS
 1991-01-09,,US;WORLD,policy,Fed funds target cut by 0.25 points to 6.75%,0.25,FRED
 1991-01-17,,US;UK;FR;SA;WORLD,conflict,Gulf War air campaign begins,,curated: Gulf War
 1991-02-01,,US;WORLD,policy,Fed funds target cut by 0.50 points to 6.25%,0.50,FRED
-1991-02-01,13:30,US;WORLD,economy,US payrolls for 1991-01: -232.00k as first published (unusually far from the past year's typical change),258.00,ALFRED
 1991-02-13,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 13.38%,0.50,FRED
 1991-02-18,02:37,WORLD,nature,"Magnitude 7.0 earthquake, 18 km E of Aras-asan, Philippines",7.0,USGS
 1991-02-27,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 12.88%,0.50,FRED
@@ -164,7 +35,6 @@ date,time_utc,countries,category,title,severity,source
 1991-03-22,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 12.38%,0.50,FRED
 1991-04-05,04:19,WORLD,nature,"Magnitude 7.1 earthquake, 11 km NE of Rioja, Peru",7.1,USGS
 1991-04-12,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 11.88%,0.50,FRED
-1991-04-12,13:30,US;WORLD,economy,US CPI for 1991-03: -0.07% as first published (unusually far from the past year's typical change),0.52,ALFRED
 1991-04-22,21:56,WORLD,nature,"Magnitude 7.6 earthquake, 34 km S of Limón, Costa Rica",7.6,USGS
 1991-04-29,09:12,WORLD,nature,"Magnitude 7.0 earthquake, 22 km WNW of Java, Georgia",7.0,USGS
 1991-04-30,,US;WORLD,policy,Fed funds target cut by 0.25 points to 5.75%,0.25,FRED
@@ -188,13 +58,10 @@ date,time_utc,countries,category,title,severity,source
 1991-11-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.75%,0.25,FRED
 1991-11-19,22:28,WORLD,nature,"Magnitude 7.2 earthquake, 33 km NNW of Santa Genoveva de Docordó, Colombia",7.2,USGS
 1991-12-06,,US;WORLD,policy,Fed funds target cut by 0.25 points to 4.50%,0.25,FRED
-1991-12-06,13:30,US;WORLD,economy,US payrolls for 1991-11: -241.00k as first published (unusually far from the past year's typical change),190.00,ALFRED
 1991-12-20,,US;WORLD,policy,Fed funds target cut by 0.50 points to 4.00%,0.50,FRED
 1991-12-22,08:43,RU;WORLD,nature,"Magnitude 7.6 earthquake, 248 km E of Kuril’sk, Russia",7.6,USGS
 1991-12-27,04:05,WORLD,nature,"Magnitude 7.2 earthquake, South Sandwich Islands region",7.2,USGS
-1992-03-06,13:30,US;WORLD,economy,US payrolls for 1992-02: +164.00k as first published (unusually far from the past year's typical change),214.00,ALFRED
 1992-04-09,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.75%,0.25,FRED
-1992-04-10,13:30,US;WORLD,economy,US CPI for 1992-03: +0.50% as first published (unusually far from the past year's typical change),0.28,ALFRED
 1992-04-25,18:06,US;WORLD,nature,"Magnitude 7.2 earthquake, The 1992 Petrolia, California Earthquake",7.2,USGS
 1992-05-05,,UK,policy,Bank of England Bank Rate cut by 0.50 points to 9.88%,0.50,FRED
 1992-05-15,07:05,WORLD,nature,"Magnitude 7.2 earthquake, 61 km NNW of Finschhafen, Papua New Guinea",7.2,USGS
@@ -204,6 +71,7 @@ date,time_utc,countries,category,title,severity,source
 1992-06-28,11:57,US;WORLD,nature,"Magnitude 7.3 earthquake, The 1992 Landers, California Earthquake",7.3,USGS
 1992-07-02,,US;WORLD,policy,Fed funds target cut by 0.50 points to 3.25%,0.50,FRED
 1992-07-11,10:44,WORLD,nature,"Magnitude 7.2 earthquake, south of the Fiji Islands",7.2,USGS
+1992-08-07,13:30,US;WORLD,economy,US payrolls for 1992-07: +198.00k as first published (unusually far from the past year's typical change),174.00,ALFRED
 1992-08-19,02:04,WORLD,nature,"Magnitude 7.3 earthquake, 60 km ENE of Toktogul, Kyrgyzstan",7.3,USGS
 1992-09-02,00:16,WORLD,nature,"Magnitude 7.7 earthquake, 83 km SSW of Corinto, Nicaragua",7.7,USGS
 1992-09-04,,US;WORLD,policy,Fed funds target cut by 0.25 points to 3.00%,0.25,FRED
@@ -216,6 +84,7 @@ date,time_utc,countries,category,title,severity,source
 1992-12-12,05:29,WORLD,nature,"Magnitude 7.8 earthquake, 37 km WNW of Maumere, Indonesia",7.8,USGS
 1992-12-20,20:52,WORLD,nature,"Magnitude 7.3 earthquake, 281 km WSW of Tual, Indonesia",7.3,USGS
 1993-01-15,11:06,JP;WORLD,nature,"Magnitude 7.6 earthquake, 52 km NE of Otofuke, Japan",7.6,USGS
+1993-01-15,13:30,US;WORLD,economy,US CPI for 1992-12: +0.07% as first published (unusually far from the past year's typical change),0.21,ALFRED
 1993-01-26,,UK,policy,Bank of England Bank Rate cut by 1.00 points to 5.88%,1.00,FRED
 1993-02-18,13:30,US;WORLD,economy,US CPI for 1993-01: +0.49% as first published (unusually far from the past year's typical change),0.28,ALFRED
 1993-03-05,13:30,US;WORLD,economy,US payrolls for 1993-02: +365.00k as first published (unusually far from the past year's typical change),297.00,ALFRED
@@ -236,81 +105,6 @@ date,time_utc,countries,category,title,severity,source
 1994-02-04,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.25%,0.25,FRED
 1994-02-08,,UK,policy,Bank of England Bank Rate cut by 0.25 points to 5.12%,0.25,FRED
 1994-02-12,17:58,WORLD,nature,"Magnitude 7.0 earthquake, 112 km S of Isangel, Vanuatu",7.0,USGS
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1950-12: +1.54% as first published (unusually far from the past year's typical change),1.08,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1951-01: +1.60% as first published (unusually far from the past year's typical change),1.09,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1951-02: +1.77% as first published (unusually far from the past year's typical change),1.23,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1953-11: -0.37% as first published (unusually far from the past year's typical change),0.52,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1955-09: +0.49% as first published (unusually far from the past year's typical change),0.52,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1956-07: +0.52% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1956-10: +0.59% as first published (unusually far from the past year's typical change),0.44,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1958-01: +0.60% as first published (unusually far from the past year's typical change),0.35,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1958-03: +0.59% as first published (unusually far from the past year's typical change),0.34,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1958-06: -0.10% as first published (unusually far from the past year's typical change),0.39,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1960-04: +0.44% as first published (unusually far from the past year's typical change),0.30,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1960-07: -0.20% as first published (unusually far from the past year's typical change),0.34,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1960-10: +0.47% as first published (unusually far from the past year's typical change),0.34,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1962-09: +0.46% as first published (unusually far from the past year's typical change),0.36,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1963-06: +0.33% as first published (unusually far from the past year's typical change),0.23,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1963-09: -0.10% as first published (unusually far from the past year's typical change),0.23,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1963-12: +0.32% as first published (unusually far from the past year's typical change),0.23,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1964-02: -0.10% as first published (unusually far from the past year's typical change),0.23,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1965-05: +0.32% as first published (unusually far from the past year's typical change),0.22,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1965-06: +0.41% as first published (unusually far from the past year's typical change),0.32,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1965-07: -0.09% as first published (unusually far from the past year's typical change),0.22,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1965-08: -0.09% as first published (unusually far from the past year's typical change),0.22,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1966-02: +0.63% as first published (unusually far from the past year's typical change),0.41,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1966-06: +0.09% as first published (unusually far from the past year's typical change),0.22,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1966-08: +0.62% as first published (unusually far from the past year's typical change),0.39,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1967-01: -0.06% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1967-03: +0.00% as first published (unusually far from the past year's typical change),0.30,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1967-06: +0.60% as first published (unusually far from the past year's typical change),0.39,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1967-11: +0.59% as first published (unusually far from the past year's typical change),0.29,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1968-06: +0.58% as first published (unusually far from the past year's typical change),0.28,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1968-07: +0.58% as first published (unusually far from the past year's typical change),0.28,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1968-10: +0.57% as first published (unusually far from the past year's typical change),0.28,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1968-12: +0.56% as first published (unusually far from the past year's typical change),0.27,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1969-03: +0.84% as first published (unusually far from the past year's typical change),0.55,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1969-05: +0.28% as first published (unusually far from the past year's typical change),0.28,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1971-02: +0.00% as first published (unusually far from the past year's typical change),0.51,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-02: +0.70% as first published (unusually far from the past year's typical change),0.46,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-03: +0.93% as first published (unusually far from the past year's typical change),0.69,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-04: +0.69% as first published (unusually far from the past year's typical change),0.45,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-07: +0.00% as first published (unusually far from the past year's typical change),0.47,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-08: +1.81% as first published (unusually far from the past year's typical change),1.34,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1973-10: +0.88% as first published (unusually far from the past year's typical change),0.41,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1974-01: +1.08% as first published (unusually far from the past year's typical change),0.39,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1974-02: +1.07% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1974-08: +1.22% as first published (unusually far from the past year's typical change),0.33,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1974-09: +1.40% as first published (unusually far from the past year's typical change),0.52,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1975-02: +0.57% as first published (unusually far from the past year's typical change),0.41,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1975-03: +0.38% as first published (unusually far from the past year's typical change),0.44,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1975-04: +0.38% as first published (unusually far from the past year's typical change),0.41,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1975-05: +0.19% as first published (unusually far from the past year's typical change),0.60,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1977-02: +1.02% as first published (unusually far from the past year's typical change),0.50,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1978-05: +0.94% as first published (unusually far from the past year's typical change),0.44,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1980-01: +1.43% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1980-03: +1.39% as first published (unusually far from the past year's typical change),0.28,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1980-07: +0.12% as first published (unusually far from the past year's typical change),0.95,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1980-08: +0.73% as first published (unusually far from the past year's typical change),0.34,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1981-03: +0.68% as first published (unusually far from the past year's typical change),0.27,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1981-04: +0.56% as first published (unusually far from the past year's typical change),0.37,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1981-10: +0.32% as first published (unusually far from the past year's typical change),0.60,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1981-11: +0.43% as first published (unusually far from the past year's typical change),0.49,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1981-12: +0.32% as first published (unusually far from the past year's typical change),0.57,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-01: +0.32% as first published (unusually far from the past year's typical change),0.45,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-02: +0.32% as first published (unusually far from the past year's typical change),0.36,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-03: +0.00% as first published (unusually far from the past year's typical change),0.67,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-05: +0.95% as first published (unusually far from the past year's typical change),0.52,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-06: +1.15% as first published (unusually far from the past year's typical change),0.72,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-11: -0.10% as first published (unusually far from the past year's typical change),0.42,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1982-12: -0.31% as first published (unusually far from the past year's typical change),0.62,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1983-04: +0.71% as first published (unusually far from the past year's typical change),0.51,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1984-01: +0.69% as first published (unusually far from the past year's typical change),0.39,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1986-02: -0.18% as first published (unusually far from the past year's typical change),0.55,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1986-03: -0.55% as first published (unusually far from the past year's typical change),0.83,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1986-04: -0.37% as first published (unusually far from the past year's typical change),0.55,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1987-01: +0.63% as first published (unusually far from the past year's typical change),0.45,ALFRED
-1994-02-17,13:30,US;WORLD,economy,US CPI for 1988-02: +0.09% as first published (unusually far from the past year's typical change),0.26,ALFRED
 1994-03-09,23:28,WORLD,nature,"Magnitude 7.6 earthquake, 240 km E of Levuka, Fiji",7.6,USGS
 1994-03-14,04:30,WORLD,nature,"Magnitude 7.0 earthquake, central Mid-Atlantic Ridge",7.0,USGS
 1994-03-22,,US;WORLD,policy,Fed funds target raised by 0.25 points to 3.50%,0.25,FRED
