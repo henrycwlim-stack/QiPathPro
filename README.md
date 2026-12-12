@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.63.3 — World Events: CPI loads, and "unusual" US data is judged against the median
+Version folder 10.63.3 (versionCode 139), copied from 10.63.2.
+- CPI releases failed to load when ALFRED marked a value as missing ("."); such rows are now skipped cleanly.
+- A release counts as unusual when its change is far from the previous 12 months' median change, not their average.
+  April 2020's −20 million payrolls dragged the average so far that 199 of about 430 releases looked unusual; on a
+  simulated history with the same shock, the median rule flags about one month in five, as intended.
+
 ### 10.63.2 — World Events: US data changes measured within each release
 Version folder 10.63.2 (versionCode 138), copied from 10.63.1.
 - With the FRED key in place, CPI and payrolls releases entered the catalogue, but each month's change was taken

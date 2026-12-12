@@ -11,7 +11,7 @@ sandbox cannot reach them), and merges the hand-curated data/events/curated.csv.
                    database
   US data          With a FRED_API_KEY secret: CPI and payrolls from ALFRED, dated by their first release, with each
                    month's change taken within that release; kept when it was unusually far from the previous year's
-                   average change (the top fifth over the previous five years)
+                   median change (beyond the top-fifth cut-off of the previous five years)
 
 Market turmoil (VIX spikes, oil shocks) is derived from market data in tools/backtest.js. Each event is dated by the
 day the world learned of it, in UTC; a source that fails is skipped and reported, never guessed.
@@ -141,9 +141,10 @@ def alfred(series, label, key, pct):
     by = {}
     for o in obs:
         try:
-            by.setdefault(o["date"], []).append((o["realtime_start"], o["realtime_end"], float(o["value"])))
+            row = (o["realtime_start"], o["realtime_end"], float(o["value"]))  # "." marks a missing value
         except (ValueError, KeyError):
             continue
+        by.setdefault(o["date"], []).append(row)
     months = sorted(by)
     ch = []
     for i in range(1, len(months)):
@@ -157,16 +158,18 @@ def alfred(series, label, key, pct):
         if a == 0:
             continue
         ch.append((t, rel, (b / a - 1) * 100 if pct else b - a))
+    # "Unusual" is measured against the median change of the previous 12 months, not the average: one extreme month
+    # (April 2020's payrolls) would otherwise drag the average so far that every month after it looked unusual.
+    med = lambda xs: sorted(xs)[len(xs) // 2]
     out = []
     for i in range(12, len(ch)):
-        prev = [c[2] for c in ch[i - 12:i]]
-        avg = sum(prev) / 12
-        dev = [abs(ch[j][2] - sum(c[2] for c in ch[j - 12:j]) / 12) for j in range(max(12, i - 60), i)]
+        centre = med([c[2] for c in ch[i - 12:i]])
+        dev = [abs(ch[j][2] - med([c[2] for c in ch[j - 12:j]])) for j in range(max(12, i - 60), i)]
         cut = sorted(dev)[int(len(dev) * 0.8)] if len(dev) >= 20 else None
-        d = abs(ch[i][2] - avg)
+        d = abs(ch[i][2] - centre)
         if cut is not None and d > cut and ch[i][1] >= START:
             out.append({"date": ch[i][1], "time_utc": "13:30", "countries": "US;WORLD", "category": "economy",
-                        "title": f"{label} for {ch[i][0][:7]}: {ch[i][2]:+.2f}{'%' if pct else 'k'} as first published (unusually far from the past year's average)",
+                        "title": f"{label} for {ch[i][0][:7]}: {ch[i][2]:+.2f}{'%' if pct else 'k'} as first published (unusually far from the past year's typical change)",
                         "severity": f"{d:.2f}", "source": "ALFRED"})
     return out
 
