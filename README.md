@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.68 — Qimen day chart: the 局 now follows Joey Yap's rule exactly
+Version folder 10.68.0 (versionCode 151), copied from 10.67.3.
+- Checked against 94 of Joey Yap's printed Qimen Day Charts (5 May – 6 Aug 2021). Before: 59 of 94 days matched; two
+  blocks were a whole 局 out (5–15 May, and 21 Jun – 14 Jul, where his charts switch to 陰遁 on the solstice day itself).
+- The rule is now: one 局 a day counted from the most recent 甲子, from the start value of whichever of six terms is in
+  effect on the day (冬至 陽1, 雨水 陽7, 谷雨 陽4, 夏至 陰9, 处暑 陰3, 霜降 陰6). A term takes effect from its own
+  calendar day, so when one arrives in the middle of a 甲子 run the count restarts at the new value from the same 甲子.
+  This replaces "the term nearest the 甲子" and its special case for 冬至.
+- After: 94 of 94 days match in every palace (both plates' stems, stars, deities and doors), and all 35 of his app's
+  day charts from 12 Dec 2026 to 15 Jan 2027 still match.
+- Day charts feed Invest, Backtest Lab, the daily forecast and the draw methods, so their day-plate readings change on
+  the affected days. The Backtest Lab discovery is re-run so its record uses the corrected plates.
+
 ### 10.67.3 — Minute Oracle: the rim checked, and two more charts
 Version folder 10.67.3 (versionCode 150), copied from 10.67.2.
 - Two more of Joey's charts (16 Dec 10:10 and 16:53). 10:10 is 水風井, as the app had predicted from the last batch.

@@ -1151,34 +1151,27 @@
   }
 
   /*
-   * The day plate's Ju, as Joey Yap's Day Charts use it: the day's Purple-White star (日紫白), one Ju a day, restarting on
-   * each 甲子 day. A 甲子 day takes its start from the nearest of six terms: 夏至 陰9, 处暑 陰3, 霜降 陰6 (counting down),
-   * 冬至 陽1, 雨水 陽7, 谷雨 陽4 (counting up). Joey's charts show one exception: the 甲子 just before 冬至 (16 Dec 2026)
-   * keeps 陰6, so the switch to 陽遁 waits for a 甲子 on or after 冬至. Checked on his Day Charts for 1–20 Dec 2026 (20 of 20).
+   * The day plate's Ju, as Joey Yap's Day Charts use it: the day's Purple-White star (日紫白), one Ju a day counted from
+   * the most recent 甲子 day, from the start value of whichever of six terms is in effect on the day: 冬至 陽1, 雨水 陽7,
+   * 谷雨 陽4 (counting up), 夏至 陰9, 处暑 陰3, 霜降 陰6 (counting down). A term takes effect from its own calendar day,
+   * so when one arrives in the middle of a 甲子 run the count restarts at the new value from the same 甲子 (21 Jun 2021,
+   * 庚子: 陰9; 22 Dec 2026: 陽7, 陽1 from 16 Dec). Checked on 94 of his printed Day Charts (5 May – 6 Aug 2021, 94 of
+   * 94) and on his app's charts for 1 Dec 2026 – 15 Jan 2027.
    */
   var DAY_START = { '夏至': [1, 9], '处暑': [1, 3], '霜降': [1, 6], '冬至': [0, 1], '雨水': [0, 7], '谷雨': [0, 4] };
   function dayJu(p) {
     if (!p || !p.day || p.dayJDN === undefined) return null;
-    var k = p.day.i, B = p.dayJDN - k, best = null;        // B: the most recent 甲子 day
-    for (var off = -50; off <= 50; off += 10) {
-      var g = A.jdToGreg(B + off), q;
-      try { q = C.fourPillars(g.y, g.m, Math.floor(g.d), 12, 0); } catch (e) { continue; }
-      var t = q.term; if (!t || !DAY_START[t.name]) continue;
-      var dist = Math.abs(t.jd - B);
-      if (!best || dist < best.dist) best = { name: t.name, jd: t.jd, dist: dist };
+    var k = p.day.i;                                         // days since the most recent 甲子
+    // The term in effect at the end of the day, then back term by term to the last of the six.
+    var g = A.jdToGreg(p.dayJDN), t = null, q;
+    try { q = C.fourPillars(g.y, g.m, Math.floor(g.d), 22, 59); t = q.term; } catch (e) { return null; }
+    for (var n = 0; t && !DAY_START[t.name] && n < 6; n++) {
+      var prev = A.jdToLocal(t.jd - 1);
+      try { t = C.fourPillars(prev.y, prev.m, Math.floor(prev.d), 12, 0).term; } catch (e) { t = null; }
     }
-    if (!best) return null;
-    var s = DAY_START[best.name];
-    // When the block's 甲子 falls before a solstice, the days before it keep the previous half's last segment (陰6 before
-    // 冬至, 陽4 before 夏至), restarted on the 甲子; from the solstice day the new half runs from the same 甲子. Joey's
-    // charts: 16–20 Dec 2026 陰6 counting down, 25–30 Dec 陽1 counting up from 16 Dec.
-    var PREV = { '冬至': [1, 6], '夏至': [0, 4] };
-    if (PREV[best.name] && B < best.jd - 0.5) {
-      var tl = A.jdToLocal(best.jd), termDay = C.fourPillars(tl.y, tl.m, Math.floor(tl.d), 12, 0).dayJDN;
-      if (p.dayJDN < termDay) s = PREV[best.name];
-    }
-    var yin = s[0] === 1, ju = yin ? mod(s[1] - 1 - k, 9) + 1 : mod(s[1] - 1 + k, 9) + 1;
-    return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' from the 甲子 day ' + (s === DAY_START[best.name] ? 'nearest ' + best.name : 'before ' + best.name + ', which has not yet arrived') + ', ' + k + ' day' + (k === 1 ? '' : 's') + ' on' };
+    if (!t || !DAY_START[t.name]) return null;
+    var s = DAY_START[t.name], yin = s[0] === 1, ju = yin ? mod(s[1] - 1 - k, 9) + 1 : mod(s[1] - 1 + k, 9) + 1;
+    return { yin: yin, ju: ju, basis: 'day Purple-White star: ' + (yin ? '陰' : '陽') + s[1] + ' under ' + t.name + ', counted from the 甲子 day ' + k + ' day' + (k === 1 ? '' : 's') + ' back' };
   }
 
   /*
