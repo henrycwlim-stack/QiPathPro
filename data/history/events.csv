@@ -756,8 +756,8 @@ Q62389,Icelandic Commonwealth,state founded,state,930 AD,庚寅,9,30,Unknown,
 Q494625,Usan,state ended,state,930 AD,庚寅,9,15,Unknown,
 Q2991084,county of Anjou,state founded,state,930 AD,庚寅,9,14,West,France
 Q3271735,Kingdom of Arles,state founded,state,933 AD,癸巳,9,38,West,France
-Q33242,Lower Burgundy,state ended,state,933 AD,癸巳,9,24,West,
 Q33235,Upper Burgundy,state ended,state,933 AD,癸巳,9,24,West,France
+Q33242,Lower Burgundy,state ended,state,933 AD,癸巳,9,24,West,
 Q273874,Buyid dynasty,state founded,state,934 AD,甲午,9,52,Other,Iran; Iraq
 Q828665,Ikhshidid dynasty,state founded,state,935 AD,乙未,9,41,Other,
 Q698239,Later Baekje,state ended,state,936 AD,丙申,9,22,Unknown,
@@ -824,8 +824,8 @@ Q680472,Principality of Volhynia,state founded,state,987 AD,丁亥,9,24,West,Kie
 Q3653113,Kingdom of Syunik,state founded,state,987 AD,丁亥,9,13,Unknown,
 Q1322662,Principality of Chernigov,state founded,state,988 AD,戊子,9,31,West,
 Q671362,Principality of Turov and Pinsk,state founded,state,988 AD,戊子,9,24,West,Kievan Rus'
-Q2387381,Tmutarakan Rus,state founded,state,988 AD,戊子,9,13,West,Kievan Rus'
 Q143309,county of Louvain,state founded,state,988 AD,戊子,9,13,Unknown,
+Q2387381,Tmutarakan Rus,state founded,state,988 AD,戊子,9,13,West,Kievan Rus'
 Q706428,Goryeo–Khitan War,war began,war,993 AD,癸巳,9,14,China,Goryeo; Liao dynasty
 Q4216311,First conflict in the Goryeo–Khitan Wars,war began,war,993 AD,癸巳,10,10,Unknown,
 Q2602572,Afrighids,state ended,state,995 AD,乙未,9,14,Unknown,
@@ -1334,8 +1334,8 @@ Q12560,Ottoman Empire,state founded,state,1299 AD,己亥,11,213,West,Ottoman Emp
 Q193383,Ottoman dynasty,state founded,state,1299 AD,己亥,9,60,West,Ottoman Empire
 Q27842,Kingdom of Singapura,state founded,state,1299 AD,己亥,9,18,Unknown,
 Q2605410,Tarascan State,state founded,state,1300 AD,庚子,9,22,Other,Tarascan State
-Q717112,Beylik of Aydın,state founded,state,1300 AD,庚子,9,21,Other,
 Q1324889,Beylik of Germiyan,state founded,state,1300 AD,庚子,9,21,Unknown,
+Q717112,Beylik of Aydın,state founded,state,1300 AD,庚子,9,21,Other,
 Q1470101,Kingdom of Hungary (1000–1301),state ended,state,1300 AD,庚子,11,16,West,Kingdom of Hungary
 Q16056854,Kingdom of Hungary,state founded,state,1300 AD,庚子,11,13,West,Kingdom of Hungary
 Q51153,Árpád dynasty,state ended,state,1301 AD,辛丑,9,47,West,Kingdom of Hungary; Principality of Hungary
@@ -1466,8 +1466,8 @@ Q317210,Danish-Hanseatic War of 1361-1370,war began,war,1361 AD,辛丑,11,10,Unk
 Q7882199,Burgundian State,state founded,state,1363 AD,癸卯,9,11,West,
 Q2360973,Duchy of Carniola,state founded,state,1364 AD,甲辰,9,30,West,Austrian Empire; Austria–Hungary; Holy Roman Empire
 Q2500952,Ava Kingdom,state founded,state,1364 AD,甲辰,9,23,Other,
-Q3446213,Pinya Kingdom,state ended,state,1364 AD,甲辰,9,10,Other,Myanmar
 Q1541779,County of Osona,state ended,state,1364 AD,甲辰,9,10,West,Francia
+Q3446213,Pinya Kingdom,state ended,state,1364 AD,甲辰,9,10,Other,Myanmar
 Q3446223,Sagaing Kingdom,state ended,state,1364 AD,甲辰,9,10,Unknown,
 Q2273304,Moravian Serbia,state founded,state,1365 AD,乙巳,9,30,West,
 Q424856,Kingdom of al-Abwab,state ended,state,1367 AD,丁未,9,12,Unknown,
@@ -2710,8 +2710,8 @@ Q3362247,Franco-Swedish War,war began,war,1805 AD,乙丑,11,11,Unknown,
 Q12548,Holy Roman Empire,state ended,state,1806 AD,丙寅,11,181,West,Holy Roman Empire
 Q188553,Batavian Republic,state ended,state,1806 AD,丙寅,11,65,West,Batavian Republic
 Q208169,Republic of Ragusa,state ended,state,1806 AD,丙寅,11,59,West,Republic of Ragusa
-Q212278,Kingdom of Holland,state founded,state,1806 AD,丙寅,11,56,West,Kingdom of Holland
 Q153015,Kingdom of Saxony,state founded,state,1806 AD,丙寅,11,56,West,German Reich
+Q212278,Kingdom of Holland,state founded,state,1806 AD,丙寅,11,56,West,Kingdom of Holland
 Q148499,Margraviate of Brandenburg,state ended,state,1806 AD,丙寅,9,54,West,Holy Roman Empire
 Q186320,Grand Duchy of Baden,state founded,state,1806 AD,丙寅,11,49,West,German Confederation; German Reich; Germany
 Q156199,Electorate of Saxony,state ended,state,1806 AD,丙寅,11,49,West,Holy Roman Empire
@@ -2787,8 +2787,8 @@ Q3646645,1812 Caracas earthquake,disaster,disaster,1812 AD,壬申,11,10,Other,Ve
 Q138107,War of the Sixth Coalition,war began,war,1813 AD,癸酉,9,51,Unknown,
 Q153943,Kingdom of Westphalia,state ended,state,1813 AD,癸酉,9,50,West,Kingdom of Westphalia
 Q901974,Free City of Danzig,state ended,state,1813 AD,癸酉,11,30,West,Poland
-Q249428,Grand Duchy of Berg,state ended,state,1813 AD,癸酉,9,29,West,Grand Duchy of Berg
 Q734867,Banten Sultanate,state ended,state,1813 AD,癸酉,9,29,Other,Indonesia
+Q249428,Grand Duchy of Berg,state ended,state,1813 AD,癸酉,9,29,West,Grand Duchy of Berg
 Q3591483,1815 eruption of Mount Tambora,disaster,disaster,1813 AD,癸酉,11,26,Other,Dutch East Indies
 Q774783,Sovereign Principality of the United Netherlands,state founded,state,1813 AD,癸酉,11,19,West,Netherlands
 Q1186260,Creek War,war began,war,1813 AD,癸酉,9,18,Unknown,
@@ -3088,8 +3088,8 @@ Q8051877,yellow fever in Buenos Aires,disaster,disaster,1852 AD,壬子,9,10,Othe
 Q254106,Crimean War,war began,war,1853 AD,癸丑,10,100,Unknown,
 Q278874,Anhalt-Dessau,state ended,state,1853 AD,癸丑,9,28,West,Holy Roman Empire
 Q4311709,Nagpur kingdom,state ended,state,1853 AD,癸丑,11,15,Other,India
-Q810557,Bastar State,state founded,state,1853 AD,癸丑,9,10,Other,British India
 Q7314427,Republic of Baja California,state founded,state,1853 AD,癸丑,11,10,West,Mexico
+Q810557,Bastar State,state founded,state,1853 AD,癸丑,9,10,Other,British India
 Q7314427,Republic of Baja California,state ended,state,1853 AD,癸丑,10,10,West,Mexico
 Q218023,Orange Free State,state founded,state,1854 AD,甲寅,11,60,Other,
 Q544630,Republic of Maryland,state founded,state,1854 AD,甲寅,11,22,Unknown,
@@ -3156,8 +3156,8 @@ Q1851858,Dakota War of 1862,war began,war,1862 AD,壬戌,11,23,West,United State
 Q635394,Massina Empire,state ended,state,1862 AD,壬戌,9,23,Unknown,
 Q154981,Second Schleswig War,war began,war,1863 AD,癸亥,11,51,West,Denmark; Prussia
 Q1061488,United States of Colombia,state founded,state,1863 AD,癸亥,9,29,Other,
-Q264970,Anhalt-Köthen,state ended,state,1863 AD,癸亥,9,27,West,Germany
 Q686965,Anhalt-Bernburg,state ended,state,1863 AD,癸亥,9,27,West,Holy Roman Empire
+Q264970,Anhalt-Köthen,state ended,state,1863 AD,癸亥,9,27,West,Germany
 Q1141215,Granadine Confederation,state ended,state,1863 AD,癸亥,9,26,Other,
 Q16550783,Duchy of Anhalt,state founded,state,1863 AD,癸亥,9,22,West,Holy Roman Empire
 Q4919413,Post-Angkor Cambodia,state ended,state,1863 AD,癸亥,9,15,Other,Cambodia
@@ -3593,8 +3593,8 @@ Q1419681,Crimean People's Republic,state ended,state,1917 AD,丁巳,10,46,West,
 Q1639475,Mountainous Republic of the Northern Caucasus,state founded,state,1917 AD,丁巳,9,39,West,
 Q1779823,Alash Autonomy,state founded,state,1917 AD,丁巳,9,35,West,Kazakhstan
 Q1322251,July Days,uprising,revolution,1917 AD,丁巳,10,33,West,Russian Empire
-Q1778994,Kuban People's Republic,state founded,state,1917 AD,丁巳,11,33,West,
 Q964024,Moldavian Democratic Republic,state founded,state,1917 AD,丁巳,11,33,West,Moldavian Democratic Republic; Russian Socialist Federative Soviet Republic
+Q1778994,Kuban People's Republic,state founded,state,1917 AD,丁巳,11,33,West,
 Q2419855,Ukrainian–Soviet War,war began,war,1917 AD,丁巳,9,27,West,Ukraine
 Q2078820,Odesa Soviet Republic,state founded,state,1917 AD,丁巳,11,25,West,
 Q2305208,Russian Socialist Federative Soviet Republic,state founded,state,1917 AD,丁巳,11,22,Other,Russian Socialist Federative Soviet Republic
@@ -3632,8 +3632,8 @@ Q153015,Kingdom of Saxony,state ended,state,1918 AD,戊午,11,56,West,German Rei
 Q245160,Democratic Republic of Georgia,state founded,state,1918 AD,戊午,11,55,Other,
 Q159631,Kingdom of Württemberg,state ended,state,1918 AD,戊午,11,54,West,German Empire
 Q139670,First Republic of Armenia,state founded,state,1918 AD,戊午,11,53,Other,Armenia
-Q75903,Turkestan Autonomous Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,49,West,Russian Socialist Federative Soviet Republic; Soviet Union
 Q268970,Republic of German-Austria,state founded,state,1918 AD,戊午,11,49,West,Republic of German-Austria
+Q75903,Turkestan Autonomous Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,49,West,Russian Socialist Federative Soviet Republic; Soviet Union
 Q186320,Grand Duchy of Baden,state ended,state,1918 AD,戊午,9,49,West,German Confederation; German Reich; Germany
 Q2396442,Kingdom of Galicia and Lodomeria,state ended,state,1918 AD,戊午,11,46,West,Austrian Empire; Austria–Hungary; Habsburg monarchy
 Q580188,Kingdom of Yemen,state founded,state,1918 AD,戊午,11,45,Other,
@@ -3667,8 +3667,8 @@ Q1859103,Georgian–Armenian War,war began,war,1918 AD,戊午,11,28,Unknown,
 Q698027,Greater Poland uprising,uprising,revolution,1918 AD,戊午,11,28,Unknown,
 Q252298,Hungarian–Romanian War,war began,war,1918 AD,戊午,10,27,West,Hungary
 Q2308885,Lemko Republic,state founded,state,1918 AD,戊午,11,27,West,Poland
-Q1991540,Duchy of Courland and Semigallia (1918),state founded,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q190636,Centrocaspian Dictatorship,state founded,state,1918 AD,戊午,9,26,Other,
+Q1991540,Duchy of Courland and Semigallia (1918),state founded,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q1991540,Duchy of Courland and Semigallia (1918),state ended,state,1918 AD,戊午,11,26,West,United Baltic Duchy
 Q190636,Centrocaspian Dictatorship,state ended,state,1918 AD,戊午,9,26,Other,
 Q702250,Kiel mutiny,uprising,revolution,1918 AD,戊午,10,25,Unknown,
@@ -3679,18 +3679,18 @@ Q2078820,Odesa Soviet Republic,state ended,state,1918 AD,戊午,11,25,West,
 Q697084,Duchy of Oldenburg,state ended,state,1918 AD,戊午,9,24,West,Confederation of the Rhine; Holy Roman Empire
 Q2742886,Lithuanian Wars of Independence,war began,war,1918 AD,戊午,10,23,West,Lithuania
 Q1450532,Franco-Turkish War,war began,war,1918 AD,戊午,10,23,Unknown,
-Q690821,Republic of Baden,state founded,state,1918 AD,戊午,9,23,West,German Reich
 Q1761355,Kuban-Black Sea Soviet Republic,state founded,state,1918 AD,戊午,11,23,West,Russian Socialist Federative Soviet Republic
+Q690821,Republic of Baden,state founded,state,1918 AD,戊午,9,23,West,German Reich
 Q4398229,Russian State,state founded,state,1918 AD,戊午,11,23,Other,
 Q1761355,Kuban-Black Sea Soviet Republic,state ended,state,1918 AD,戊午,11,23,West,Russian Socialist Federative Soviet Republic
 Q671899,Duchy of Teschen,state ended,state,1918 AD,戊午,9,23,West,
 Q2015687,Armenian–Azerbaijani War,war began,war,1918 AD,戊午,11,22,Unknown,
+Q1518576,Provisional National Government of the Southwestern Caucasus,state founded,state,1918 AD,戊午,9,22,West,Turkey
+Q2468597,Turkish Republic of Aras,state founded,state,1918 AD,戊午,9,22,Other,
 Q2287085,Kuban Soviet Republic,state founded,state,1918 AD,戊午,11,22,Other,Russian Socialist Federative Soviet Republic
 Q2293827,Terek Soviet Republic,state founded,state,1918 AD,戊午,11,22,Other,Russian Socialist Federative Soviet Republic
-Q2468597,Turkish Republic of Aras,state founded,state,1918 AD,戊午,9,22,Other,
-Q1518576,Provisional National Government of the Southwestern Caucasus,state founded,state,1918 AD,戊午,9,22,West,Turkey
-Q16550783,Duchy of Anhalt,state ended,state,1918 AD,戊午,9,22,West,Holy Roman Empire
 Q2287085,Kuban Soviet Republic,state ended,state,1918 AD,戊午,11,22,Other,Russian Socialist Federative Soviet Republic
+Q16550783,Duchy of Anhalt,state ended,state,1918 AD,戊午,9,22,West,Holy Roman Empire
 Q605000,North Caucasian Soviet Republic,state founded,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
 Q1949159,Black Sea Soviet Republic,state founded,state,1918 AD,戊午,11,21,Other,Russian Socialist Federative Soviet Republic
 Q2510537,Komancza Republic,state founded,state,1918 AD,戊午,11,21,West,
@@ -3701,8 +3701,8 @@ Q2872689,Turkestan Autonomy,state ended,state,1918 AD,戊午,11,21,Other,
 Q191745,Left SR Uprising,uprising,revolution,1918 AD,戊午,11,20,West,Russia; Russian Socialist Federative Soviet Republic
 Q569871,Free People's State of Württemberg,state founded,state,1918 AD,戊午,11,20,West,German Reich
 Q2579852,Taurida Soviet Socialist Republic,state founded,state,1918 AD,戊午,11,20,West,Russian Socialist Federative Soviet Republic
-Q2579852,Taurida Soviet Socialist Republic,state ended,state,1918 AD,戊午,11,20,West,Russian Socialist Federative Soviet Republic
 Q2381337,Ukrainian People's Republic of Soviets,state ended,state,1918 AD,戊午,10,20,West,Russian Socialist Federative Soviet Republic
+Q2579852,Taurida Soviet Socialist Republic,state ended,state,1918 AD,戊午,11,20,West,Russian Socialist Federative Soviet Republic
 Q1604816,Lithuanian–Soviet War,war began,war,1918 AD,戊午,10,19,West,Lithuania
 Q1208479,Georgian–Ossetian conflict (1918–1920),war began,war,1918 AD,戊午,9,19,Unknown,
 Q4075906,Baku Commune,state founded,state,1918 AD,戊午,11,19,Unknown,
@@ -3724,8 +3724,8 @@ Q965346,Tripolitanian Republic,state founded,state,1918 AD,戊午,11,14,Other,
 Q1606043,Siberian Republic,state founded,state,1918 AD,戊午,11,13,Other,
 Q1606043,Siberian Republic,state ended,state,1918 AD,戊午,11,13,Other,
 Q4412123,Monarchy of the North,uprising,revolution,1918 AD,戊午,11,12,West,Portugal
-Q38251605,People's State of Bavaria,state founded,state,1918 AD,戊午,11,12,West,Weimar Republic
 Q303836,Republic of Tarnobrzeg,state founded,state,1918 AD,戊午,11,12,West,
+Q38251605,People's State of Bavaria,state founded,state,1918 AD,戊午,11,12,West,Weimar Republic
 Q303836,Republic of Tarnobrzeg,state ended,state,1918 AD,戊午,11,12,West,
 Q1747429,Hungarian-Czechoslovak-România War,war began,war,1918 AD,戊午,10,11,West,Hungary
 Q118514,Revolt of Czechoslovak Legion,uprising,revolution,1918 AD,戊午,10,11,Unknown,
@@ -3856,8 +3856,8 @@ Q31747,Irish Free State,state founded,state,1922 AD,壬戌,11,61,West,
 Q748042,Irish Civil War,war began,war,1922 AD,壬戌,11,55,West,Ireland
 Q61292,Far Eastern Republic,state ended,state,1922 AD,壬戌,11,50,Other,
 Q468823,March on Rome,uprising,revolution,1922 AD,壬戌,10,48,West,Kingdom of Italy
-Q124943,Kingdom of Egypt,state founded,state,1922 AD,壬戌,11,48,Other,Kingdom of Egypt
 Q590743,Ruanda-Urundi,state founded,state,1922 AD,壬戌,11,48,West,Belgian Empire
+Q124943,Kingdom of Egypt,state founded,state,1922 AD,壬戌,11,48,Other,Kingdom of Egypt
 Q48742118,Fascist Italy,state founded,state,1922 AD,壬戌,11,42,West,
 Q370173,Sultanate of Egypt,state ended,state,1922 AD,壬戌,11,39,Other,Egypt
 Q523380,Republic of Central Lithuania,state ended,state,1922 AD,壬戌,11,37,West,Republic of Central Lithuania
@@ -4132,8 +4132,8 @@ Q600018,Kingdom of Hungary,state ended,state,1945 AD,乙酉,11,48,West,Kingdom o
 Q6500483,Nguyen dynasty,state ended,state,1945 AD,乙酉,11,42,Unknown,
 Q2454585,Third Czechoslovak Republic,state founded,state,1945 AD,乙酉,11,35,West,
 Q697837,Mengjiang,state ended,state,1945 AD,乙酉,11,35,Other,
-Q701337,Empire of Vietnam,state founded,state,1945 AD,乙酉,11,34,Other,
 Q940741,Second Hungarian Republic,state founded,state,1945 AD,乙酉,11,34,West,Second Hungarian Republic
+Q701337,Empire of Vietnam,state founded,state,1945 AD,乙酉,11,34,Other,
 Q696242,Wang Jingwei regime,state ended,state,1945 AD,乙酉,11,34,China,Republic of China
 Q701337,Empire of Vietnam,state ended,state,1945 AD,乙酉,11,34,Other,
 Q666778,Prague Uprising,uprising,revolution,1945 AD,乙酉,11,33,West,Czech Republic; Protectorate of Bohemia and Moravia
@@ -4174,9 +4174,9 @@ Q2029522,Ternate Sultanate,state ended,state,1946 AD,丙戌,9,22,Other,
 Q4027380,Soviet famine of 1946–1947,disaster,disaster,1946 AD,丙戌,9,18,West,Soviet Union
 Q2625496,State of East Indonesia,state founded,state,1946 AD,丙戌,9,17,Unknown,United States of Indonesia
 Q60770428,Provisional People's Committee of North Korea,state founded,state,1946 AD,丙戌,11,16,Unknown,
+Q2030015,Sultanate of Deli,state ended,state,1946 AD,丙戌,9,16,Other,Indonesia
 Q2988765,Sultanate of Siak Sri Indrapura,state ended,state,1946 AD,丙戌,9,16,Other,Indonesia
 Q19831559,Oldenburg,state ended,state,1946 AD,丙戌,9,16,West,German Confederation; German Reich; Holy Roman Empire
-Q2030015,Sultanate of Deli,state ended,state,1946 AD,丙戌,9,16,Other,Indonesia
 Q107380,State of Lippe,state ended,state,1946 AD,丙戌,9,15,West,Germany
 Q1144135,1946 Aleutian Islands earthquake,disaster,disaster,1946 AD,丙戌,11,15,Unknown,
 Q2122499,Surakarta Sunanate,state ended,state,1946 AD,丙戌,11,14,Other,Indonesia
@@ -4210,12 +4210,12 @@ Q1396700,Faridkot State,state ended,state,1947 AD,丁亥,9,15,Other,India
 Q2623902,Gaekwad dynasty,state ended,state,1947 AD,丁亥,9,14,Unknown,
 Q2685298,Romanian People's Republic,state founded,state,1947 AD,丁亥,11,13,West,Romanian People's Republic
 Q929357,Nabha State,state ended,state,1947 AD,丁亥,9,13,Other,India
-Q1678784,Kingdom of Jaisalmer,state ended,state,1947 AD,丁亥,11,13,Other,British Raj
 Q973433,Dungarpur State,state ended,state,1947 AD,丁亥,9,13,Other,British India
+Q1678784,Kingdom of Jaisalmer,state ended,state,1947 AD,丁亥,11,13,Other,British Raj
 Q176466,Rewa State,state ended,state,1947 AD,丁亥,9,11,Other,British Raj
 Q918500,Bantva Manavadar State,state ended,state,1947 AD,丁亥,9,11,Other,British India
-Q2624304,Charkhari State,state ended,state,1947 AD,丁亥,11,10,Other,India
 Q1207561,Dhar State,state ended,state,1947 AD,丁亥,9,10,Other,British Raj
+Q2624304,Charkhari State,state ended,state,1947 AD,丁亥,11,10,Other,India
 Q49092,1948 Arab–Israeli War,war began,war,1948 AD,戊子,11,50,Other,Palestine
 Q853348,Czechoslovak Socialist Republic,state founded,state,1948 AD,戊子,11,50,West,
 Q1240096,Hyderabad State,state ended,state,1948 AD,戊子,11,49,Other,India
@@ -4235,11 +4235,11 @@ Q2308761,National Government of the Republic of China,state ended,state,1948 AD,
 Q3434218,Costa Rican Civil War,war began,war,1948 AD,戊子,11,20,West,Costa Rica
 Q1720882,Cutch State,state ended,state,1948 AD,戊子,9,20,Other,British India
 Q705044,People's Committee of North Korea,state ended,state,1948 AD,戊子,11,20,Unknown,
-Q854850,Bharatpur State,state ended,state,1948 AD,戊子,11,19,Other,India
 Q1557792,Gwalior State,state ended,state,1948 AD,戊子,9,19,Other,British Raj
+Q854850,Bharatpur State,state ended,state,1948 AD,戊子,11,19,Other,India
 Q1375154,Benares State,state ended,state,1948 AD,戊子,11,17,Other,British Raj
-Q1545942,Nawanagar State,state ended,state,1948 AD,戊子,9,15,Other,India
 Q1541353,Sirmoor State,state ended,state,1948 AD,戊子,9,15,Other,British India
+Q1545942,Nawanagar State,state ended,state,1948 AD,戊子,9,15,Other,India
 Q1028095,Cambay State,state ended,state,1948 AD,戊子,9,15,Other,India
 Q4389555,1948 Fukui earthquake,disaster,disaster,1948 AD,戊子,11,15,Other,Japan
 Q1476723,Sachin State,state ended,state,1948 AD,戊子,11,14,Other,India
@@ -4248,22 +4248,22 @@ Q29075570,All-Palestine Protectorate,state founded,state,1948 AD,戊子,11,12,Un
 Q649310,Idar State,state ended,state,1948 AD,戊子,11,12,Other,India
 Q1060520,Chamba State,state ended,state,1948 AD,戊子,9,12,Other,British India
 Q10748344,Provisional Central Government of Vietnam,state founded,state,1948 AD,戊子,11,11,Other,Vietnam
-Q922317,Morvi State,state ended,state,1948 AD,戊子,9,11,Other,British Raj
 Q657861,Dholpur State,state ended,state,1948 AD,戊子,11,11,Other,India
+Q922317,Morvi State,state ended,state,1948 AD,戊子,9,11,Other,British Raj
 Q806019,Bamra State,state ended,state,1948 AD,戊子,9,11,Other,India
 Q807069,Baoni State,state ended,state,1948 AD,戊子,9,11,Other,India
-Q3963975,Akkalkot State,state ended,state,1948 AD,戊子,9,11,Other,India
 Q1683106,Jaora State,state ended,state,1948 AD,戊子,9,11,Other,British India
 Q2128715,Rajgarh State,state ended,state,1948 AD,戊子,11,11,Other,India
+Q3963975,Akkalkot State,state ended,state,1948 AD,戊子,9,11,Other,India
 Q809955,Bashahr State,state ended,state,1948 AD,戊子,9,10,Other,British India
 Q810557,Bastar State,state ended,state,1948 AD,戊子,9,10,Other,British India
 Q855058,Bhor State,state ended,state,1948 AD,戊子,9,10,Other,British India
 Q860407,Kahlur State,state ended,state,1948 AD,戊子,9,10,Other,British India
-Q18164260,Radhanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
-Q7126720,Palanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q1688822,Jhabua State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q1951726,Mudhol State,state ended,state,1948 AD,戊子,9,10,Other,British India
+Q7126720,Palanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q2128743,Rajkot State,state ended,state,1948 AD,戊子,9,10,Other,British Raj
+Q18164260,Radhanpur State,state ended,state,1948 AD,戊子,9,10,Other,India
 Q16957,East Germany,state founded,state,1949 AD,己丑,11,158,West,East Germany
 Q713750,West Germany,state founded,state,1949 AD,己丑,11,120,West,
 Q13426199,Republic of China,state ended,state,1949 AD,己丑,11,73,China,Republic of China
@@ -4364,8 +4364,8 @@ Q149805,Kingdom of Iraq,state ended,state,1958 AD,戊戌,11,48,Other,Arab Federa
 Q216632,Mali Federation,state founded,state,1958 AD,戊戌,11,42,Other,
 Q146713,Arab Federation,state founded,state,1958 AD,戊戌,9,37,Other,Iraq; Jordan
 Q146713,Arab Federation,state ended,state,1958 AD,戊戌,9,37,Other,Iraq; Jordan
-Q798431,Republic of Dahomey,state founded,state,1958 AD,戊戌,11,36,Other,Republic of Dahomey
 Q856843,United Arab States,state founded,state,1958 AD,戊戌,9,36,Other,Egypt; Yemen
+Q798431,Republic of Dahomey,state founded,state,1958 AD,戊戌,11,36,Other,Republic of Dahomey
 Q146885,Second Syrian Republic,state ended,state,1958 AD,戊戌,9,35,Other,
 Q2988530,Iraqi 14 July revolution,uprising,revolution,1958 AD,戊戌,11,33,Other,Kingdom of Iraq
 Q3087763,Republic of Egypt,state ended,state,1958 AD,戊戌,11,22,Other,
@@ -4512,14 +4512,14 @@ Q182279,Fadhli Sultanate,state ended,state,1967 AD,丁未,9,16,Other,Yemen
 Q202775,Qu'aiti Sultanate,state ended,state,1967 AD,丁未,11,16,Other,Yemen
 Q1367119,Upper Yafa,state ended,state,1967 AD,丁未,9,15,Other,Yemen
 Q1295806,Lower Yafa,state ended,state,1967 AD,丁未,9,14,Other,Yemen
-Q2485209,Emirate of Beihan,state ended,state,1967 AD,丁未,11,13,Other,Yemen
 Q758709,Audhali,state ended,state,1967 AD,丁未,9,13,Other,Yemen
 Q1172593,Dathina,state ended,state,1967 AD,丁未,9,13,Other,Yemen
 Q1591062,Haushabi,state ended,state,1967 AD,丁未,9,13,Unknown,Haushabi
-Q6415938,Emirate of Dhala,state ended,state,1967 AD,丁未,9,13,Other,Yemen
 Q1897800,Wahidi Balhaf,state ended,state,1967 AD,丁未,9,13,Other,Yemen
-Q925899,Shaib,state ended,state,1967 AD,丁未,9,12,Other,Yemen
+Q6415938,Emirate of Dhala,state ended,state,1967 AD,丁未,9,13,Other,Yemen
+Q2485209,Emirate of Beihan,state ended,state,1967 AD,丁未,11,13,Other,Yemen
 Q751372,Maflahi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
+Q925899,Shaib,state ended,state,1967 AD,丁未,9,12,Other,Yemen
 Q2121839,Alawi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
 Q2121850,Aqrabi,state ended,state,1967 AD,丁未,9,12,Other,Yemen
 Q1374042,1967 USS Forrestal fire,fire,fire,1967 AD,丁未,11,12,Other,Vietnam
@@ -5014,8 +5014,8 @@ Q571891,2011 Sikkim earthquake,disaster,disaster,2011 AD,辛卯,11,17,China,Bang
 Q576390,2011 Yunnan earthquake,disaster,disaster,2011 AD,辛卯,11,16,China,Myanmar; People's Republic of China
 Q764222,2011 Kütahya earthquake,disaster,disaster,2011 AD,辛卯,11,15,West,Turkey
 Q2801192,June 2011 Christchurch earthquake,disaster,disaster,2011 AD,辛卯,11,14,Other,New Zealand
-Q6670068,April 2011 Fukushima earthquake,disaster,disaster,2011 AD,辛卯,11,11,Other,Japan
 Q501106,2011 Fergana Valley earthquake,disaster,disaster,2011 AD,辛卯,11,11,Other,Kyrgyzstan; Uzbekistan
+Q6670068,April 2011 Fukushima earthquake,disaster,disaster,2011 AD,辛卯,11,11,Other,Japan
 Q2621587,North East State of Somalia,state founded,state,2012 AD,壬辰,9,42,Other,Somalia
 Q383991,2012 Indian Ocean earthquakes,disaster,disaster,2012 AD,壬辰,11,32,Other,Bangladesh; India; Indonesia
 Q17512479,Arab Winter,war began,war,2012 AD,壬辰,9,29,Unknown,
