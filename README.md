@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.62.1 — Market Forecast: fairer chance figures
+Version folder 10.62.1 (versionCode 134), copied from 10.62.0.
+- The chance of a choppy call being right is now measured from each market's own previous 250 sessions instead of
+  assumed to be 50%. Singapore shares often close unchanged, so "a smaller move than usual" happened far more or less
+  than half the time there, and the first record overstated how well the choppy readings did on DBS, OCBC and UOB.
+- Group and overall z-scores now group the errors by date, since markets read from the same day plate move together;
+  the independent-sessions figure is kept beside it. The readings themselves (rule version 1) are unchanged.
+
 ### 10.62 — Market Forecast: a traditional reading for every market, beside its own track record
 Version folder 10.62.0 (versionCode 133), copied from 10.61.0.
 - New Strategy › Markets › Market Forecast screen (js/mforecast.js, QPMForecast) covering 27 markets in five groups:

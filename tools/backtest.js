@@ -497,8 +497,7 @@ function score() {
 /* ================= Market Forecast: history, calls before the open, scoring ================= */
 // Scoring, the same for history and live. A rising call is right when the session closes up, a falling call when it
 // closes down, a choppy call when the move is smaller than the median move of the previous 250 sessions. The chance
-// of being right by luck is the instrument's own share of up (or down) sessions over those 250 sessions, and 50% for
-// a choppy call. The hour call is right when the best double-hour beats the worst one; chance is 50%.
+// of being right by luck is the instrument's own share of up, down or smaller-than-median sessions over those 250. The hour call is right when the best double-hour beats the worst one; chance is 50%.
 function fcDailyTable(bars) {
   const out = {}, rets = [];
   for (let i = 1; i < bars.length; i++) {
@@ -506,8 +505,10 @@ function fcDailyTable(bars) {
     if (!isFinite(ret)) continue;
     const prev = rets.slice(-250);
     if (prev.length >= 60) {
-      const up = prev.filter((r) => r > 0).length / prev.length, abs = prev.map(Math.abs).sort((a, b) => a - b);
-      out[bars[i].t.slice(0, 10)] = { ret, pUp: up, pDown: prev.filter((r) => r < 0).length / prev.length, med: abs[Math.floor(abs.length / 2)] };
+      const up = prev.filter((r) => r > 0).length / prev.length, abs = prev.map(Math.abs).sort((a, b) => a - b), med = abs[Math.floor(abs.length / 2)];
+      // Chance for a choppy call is measured, not assumed: on markets that often close unchanged (Singapore shares with
+      // their tick sizes), "a smaller move than the median" happens well away from 50% of the time.
+      out[bars[i].t.slice(0, 10)] = { ret, pUp: up, pDown: prev.filter((r) => r < 0).length / prev.length, med, pChop: prev.filter((r) => Math.abs(r) < med).length / prev.length };
     }
     rets.push(ret);
   }
@@ -517,7 +518,7 @@ function fcScoreDay(lean, row) {
   if (!row) return null;
   if (lean === 1) return { hit: row.ret > 0 ? 1 : 0, p: row.pUp };
   if (lean === -1) return { hit: row.ret < 0 ? 1 : 0, p: row.pDown };
-  return { hit: Math.abs(row.ret) < row.med ? 1 : 0, p: 0.5 };
+  return { hit: Math.abs(row.ret) < row.med ? 1 : 0, p: row.pChop !== undefined ? row.pChop : 0.5 };
 }
 function fcBlocks(file) {
   const bars = readCsv(file), out = {};
@@ -544,7 +545,7 @@ function forecastHistory() {
     per[ins.id] = { day: fcAcc(), by: { '1': fcAcc(), '0': fcAcc(), '-1': fcAcc() }, hours: fcAcc(), from: null, to: null };
   });
   // dates outer, instruments inner, so each day's plates are read once
-  const dates = {};
+  const dates = {}, clu = { all: {} };   // per-date sums of (hit - chance), for errors grouped by date
   Object.keys(daily).forEach((id) => Object.keys(daily[id]).forEach((d) => (dates[d] = 1)));
   const list = Object.keys(dates).filter((d) => d >= B.PERIODS.start).sort();
   list.forEach((date, k) => {
@@ -556,6 +557,7 @@ function forecastHistory() {
       try { l = F.lean(dt, ins); } catch (e) { return; }
       const sc = fcScoreDay(l.lean, row), P = per[ins.id];
       fcAdd(P.day, sc); fcAdd(P.by[String(l.lean)], sc);
+      if (sc) { const r = sc.hit - sc.p; clu.all[date] = (clu.all[date] || 0) + r; const g = (clu[ins.group] = clu[ins.group] || {}); g[date] = (g[date] || 0) + r; }
       P.from = P.from || date; P.to = date;
       const hasHour = F.sessionBranches(ins).some((b) => blocks[ins.id][date + '|' + b] !== undefined);
       if (hasHour) { const h = F.hours(dt, ins); fcAdd(P.hours, fcScoreHours(h.best, h.worst, h.flat, blocks[ins.id], date)); }
@@ -572,13 +574,17 @@ function forecastHistory() {
     const g = groups[ins.group] = groups[ins.group] || { day: fcAcc(), hours: fcAcc() };
     merge(g.day, P.day); merge(g.hours, P.hours); merge(all.day, P.day); merge(all.hours, P.hours);
   });
+  // Markets in one time zone share a day plate and move together, so group and overall totals are not independent
+  // sessions: their z uses errors grouped by date.
+  const zClu = (m) => { let a = 0, v = 0; Object.keys(m || {}).forEach((d) => { a += m[d]; v += m[d] * m[d]; }); return v > 0 ? r3(a / Math.sqrt(v)) : null; };
   const out = { kind: 'forecast-history', ruleVersion: F.RULE_VERSION, engine: pkg.version, generatedAt: new Date().toISOString(),
     synthetic: fs.existsSync(path.join(DATA, 'SYNTHETIC')), instruments,
-    groups: Object.keys(groups).reduce((o, g) => ((o[g] = { day: fcOut(groups[g].day), hours: fcOut(groups[g].hours) }), o), {}),
-    overall: { day: fcOut(all.day), hours: fcOut(all.hours) },
+    groups: Object.keys(groups).reduce((o, g) => ((o[g] = { day: Object.assign(fcOut(groups[g].day), { z: zClu(clu[g]), zIndependent: fcOut(groups[g].day).z }), hours: fcOut(groups[g].hours) }), o), {}),
+    overall: { day: Object.assign(fcOut(all.day), { z: zClu(clu.all), zIndependent: fcOut(all.day).z }), hours: fcOut(all.hours) },
     notes: ['The rule was fixed on 2026-12-12 (rule version 1) before any session was scored, and has not been tuned to this history.',
       'Hours are scored only where 60-minute bars exist (about the last two years). Each 60-minute bar counts in the double-hour its start falls in.',
-      'Commodities and FX are read on Singapore time and scored on their daily bars as the data source dates them.'] };
+      'Commodities and FX are read on Singapore time and scored on their daily bars as the data source dates them.',
+      'Group and overall z-scores group the errors by date, because markets read from the same day plate move together.'] };
   writeJson(path.join(OUT, 'forecast', 'history.json'), out);
   log('Forecast history: ' + out.overall.day.n + ' sessions scored, right ' + out.overall.day.rate + ' vs chance ' + out.overall.day.chance + ' (z ' + out.overall.day.z + '), ' + ((Date.now() - t0) / 1000).toFixed(0) + 's');
 }
