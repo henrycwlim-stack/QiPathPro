@@ -2993,11 +2993,13 @@
             ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' \u00b7 ') + '</b>']
           ])) +
 
-        '</div></details>' + block('AI reading of the property', '', '<div id="aiFS"></div>');
+        '</div></details>' + fsCuresHtml(prop, layers, natal.period) + fsShaHtml(prop) + fsDoormatHtml(sy, natal.facing.dir) +
+        block('AI reading of the property', '', '<div id="aiFS"></div>');
 
       host.querySelectorAll('[data-fsd]').forEach(function (cell) {
         cell.onclick = function () { openSector(byDir[cell.dataset.fsd], natal, prop); };
       });
+      fsShaWire(prop, function () { renderChart(); });
       $('fsEditHome').onclick = function () {
         host.innerHTML = fsSetupHtml(prop, per);
         fsWireSetup(prop, function () { renderChart(); });
@@ -10923,6 +10925,10 @@
     };
     save();
     if (ofUi.node) ofPaintCap(o, st, host);
+    // surroundings photos, sha cures and the doormat guide, shared with Home and Property Feng Shui
+    var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, dtO = now(), syO = C.fourPillars(dtO.y, dtO.m, dtO.d, 12, 0).solarYear;
+    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null));
+    fsShaWire(ofProp, function () { renderOffice(host); });
   }
   function ofSaveText(name, text) {
     var bytes = new TextEncoder().encode(text);
@@ -11790,6 +11796,133 @@
 
   /* ---------------- property ---------------- */
 
+  /* ---------------- Feng Shui cures, surroundings photos (sha qi) and doormat colours ---------------- */
+  var shaState = {};
+  function shaKey(prop) { return 'qipath.sha.' + prop.id; }
+  function shaSaved(prop) { try { return JSON.parse(localStorage.getItem(shaKey(prop)) || 'null') || { findings: [], landform: {}, manual: {} }; } catch (e) { return { findings: [], landform: {}, manual: {} }; } }
+  function shaStore(prop, v) { try { localStorage.setItem(shaKey(prop), JSON.stringify(v)); } catch (e) {} }
+  /** Sha findings from the AI reading and the manual checklist, merged. */
+  function shaAll(prop) {
+    var v = shaSaved(prop), out = (v.findings || []).slice();
+    Object.keys(v.manual || {}).forEach(function (k) { (v.manual[k] || []).forEach(function (d) { out.push({ form: k, dir: d, severity: 2, where: 'ticked on the checklist', manual: true }); }); });
+    return { list: out, landform: v.landformVerdict || {}, raw: v };
+  }
+  function fsItemsHtml(ids) {
+    var X = window.QPFsCures;
+    return ids.map(function (id) { var it = X.ITEMS[id]; if (!it) return '';
+      return '<div class="find neutral" style="margin:4px 0"><b>' + esc(it.cn + ' ' + it.en) + ' <small>· ' + esc(it.element) + '</small></b><span>' + esc(it.use) + ' <i>' + esc(it.care) + '</i></span></div>'; }).join('');
+  }
+  function fsCuresHtml(prop, layers, period) {
+    var X = window.QPFsCures; if (!X) return '';
+    var sh = shaAll(prop), plan = X.plan({ layers: layers, period: period, sha: sh.list, landform: sh.landform });
+    if (!plan.length) return '';
+    var rowsH = plan.slice(0, 14).map(function (c) {
+      var tone = c.kind === 'boost' ? 'good-t' : c.rank >= 12 ? 'bad-t' : 'mid-t', where = c.kind === 'land' ? '' : X.DIR_FULL[c.dir] || c.dir;
+      return '<details class="find ' + (c.kind === 'boost' ? 'neutral' : c.rank >= 12 ? 'danger' : 'neutral') + '" style="display:block"><summary><b class="' + tone + '">' + esc(c.title) + '</b>' + (where && c.kind !== 'star' && c.kind !== 'boost' ? ' <small>' + esc(where) + '</small>' : '') +
+        (c.cause ? '<div class="plain">' + esc(c.cause) + '</div>' : '') + '</summary>' + fsItemsHtml(c.items) + (c.avoid ? '<div class="plain"><b>Avoid:</b> ' + esc(c.avoid) + '</div>' : '') + '</details>';
+    }).join('');
+    return block('Cures 化解', 'ranked: form sha first, then this year\'s and the building\'s stars',
+      '<div class="plain" style="margin-bottom:8px">Tap a line for the cures. Each follows the element logic: Earth stars (2, 5) are drained with Metal, the 3 with Fire, the 7 with Water; form sha is screened first, symbols second.' +
+      (sh.list.length ? '' : ' Add surroundings photos below to include sha qi from buildings, roads and landform.') + '</div>' + rowsH);
+  }
+  function fsDoormatHtml(sy, doorDir) {
+    var X = window.QPFsCures; if (!X) return '';
+    var yrs = [sy, sy + 1].map(function (y) { return { y: y, t: X.doormatTable(y) }; });
+    return block('Doormat colours 門墊', 'from the annual flying stars at the door\'s direction',
+      '<div class="plain" style="margin-bottom:8px">Find the direction your main door faces (stand inside looking out). The year turns at 立春, about 4 February.' + (doorDir ? ' This home\'s facing is <b>' + esc(X.DIR_FULL[doorDir]) + '</b>; if the main door faces another way, use that row.' : '') + '</div>' +
+      yrs.map(function (Y) {
+        return '<h3 style="margin:10px 0 4px;font-size:.9rem">' + Y.y + ' · centre star ' + Y.t[0].star + '</h3>' + xkRows(Y.t.map(function (r) {
+          var hit = r.dir === doorDir;
+          return [(hit ? '<b>' : '') + esc(r.dirFull) + (hit ? ' ← your door</b>' : '') + '<small>star ' + r.star + '</small>', '<b>' + esc(r.colours) + '</b><div class="plain">' + esc(r.why) + '</div>'];
+        }));
+      }).join('') + '<div class="hint">Colour guides online often place the stars wrongly: for 2027 the centre is 9, North 5, Northeast 3, East 7, Southeast 8, South 4, Southwest 6, West 2 and Northwest 1, as computed here.</div>');
+  }
+  function fsShaHtml(prop) {
+    var X = window.QPFsCures; if (!X) return '';
+    var st = shaState[prop.id] = shaState[prop.id] || { photos: [], dir: 'N', view: '', busy: false, msg: '' }, sv = shaSaved(prop);
+    var dirSel = '<select id="shDir">' + X.DIRS.map(function (d) { return '<option value="' + d + '"' + (d === st.dir ? ' selected' : '') + '>' + X.DIR_FULL[d] + '</option>'; }).join('') + '</select>';
+    var thumbs = st.photos.map(function (ph, i) { return '<div class="phys-slot"><div class="phys-img"><img src="' + ph.preview + '" alt="photo ' + (i + 1) + '"></div><div class="phys-tip">' + (i + 1) + ' · looking ' + esc(X.DIR_FULL[ph.dir]) + (ph.view ? ' · ' + esc(ph.view) : '') + (ph.heading !== undefined ? ' · ' + ph.heading + '°' : '') + '</div><button class="btn ghost" data-shdrop="' + i + '">Remove</button></div>'; }).join('');
+    var found = (sv.findings || []).map(function (f) {
+      var S0 = X.SHA[f.form] || { cn: f.form, en: '' };
+      return [esc(S0.cn + ' ' + S0.en) + '<small>' + esc((X.DIR_FULL[f.dir] || f.dir) + ' · photo ' + f.photo + ' · ' + (f.confidence || '')) + '</small>', '<b class="' + (f.severity >= 3 ? 'bad-t' : 'mid-t') + '">severity ' + f.severity + '</b><div class="plain">' + esc(f.where + (f.distance ? ', ' + f.distance : '') + (f.affects ? '. Hits: ' + f.affects : '')) + '</div>'];
+    });
+    var lf = sv.landform && sv.landformVerdict ? xkRows(Object.keys(X.LANDFORM).map(function (k) { var v = sv.landformVerdict[k] || 'unknown';
+      return [esc(X.LANDFORM[k].cn + ' ' + X.LANDFORM[k].en), '<b class="' + (v === 'good' ? 'good-t' : v === 'bad' ? 'bad-t' : 'mid-t') + '">' + esc(v) + '</b><div class="plain">' + esc(sv.landform[k] || '') + '</div>']; })) : '';
+    var manual = sv.manual || {};
+    var checklist = '<details><summary class="plain"><b>No AI key, or want to add what you see?</b> Tick the sha qi on a checklist.</summary>' + xkRows(Object.keys(X.SHA).map(function (k) {
+      var S0 = X.SHA[k];
+      return [esc(S0.cn + ' ' + S0.en) + '<small>' + esc(S0.look) + '</small>', X.DIRS.map(function (d) { var on = (manual[k] || []).indexOf(d) >= 0;
+        return '<label style="display:inline-block;margin:2px 6px 2px 0;font-size:.8rem"><input type="checkbox" data-shm="' + k + '" data-shd="' + d + '"' + (on ? ' checked' : '') + '> ' + d + '</label>'; }).join('')];
+    })) + '</details>';
+    return block('Surroundings and sha qi 形煞', 'photos from the home, read for form sha and landform',
+      '<div class="plain" style="margin-bottom:8px">Stand at the main door, then at the main windows, and photograph what each one faces: buildings, corners, roads, poles, towers, water. Add one photo for what is behind the building and one each side if you can. Set the direction of each photo, or tap <b>Use compass</b> while holding the phone pointing at the view.</div>' +
+      '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><div style="flex:1 1 120px"><label for="shDir">Looking</label>' + dirSel + '</div>' +
+      '<div style="flex:1 1 160px"><label for="shView">From</label><select id="shView"><option value="">a window</option><option value="main door"' + (st.view === 'main door' ? ' selected' : '') + '>the main door</option><option value="behind the building"' + (st.view === 'behind the building' ? ' selected' : '') + '>behind the building</option><option value="wide landform view"' + (st.view === 'wide landform view' ? ' selected' : '') + '>a wide view of the area</option></select></div>' +
+      '<button class="btn ghost" id="shCompass" style="flex:0 0 auto;width:auto">Use compass</button></div>' +
+      '<div class="two"><label class="btn" for="shCam">Take photo</label><label class="btn ghost" for="shPick">Gallery</label></div>' +
+      '<input type="file" id="shCam" accept="image/*" capture="environment" hidden><input type="file" id="shPick" accept="image/*" multiple hidden>' +
+      '<div class="err" id="shMsg">' + esc(st.msg || '') + '</div>' +
+      (thumbs ? '<div class="phys-slots">' + thumbs + '</div>' : '') +
+      (st.photos.length ? '<button class="btn" id="shRead"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Reading the photos…' : 'Read the surroundings (' + st.photos.length + ' photo' + (st.photos.length > 1 ? 's' : '') + ')') + '</button>' : '') +
+      (found.length ? '<h3 style="margin:12px 0 4px;font-size:.9rem">Sha qi found</h3>' + xkRows(found) : '') +
+      (lf ? '<h3 style="margin:12px 0 4px;font-size:.9rem">Landform 四靈</h3>' + lf : '') +
+      (sv.overall ? '<div class="plain" style="margin-top:8px">' + esc(sv.overall) + (sv.cannotSee ? ' <i>Not visible: ' + esc(sv.cannotSee) + '</i>' : '') + '</div>' : '') +
+      checklist + '<div class="hint">Photos stay on this phone and are sent only to your own AI provider when you tap Read. The findings are kept with this property; the cures appear in the Cures block.</div>');
+  }
+  function fsShaWire(prop, rerender) {
+    var X = window.QPFsCures, st = shaState[prop.id]; if (!X || !st || !$('shDir')) return;
+    $('shDir').onchange = function () { st.dir = this.value; };
+    $('shView').onchange = function () { st.view = this.value; };
+    var add = function (files) {
+      var list = Array.prototype.slice.call(files || []); if (!list.length) return;
+      st.msg = 'Preparing…'; rerender();
+      var go = function (i) {
+        if (i >= list.length || st.photos.length >= 8) { st.msg = st.photos.length >= 8 ? 'Eight photos is the limit per reading.' : ''; rerender(); return; }
+        window.QPPhysio.prepareImage(list[i], 1280).then(function (img) { img.dir = st.dir; img.view = st.view; if (st.heading !== undefined) img.heading = st.heading; st.photos.push(img); go(i + 1); })
+          .catch(function (e) { st.msg = e.message; rerender(); });
+      };
+      go(0);
+    };
+    $('shCam').onchange = function () { add(this.files); };
+    $('shPick').onchange = function () { add(this.files); };
+    host_q('[data-shdrop]').forEach(function (b) { b.onclick = function () { st.photos.splice(+b.dataset.shdrop, 1); rerender(); }; });
+    $('shCompass').onclick = function () {
+      var LP = window.QPLuopan; if (!LP) return;
+      st.msg = 'Hold the phone flat, pointing at the view…'; $('shMsg').textContent = st.msg;
+      LP.start(function (e) { st.msg = e; }).then(function () {
+        var t0 = Date.now(), poll = function () {
+          var s0 = LP.state();
+          if (s0.heading !== null && s0.heading !== undefined && !s0.relative) {
+            LP.stop(); st.heading = Math.round(s0.heading); st.dir = X.DIRS[Math.floor(((st.heading + 22.5) % 360) / 45)];
+            st.msg = 'Compass: ' + st.heading + '°, ' + X.DIR_FULL[st.dir] + '.'; rerender(); return;
+          }
+          if (Date.now() - t0 > 5000) { LP.stop(); st.msg = 'No compass reading; choose the direction by hand.'; rerender(); return; }
+          setTimeout(poll, 250);
+        };
+        poll();
+      });
+    };
+    host_q('[data-shm]').forEach(function (cb) {
+      cb.onchange = function () {
+        var v = shaSaved(prop), m = v.manual = v.manual || {}, k = cb.dataset.shm, d = cb.dataset.shd, a = m[k] = m[k] || [];
+        if (cb.checked && a.indexOf(d) < 0) a.push(d); if (!cb.checked) m[k] = a.filter(function (x) { return x !== d; });
+        shaStore(prop, v); rerender();
+      };
+    });
+    var rd = $('shRead');
+    if (rd) rd.onclick = function () {
+      if (!aiReady()) { st.msg = 'Reading photos needs an AI key (Profile). The checklist works without one.'; rerender(); return; }
+      st.busy = true; st.msg = ''; rerender();
+      var ctx = prop.name + (prop.facingMountain ? ', facing ' + prop.facingMountain : '') + (prop.type ? ', a ' + prop.type : '');
+      X.readPhotos(loadAI(), st.photos, ctx).then(function (j) {
+        var v = shaSaved(prop); v.findings = (j.findings || []).filter(function (f) { return X.SHA[f.form]; }); v.landform = j.landform; v.landformVerdict = j.landformVerdict;
+        v.overall = j.overall; v.cannotSee = j.cannotSee; v.at = Date.now(); shaStore(prop, v);
+      }).catch(function (e) { st.msg = 'The photo reading failed: ' + (e.message || e); })
+        .then(function () { st.busy = false; rerender(); });
+    };
+  }
+  function host_q(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
   function renderProperty() {
     var host = $('chartBody');
     var list = PR.all(user.id);
@@ -11814,6 +11947,9 @@
             'so the module needs one before it can say anything specific.</div>') +
 
       areasSafe(function () { return xiuFacingHtml(activeProperty()); }) +
+      (function () { var ap = activeProperty(), an = ap && natalOf(ap); if (!ap) return '';
+        var dtP = now(), syP = C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).solarYear;
+        return (an ? fsCuresHtml(ap, FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch), an.period) : '') + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null); })() +
       block('Add a property', 'the facing bearing can come later',
         '<div class="panel">' +
         '<label for="prName">Name</label>' +
@@ -11840,6 +11976,7 @@
     host.querySelectorAll('[data-pedit]').forEach(function (b) {
       b.onclick = function () { editProperty(PR.get(user.id, b.dataset.pedit)); };
     });
+    if (activeProperty()) fsShaWire(activeProperty(), function () { renderProperty(); });
     $('prSave').onclick = function () {
       var name = $('prName').value.trim();
       if (!name) { $('prMsg').style.color = 'var(--cinnabar)';

@@ -49,6 +49,32 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.72 — Feng Shui cures and the surroundings survey (sha qi from photos)
+Version folder 10.72.0 (versionCode 156), copied from 10.71.0.
+- New cure library (www/js/fscures.js) with placement and cautions for each item:
+  - Plants: tall dracaena, money plant.
+  - Element objects: five-element display, metal disc, six-rod metal chime, salt-water cure, brass wu lou, red lamp,
+    still water, water feature, crystal and ceramics, lighting.
+  - Guardians and deflectors: convex and bagua mirrors (outside only), Shi Gan Dang, Qilin and Pi Xiu.
+  - Screening and backing: screens and hedges, curtains, mountain backing.
+  - Doormat colours.
+
+  Cures follow the element logic of cureFor: the 2 and the 5 are drained with Metal, the 3 with Fire and the 7 with
+  Water. Timely stars are fed.
+- New **Cures 化解** block on Home Feng Shui, Property and Office. It ranks what the home needs: form sha first (screen
+  first, symbols second), then landform, then this year's and the building's stars by sector.
+- New **Surroundings and sha qi 形煞** survey on the same three screens:
+  - Take or pick photos from the main door, the windows, behind the building and the area.
+  - Set each photo's direction by hand, or with the phone compass.
+  - The AI reads the photos for 16 kinds of form sha (路沖, 尖角, 天斬, 反弓, 鐮刀, 壁刀, 壓頂, 反光, 穿心, pylons,
+    a pole at the door, 探頭, 割腳水, yin places, dead trees, construction) and for the four landform animals
+    (玄武, 青龍, 白虎, 朱雀/明堂, and water).
+  - Without AI, a checklist does the same.
+  - Findings are kept with the property and feed the Cures block and the AI reading's remedies. Photos stay on the
+    phone and go only to the user's own AI provider.
+- New **Doormat colours 門墊** guide on the same screens, computed from the annual flying stars for this year and next,
+  with the home's facing marked. For 2027: centre 9, N 5, NE 3, E 7, SE 8, S 4, SW 6, W 2, NW 1.
+
 ### 10.71 — Integrated Forecast on world history
 Version folder 10.71.0 (versionCode 155), copied from 10.70.0.
 - tools/history_events.py now keeps each event's exact date when Wikidata gives the day (a new date column in
