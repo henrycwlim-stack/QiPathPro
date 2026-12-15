@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.72.1 — The doormat as a cure
+Version folder 10.72.1 (versionCode 157), copied from 10.72.0.
+- The Cures 化解 list on Home Feng Shui, Property and Office now includes the doormat at the main door. Its colour
+  comes from the annual star where the door faces. It is ranked like any other cure: high when the 5 or the 2 sits at
+  the door. When the star there is afflicting, it is paired with a matching item (for example a metal disc).
+- Each doormat line says what changes at the next 立春 and the colour to switch to.
+- The doormat guide has a "Your main door faces" picker, saved with each property or office, for doors that do not
+  face the same way as the building.
+
 ### 10.72 — Feng Shui cures and the surroundings survey (sha qi from photos)
 Version folder 10.72.0 (versionCode 156), copied from 10.71.0.
 - New cure library (www/js/fscures.js) with placement and cautions for each item:

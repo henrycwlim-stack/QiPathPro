@@ -73,7 +73,7 @@
       use: 'Lifts a dark or missing corner and activates the 9 Fire star in Period 9.',
       care: 'Not in the sector of the 2 or the 5.' },
     doorcolour: { cn: '門墊顏色', en: 'Doormat colour', element: 'by star',
-      use: 'A low-cost cure at the mouth of qi: the colour follows the annual star at the door\'s direction (see the doormat guide).',
+      use: 'A low-cost cure at the mouth of qi (氣口): the colour follows the annual star at the direction the main door faces, draining an afflicting star or feeding a good one. Change it each year at 立春.',
       care: 'Keep it clean and dry; replace it after 立春 when the stars move.' }
   };
 
@@ -166,8 +166,20 @@
   }
 
   /** Every cure this home needs, ranked: form sha first (blocking first), then the year's stars by sector. */
+  /** The doormat as a cure: the colour for the annual star at the main door, now and after the next 立春. */
+  function doorCure(year, doorDir, period) {
+    if (!doorDir || !LOSHU[doorDir]) return null;
+    var star = annualAt(year, doorDir), next = annualAt(year + 1, doorDir), c = curesForStar(star, period), D = DOORMAT[star], N = DOORMAT[next];
+    var rank = c.severity === 'high' ? 13 : c.severity === 'medium' ? 9 : c.severity === 'opportunity' ? 6 : 5;
+    var extra = (c.severity === 'high' || c.severity === 'medium') ? c.items.slice(0, 2) : [];
+    return { kind: 'door', rank: rank, dir: doorDir, star: star, colours: D.colours, nextColours: N.colours, nextStar: next, nextYear: year + 1,
+      title: 'Doormat 門墊 at the main door: ' + D.colours.toLowerCase(),
+      cause: 'The door faces ' + DIR_FULL[doorDir] + ', where the annual star is ' + star + '. ' + D.why + ' From 立春 ' + (year + 1) + ' (about 4 February) the star there is ' + next + ': change to ' + N.colours.toLowerCase() + '.',
+      items: ['doorcolour'].concat(extra), avoid: c.avoid };
+  }
   function plan(opts) {
     var out = [], period = opts.period || 9;
+    if (opts.doorDir && opts.year) { var dc = doorCure(opts.year, opts.doorDir, period); if (dc) out.push(dc); }
     (opts.sha || []).forEach(function (f) {
       var s = SHA[f.form]; if (!s) return;
       out.push({ kind: 'sha', rank: 10 + (f.severity || s.sev) * 3, dir: f.dir, title: s.cn + ' ' + s.en, cause: f.where || s.look, items: s.items, avoid: s.items.indexOf('baguamirror') >= 0 ? 'Bagua mirror only as a last resort, outside, never facing a neighbour.' : '' });
@@ -191,5 +203,5 @@
   }
 
   global.QPFsCures = { ITEMS: ITEMS, SHA: SHA, LANDFORM: LANDFORM, DOORMAT: DOORMAT, DIRS: DIRS, DIR_FULL: DIR_FULL,
-    curesForStar: curesForStar, annualAt: annualAt, doormatTable: doormatTable, shaPrompt: shaPrompt, readPhotos: readPhotos, plan: plan };
+    curesForStar: curesForStar, annualAt: annualAt, doormatTable: doormatTable, doorCure: doorCure, shaPrompt: shaPrompt, readPhotos: readPhotos, plan: plan };
 })(typeof window !== 'undefined' ? window : globalThis);

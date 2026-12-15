@@ -2993,7 +2993,7 @@
             ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' \u00b7 ') + '</b>']
           ])) +
 
-        '</div></details>' + fsCuresHtml(prop, layers, natal.period) + fsShaHtml(prop) + fsDoormatHtml(sy, natal.facing.dir) +
+        '</div></details>' + fsCuresHtml(prop, layers, natal.period, natal.facing.dir) + fsShaHtml(prop) + fsDoormatHtml(sy, natal.facing.dir, prop) +
         block('AI reading of the property', '', '<div id="aiFS"></div>');
 
       host.querySelectorAll('[data-fsd]').forEach(function (cell) {
@@ -10927,7 +10927,7 @@
     if (ofUi.node) ofPaintCap(o, st, host);
     // surroundings photos, sha cures and the doormat guide, shared with Home and Property Feng Shui
     var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, dtO = now(), syO = C.fourPillars(dtO.y, dtO.m, dtO.d, 12, 0).solarYear;
-    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null));
+    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period, null) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
     fsShaWire(ofProp, function () { renderOffice(host); });
   }
   function ofSaveText(name, text) {
@@ -11812,24 +11812,30 @@
     return ids.map(function (id) { var it = X.ITEMS[id]; if (!it) return '';
       return '<div class="find neutral" style="margin:4px 0"><b>' + esc(it.cn + ' ' + it.en) + ' <small>· ' + esc(it.element) + '</small></b><span>' + esc(it.use) + ' <i>' + esc(it.care) + '</i></span></div>'; }).join('');
   }
-  function fsCuresHtml(prop, layers, period) {
+  function fsDoorDir(prop, facingDir) { var v = shaSaved(prop); return v.doorDir || facingDir || null; }
+  function fsCuresHtml(prop, layers, period, facingDir) {
     var X = window.QPFsCures; if (!X) return '';
-    var sh = shaAll(prop), plan = X.plan({ layers: layers, period: period, sha: sh.list, landform: sh.landform });
-    if (!plan.length) return '';
+    var dtC = now(), syC = C.fourPillars(dtC.y, dtC.m, dtC.d, 12, 0).solarYear;
+    var sh = shaAll(prop), plan = X.plan({ layers: layers, period: period, sha: sh.list, landform: sh.landform, doorDir: fsDoorDir(prop, facingDir), year: syC });
+    if (!plan.length && fsDoorDir(prop, facingDir)) return '';
     var rowsH = plan.slice(0, 14).map(function (c) {
-      var tone = c.kind === 'boost' ? 'good-t' : c.rank >= 12 ? 'bad-t' : 'mid-t', where = c.kind === 'land' ? '' : X.DIR_FULL[c.dir] || c.dir;
+      var tone = c.kind === 'boost' ? 'good-t' : c.rank >= 12 ? 'bad-t' : 'mid-t', where = c.kind === 'land' || c.kind === 'door' ? '' : X.DIR_FULL[c.dir] || c.dir;
       return '<details class="find ' + (c.kind === 'boost' ? 'neutral' : c.rank >= 12 ? 'danger' : 'neutral') + '" style="display:block"><summary><b class="' + tone + '">' + esc(c.title) + '</b>' + (where && c.kind !== 'star' && c.kind !== 'boost' ? ' <small>' + esc(where) + '</small>' : '') +
         (c.cause ? '<div class="plain">' + esc(c.cause) + '</div>' : '') + '</summary>' + fsItemsHtml(c.items) + (c.avoid ? '<div class="plain"><b>Avoid:</b> ' + esc(c.avoid) + '</div>' : '') + '</details>';
     }).join('');
     return block('Cures 化解', 'ranked: form sha first, then this year\'s and the building\'s stars',
       '<div class="plain" style="margin-bottom:8px">Tap a line for the cures. Each follows the element logic: Earth stars (2, 5) are drained with Metal, the 3 with Fire, the 7 with Water; form sha is screened first, symbols second.' +
-      (sh.list.length ? '' : ' Add surroundings photos below to include sha qi from buildings, roads and landform.') + '</div>' + rowsH);
+      (sh.list.length ? '' : ' Add surroundings photos below to include sha qi from buildings, roads and landform.') +
+      (fsDoorDir(prop, facingDir) ? '' : ' Set the direction your main door faces in the doormat guide to add the doormat cure.') + '</div>' + rowsH);
   }
-  function fsDoormatHtml(sy, doorDir) {
+  function fsDoormatHtml(sy, facingDir, prop) {
     var X = window.QPFsCures; if (!X) return '';
+    var doorDir = prop ? fsDoorDir(prop, facingDir) : facingDir, saved = prop ? shaSaved(prop).doorDir : null;
     var yrs = [sy, sy + 1].map(function (y) { return { y: y, t: X.doormatTable(y) }; });
     return block('Doormat colours 門墊', 'from the annual flying stars at the door\'s direction',
-      '<div class="plain" style="margin-bottom:8px">Find the direction your main door faces (stand inside looking out). The year turns at 立春, about 4 February.' + (doorDir ? ' This home\'s facing is <b>' + esc(X.DIR_FULL[doorDir]) + '</b>; if the main door faces another way, use that row.' : '') + '</div>' +
+      '<div class="plain" style="margin-bottom:8px">The doormat is a cure at the mouth of qi. Stand inside the main door looking out to find the way it faces; the colour follows the annual star there and changes at 立春, about 4 February.' +
+      (prop ? '</div><div class="panel"><label for="fsDoor">Your main door faces</label><select id="fsDoor"><option value="">' + (facingDir ? 'Same as the home (' + esc(X.DIR_FULL[facingDir]) + ')' : 'Choose') + '</option>' +
+        X.DIRS.map(function (d) { return '<option value="' + d + '"' + (saved === d ? ' selected' : '') + '>' + X.DIR_FULL[d] + '</option>'; }).join('') + '</select></div>' : '</div>') +
       yrs.map(function (Y) {
         return '<h3 style="margin:10px 0 4px;font-size:.9rem">' + Y.y + ' · centre star ' + Y.t[0].star + '</h3>' + xkRows(Y.t.map(function (r) {
           var hit = r.dir === doorDir;
@@ -11872,6 +11878,7 @@
   function fsShaWire(prop, rerender) {
     var X = window.QPFsCures, st = shaState[prop.id]; if (!X || !st || !$('shDir')) return;
     $('shDir').onchange = function () { st.dir = this.value; };
+    var fd = $('fsDoor'); if (fd) fd.onchange = function () { var v = shaSaved(prop); v.doorDir = this.value || null; shaStore(prop, v); rerender(); };
     $('shView').onchange = function () { st.view = this.value; };
     var add = function (files) {
       var list = Array.prototype.slice.call(files || []); if (!list.length) return;
@@ -11949,7 +11956,7 @@
       areasSafe(function () { return xiuFacingHtml(activeProperty()); }) +
       (function () { var ap = activeProperty(), an = ap && natalOf(ap); if (!ap) return '';
         var dtP = now(), syP = C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).solarYear;
-        return (an ? fsCuresHtml(ap, FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch), an.period) : '') + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null); })() +
+        return fsCuresHtml(ap, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.period : 9, an ? an.facing.dir : null) + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null, ap); })() +
       block('Add a property', 'the facing bearing can come later',
         '<div class="panel">' +
         '<label for="prName">Name</label>' +
