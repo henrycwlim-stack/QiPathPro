@@ -2993,7 +2993,7 @@
             ['Avoid', '<b style="color:var(--cinnabar)">' + em.avoid.join(' \u00b7 ') + '</b>']
           ])) +
 
-        '</div></details>' + fsCuresHtml(prop, layers, natal.period, natal.facing.dir) + fsShaHtml(prop) + fsDoormatHtml(sy, natal.facing.dir, prop) +
+        '</div></details>' + fsCuresHtml(prop, layers, natal.period, natal.facing.dir) + fsAskHtml(prop, fsAskCtx(prop, natal, layers, natal.facing.dir)) + fsShaHtml(prop) + fsDoormatHtml(sy, natal.facing.dir, prop) +
         block('AI reading of the property', '', '<div id="aiFS"></div>');
 
       host.querySelectorAll('[data-fsd]').forEach(function (cell) {
@@ -10927,7 +10927,7 @@
     if (ofUi.node) ofPaintCap(o, st, host);
     // surroundings photos, sha cures and the doormat guide, shared with Home and Property Feng Shui
     var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, dtO = now(), syO = C.fourPillars(dtO.y, dtO.m, dtO.d, 12, 0).solarYear;
-    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period, null) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
+    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period, null) + fsAskHtml(ofProp, fsAskCtx(ofProp, null, [], null)) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
     fsShaWire(ofProp, function () { renderOffice(host); });
   }
   function ofSaveText(name, text) {
@@ -11875,7 +11875,74 @@
       (sv.overall ? '<div class="plain" style="margin-top:8px">' + esc(sv.overall) + (sv.cannotSee ? ' <i>Not visible: ' + esc(sv.cannotSee) + '</i>' : '') + '</div>' : '') +
       checklist + '<div class="hint">Photos stay on this phone and are sent only to your own AI provider when you tap Read. The findings are kept with this property; the cures appear in the Cures block.</div>');
   }
+  /* Ask the Feng Shui AI: a question, optionally with photos, answered from this home's chart */
+  var fsAskState = {};
+  function fsAskCtx(prop, natal, layers, facingDir) {
+    var dtA = now(), syA = C.fourPillars(dtA.y, dtA.m, dtA.d, 12, 0).solarYear, em = user.mansions, sh = shaAll(prop);
+    return { name: prop.name, kind: prop.type || 'home', period: natal ? natal.period : null, facing: natal ? natal.facing.dirFull : null, doorDir: fsDoorDir(prop, facingDir),
+      year: syA, layers: layers || [], gua: em ? em.gua : null, group: em ? em.group : null, goodDirs: em && em.good ? em.good.map(function (g) { return typeof g === 'string' ? g : g.dir; }).join(', ') + (em.avoid ? '; avoid ' + em.avoid.map(function (g) { return typeof g === 'string' ? g : g.dir; }).join(', ') : '') : '', sha: sh.list };
+  }
+  function fsAskHtml(prop, ctx) {
+    var st = fsAskState[prop.id] = fsAskState[prop.id] || { photos: [], busy: false, msg: '', thread: null };
+    if (st.thread === null) { try { st.thread = JSON.parse(localStorage.getItem('qipath.fsask.' + prop.id) || '[]'); } catch (e) { st.thread = []; } }
+    st.ctx = ctx;
+    var V = { 'Good cure': 'good-t', 'Good with conditions': 'good-t', 'Decoration only': 'mid-t', 'Could harm': 'bad-t', 'Not enough to judge': 'mid-t' };
+    var thread = st.thread.map(function (t, i) {
+      var a = t.a, list = function (xs) { return (xs || []).map(function (x) { return '<li><span style="font-weight:600">' + esc(x.where) + '</span>: ' + esc(x.why) + '</li>'; }).join(''); };
+      return '<div class="plain" style="margin:10px 0 4px"><b>' + esc(t.q) + '</b>' + (t.n ? ' <small>(' + t.n + ' photo' + (t.n > 1 ? 's' : '') + ')</small>' : '') + '</div>' +
+        '<div class="find neutral" style="display:block"><b class="' + (V[a.verdict] || 'mid-t') + '">' + esc(a.verdict) + '</b>' + (a.item ? ' <small>' + esc(a.item) + (a.element ? ' · ' + esc(a.element) : '') + '</small>' : '') +
+        '<div class="plain" style="margin-top:4px">' + esc(a.answer) + '</div>' +
+        (a.seenInPhotos ? '<div class="plain"><i>In the photo: ' + esc(a.seenInPhotos) + '</i></div>' : '') +
+        (a.placeBest && a.placeBest.length ? '<div class="plain"><span style="font-weight:600">Best places</span><ul>' + list(a.placeBest) + '</ul></div>' : '') +
+        (a.placeAvoid && a.placeAvoid.length ? '<div class="plain"><span style="font-weight:600">Keep it away from</span><ul>' + list(a.placeAvoid) + '</ul></div>' : '') +
+        (a.howTo ? '<div class="plain"><span style="font-weight:600">How</span>: ' + esc(a.howTo) + '</div>' : '') + (a.betterOptions ? '<div class="plain"><span style="font-weight:600">Better or cheaper</span>: ' + esc(a.betterOptions) + '</div>' : '') +
+        ((i === st.thread.length - 1) && a.askNext ? a.askNext.map(function (x) { return '<button class="btn ghost fsask-sugg" style="text-align:left;margin-top:4px">' + esc(x) + '</button>'; }).join('') : '') + '</div>';
+    }).join('');
+    var thumbs = st.photos.map(function (ph, i) { return '<div class="phys-slot"><div class="phys-img"><img src="' + ph.preview + '" alt="photo ' + (i + 1) + '"></div><button class="btn ghost" data-askdrop="' + i + '">Remove</button></div>'; }).join('');
+    return block('Ask about Feng Shui 問風水', 'questions and photos, answered from this ' + (prop.type === 'office' ? 'office' : 'home') + '\'s chart',
+      '<div class="plain" style="margin-bottom:8px">Ask anything: is this item a real cure, where should it go, what to do about a room. Add a photo of the item or the spot. The answer uses this ' + (prop.type === 'office' ? 'office' : 'home') + '\'s stars by sector, the door, the surroundings and your Gua.</div>' +
+      thread +
+      '<div class="panel"><label for="askQ">Your question</label><textarea id="askQ" rows="2" placeholder="Is a citrine crystal tree a good cure, and where? Is a painting of 9 koi good for my living room?"></textarea>' +
+      '<div class="two"><label class="btn ghost" for="askCam">Take photo</label><label class="btn ghost" for="askPick">Gallery</label></div>' +
+      '<input type="file" id="askCam" accept="image/*" capture="environment" hidden><input type="file" id="askPick" accept="image/*" multiple hidden>' +
+      (thumbs ? '<div class="phys-slots">' + thumbs + '</div>' : '') +
+      '<div class="err" id="askMsg">' + esc(st.msg || '') + '</div>' +
+      '<button class="btn" id="askGo"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Thinking…' : 'Ask') + '</button>' +
+      (st.thread.length ? ' <button class="btn ghost" id="askClear">Clear the conversation</button>' : '') + '</div>' +
+      (aiReady() ? '' : '<div class="hint">Needs an AI key: add one on the Profile screen. The Cures list above works without it.</div>'));
+  }
+  function fsAskWire(prop, rerender) {
+    var X = window.QPFsCures, st = fsAskState[prop.id]; if (!X || !st || !$('askGo')) return;
+    var keep = function () { var q = $('askQ'); st.draft = q ? q.value : ''; };
+    if (st.draft) $('askQ').value = st.draft;
+    var add = function (files) {
+      keep(); var list = Array.prototype.slice.call(files || []); if (!list.length) return;
+      var go = function (i) {
+        if (i >= list.length || st.photos.length >= 4) { st.msg = st.photos.length >= 4 ? 'Up to four photos per question.' : ''; rerender(); return; }
+        window.QPPhysio.prepareImage(list[i], 1280).then(function (img) { st.photos.push(img); go(i + 1); }).catch(function (e) { st.msg = e.message; rerender(); });
+      };
+      go(0);
+    };
+    $('askCam').onchange = function () { add(this.files); };
+    $('askPick').onchange = function () { add(this.files); };
+    host_q('[data-askdrop]').forEach(function (b) { b.onclick = function () { keep(); st.photos.splice(+b.dataset.askdrop, 1); rerender(); }; });
+    var send = function (q) {
+      if (!q) { st.msg = 'Type a question.'; rerender(); return; }
+      if (!aiReady()) { st.msg = 'Add an AI key on the Profile screen to ask questions.'; rerender(); return; }
+      st.busy = true; st.msg = ''; st.draft = q; rerender();
+      var photos = st.photos.slice();
+      X.ask(loadAI(), q, st.ctx, st.thread, photos).then(function (a) {
+        st.thread.push({ q: q, a: a, n: photos.length, at: Date.now() }); st.thread = st.thread.slice(-10); st.photos = []; st.draft = '';
+        try { localStorage.setItem('qipath.fsask.' + prop.id, JSON.stringify(st.thread)); } catch (e) {}
+      }).catch(function (e) { st.msg = 'The AI could not answer: ' + (e.message || e); })
+        .then(function () { st.busy = false; rerender(); });
+    };
+    $('askGo').onclick = function () { send($('askQ').value.trim()); };
+    host_q('.fsask-sugg').forEach(function (b) { b.onclick = function () { send(b.textContent); }; });
+    var cl = $('askClear'); if (cl) cl.onclick = function () { st.thread = []; try { localStorage.removeItem('qipath.fsask.' + prop.id); } catch (e) {} rerender(); };
+  }
   function fsShaWire(prop, rerender) {
+    fsAskWire(prop, rerender);
     var X = window.QPFsCures, st = shaState[prop.id]; if (!X || !st || !$('shDir')) return;
     $('shDir').onchange = function () { st.dir = this.value; };
     var fd = $('fsDoor'); if (fd) fd.onchange = function () { var v = shaSaved(prop); v.doorDir = this.value || null; shaStore(prop, v); rerender(); };
@@ -11956,7 +12023,7 @@
       areasSafe(function () { return xiuFacingHtml(activeProperty()); }) +
       (function () { var ap = activeProperty(), an = ap && natalOf(ap); if (!ap) return '';
         var dtP = now(), syP = C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).solarYear;
-        return fsCuresHtml(ap, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.period : 9, an ? an.facing.dir : null) + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null, ap); })() +
+        return fsCuresHtml(ap, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.period : 9, an ? an.facing.dir : null) + fsAskHtml(ap, fsAskCtx(ap, an, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.facing.dir : null)) + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null, ap); })() +
       block('Add a property', 'the facing bearing can come later',
         '<div class="panel">' +
         '<label for="prName">Name</label>' +

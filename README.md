@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.73 — Ask about Feng Shui 問風水: questions and photos answered from the home's chart
+Version folder 10.73.0 (versionCode 158), copied from 10.72.1.
+- New **Ask about Feng Shui** box on Home Feng Shui, Property and Office. Type a question, such as whether a citrine
+  tree or a painting of nine koi is a good cure and where it goes, and add up to four photos of the item or the spot.
+- The AI answers from this home's data: the natal mountain and water stars, this year's and this month's star in each
+  sector, the main door, the surroundings survey and the asker's Gua. It judges the item by element against those
+  stars.
+- Each answer gives:
+  - a verdict: Good cure, Good with conditions, Decoration only, Could harm, or Not enough to judge;
+  - what the item is and its element;
+  - the best places and where to keep it away from, each with the star involved;
+  - how to place and care for it;
+  - a better or cheaper option;
+  - what the photo shows;
+  - two follow-up questions to tap.
+- The conversation is kept with each property or office (the last ten questions, text only). Photos go only to the
+  user's own AI provider.
+
 ### 10.72.1 — The doormat as a cure
 Version folder 10.72.1 (versionCode 157), copied from 10.72.0.
 - The Cures 化解 list on Home Feng Shui, Property and Office now includes the doormat at the main door. Its colour
