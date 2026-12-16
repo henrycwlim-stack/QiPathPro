@@ -237,11 +237,93 @@ def parse_toto(html: str) -> dict | None:
 
 
 # --------------------------------------------------------------------------- #
+# the results archive files
+# --------------------------------------------------------------------------- #
+#
+# The .aspx results pages no longer carry the numbers in their HTML: a script fills
+# them in from static archive files. Those files hold the latest few draws (six for
+# 4D) one after another, each block opening with its date and "Draw No. N". Parsing
+# is keyed on that text, not on tag or class names, so a restyle does not break it.
+
+ARCHIVE = {
+    "4d":   f"{BASE}/DataFileArchive/Lottery/Output/fourd_result_top_draws_en.html",
+    "toto": f"{BASE}/DataFileArchive/Lottery/Output/toto_result_top_draws_en.html",
+}
+
+BLOCK_RE = re.compile(
+    r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})"
+    r"\s*(?:\|\s*)?Draw\s*No\.?\s*:?\s*(\d+)", re.I)
+
+
+def split_blocks(text: str) -> list[dict]:
+    """Cut the page text into one block per draw: [{date, draw_number, body}]."""
+    text = re.sub(r"\s+", " ", text)
+    marks = list(BLOCK_RE.finditer(text))
+    out = []
+    for k, m in enumerate(marks):
+        mon = MONTHS.get(m.group(2).lower()[:3])
+        if not mon:
+            continue
+        end = marks[k + 1].start() if k + 1 < len(marks) else len(text)
+        out.append({
+            "date": f"{int(m.group(3))}/{mon:02d}/{int(m.group(1)):02d}",
+            "draw_number": m.group(4),
+            "body": text[m.end():end],
+        })
+    return out
+
+
+def parse_4d_block(b: dict) -> dict | None:
+    # Prize order on the page: 1st, 2nd, 3rd, then 10 starters, then 10 consolation.
+    nums = re.findall(r"(?<![\d,.$])\d{4}(?![\d,.])", b["body"])
+    if len(nums) < 23:
+        return None
+    return {"draw_number": b["draw_number"], "date": b["date"], "prizes": nums[:23]}
+
+
+def parse_toto_block(b: dict) -> dict | None:
+    body = b["body"]
+    m = re.search(r"Winning\s+Numbers?(.*?)Additional\s+Number\s*\|?\s*(\d{1,2})\b", body, re.I)
+    if not m:
+        return None
+    win = [n for n in re.findall(r"\b\d{1,2}\b", m.group(1)) if 1 <= int(n) <= 49][:6]
+    add = m.group(2)
+    if len(win) < 6 or len(set(win)) != 6 or not (1 <= int(add) <= 49):
+        return None
+    nums = [f"{int(n):02d}" for n in win] + [f"{int(add):02d}"]
+    return {"draw_number": b["draw_number"], "date": b["date"], "numbers": nums}
+
+
+def parse_archive(game: str, html: str) -> list[dict]:
+    text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
+    parser = parse_4d_block if game == "4d" else parse_toto_block
+    rows, seen = [], set()
+    for b in split_blocks(text):
+        rec = parser(b)
+        if rec and rec["draw_number"] not in seen:
+            seen.add(rec["draw_number"])
+            rows.append(rec)
+    return rows
+
+
+# --------------------------------------------------------------------------- #
 # scraping
 # --------------------------------------------------------------------------- #
 
 def scrape(game: str, count: int, verbose: bool = True) -> list[dict]:
     session = make_session()
+    try:
+        if verbose:
+            print(f"[{game}] fetching {ARCHIVE[game]}")
+        rows = parse_archive(game, fetch(session, ARCHIVE[game]))
+        if verbose:
+            print(f"[{game}] archive file: {len(rows)} draws "
+                  + " ".join(r["draw_number"] for r in rows))
+        if rows:
+            return rows[:max(count, len(rows))]
+    except Exception as exc:
+        if verbose:
+            print(f"[{game}] archive file failed: {exc}; trying the results page")
     url = PAGES[game]
     if verbose:
         print(f"[{game}] fetching {url}")

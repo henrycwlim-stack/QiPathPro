@@ -49,6 +49,20 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.73.1 — New draw results reach the app again
+Version folder 10.73.1 (versionCode 159), copied from 10.73.0.
+- The **Update draw results** job had saved nothing since it was set up. It ran on schedule and showed green, but every
+  run logged "nothing parsed": the Singapore Pools results page now fills in its numbers with a script, so the page
+  the scraper downloaded had none. `tools/sp_scraper.py` now reads the results archive file the page itself loads
+  (the latest six 4D draws, and the latest TOTO draws), keyed on each block's date and "Draw No." text rather than on
+  tag names. The old page route stays as a fallback.
+- The job now fails visibly when it saves no 4D draws, instead of reporting success.
+- The app read only the community dataset, which ends at draw 5557 (4 Nov 2026). It now also reads this repository's
+  `data/` folder after the community file, so the full history and the newest draws both arrive, on launch and from
+  the Past results download button.
+- `data/4d_prizes.csv` is seeded with draws 5573–5575 (12, 13 and 16 Dec 2026), copied from the official results. The
+  scraper adds the rest from here on, and the prediction ledger scores the app's picks against them.
+
 ### 10.73 — Ask about Feng Shui 問風水: questions and photos answered from the home's chart
 Version folder 10.73.0 (versionCode 158), copied from 10.72.1.
 - New **Ask about Feng Shui** box on Home Feng Shui, Property and Office. Type a question, such as whether a citrine

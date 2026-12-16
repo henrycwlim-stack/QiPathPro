@@ -282,8 +282,19 @@
                               : { fourDSynced: new Date().toISOString(), fourDSource: 'GitHub dataset' });
       res.parsed = rows.length;
       res.source = REPO_URL;
-      return res;
+      return addOwn(kind, res);
     });
+  }
+
+  /* The community dataset can lag by weeks; this app's own repository carries the draws its
+     scheduled scraper saved since. Merge those on top. A missing or unreadable file is not an
+     error: the community draws already merged stand on their own. */
+  function addOwn(kind, res) {
+    var own = ownRepo();
+    if (!own) return res;
+    return fetchAndMerge(own + (kind === 'toto' ? 'toto_prizes.csv' : '4d_prizes.csv'), kind, 'GitHub dataset + QiPath repo')
+      .then(function (r) { res.added = (res.added || 0) + (r.added || 0); res.total = r.total; res.recent = r.added || 0; return res; },
+            function () { return res; });
   }
 
   /** Import CSV from the Python scraper, or text pasted from anywhere. */
@@ -494,7 +505,7 @@
   /* Your own repository, if you fork this project and enable the update-draws workflow.
      Set OWN_REPO to the raw base of your fork and the app will prefer it, since it carries
      the freshest draws that the scheduled scraper committed. */
-  var OWN_REPO = null;   // e.g. 'https://raw.githubusercontent.com/you/QiPathPro/main/data/'
+  var OWN_REPO = 'https://raw.githubusercontent.com/henrycwlim-stack/QiPathPro/main/data/';
 
   function setOwnRepo(base) {
     OWN_REPO = base ? String(base).replace(/\/?$/, '/') : null;
@@ -538,12 +549,13 @@
 
   function syncOne(kind) {
     var file = kind === 'toto' ? 'toto_prizes' : '4d_prizes.csv';
-    var own = ownRepo();
-    var chain = own
-      ? fetchAndMerge(own + (kind === 'toto' ? 'toto_prizes.csv' : '4d_prizes.csv'), kind, 'fork')
-          .catch(function () { return fetchAndMerge(GH_BASE + file, kind, 'GitHub dataset'); })
-      : fetchAndMerge(GH_BASE + file, kind, 'GitHub dataset');
-    return chain;
+    // Both sources, community first: one carries the full history, the other the newest draws.
+    return fetchAndMerge(GH_BASE + file, kind, 'GitHub dataset').then(
+      function (res) { return addOwn(kind, res); },
+      function (err) {
+        if (!ownRepo()) throw err;
+        return fetchAndMerge(ownRepo() + (kind === 'toto' ? 'toto_prizes.csv' : '4d_prizes.csv'), kind, 'QiPath repo');
+      });
   }
 
   function fetchAndMerge(url, kind, sourceLabel) {

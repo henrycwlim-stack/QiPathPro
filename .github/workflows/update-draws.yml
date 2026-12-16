@@ -63,6 +63,11 @@ jobs:
               exit 1
             fi
           done
+          # A scrape that saved nothing must show as a failed run, not a green one.
+          if [ ! -f data/4d_prizes.csv ]; then
+            echo "::error::4D scraper saved nothing — check the scrape step's log"
+            exit 1
+          fi
 
       - name: Commit if anything changed
         run: |
