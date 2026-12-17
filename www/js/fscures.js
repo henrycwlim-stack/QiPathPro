@@ -215,7 +215,7 @@
     lines.push('HOME: ' + (ctx.name || 'the home') + (ctx.kind ? ' (' + ctx.kind + ')' : '') + (ctx.period ? ', Period ' + ctx.period + ' chart' : '') + (ctx.facing ? ', facing ' + ctx.facing : '') +
       (ctx.doorDir ? ', main door facing ' + DIR_FULL[ctx.doorDir] : '') + '. Solar year ' + ctx.year + ' (annual centre star ' + global.QPSystems.annualStar(ctx.year) + '); next 立春 the centre becomes ' + global.QPSystems.annualStar(ctx.year + 1) + '.');
     if (ctx.layers && ctx.layers.length) lines.push('SECTORS (natal mountain / water star, this year\'s annual star, this month\'s star): ' + ctx.layers.map(function (l) {
-      return l.dirFull + ' ' + l.natalMountain + '/' + l.natalWater + ', annual ' + l.annual + ', month ' + l.monthly + (l.combo && l.combo.note ? ' (' + l.combo.note + ')' : ''); }).join('; ') + '.');
+      return l.dirFull + ' ' + l.natalMountain + '/' + l.natalWater + ', annual ' + l.annual + (l.monthly ? ', month ' + l.monthly : '') + (l.combo && l.combo.note ? ' (' + l.combo.note + ')' : ''); }).join('; ') + '.');
     else lines.push('SECTORS (annual stars only, no natal chart): ' + DIRS.map(function (d) { return DIR_FULL[d] + ' ' + annualAt(ctx.year, d); }).join(', ') + ', centre ' + annualAt(ctx.year, 'C') + '.');
     if (ctx.gua) lines.push('THE ASKER: Life Gua ' + ctx.gua + ' (' + ctx.group + ' group)' + (ctx.goodDirs ? '; good directions ' + ctx.goodDirs : '') + '.');
     if (ctx.sha && ctx.sha.length) lines.push('SHA QI AROUND THE HOME: ' + ctx.sha.map(function (f) { var S0 = SHA[f.form]; return (S0 ? S0.cn + ' ' + S0.en : f.form) + ' to the ' + (DIR_FULL[f.dir] || f.dir); }).join('; ') + '.');

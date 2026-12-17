@@ -49,6 +49,23 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.74 — Feng Shui for any year, and the monthly stars corrected
+Version folder 10.74.0 (versionCode 160), copied from 10.73.1.
+- **Year picker** on Home Feng Shui, Property and Office: the next ten years as chips, or type any year from 1900
+  to 2200. The chosen year re-runs the annual flying stars in the nine-palace grid, Tai Sui, Year Breaker, Three
+  Killings and Five Yellow, the "This year" guide, placement ranking, cures, the doormat colours (that year and the
+  next), the office desk evaluation, and the year the AI reading and Ask box are told about. "Back to now" returns to
+  the current Feng Shui year, which still turns by itself at 立春.
+- **Month by month** table for the shown year: each month's centre star and where the 5 and 2 fly, flagging the
+  months where the monthly 5 lands on the year's 5, or the 5 and 2 meet. Monthly stars in the grid are shown only
+  for the current year, since they belong to one month.
+- **Fix: monthly flying stars.** `QPSystems.monthStar` had the Dragon/Dog/Ox/Goat and Tiger/Monkey/Snake/Pig year
+  groups swapped, so every monthly star was wrong in two of the three year groups (Rat/Horse/Rabbit/Rooster years
+  were right, including 2026). The rule is 子午卯酉八白宮，辰戌丑未五黃中，寅申巳亥二黑宮: the 寅 month starts at 8, 5
+  and 2 respectively. Checked against published charts: February 2025 (Snake) has 2 in the centre, and January 2025
+  (still the Dragon year) has 9 in the Southwest. This also corrects the monthly star used by the daily guidance,
+  San Cai, the office evaluation and the Integrated Forecast's Xuan Kong tier from 立春 2027 on.
+
 ### 10.73.1 — New draw results reach the app again
 Version folder 10.73.1 (versionCode 159), copied from 10.73.0.
 - The **Update draw results** job had saved nothing since it was set up. It ran on schedule and showed green, but every

@@ -1338,9 +1338,11 @@
   function annualStar(solarYear) { return mod(2024 - solarYear + 2, 9) + 1; }
 
   function monthStar(solarYear, monthBranch) {
-    // Month stars descend; base depends on the year branch group.
+    // Month stars descend from the 寅 month. 子午卯酉八白宮，辰戌丑未五黃中，寅申巳亥二黑宮:
+    // Rat/Horse/Rabbit/Rooster years start at 8, Dragon/Dog/Ox/Goat at 5, Tiger/Monkey/Snake/Pig at 2.
+    // (Before 10.74.0 the last two groups were swapped.) Check: Feb 2025 (巳) centre 2; Jan 2025 (辰 year, 丑 month) 9 in SW.
     var yb = mod(solarYear - 1984, 12);
-    var base = ([0,3,6,9].indexOf(yb) >= 0) ? 8 : ([2,5,8,11].indexOf(yb) >= 0) ? 5 : 2;
+    var base = ([0,3,6,9].indexOf(yb) >= 0) ? 8 : ([1,4,7,10].indexOf(yb) >= 0) ? 5 : 2;
     var mIdx = mod(monthBranch - 2, 12); // months from Yin
     return mod(base - 1 - mIdx, 9) + 1;
   }

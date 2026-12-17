@@ -2870,7 +2870,7 @@
       var natal = natalOf(prop);
       var dtN = now();
       var pN = C.fourPillars(dtN.y, dtN.m, dtN.d, 12, 0);
-      var sy = pN.solarYear;
+      var sy = fsYear(), fsMb = fsMonthBranch();
       var aff = FS.afflictions(sy);
       var per = FS.currentPeriod();
       lastSavedId = null; currentAI = null;
@@ -2887,7 +2887,7 @@
         return;
       }
 
-      var layers = FS.sectorLayers(natal, sy, pN.month.branch);
+      var layers = FS.sectorLayers(natal, sy, fsMb);
       var xkM = null, xkL = null, xkD = null;
       try {
         xkM = FS.mountainReading(natal.period, prop.facingDegrees, prop.fiveMode || 'period');
@@ -2922,7 +2922,7 @@
       }).join('') + '</div>';
 
       var fsG = FS.homeGuide(natal, layers, em, aff, per.period);
-      host.innerHTML = fsGuideHtml(fsG, natal, prop) +
+      host.innerHTML = fsYearHtml() + fsGuideHtml(fsG, natal, prop, sy) +
         '<details class="tech"><summary><b>Technical charts</b> for practitioners: flying stars, 24 mountains, luopan</summary><div style="margin-top:8px">' +
         block(esc(prop.name), 'Period ' + natal.period + ' \u00b7 ' + natal.facing.char +
           ' facing ' + natal.facing.dirFull,
@@ -2961,7 +2961,7 @@
           '(±4.5° straight, 1.5° void) and the yao count vary a little between schools. A phone compass is good ' +
           'to a few degrees, and a hexagram is under 6° wide: confirm the bearing with a real luopan before acting on it.</div>') : '') +
 
-        block('This year', sy + ' \u00b7 ' + aff.zodiac + ' \u00b7 annual star ' + aff.annualStar,
+        block(fsIsNow() ? 'This year' : 'The year ' + sy, sy + ' \u00b7 ' + aff.zodiac + ' \u00b7 annual star ' + aff.annualStar,
           rows([
             ['\u592A\u6B72 Tai Sui', aff.taiSui.char + ' ' + aff.taiSui.dirFull +
               ' <small>may be sat against, not faced</small>'],
@@ -3000,13 +3000,14 @@
         cell.onclick = function () { openSector(byDir[cell.dataset.fsd], natal, prop); };
       });
       fsShaWire(prop, function () { renderChart(); });
+      fsYearWire(host, function () { renderChart(); });
       $('fsEditHome').onclick = function () {
         host.innerHTML = fsSetupHtml(prop, per);
         fsWireSetup(prop, function () { renderChart(); });
       };
       function paintPlace() {
         var rt = $('fsRoom').value;
-        var ranked = FS.placementFor(natal, sy, pN.month.branch, em, rt);
+        var ranked = FS.placementFor(natal, sy, fsMb, em, rt);
         $('fsPlace').innerHTML = '<div class="rows" style="margin-top:10px">' +
           ranked.map(function (r) {
             var col = r.band === 'Recommended' ? 'var(--celadon)'
@@ -10591,7 +10592,7 @@
       PR.save(user.id, pr); done();
     };
   }
-  function fsGuideHtml(g, natal, prop) {
+  function fsGuideHtml(g, natal, prop, yr) {
     var li = function (a) { return a.map(function (x) { return '<li>' + esc(x.text || x) + '</li>'; }).join(''); };
     var card = function (cls, title, sub, body) { return '<div class="fsg ' + cls + '"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + body + '</div>'; };
     var y = g.you;
@@ -10603,7 +10604,7 @@
       card('good', '🛏 Rest and health', 'best for bedrooms and quiet study',
         g.rest.length ? '<ul>' + li(g.rest) + '</ul>' : '<div class="hint">No strong health sector. Keep the back of the home solid and calm.</div>') +
       (g.quiet.length ? card('bad', '🤫 Keep these calm', 'storeroom, toilet or little-used space', '<ul>' + li(g.quiet) + '</ul>') : '') +
-      card('warn', '📅 This year (' + now().y + ')', 'temporary, changes every Chinese new year',
+      card('warn', (!yr || yr === solarYearNow() ? '📅 This year (' : '📅 The year (') + (yr || now().y) + ')', 'temporary, changes at 立春 (about 4 February)',
         '<ul>' + li(g.year) + (g.affText ? '<li>Do not sit with your back to ' + esc(g.affText.killings.join(', ')) + ' (Three Killings), and avoid facing ' + esc(g.affText.breaker) + ' for important work.</li>' : '') + '</ul>' +
         (g.tips.slice(1).length ? '<ul>' + li(g.tips.slice(1)) + '</ul>' : '')) +
       (y ? card(y.match ? 'good' : 'warn', '🧭 Your own directions', 'from your birth year and gender (Gua ' + user.mansions.gua + ', ' + y.group + ' group)',
@@ -10750,7 +10751,7 @@
   function ofCtx() {
     var t = now(), O = window.QPOffice, fav = [];
     try { fav = ((user.deep && user.deep.favourable) || []).map(function (e) { return C.ELEM_EN[e]; }); } catch (e) { fav = []; }
-    return { gua: O.guaFor(user), year: solarYearNow(), monthBranch: C.fourPillars(t.y, t.m, t.d, 12, 0).month.branch, fav: fav };
+    return { gua: O.guaFor(user), year: fsYear(), monthBranch: fsMonthBranch(), fav: fav };
   }
   function ofBearing(o, mag) { return o.northRef === 'true' && typeof o.decl === 'number' ? ((mag + o.decl) % 360 + 360) % 360 : mag; }
   function ofDegTxt(v) { return v === null || v === undefined ? '—' : (Math.round(v * 10) / 10).toFixed(1) + '°'; }
@@ -10926,9 +10927,10 @@
     save();
     if (ofUi.node) ofPaintCap(o, st, host);
     // surroundings photos, sha cures and the doormat guide, shared with Home and Property Feng Shui
-    var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, dtO = now(), syO = C.fourPillars(dtO.y, dtO.m, dtO.d, 12, 0).solarYear;
-    host.insertAdjacentHTML('beforeend', fsCuresHtml(ofProp, [], period, null) + fsAskHtml(ofProp, fsAskCtx(ofProp, null, [], null)) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
+    var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, syO = fsYear();
+    host.insertAdjacentHTML('beforeend', fsYearHtml() + fsCuresHtml(ofProp, [], period, null) + fsAskHtml(ofProp, fsAskCtx(ofProp, null, [], null)) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
     fsShaWire(ofProp, function () { renderOffice(host); });
+    fsYearWire(host, function () { renderOffice(host); });
   }
   function ofSaveText(name, text) {
     var bytes = new TextEncoder().encode(text);
@@ -11815,7 +11817,7 @@
   function fsDoorDir(prop, facingDir) { var v = shaSaved(prop); return v.doorDir || facingDir || null; }
   function fsCuresHtml(prop, layers, period, facingDir) {
     var X = window.QPFsCures; if (!X) return '';
-    var dtC = now(), syC = C.fourPillars(dtC.y, dtC.m, dtC.d, 12, 0).solarYear;
+    var syC = fsYear();
     var sh = shaAll(prop), plan = X.plan({ layers: layers, period: period, sha: sh.list, landform: sh.landform, doorDir: fsDoorDir(prop, facingDir), year: syC });
     if (!plan.length && fsDoorDir(prop, facingDir)) return '';
     var rowsH = plan.slice(0, 14).map(function (c) {
@@ -11876,9 +11878,46 @@
       checklist + '<div class="hint">Photos stay on this phone and are sent only to your own AI provider when you tap Read. The findings are kept with this property; the cures appear in the Cures block.</div>');
   }
   /* Ask the Feng Shui AI: a question, optionally with photos, answered from this home's chart */
+  /* Feng Shui year picker. null = the current Feng Shui year (it turns at 立春, about 4 Feb).
+     A picked year re-runs the annual layer: stars, afflictions, cures, doormat, AI context. */
+  var fsYearSel = null;
+  function fsYear() { return fsYearSel || solarYearNow(); }
+  function fsIsNow() { return !fsYearSel || fsYearSel === solarYearNow(); }
+  // Monthly stars belong to one month, so they are shown only for the current year; other
+  // years get the month-by-month table instead.
+  function fsMonthBranch() { if (!fsIsNow()) return undefined; var t = now(); return C.fourPillars(t.y, t.m, t.d, 12, 0).month.branch; }
+  var FS_MON = ['', '', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan'];
+  var FS_BR = '子丑寅卯辰巳午未申酉戌亥';
+  function fsYearHtml() {
+    var Y = fsYear(), S = window.QPSystems, a = FS.afflictions(Y), at = function (g, st) {
+      var out = []; g.forEach(function (row) { row.forEach(function (c) { if (c.star === st && c.dir !== 'C') out.push(c.dir); }); }); return out.join('/') || 'centre'; };
+    var aGrid = S.flyingStars(S.annualStar(Y)), a5 = at(aGrid, 5), a2 = at(aGrid, 2), mb = fsMonthBranch();
+    var monthRows = [];
+    for (var k = 2; k <= 13; k++) {
+      var b = k % 12, ms = S.monthStar(Y, b), g = S.flyingStars(ms), m5 = at(g, 5), m2 = at(g, 2);
+      var hot = [];
+      if (m5 === a5) hot.push('5 doubles on the year\'s 5');
+      if (m5 === a2 || m2 === a5) hot.push('5 and 2 meet');
+      monthRows.push(['<b>' + FS_BR.charAt(b) + '</b> ' + FS_MON[k] + (k === 13 ? ' ' + (Y + 1) : '') + (mb === b ? ' <small>now</small>' : '') + '<small>centre ' + ms + '</small>',
+        '五黃 5 <b>' + m5 + '</b> · 二黑 2 <b>' + m2 + '</b>' + (hot.length ? ' <b class="bad-t">' + hot.join('; ') + '</b>' : '')]);
+    }
+    return block('Year shown 年份', Y + ' ' + a.zodiac + ' · centre star ' + a.annualStar + (fsIsNow() ? ' · the current year' : ''),
+      '<div class="plain" style="margin-bottom:8px">Pick a year to see its annual stars, afflictions, cures and doormat colours for this home. A Feng Shui year runs from 立春 (about 4 February) to the next. ' +
+      'The building\'s own chart stays the same through Period ' + FS.currentPeriod().period + ' (' + FS.currentPeriod().startYear + '–' + FS.currentPeriod().endYear + ').</div>' +
+      yearPicker('fs', Y) +
+      (fsIsNow() ? '' : '<div class="hint">Showing ' + Y + '. Monthly stars in the grid are left out for other years; the table below gives each month. <button class="btn ghost" id="fsYearNow" style="width:auto;display:inline-block;padding:4px 12px;margin:0 0 0 6px">Back to now</button></div>') +
+      '<details class="tech"><summary><b>Month by month</b> where the 5 and 2 fly in ' + Y + '</summary>' +
+      '<div class="plain" style="margin:6px 0">Each month starts at its solar term, around the 4th–8th. The year\'s 5 is in ' + a5 + ' and the 2 in ' + a2 + '; months where they are joined are the ones to keep those sectors quiet.</div>' +
+      xkRows(monthRows) + '</details>');
+  }
+  function fsYearWire(host, rerender) {
+    if (!$('fsYearGo')) return;
+    wireYearPicker('fs', host, function (y) { fsYearSel = y === solarYearNow() ? null : y; rerender(); });
+    if ($('fsYearNow')) $('fsYearNow').onclick = function () { fsYearSel = null; rerender(); };
+  }
   var fsAskState = {};
   function fsAskCtx(prop, natal, layers, facingDir) {
-    var dtA = now(), syA = C.fourPillars(dtA.y, dtA.m, dtA.d, 12, 0).solarYear, em = user.mansions, sh = shaAll(prop);
+    var syA = fsYear(), em = user.mansions, sh = shaAll(prop);
     return { name: prop.name, kind: prop.type || 'home', period: natal ? natal.period : null, facing: natal ? natal.facing.dirFull : null, doorDir: fsDoorDir(prop, facingDir),
       year: syA, layers: layers || [], gua: em ? em.gua : null, group: em ? em.group : null, goodDirs: em && em.good ? em.good.map(function (g) { return typeof g === 'string' ? g : g.dir; }).join(', ') + (em.avoid ? '; avoid ' + em.avoid.map(function (g) { return typeof g === 'string' ? g : g.dir; }).join(', ') : '') : '', sha: sh.list };
   }
@@ -12022,8 +12061,8 @@
 
       areasSafe(function () { return xiuFacingHtml(activeProperty()); }) +
       (function () { var ap = activeProperty(), an = ap && natalOf(ap); if (!ap) return '';
-        var dtP = now(), syP = C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).solarYear;
-        return fsCuresHtml(ap, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.period : 9, an ? an.facing.dir : null) + fsAskHtml(ap, fsAskCtx(ap, an, an ? FS.sectorLayers(an, syP, C.fourPillars(dtP.y, dtP.m, dtP.d, 12, 0).month.branch) : [], an ? an.facing.dir : null)) + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null, ap); })() +
+        var syP = fsYear(), lyP = an ? FS.sectorLayers(an, syP, fsMonthBranch()) : [];
+        return fsYearHtml() + fsCuresHtml(ap, lyP, an ? an.period : 9, an ? an.facing.dir : null) + fsAskHtml(ap, fsAskCtx(ap, an, lyP, an ? an.facing.dir : null)) + fsShaHtml(ap) + fsDoormatHtml(syP, an ? an.facing.dir : null, ap); })() +
       block('Add a property', 'the facing bearing can come later',
         '<div class="panel">' +
         '<label for="prName">Name</label>' +
@@ -12050,7 +12089,7 @@
     host.querySelectorAll('[data-pedit]').forEach(function (b) {
       b.onclick = function () { editProperty(PR.get(user.id, b.dataset.pedit)); };
     });
-    if (activeProperty()) fsShaWire(activeProperty(), function () { renderProperty(); });
+    if (activeProperty()) { fsShaWire(activeProperty(), function () { renderProperty(); }); fsYearWire(host, function () { renderProperty(); }); }
     $('prSave').onclick = function () {
       var name = $('prName').value.trim();
       if (!name) { $('prMsg').style.color = 'var(--cinnabar)';
