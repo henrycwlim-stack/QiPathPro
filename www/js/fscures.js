@@ -218,6 +218,7 @@
       return l.dirFull + ' ' + l.natalMountain + '/' + l.natalWater + ', annual ' + l.annual + (l.monthly ? ', month ' + l.monthly : '') + (l.combo && l.combo.note ? ' (' + l.combo.note + ')' : ''); }).join('; ') + '.');
     else lines.push('SECTORS (annual stars only, no natal chart): ' + DIRS.map(function (d) { return DIR_FULL[d] + ' ' + annualAt(ctx.year, d); }).join(', ') + ', centre ' + annualAt(ctx.year, 'C') + '.');
     if (ctx.gua) lines.push('THE ASKER: Life Gua ' + ctx.gua + ' (' + ctx.group + ' group)' + (ctx.goodDirs ? '; good directions ' + ctx.goodDirs : '') + '.');
+    if (ctx.office) lines.push(ctx.office);
     if (ctx.sha && ctx.sha.length) lines.push('SHA QI AROUND THE HOME: ' + ctx.sha.map(function (f) { var S0 = SHA[f.form]; return (S0 ? S0.cn + ' ' + S0.en : f.form) + ' to the ' + (DIR_FULL[f.dir] || f.dir); }).join('; ') + '.');
     return lines.join('\n');
   }

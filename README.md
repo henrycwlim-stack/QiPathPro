@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.75 — Office Feng Shui: import from photos, and the year's afflictions at the desk
+Version folder 10.75.0 (versionCode 161), copied from 10.74.0.
+- **Import from photos** on the Office screen. Add up to ten files: the floor plan (image or PDF), screenshots of a
+  compass app at the doors and at the seat, and photos around the seat, with optional notes. The AI reads the bearings
+  off the compass screenshots (never from the plan or photos), works out which reading is the main door, the
+  sub-office door and the desk, and tags what is around the chair (wall, door, aisle, partition, lockers, window) and
+  any beam or AC overhead. Everything is listed for review with editable bearings and a tick box per item; a door
+  reading taken the other way round from the office's convention is turned 180°. Files stay in memory and are sent
+  to the AI only when "Read the files" is pressed.
+- **The year's afflictions on the desk itself.** The desk evaluation now checks the facing and sitting mountains
+  against Tai Sui, the Year Breaker and the Three Killings for the shown year, and flags next year's ahead of 立春:
+  facing the Year Breaker or Tai Sui, or sitting with the back to the Three Killings, lowers the stars score and says
+  which mountain to turn out of; a back to Tai Sui is noted as support. The rotation search uses these too.
+- **Ask about Feng Shui on the Office screen** now receives the office reading: both doors, the desk's facing and
+  sitting mountains, the Gua relation, what is around the chair, the score and the findings, and the BaZi useful
+  elements. Answers about an item at the desk now account for the desk's own directions.
+- Review mode (`#review=chart:office`) opens screens that are reached only from the menu.
+
 ### 10.74 — Feng Shui for any year, and the monthly stars corrected
 Version folder 10.74.0 (versionCode 160), copied from 10.73.1.
 - **Year picker** on Home Feng Shui, Property and Office: the next ten years as chips, or type any year from 1900

@@ -10753,6 +10753,123 @@
     try { fav = ((user.deep && user.deep.favourable) || []).map(function (e) { return C.ELEM_EN[e]; }); } catch (e) { fav = []; }
     return { gua: O.guaFor(user), year: fsYear(), monthBranch: fsMonthBranch(), fav: fav };
   }
+  /* ---------- import from photos ---------- */
+  // Files stay in memory only: they are sent to the AI once and never stored.
+  var ofImp = {};
+  function ofImpSt(o) { return ofImp[o.id] = ofImp[o.id] || { files: [], notes: '', busy: false, msg: '', res: null }; }
+  function ofImportHtml(o) {
+    var I = ofImpSt(o), O = window.QPOffice, r = I.res;
+    var thumbs = I.files.map(function (f, i) {
+      return '<div class="phys-slot"><div class="phys-img">' + (f.preview ? '<img src="' + f.preview + '" alt="file ' + (i + 1) + '">' : '<div class="plain" style="padding:18px 6px;text-align:center">PDF<br><small>' + esc(f.name) + '</small></div>') +
+        '</div><button class="btn ghost" data-impdrop="' + i + '">Remove</button></div>'; }).join('');
+    var body = '<div class="plain" style="margin-bottom:8px">Add the floor plan (image or PDF), screenshots of your compass app at the doors and at your seat, and photos around your seat. ' +
+      'The AI reads the bearings off the compass screenshots, works out which door is which, and tags what is around your chair. You check everything before it is saved. ' +
+      'Captions help: write on a slide or in the notes which reading is which, and which seat is yours.</div>' +
+      '<div class="phys-slots">' + thumbs + '</div>' +
+      '<div class="two"><label class="btn ghost" style="text-align:center">Add files<input id="ofImpPick" type="file" accept="image/*,application/pdf" multiple hidden></label>' +
+      '<button class="btn" id="ofImpGo"' + (I.busy || !I.files.length ? ' disabled' : '') + '>' + (I.busy ? 'Reading…' : 'Read the files') + '</button></div>' +
+      '<label for="ofImpNotes">Notes (optional)</label><textarea id="ofImpNotes" rows="3" placeholder="e.g. I took the seat at the end of the last row; the 25° reading is from my seat facing the monitors; the 45° reading is at the main entrance looking out.">' + esc(I.notes) + '</textarea>' +
+      (I.msg ? '<div class="err">' + esc(I.msg) + '</div>' : '');
+    if (r) {
+      var ok = function (v) { return typeof v === 'number' && v >= 0 && v < 360; };
+      var side = function (id, v) { return '<select id="' + id + '"><option value="inside"' + (v === 'inside' ? ' selected' : '') + '>taken inside, looking out</option><option value="outside"' + (v === 'outside' ? ' selected' : '') + '>taken outside, looking in</option></select>'; };
+      var row = function (key, label, inner, ev) { return '<div class="ofrow" style="align-items:flex-start"><label class="ofchk" style="flex:0 0 auto"><input type="checkbox" data-ip="' + key + '" checked></label><div style="flex:1"><b>' + label + '</b>' + inner + (ev ? '<small>' + esc(ev) + '</small>' : '') + '</div></div>'; };
+      var num = function (id, v) { return ' <input id="' + id + '" type="number" min="0" max="359.9" step="0.1" value="' + v + '" style="width:90px;display:inline-block">°'; };
+      var items = [];
+      if (ok(r.mainDoor.deg)) items.push(row('main', 'Main office door', num('ofImpMain', r.mainDoor.deg) + ' ' + side('ofImpMainSide', r.mainDoor.side), r.mainDoor.evidence));
+      if (ok(r.subDoor.deg)) items.push(row('sub', 'Sub-office door', num('ofImpSub', r.subDoor.deg) + ' ' + side('ofImpSubSide', r.subDoor.side), r.subDoor.evidence));
+      if (ok(r.desk.facing)) items.push(row('desk', 'Your desk, facing the monitors', num('ofImpDesk', r.desk.facing) + ' <input id="ofImpDeskName" type="text" maxlength="30" value="' + esc(r.desk.name || 'My seat') + '" style="width:140px;display:inline-block">', r.desk.evidence));
+      (r.otherSeats || []).forEach(function (x, i) { if (ok(x.facing)) items.push(row('seat' + i, 'Other seat: ' + esc(x.name || 'seat ' + (i + 1)), num('ofImpSeat' + i, x.facing), x.evidence)); });
+      var ar = (r.around || []).filter(function (a) { return O.MICRO[a.kind] && O.ZONES.indexOf(ofZoneName(a.zone)) >= 0; });
+      ar.forEach(function (a, i) { items.push(row('ar' + i, ofZoneName(a.zone) + ': ' + esc(O.MICRO[a.kind].en) + (a.close ? ' (close)' : ''), '', a.evidence)); });
+      var ex = (r.outside || []).filter(function (e) { return O.EXT[e.type] && O.ZONES.indexOf(ofZoneName(e.zone)) >= 0; });
+      ex.forEach(function (e, i) { items.push(row('ex' + i, 'Outside, ' + ofZoneName(e.zone) + ': ' + esc(O.EXT[e.type].cn + ' ' + O.EXT[e.type].en.split(' — ')[0]), '', e.note)); });
+      if (r.overhead && r.overhead.beam) items.push(row('beam', 'A beam over the chair', '', r.overhead.evidence));
+      if (r.overhead && r.overhead.ac) items.push(row('ac', 'An AC diffuser over the chair', '', r.overhead.evidence));
+      body += '<div class="panel" style="margin-top:10px"><b>What the AI found</b><div class="plain" style="margin:4px 0 8px">' + esc(r.summary || '') + '</div>' +
+        (items.length ? '<div class="stack-sm">' + items.join('') + '</div>' : '<div class="hint">Nothing usable was found. Add clearer compass screenshots or notes, and try again.</div>') +
+        (ar.length && o.micro.length ? '<label class="ofchk" style="margin-top:6px"><input type="checkbox" id="ofImpReplace" checked> Replace the ' + o.micro.length + ' feature(s) already tagged around the desk</label>' : '') +
+        ((r.unsure || []).length ? '<div class="warnbar" style="margin-top:8px"><b>Check these:</b><ul>' + r.unsure.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<div class="hint">Bearings are used as your compass app showed them (magnetic north). Doors are stored the way this office records them (' + (o.convention === 'outside' ? 'outside looking in' : 'inside looking out') + '); a reading taken the other way round is turned 180°.</div>' +
+        '<div class="two" style="margin-top:8px">' + (items.length ? '<button class="btn" id="ofImpSave">Save the ticked items</button>' : '') + '<button class="btn ghost" id="ofImpDrop">Discard</button></div></div>';
+    }
+    return block('Import from photos', 'floor plan, compass screenshots and seat photos, read by the AI', body);
+  }
+  function ofZoneName(z) {
+    var Z = window.QPOffice.ZONES, s = String(z || '').toLowerCase().replace(/[^a-z]/g, '');
+    for (var i = 0; i < Z.length; i++) if (Z[i].toLowerCase().replace(/[^a-z]/g, '') === s) return Z[i];
+    return null;
+  }
+  function ofImportWire(o, st, host, desk) {
+    var I = ofImpSt(o), O = window.QPOffice, again = function () { renderOffice(host); };
+    if (!$('ofImpPick')) return;
+    var keep = function () { if ($('ofImpNotes')) I.notes = $('ofImpNotes').value; };
+    $('ofImpNotes').oninput = keep;
+    $('ofImpPick').onchange = function () {
+      keep(); var list = Array.prototype.slice.call(this.files || []);
+      var go = function (i) {
+        if (i >= list.length) { again(); return; }
+        if (I.files.length >= 10) { I.msg = 'Up to ten files per reading.'; again(); return; }
+        var f = list[i];
+        if (f.type === 'application/pdf') {
+          if (f.size > 15 * 1024 * 1024) { I.msg = f.name + ' is over 15 MB. Export the floor plan page as an image instead.'; go(i + 1); return; }
+          var fr = new FileReader();
+          fr.onload = function () { I.files.push({ mime: 'application/pdf', data: String(fr.result).split(',')[1], name: f.name }); go(i + 1); };
+          fr.onerror = function () { I.msg = 'Could not read ' + f.name + '.'; go(i + 1); };
+          fr.readAsDataURL(f); return;
+        }
+        window.QPPhysio.prepareImage(f, 1600).then(function (img) { img.name = f.name; I.files.push(img); go(i + 1); })
+          .catch(function (e) { I.msg = e.message || String(e); go(i + 1); });
+      };
+      I.msg = ''; go(0);
+    };
+    host.querySelectorAll('[data-impdrop]').forEach(function (b) { b.onclick = function () { keep(); I.files.splice(+b.dataset.impdrop, 1); again(); }; });
+    $('ofImpGo').onclick = function () {
+      keep();
+      if (!aiReady()) { I.msg = 'Add an AI key on the Profile screen to read photos.'; again(); return; }
+      I.busy = true; I.msg = ''; I.res = null; again();
+      window.QPAI.callMedia(loadAI(), O.importPrompt(I.notes, I.files.length), O.IMPORT_SCHEMA, I.files.map(function (f) { return { mime: f.mime, data: f.data }; }))
+        .then(function (r) { if (!r || typeof r !== 'object' || !r.desk) throw new Error('the reply was not in the expected form'); I.res = r; })
+        .catch(function (e) { I.msg = 'The AI could not read the files: ' + (e.message || e); })
+        .then(function () { I.busy = false; again(); });
+    };
+    if ($('ofImpDrop')) $('ofImpDrop').onclick = function () { I.res = null; again(); };
+    if (!$('ofImpSave')) return;
+    $('ofImpSave').onclick = function () {
+      var r = I.res, on = function (k) { var c = host.querySelector('[data-ip="' + k + '"]'); return !!(c && c.checked); };
+      var val = function (id) { var v = parseFloat($(id).value); return isNaN(v) || v < 0 || v >= 360 ? null : v; };
+      var rec = function (mag, sideId) {
+        var flip = sideId && $(sideId) && $(sideId).value !== (o.convention === 'outside' ? 'outside' : 'inside');
+        var m = flip ? (mag + 180) % 360 : mag, deg = ofBearing(o, m);
+        return { deg: Math.round(deg * 10) / 10, mag: Math.round(m * 10) / 10, decl: o.decl, north: o.northRef, ts: Date.now(), method: 'photo', flags: ['read from a photo by the AI'] };
+      };
+      var saved = [];
+      if (on('main') && val('ofImpMain') !== null) { o.mainDoor = rec(val('ofImpMain'), 'ofImpMainSide'); saved.push('main door'); }
+      if (on('sub') && val('ofImpSub') !== null) { o.subDoor = rec(val('ofImpSub'), 'ofImpSubSide'); saved.push('sub-office door'); }
+      var dk = desk;
+      if (on('desk') && val('ofImpDesk') !== null) {
+        dk = rec(val('ofImpDesk')); dk.id = 'dk' + Date.now(); dk.name = ($('ofImpDeskName').value || 'My seat').trim(); dk.facing = dk.deg;
+        o.desks.push(dk); o.activeDesk = dk.id; saved.push('your desk');
+      }
+      (r.otherSeats || []).forEach(function (x, i) {
+        if (!on('seat' + i) || val('ofImpSeat' + i) === null) return;
+        var d = rec(val('ofImpSeat' + i)); d.id = 'dk' + Date.now() + i; d.name = (x.name || 'Seat ' + (i + 1)).slice(0, 30); d.facing = d.deg; o.desks.push(d); saved.push(d.name);
+      });
+      var ar = (r.around || []).filter(function (a) { return O.MICRO[a.kind] && ofZoneName(a.zone); });
+      var ex = (r.outside || []).filter(function (e) { return O.EXT[e.type] && ofZoneName(e.zone); });
+      var anyAr = ar.some(function (a, i) { return on('ar' + i); }), anyEx = ex.some(function (e, i) { return on('ex' + i); });
+      if ((anyAr || anyEx) && !dk) { I.msg = 'Save a desk reading first: features around the chair are placed relative to the way you face.'; again(); return; }
+      if (anyAr && $('ofImpReplace') && $('ofImpReplace').checked) o.micro = [];
+      ar.forEach(function (a, i) { if (on('ar' + i)) o.micro.push({ kind: a.kind, bearing: (dk.facing + O.ZONES.indexOf(ofZoneName(a.zone)) * 45) % 360, dist: a.close ? 'close' : 'far', src: 'photo' }); });
+      ex.forEach(function (e, i) { if (on('ex' + i)) o.ext.push({ type: e.type, bearing: (dk.facing + O.ZONES.indexOf(ofZoneName(e.zone)) * 45) % 360, pitch: null, note: String(e.note || '').slice(0, 80), mitigated: false }); });
+      if (anyAr) saved.push(ar.filter(function (a, i) { return on('ar' + i); }).length + ' feature(s) around the chair');
+      if (anyEx) saved.push('window sightlines');
+      if (on('beam')) { o.overhead.beam = true; saved.push('beam'); }
+      if (on('ac')) { o.overhead.ac = true; saved.push('AC diffuser'); }
+      I.res = null; I.files = []; I.msg = saved.length ? '' : 'Nothing was ticked.';
+      ofSave(st); renderOffice(host);
+    };
+  }
   function ofBearing(o, mag) { return o.northRef === 'true' && typeof o.decl === 'number' ? ((mag + o.decl) % 360 + 360) % 360 : mag; }
   function ofDegTxt(v) { return v === null || v === undefined ? '—' : (Math.round(v * 10) / 10).toFixed(1) + '°'; }
 
@@ -10790,6 +10907,8 @@
         '<div class="two" style="margin-top:6px"><button class="btn ghost" id="ofLoc">Use my location</button><div><label for="ofDecl" style="margin-top:0">Declination (° east +)</label><input id="ofDecl" type="number" step="0.1" value="' + (o.decl === null ? '' : o.decl) + '"></div></div>' +
         '<div class="hint">' + (g ? 'Your Ming Gua is <b>' + g.gua + ' ' + g.guaCn + '</b> (' + g.group + ' group): good directions ' + g.good.join(', ') + '; avoid ' + g.avoid.join(', ') + '.' : 'Add your birth details to read your Ming Gua.') +
           (ctx.fav.length ? ' Your BaZi useful elements: ' + ctx.fav.join(', ') + '.' : '') + ' Location and declination stay on this device; the declination is computed on the phone from the World Magnetic Model.</div>') +
+
+      ofImportHtml(o) +
 
       // FR-2 and FR-3
       block('2 · Take the three readings', 'level, steady and away from steel',
@@ -10898,6 +11017,7 @@
     };
     host.querySelectorAll('[data-mit]').forEach(function (c) { c.onchange = function () { o.ext[+c.dataset.mit].mitigated = c.checked; rerender(); }; });
     host.querySelectorAll('[data-extdel]').forEach(function (b) { b.onclick = function () { o.ext.splice(+b.dataset.extdel, 1); rerender(); }; });
+    ofImportWire(o, st, host, desk);
     // Desk map
     if (desk) {
       host.querySelectorAll('[data-zone]').forEach(function (z) { z.onclick = function () {
@@ -10928,7 +11048,7 @@
     if (ofUi.node) ofPaintCap(o, st, host);
     // surroundings photos, sha cures and the doormat guide, shared with Home and Property Feng Shui
     var ofProp = { id: 'office.' + o.id, name: o.name, type: 'office' }, syO = fsYear();
-    host.insertAdjacentHTML('beforeend', fsYearHtml() + fsCuresHtml(ofProp, [], period, null) + fsAskHtml(ofProp, fsAskCtx(ofProp, null, [], null)) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
+    host.insertAdjacentHTML('beforeend', fsYearHtml() + fsCuresHtml(ofProp, [], period, null) + fsAskHtml(ofProp, (function () { var c = fsAskCtx(ofProp, null, [], null); c.office = O.askText(o, ev, ctx); return c; })()) + fsShaHtml(ofProp) + fsDoormatHtml(syO, null, ofProp));
     fsShaWire(ofProp, function () { renderOffice(host); });
     fsYearWire(host, function () { renderOffice(host); });
   }
@@ -14165,6 +14285,8 @@
             var dv = btns[bi].dataset;
             if (dv.h === REV[2] || dv.c === REV[2] || dv.k === REV[2]) { btns[bi].click(); break; }
           }
+          // Screens reached only from the menu (Office, Mobility) have no tab button.
+          if (bi === btns.length && REV[1] === 'chart') switchChart(REV[2]);
         }
       }
     } catch (e) {
