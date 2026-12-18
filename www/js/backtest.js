@@ -176,7 +176,7 @@
       var r = Q.chartFor('day', { y: dt.y, m: dt.m, d: dt.d, hour: 12, min: 0 }), p = r.pillars, keys = [];
       var mb = p.month.branch, db = p.day.branch;
       // Almanac 通勝
-      var off = C.dayOfficer(mb, db), man = C.lunarMansion(p.jdn), duty = C.dutySpirit(mb, db), lun = A.toLunar(dt.y, dt.m, dt.d);
+      var alm = C.almanacDay(dt.y, dt.m, dt.d), off = alm.officer, man = alm.mansion, duty = alm.duty, lun = A.toLunar(dt.y, dt.m, dt.d);
       keys.push('alm.officer.' + off.cn, 'alm.mansion.' + man.cn, 'alm.duty.' + duty.cn, duty.yellow ? 'alm.road.yellow' : 'alm.road.black',
         'alm.term.' + p.term.name, 'alm.lunarMonth.' + lun.month);
       var day = null;

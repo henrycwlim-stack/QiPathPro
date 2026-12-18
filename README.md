@@ -49,6 +49,24 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.76 — Almanac corrected against a published Tong Shu, and the missing day layer added
+Version folder 10.76.0 (versionCode 162), copied from 10.75.0.
+Checked day by day against a published 30-day Tong Shu planner (17 Dec 2026 – 17 Jan 2027) and an online almanac.
+Before: the 28 mansions were wrong on 32 of 32 days and the Yellow/Black Path spirit on 13. After: all match.
+- **Fix: 28 day mansions.** The cycle was 14 mansions out on every day (the anchor put 氐 on 1 Jan 2000; it is 胃).
+  Checked: 2025-01-31 鬼, 2026-01-29 井, 2026-12-17 斗, 2027-01-09 氐. Every screen that shows or scores a day mansion,
+  and the hour mansions built on it, is corrected.
+- **Fix: 黃道/黑道 day spirits.** The month start was wrong in 10 of 12 months. Now 子午臨申位，丑未戌上尋，寅申居子位，
+  卯酉卻在寅，辰戌龍位上，巳亥午中存. The same rule, keyed by the day branch, gives the hour spirits (new).
+- **Fix: the 節 day.** On the day a month term begins, the whole day now reads in the new month, so its officer
+  repeats the previous day's (小寒 on 5 Jan 2027 is a 危 day in the 丑 month).
+- **New day layer (`QPCore.almanacDay`)**: 喜神, 財神, 五鬼 and 煞 directions; the virtue stars 天德, 天德合, 月德, 月德合,
+  月空 and 天赦; the special days 月破 and 歲破 (諸事不宜), 受死, 往亡, 四離, 四絕 and 楊公忌; and the twelve hour spirits.
+- Daily guidance and date selection use it: a 月破 or 歲破 day is pushed to the bottom and shows "諸事不宜"; 受死, 四離,
+  四絕 and 楊公忌 count against; 往亡 counts against travel, moving, marriage and taking office; virtue stars count for.
+  The hour score adds the hour spirit (yellow +1, black −1).
+- The Almanac screen shows special days, virtue stars, directions and the yellow-path hours.
+
 ### 10.75 — Office Feng Shui: import from photos, and the year's afflictions at the desk
 Version folder 10.75.0 (versionCode 161), copied from 10.74.0.
 - **Import from photos** on the Office screen. Add up to ten files: the floor plan (image or PDF), screenshots of a

@@ -1481,11 +1481,21 @@
 
   function scoreDay(y, m, d, activity, profile) {
     var p = C.fourPillars(y, m, d, 12, 0);
-    var off = C.dayOfficer(p.month.branch, p.day.branch);
-    var mansion = C.lunarMansion(p.jdn);
-    var duty = C.dutySpirit(p.month.branch, p.day.branch);
+    var alm = C.almanacDay(y, m, d);
+    var off = alm.officer;
+    var mansion = alm.mansion;
+    var duty = alm.duty;
     var score = 50;
     var reasons = [];
+
+    // Special days first: they override the officer for almost every purpose.
+    var WANG_ACTS = { travel: 1, boat: 1, move: 1, wedding: 1, betroth: 1, propose: 1, office: 1, seekpost: 1, coming: 1 };
+    alm.flags.forEach(function (f) {
+      if (f.cn === '往亡' && !WANG_ACTS[activity]) { score -= 6; reasons.push(f.cn + ' day (mainly against travel, moving and marriage)'); return; }
+      if (f.cn === '受死' && (activity === 'hunt' || activity === 'burial')) return;
+      score -= f.sev >= 3 ? 40 : 20; reasons.push(f.cn + ': ' + f.en.split(': ')[1]);
+    });
+    alm.stars.forEach(function (st) { score += st.strong ? 15 : 6; reasons.push(st.cn + ' ' + st.en + ' day'); });
 
     if ((ACT_OFFICER[activity] || []).indexOf(off.i) >= 0) { score += 18; reasons.push(off.cn + ' day supports this'); }
     if ((ACT_OFFICER_BAD[activity] || []).indexOf(off.i) >= 0) { score -= 25; reasons.push(off.cn + ' day works against this'); }
@@ -1520,7 +1530,7 @@
 
     score = Math.max(0, Math.min(100, score));
     return { y:y, m:m, d:d, score:score, officer:off, mansion:mansion, duty:duty,
-             pillar:p.day, reasons:reasons };
+             pillar:p.day, reasons:reasons, almanac: alm };
   }
 
   function bestDates(startY, startM, startD, days, activity, profile) {

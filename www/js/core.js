@@ -238,10 +238,11 @@
                 'Star','Extended Net','Wings','Chariot'];
   // Traditional auspice: 1 = 吉 auspicious, 0 = 凶 inauspicious
   var XIU_AUSPICE = [1,0,0,1,0,1,1, 1,1,0,0,0,1,1, 1,1,1,1,1,0,1, 1,0,0,0,1,0,0];
-  // Anchor: JDN 2451545 (2000-01-01, a Saturday) = 氐 (index 2). Earth-group mansions
-  // always fall on Saturday, which this anchor satisfies. Adjust XIU_ANCHOR if your
-  // preferred almanac uses a different epoch.
-  var XIU_ANCHOR = 25;
+  // The day mansions run in an unbroken 28-day cycle locked to the week (氐 女 胃 柳 always
+  // on Saturday). Anchor: JDN 2451545 (Sat 1 Jan 2000) = 胃 (index 16). Checked against
+  // published almanacs: 2025-01-31 鬼, 2026-01-29 井, 2026-12-17 斗, 2027-01-09 氐.
+  // (Before 10.76.0 the anchor was 氐 for that date, 14 mansions out on every day.)
+  var XIU_ANCHOR = 11;
   function lunarMansion(jdn) {
     var i = ((jdn + XIU_ANCHOR) % 28 + 28) % 28;
     var out = { i: i, cn: XIU[i], en: XIU_EN[i], auspicious: XIU_AUSPICE[i] === 1 };
@@ -285,12 +286,90 @@
                  'Heavenly Virtue','White Tiger','Jade Hall','Heavenly Prison','Dark Warrior',
                  'Life Governor','Hooked Chen'];
   var DUTY_YELLOW = [1,1,0,0,1,1,0,1,0,0,1,0]; // 1 = yellow path (favourable)
-  // Starting duty spirit for each month branch, indexed by month branch (Zi..Hai)
-  var DUTY_START = [4,6,8,10,0,2,4,6,8,10,0,2];
+  // 青龍 falls on: 子午 months → 申 days, 丑未 → 戌, 寅申 → 子, 卯酉 → 寅, 辰戌 → 辰, 巳亥 → 午
+  // (子午臨申位，丑未戌上尋…), then the twelve spirits follow day by day. The same rule, keyed
+  // by the day branch, gives the spirit of each double-hour. That reduces to index
+  // (4 + branch − 2 × ruling branch) mod 12. (Before 10.76.0 the start was wrong in 10 of
+  // the 12 months.)
+  function dutyIndex(rulingBranch, branch) { return ((4 + branch - 2 * rulingBranch) % 12 + 24) % 12; }
   function dutySpirit(monthBranch, dayBranch) {
-    var offset = ((dayBranch - monthBranch) % 12 + 12) % 12;
-    var i = (DUTY_START[monthBranch] + offset) % 12;
+    var i = dutyIndex(monthBranch, dayBranch);
     return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1 };
+  }
+  /** The spirit ruling a double-hour (時辰黃道黑道), from the day branch. */
+  function hourSpirit(dayBranch, hourBranch) {
+    var i = dutyIndex(dayBranch, hourBranch);
+    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1 };
+  }
+
+  /* ---------- Almanac day layer (通勝 directions, virtues and special days) ---------- */
+
+  /** The month branch an almanac uses for a whole day: the 節 day already belongs to the new
+   *  month, so its officer repeats the previous day's (e.g. 小寒 on 5 Jan 2027 is a 危 day
+   *  in the 丑 month although the term arrives in the evening). */
+  function almanacMonthBranch(y, m, d) { return fourPillars(y, m, d, 23, 59).month.branch; }
+
+  var DIR8 = { N:'North 正北', NE:'Northeast 東北', E:'East 正東', SE:'Southeast 東南', S:'South 正南', SW:'Southwest 西南', W:'West 正西', NW:'Northwest 西北' };
+  // By day stem 甲..癸
+  var JOY_GOD = ['NE','NW','SW','S','SE','NE','NW','SW','S','SE'];      // 喜神
+  var WEALTH_GOD = ['SE','SE','E','E','N','S','SW','SW','NW','W'];       // 財神
+  var FIVE_GHOST = ['SE','NE','N','NW','SW','SE','NE','N','NW','SW'];    // 五鬼
+  // By day branch 子..亥: 煞方 of the day (申子辰 南, 亥卯未 西, 寅午戌 北, 巳酉丑 東)
+  var DAY_SHA = ['S','E','N','W','S','E','N','W','S','E','N','W'];
+  // By month branch 子..亥
+  var HEAVEN_VIRTUE = ['巳','庚','丁','申','壬','辛','亥','甲','癸','寅','丙','乙'];   // 天德
+  var HEAVEN_VIRTUE_HE = ['申','乙','壬','巳','丁','丙','寅','己','戊','亥','辛','庚']; // 天德合
+  var MONTH_VIRTUE = ['壬','庚','丙','甲','壬','庚','丙','甲','壬','庚','丙','甲'];     // 月德
+  var MONTH_VIRTUE_HE = ['丁','乙','辛','己','丁','乙','辛','己','丁','乙','辛','己'];  // 月德合
+  var MONTH_VOID = ['丙','甲','壬','庚','丙','甲','壬','庚','丙','甲','壬','庚'];        // 月空
+  var SHOU_SI = [3,9,10,4,11,5,0,6,1,7,2,8];     // 受死 day branch, by month branch (子月 卯 … 寅月 戌)
+  var WANG_WANG = [10,1,2,5,8,11,3,6,9,0,4,7];   // 往亡 day branch, by month branch (子月 戌, 丑月 丑, 寅月 寅 …)
+  var YANG_GONG = { '1-13':1, '2-11':1, '3-9':1, '4-7':1, '5-5':1, '6-3':1, '7-1':1, '7-29':1, '8-27':1, '9-25':1, '10-23':1, '11-21':1, '12-19':1 };
+  var TIAN_SHE = { spring: '戊寅', summer: '甲午', autumn: '戊申', winter: '甲子' };  // 天赦
+
+  /**
+   * The almanac's day layer for a civil date: directions (喜神 財神 五鬼 煞), the virtue
+   * stars (天德 月德 and their combinations), and the special days that override an
+   * officer (月破 歲破 受死 往亡 四離 四絕 楊公忌 天赦), with a single plain verdict.
+   */
+  function almanacDay(y, m, d) {
+    var p = fourPillars(y, m, d, 12, 0), mb = almanacMonthBranch(y, m, d), ds = p.day.stem, db = p.day.branch;
+    var S = STEMS[ds], B = BRANCHES[db], A = global.QPAstro, lun = A && A.toLunar ? A.toLunar(y, m, d) : null;
+    var stars = [], flags = [], dir = function (k) { return { key: k, text: DIR8[k] }; };
+    var has = function (c) { return c === S || c === B; };
+    if (has(HEAVEN_VIRTUE[mb])) stars.push({ cn: '天德', en: 'Heavenly Virtue', good: true });
+    if (has(HEAVEN_VIRTUE_HE[mb])) stars.push({ cn: '天德合', en: 'Heavenly Virtue Combination', good: true });
+    if (MONTH_VIRTUE[mb] === S) stars.push({ cn: '月德', en: 'Monthly Virtue', good: true });
+    if (MONTH_VIRTUE_HE[mb] === S) stars.push({ cn: '月德合', en: 'Monthly Virtue Combination', good: true });
+    if (MONTH_VOID[mb] === S) stars.push({ cn: '月空', en: 'Month Void (good for repairs)', good: true });
+    // Season for 天赦 from the month branch: 寅卯辰 spring, 巳午未 summer, 申酉戌 autumn, 亥子丑 winter
+    var season = ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][mb];
+    if (p.day.cn === TIAN_SHE[season]) stars.push({ cn: '天赦', en: 'Heavenly Pardon — the best day of the season', good: true, strong: true });
+    if (db === (mb + 6) % 12) flags.push({ cn: '月破', en: 'Month Breaker: the day clashes the month — nothing important', sev: 3 });
+    if (db === (p.year.branch + 6) % 12) flags.push({ cn: '歲破', en: 'Year Breaker: the day clashes the year — nothing important', sev: 3 });
+    if (SHOU_SI[mb] === db) flags.push({ cn: '受死', en: 'Receive Death: avoid everything but hunting and burial', sev: 2 });
+    if (WANG_WANG[mb] === db) flags.push({ cn: '往亡', en: 'Gone Never Return: avoid travel, moving, taking office and marriage', sev: 2, acts: ['travel','move','marriage','office'] });
+    // 四離 / 四絕: the day before an equinox or solstice / before a 立 term
+    var nextTermToday = termStartsOn(y, m, d + 1);
+    if (nextTermToday) {
+      if (['春分','夏至','秋分','冬至'].indexOf(nextTermToday) >= 0) flags.push({ cn: '四離', en: 'Four Separations: the eve of ' + nextTermToday + ' — avoid starts and gatherings', sev: 2 });
+      if (['立春','立夏','立秋','立冬'].indexOf(nextTermToday) >= 0) flags.push({ cn: '四絕', en: 'Four Extinctions: the eve of ' + nextTermToday + ' — avoid starts and gatherings', sev: 2 });
+    }
+    if (lun && !lun.leap && YANG_GONG[lun.month + '-' + lun.day]) flags.push({ cn: '楊公忌', en: 'Yang Gong taboo day: avoid major starts', sev: 2 });
+    var worst = flags.reduce(function (a, f) { return Math.max(a, f.sev); }, 0);
+    return {
+      monthBranch: mb, officer: dayOfficer(mb, db), duty: dutySpirit(mb, db), mansion: lunarMansion(p.jdn),
+      joy: dir(JOY_GOD[ds]), wealth: dir(WEALTH_GOD[ds]), ghost: dir(FIVE_GHOST[ds]), sha: dir(DAY_SHA[db]),
+      clash: BRANCHES[(db + 6) % 12], stars: stars, flags: flags,
+      verdict: worst >= 3 ? 'avoid' : worst === 2 ? 'caution' : 'normal',
+      virtues: { tianDe: HEAVEN_VIRTUE[mb], tianDeHe: HEAVEN_VIRTUE_HE[mb], yueDe: MONTH_VIRTUE[mb], yueDeHe: MONTH_VIRTUE_HE[mb], yueKong: MONTH_VOID[mb] },
+      hours: BRANCHES.map(function (b, hb) { return hourSpirit(db, hb); })
+    };
+  }
+  /** The name of the solar term that begins on a civil date, or ''. */
+  function termStartsOn(y, m, d) {
+    var a = fourPillars(y, m, d, 0, 1).term, b = fourPillars(y, m, d, 23, 59).term;
+    return a && b && a.name !== b.name ? b.name : '';
   }
 
   // 空亡 (void/emptiness) branches for a pillar
@@ -316,6 +395,8 @@
     var vb = voidBranches(dayPillar.i);
     if (vb.indexOf(hourBranchIdx) >= 0) { score -= 2; notes.push('falls in the void'); }
     if (hourBranchIdx === branchClash(monthBranch)) { score -= 1; notes.push('clashes the month branch'); }
+    var hs = hourSpirit(db, hourBranchIdx);
+    if (hs.yellow) { score += 1; notes.push(hs.cn + ' yellow-path hour'); } else { score -= 1; notes.push(hs.cn + ' black-path hour'); }
     score = Math.max(0, Math.min(10, score));
     return { score: score, notes: notes };
   }
@@ -329,7 +410,8 @@
     branchClash: branchClash, branchHarm: branchHarm, THREE_HARMONY: THREE_HARMONY,
     produces: produces, controls: controls, tenGod: tenGod,
     TEN_GODS: TEN_GODS, TEN_GODS_EN: TEN_GODS_EN,
-    dayOfficer: dayOfficer, lunarMansion: lunarMansion, dutySpirit: dutySpirit,
+    dayOfficer: dayOfficer, lunarMansion: lunarMansion, dutySpirit: dutySpirit, hourSpirit: hourSpirit,
+    almanacDay: almanacDay, almanacMonthBranch: almanacMonthBranch, termStartsOn: termStartsOn,
     voidBranches: voidBranches, hourQuality: hourQuality,
     activityEn: activityEn, officerActivities: officerActivities,
     OFFICERS: OFFICERS, XIU: XIU, XIU_EN: XIU_EN, XIU_AUSPICE: XIU_AUSPICE, DUTY: DUTY

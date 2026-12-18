@@ -101,6 +101,7 @@
       out.push({ branch: b, branchCn: C.BRANCHES[b], range: C.rangeOf(b, dt), xiu: xiu, timing: r.score + (xiu ? (xiu.auspicious ? 0.5 : -0.5) : 0),
                  score: r.score, gate: r.gate, gateEn: r.gateEn, label: r.label, pillar: r.pillars ? r.pillars.hour.cn : '',
                  noble: !!r.noble, myNoble: !!r.myNoble, horse: !!r.horse, myHorse: !!r.myHorse,
+                 spirit: C.hourSpirit(C.fourPillars(dt.y, dt.m, dt.d, 12, 0).day.branch, b),
                  // The 子 slot starts at 23:00, which belongs to the next day; this day's own 子 hour is 00:00-00:59.
                  wuBuYu: !!r.wuBuYu || (b === 0 && !!S.disharmony.apply(null, (function () { var ez = C.branchClock(dt.y, dt.m, dt.d, 12), q = C.fourPillars(ez.y, ez.m, ez.d, ez.hour, ez.min); return [q.day.stem, q.hour.stem, q.hour.branch]; })())),
                  direction: r.bestDirection });
@@ -113,15 +114,20 @@
   function daily(dt, profile) {
     var p = C.fourPillars(dt.y, dt.m, dt.d, 12, 0);
     var lunar = A.toLunar(dt.y, dt.m, dt.d);
-    var off = C.dayOfficer(p.month.branch, p.day.branch);
-    var mansion = C.lunarMansion(p.jdn);
-    var duty = C.dutySpirit(p.month.branch, p.day.branch);
+    // The almanac reads the whole civil day in one month: the 節 day is already the new month.
+    var alm = C.almanacDay(dt.y, dt.m, dt.d);
+    var off = alm.officer;
+    var mansion = alm.mansion;
+    var duty = alm.duty;
     var hexagram = S.yijing(p, lunar);
 
     var score = 50;
     score += (off.rank - 1) * 12;
     score += duty.yellow ? 12 : -10;
     score += mansion.auspicious ? 8 : -6;
+    // Special days override the officer; the virtue stars soften a day.
+    alm.flags.forEach(function (f) { score -= f.sev >= 3 ? 30 : 12; });
+    alm.stars.forEach(function (st) { score += st.strong ? 15 : 5; });
 
     // Classical layer: Dong Gong activities for the officer, tempered by the mansion.
     var dg = C.officerActivities(off.cn);
@@ -139,6 +145,9 @@
     // Fall back to the plain-language lists when the classical tables are unavailable.
     if (!dos.length) dos = off.good.slice(0);
     if (!avoid.length) avoid = off.bad.slice(0);
+    // A 月破 or 歲破 day is 諸事不宜: nothing is promoted, whatever the officer says.
+    if (alm.verdict === 'avoid') { dos = ['routine work and rest only']; }
+    alm.flags.slice().reverse().forEach(function (f) { avoid.unshift(f.cn + ' — ' + f.en.split(': ')[1]); });
 
     var classical = {
       officerSuitable: dg.suitable, officerUnsuitable: dg.unsuitable,
@@ -167,7 +176,7 @@
     var ranked = hours.slice(0).sort(function (a, b) { return b.score - a.score; });
 
     return {
-      pillars: p, lunar: lunar, officer: off, mansion: mansion, duty: duty,
+      pillars: p, lunar: lunar, officer: off, mansion: mansion, duty: duty, almanac: alm,
       hexagram: hexagram, score: score, classical: classical,
       label: score >= 68 ? 'Strong day' : score >= 45 ? 'Workable day' : 'Low-key day',
       clashAnimal: clashAnimal, horseDay: horseDay, horse: S.horseOf(p.day.branch),

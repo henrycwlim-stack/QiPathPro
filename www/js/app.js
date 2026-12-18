@@ -697,6 +697,18 @@
           rows([
             ['Day officer', d.officer.cn + ' <small>' + d.officer.en + '</small>'],
             ['Duty spirit', d.duty.cn + ' <small>' + (d.duty.yellow ? 'Yellow path — favourable' : 'Black path — guarded') + '</small>'],
+          ].concat(d.almanac && d.almanac.flags.length ? [['Special days 特別日', d.almanac.flags.map(function (f) {
+            return '<b class="' + (f.sev >= 3 ? 'bad-t' : '') + '">' + f.cn + '</b> <small>' + f.en + '</small>'; }).join('<br>') +
+            (d.almanac.verdict === 'avoid' ? '<br><b class="bad-t">諸事不宜 — keep to routine work today.</b>' : '')]] : [])
+          .concat(d.almanac && d.almanac.stars.length ? [['Virtue stars 吉星', d.almanac.stars.map(function (st) {
+            return '<b>' + st.cn + '</b> <small>' + st.en + '</small>'; }).join('<br>') + '<small>a virtue star softens the day\'s minor afflictions</small>']] : [])
+          .concat(d.almanac ? [
+            ['Directions 方位', '喜神 Joy ' + d.almanac.joy.text + '<br>財神 Wealth ' + d.almanac.wealth.text +
+              '<br><span class="bad-t">煞 ' + d.almanac.sha.text + '</span> · 五鬼 ' + d.almanac.ghost.text +
+              '<small>face the Joy or Wealth direction for meetings and deals; avoid facing the 煞 direction for anything that matters</small>'],
+            ['Yellow-path hours 黃道時', d.almanac.hours.map(function (hs, hb) { return hs.yellow ? C.BRANCHES[hb] + ' ' + hs.cn : ''; })
+              .filter(Boolean).join(' · ') + '<small>hours ruled by a favourable spirit; the hour strip on Now weighs them in</small>']] : [])
+          .concat([
             ['Lunar mansion', d.mansion.cn + '宿 <small>' + d.mansion.en +
               (d.mansion.auspicious ? ' — auspicious' : ' — inauspicious') + '</small>'],
             ['Solar term', d.term.name + ' <small>' + d.term.en + '</small>'],
@@ -709,7 +721,7 @@
             ['Five Disharmony Hour 五不遇时', (function () { var w = S.wuBuYuHour(p.day.stem); return w.pillar + ' <small>' + w.range +
               ' · the hour stem attacks the day stem; avoid it for anything important</small>'; })()],
             ['Day sound', p.day.nayin]
-          ])) +
+          ]))) +
         block('Classical date selection', 'Dong Gong activities and the ruling mansion',
           '<div class="advice"><section class="do"><h3>宜 Suitable</h3><ul>' +
           (d.classical.officerSuitable.length
