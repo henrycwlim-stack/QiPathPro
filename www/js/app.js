@@ -11556,7 +11556,20 @@
   /* ---------------- Destiny › Together: two charts read side by side (合婚) ---------------- */
   // The other people are stored inside the signed-in profile, so their birth details stay with the person who entered
   // them. Another profile on this device can be copied in only with that profile's PIN.
-  var TG_TYPES = { partner: 'Partner or spouse', family: 'Family member', friend: 'Friend', business: 'Business partner' };
+  var TG_TYPES = { partner: 'Partner or spouse', family: 'Family member', friend: 'Friend', business: 'Business partner',
+    colleague: 'Colleague', manager: 'Reporting manager', hod: 'Head of department', report: 'Direct report',
+    investor: 'Investment partner', advisor: 'Financial adviser' };
+  var TG_GROUPS = [['Personal', ['partner', 'family', 'friend']], ['Work', ['colleague', 'manager', 'hod', 'report']],
+    ['Money and business', ['business', 'investor', 'advisor']]];
+  function tgTypeOptions(sel) {
+    return TG_GROUPS.map(function (g) {
+      return '<optgroup label="' + g[0] + '">' + g[1].map(function (k) {
+        return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + TG_TYPES[k] + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+  }
+  var TG_ROLE_HEAD = { colleague: 'Working together', manager: 'You and your manager', hod: 'You and your head of department',
+    report: 'Leading ' , investor: 'Investing together', advisor: 'Taking their financial advice' };
+  var tgGroup = false, tgGroupIds = null, tgGroupType = 'colleague';
   function tgKey() { return 'qipath.together.' + user.id; }
   function loadTogether() { try { return JSON.parse(localStorage.getItem(tgKey()) || '[]'); } catch (e) { return []; } }
   function saveTogether(list) { try { localStorage.setItem(tgKey(), JSON.stringify(list)); return true; } catch (e) { return false; } }
@@ -11787,6 +11800,7 @@
   function renderTogether(host) {
     var list = loadTogether();
     if (!list.length || tgAdding) { renderTogetherForm(host, list); return; }
+    if (tgGroup && list.length >= 1) { renderTogetherGroup(host, list); return; }
     var pt = list.filter(function (x) { return x.id === tgSel; })[0] || list[0];
     tgSel = pt.id;
     var other, res, rm = null, year = solarYearNow();
@@ -11809,15 +11823,15 @@
     host.innerHTML =
       '<div class="chips" id="tgChips">' + list.map(function (x) {
         return '<button class="chip" data-tg="' + x.id + '"' + (x.id === pt.id ? ' aria-selected="true"' : '') + '>' + esc(x.name) + '</button>'; }).join('') +
-        '<button class="chip" id="tgAdd">+ Add someone</button></div>' +
+        '<button class="chip" id="tgAdd">+ Add someone</button>' +
+        (list.length >= 1 ? '<button class="chip" id="tgGrp">Group of ' + (list.length >= 2 ? '3 or more' : '2+') + '</button>' : '') + '</div>' +
       block(esc(user.name) + ' &amp; ' + esc(pt.name), TG_TYPES[pt.type] + ' &middot; born ' + fmt(pt.birth) + ' ' +
           String(pt.birth.hour).padStart(2, '0') + ':' + String(pt.birth.min).padStart(2, '0'),
         '<div class="verdictbar"><span class="big ' + bandCls + '">' + res.band + '</span><span class="sub">' + other.pillars.day.cn + ' day &middot; ' +
           esc(other.deep.dayMasterEn) + (other.deep.strong ? ' (strong)' : ' (weak)') + '</span></div>' +
         '<div class="panel plain" style="margin-top:10px">' + esc(res.summary) + '</div>' +
         // The relationship can be changed here; attraction, desire and intimacy are read only for a partner.
-        '<label for="tgRel">Relationship</label><select id="tgRel">' + Object.keys(TG_TYPES).map(function (k) {
-          return '<option value="' + k + '"' + (k === pt.type ? ' selected' : '') + '>' + TG_TYPES[k] + '</option>'; }).join('') + '</select>' +
+        '<label for="tgRel">Relationship</label><select id="tgRel">' + tgTypeOptions(pt.type) + '</select>' +
         (pt.type !== 'partner' ? '<div class="hint">Attraction, desire and intimacy are read only for a partner or spouse. Change the relationship above to include them.</div>'
           : !withIntimacy ? '<div class="hint">Attraction, desire and intimacy are switched off in Profile › Relationship screen.</div>' : '')) +
       (tgx ? tgSynHtml(tgx, pt) + '<h2 class="tgdiv">The classic reading</h2>' : '') +
@@ -11829,6 +11843,14 @@
         return nm ? block('Nayin match 納音', 'separate from the scores above', rows(nm.map(function (x) {
           return [esc(x.label) + '<small>' + esc(x.area) + '</small>', x.a.cn + ' · ' + x.b.cn + '<div class="plain"><span class="' + (x.value > 0 ? 'good-t' : 'bad-t') + '">' + esc(x.tone) + ':</span> ' + esc(x.text) + '</div>'];
         }))) : '';
+      })() +
+      (function () {
+        var ri = res.items.filter(function (x) { return x.role; });
+        if (!ri.length) return '';
+        var head = pt.type === 'report' ? 'Leading ' + esc(pt.name) : TG_ROLE_HEAD[pt.type];
+        return block(head, 'the ' + esc((TG_TYPES[pt.type] || '').toLowerCase()) + ' reading: ' + (pt.type === 'investor' || pt.type === 'advisor' ? 'where money flows and who it serves' : 'who leads, who helps, where friction sits'),
+          '<div class="stack-sm">' + rows(ri.map(item)) + '</div>' +
+          '<div class="hint">Tendencies to manage the working relationship well. Judge people at work on what they do; never use a chart to hire, promote, rate or exclude anyone.</div>');
       })() +
       block('Ways to strengthen the relationship', 'start here',
         '<div class="panel plain"><ol style="margin:0;padding-left:20px">' + res.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') +
@@ -11856,6 +11878,7 @@
     host.querySelectorAll('[data-tg]').forEach(function (b) { b.onclick = function () { tgSel = b.dataset.tg; renderChart(); }; });
     tgGateWire(other);
     $('tgAdd').onclick = function () { tgAdding = true; renderChart(); };
+    if ($('tgGrp')) $('tgGrp').onclick = function () { tgGroup = true; renderChart(); };
     $('tgRel').onchange = function () {
       var l = loadTogether(); l.forEach(function (x) { if (x.id === pt.id) x.type = $('tgRel').value; }); saveTogether(l); renderChart();
     };
@@ -11882,6 +11905,64 @@
       ]);
   }
 
+  /* A group of you plus two or more saved people: each pair scored for one role, the team's formations,
+     clashes and element balance, and who connects the group. */
+  function renderTogetherGroup(host, list) {
+    if (!tgGroupIds) tgGroupIds = list.slice(0, 4).map(function (x) { return x.id; });
+    var chosen = list.filter(function (x) { return tgGroupIds.indexOf(x.id) >= 0; });
+    var people = [user], err = '';
+    chosen.forEach(function (x) { try { people.push(enrich(x)); } catch (e) { err = e.message; } });
+    var g = null;
+    if (people.length >= 2) { try { g = window.QPBazi.group(people, { type: tgGroupType }); } catch (e) { err = e.message; } }
+    var nm = function (k) { return esc(people[k].name); };
+    var bandOf = function (s) { return s >= 5 ? 'good' : s >= 1 ? 'mid' : 'bad'; };
+    var cell = function (s) { var c = bandOf(s); return 'style="background:' + (c === 'good' ? 'rgba(80,170,110,.35)' : c === 'mid' ? 'rgba(200,170,80,.3)' : 'rgba(200,90,80,.35)') + '"'; };
+    var ROLE_PICK = ['colleague', 'friend', 'manager', 'hod', 'investor', 'advisor', 'business', 'family'];
+    var html = '<div class="chips"><button class="chip" id="tgOne">&larr; One person</button></div>' +
+      block('Group compatibility', 'you plus the people you tick below, read for one kind of relationship',
+        '<label for="tgGType">Read the group as</label><select id="tgGType">' + ROLE_PICK.map(function (k) {
+          return '<option value="' + k + '"' + (k === tgGroupType ? ' selected' : '') + '>' + (k === 'manager' ? 'You and your reports or manager' : TG_TYPES[k] + 's') + '</option>'; }).join('') + '</select>' +
+        '<div class="stack-sm" style="margin-top:8px">' + list.map(function (x) {
+          return '<label style="display:flex;gap:10px;align-items:center;margin:0;justify-content:flex-start"><input type="checkbox" style="width:20px;height:20px;flex:0 0 auto;margin:0" data-gid="' + x.id + '"' + (tgGroupIds.indexOf(x.id) >= 0 ? ' checked' : '') + '>' +
+            '<span style="flex:1">' + esc(x.name) + ' <small style="color:var(--muted)">· ' + esc(TG_TYPES[x.type] || x.type) + '</small></span></label>'; }).join('') + '</div>' +
+        (list.length < 2 ? '<div class="hint">Add at least one more person (+ Add someone) for a group of three.</div>' : '') +
+        (err ? '<div class="notice">' + esc(err) + '</div>' : ''));
+    if (g) {
+      var n = people.length, mat = function (i, j) { var p = g.pairs.filter(function (q) { return (q.a === i && q.b === j) || (q.a === j && q.b === i); })[0]; return p ? p.score : null; };
+      html += block('Pair by pair', 'each score is the same reading as the one-to-one screen; green works naturally, amber with effort, red needs care',
+        '<table class="heat"><tr><th></th>' + people.map(function (x, k) { return '<th>' + nm(k) + '</th>'; }).join('') + '</tr>' +
+        people.map(function (x, i) { return '<tr><th>' + nm(i) + '</th>' + people.map(function (y, j) {
+          var s = mat(i, j); return i === j ? '<td>—</td>' : '<td ' + cell(s) + '>' + s + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>');
+      var it = [];
+      it.push(['<span class="good-t">The connector</span><small>highest average</small>', '<div class="plain">' + nm(g.connector) +
+        ' gets on best with the rest of the group on average. Route introductions, hand-offs and difficult messages through them.</div>']);
+      g.best.forEach(function (p) { if (p.score >= 1) it.push(['<span class="good-t">Strong pair</span><small>' + p.score + '</small>', '<div class="plain">' + nm(p.a) + ' and ' + nm(p.b) +
+        ' work well together (' + esc(p.band.toLowerCase()) + '). Pair them on the work that matters most.</div>']); });
+      g.worst.forEach(function (p) { it.push(['<span class="bad-t">Needs care</span><small>' + p.score + '</small>', '<div class="plain">' + nm(p.a) + ' and ' + nm(p.b) +
+        (p.score < 0 ? ' rub each other the wrong way.' : ' do not click naturally.') + ' Give them clearly separate responsibilities, agree hand-offs in writing, and keep a third person in key discussions.</div>']); });
+      g.frames.forEach(function (f) { it.push(['<span class="good-t">Team formation</span><small>' + f.cn + '</small>', '<div class="plain">' +
+        f.members.map(nm).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' together complete a ' + f.elemEn + ' frame (三合): as a unit they pull in the same direction, strongest on ' +
+        ['growth and new projects', 'visibility, sales and energy', 'steady operations and trust', 'rules, quality and execution', 'ideas, networking and flexibility'][f.elem] + '.</div>']); });
+      g.clashes.forEach(function (c) { it.push(['<span class="bad-t">' + (c.kind === 'clash' ? 'Clash' : 'Hidden friction') + '</span><small>' + c.cn + '</small>', '<div class="plain">' +
+        nm(c.a) + ' and ' + nm(c.b) + ' — their ' + c.pillar + ' branches ' + (c.kind === 'clash' ? 'clash: open disagreement over approach and pace.' : 'harm each other: misunderstandings and third parties between them.') +
+        ' Deal with each other directly and confirm decisions in writing.</div>']); });
+      var EL = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
+      var LACK = ['fresh ideas and long-term planning', 'energy, visibility and selling', 'patience, follow-through and trust', 'decisiveness, rules and quality control', 'flexibility, research and listening'];
+      it.push(['Team elements<small>五行</small>', '<div class="plain">' + EL.map(function (e, k) { return e + ' ' + Math.round(g.shares[k]) + '%'; }).join(' · ') +
+        '. Strongest: ' + EL[g.strongest] + '. Thinnest: ' + EL[g.weakest] + ' — the group may lack ' + LACK[g.weakest] + '; assign it to someone on purpose or bring it in from outside.</div>']);
+      it.push(['Who the group lifts<small>用神</small>', '<div class="plain">' + people.map(function (x, k) {
+        return nm(k) + ' ' + (g.fed[k] >= 5 ? 'is lifted by this group' : g.fed[k] >= -2 ? 'is neutral here' : 'may find this group tiring'); }).join('; ') + '.</div>']);
+      html += block('What the group adds up to', 'formations, frictions and balance', '<div class="stack-sm">' + rows(it) + '</div>') +
+        '<div class="hint">Tendencies to help a group work well together. Judge people on what they do; never use charts to hire, promote, rate or exclude anyone.</div>';
+    }
+    host.innerHTML = html;
+    $('tgOne').onclick = function () { tgGroup = false; renderChart(); };
+    $('tgGType').onchange = function () { tgGroupType = $('tgGType').value; renderChart(); };
+    host.querySelectorAll('[data-gid]').forEach(function (c) { c.onchange = function () {
+      tgGroupIds = Array.prototype.slice.call(host.querySelectorAll('[data-gid]')).filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.gid; });
+      renderChart(); }; });
+  }
+
   function renderTogetherForm(host, list) {
     var others = loadProfiles().filter(function (p) { return p.id !== user.id; });
     host.innerHTML = block('Read two charts together', 'compatibility and how to strengthen the relationship',
@@ -11892,8 +11973,7 @@
       '<label for="tgTime">Time of birth</label><input id="tgTime" type="time" value="12:00">' +
       '<label for="tgZone">Time zone at birth</label><select id="tgZone">' + zoneOptions('') + '</select>' +
       '<label for="tgGender">Gender</label><select id="tgGender"><option value="M">Male</option><option value="F">Female</option></select>' +
-      '<label for="tgType">Relationship</label><select id="tgType">' + Object.keys(TG_TYPES).map(function (k) {
-        return '<option value="' + k + '">' + TG_TYPES[k] + '</option>'; }).join('') + '</select>' +
+      '<label for="tgType">Relationship</label><select id="tgType">' + tgTypeOptions('friend') + '</select>' +
       '<button class="btn" id="tgSave">Read the two charts</button>' +
       (others.length ? '<div style="font-size:.85rem;color:var(--brass);margin:18px 0 0">Or copy from another profile on this device</div>' +
         '<label for="tgProf">Profile</label><select id="tgProf">' + others.map(function (p) {

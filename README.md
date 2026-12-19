@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.77 — Together: work and money roles, and group compatibility
+Version folder 10.77.0 (versionCode 163), copied from 10.76.0.
+New relationship types beside partner, family, friend and business partner: Colleague, Reporting manager, Head of department,
+Direct report, Investment partner and Financial adviser (grouped as Personal, Work, Money and business). Each gets its own
+reading on the Together screen: the other person's Day Master as a Ten God of yours, read for that role (正官 a fair boss,
+七殺 a demanding one, 印 a mentor or a protective adviser, 劫財 a rival for credit or a drain on your money, and so on), how they
+see you back, whether either is the other's Nobleman (天乙貴人), harm (害) between branches as office politics, and for money
+roles whether their chart carries your Wealth element or competes for it (比劫奪財). The AI reading is told the role and kept off
+attraction and intimacy. New Group view (the "Group of 3 or more" chip): you plus any saved people, read as colleagues, friends,
+a team under a manager, investors, advisers or family: a pair-by-pair score grid, the group's connector, the strongest and
+weakest pairs, 三合 frames the group completes, clashes and harms, the team's element balance and what it lacks, and who the
+group lifts. QPBazi.group() and QPBazi.roleLens() are exported.
+
 ### 10.76 — Almanac corrected against a published Tong Shu, and the missing day layer added
 Version folder 10.76.0 (versionCode 162), copied from 10.75.0.
 Checked day by day against a published 30-day Tong Shu planner (17 Dec 2026 – 17 Jan 2027) and an online almanac.

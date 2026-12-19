@@ -2259,7 +2259,18 @@
     steps:{type:'array', items:{type:'string'}}, caution:{type:'string'} },
     required:['headline','dynamics','strengths','frictions','communication','timing','steps','caution'] };
 
-  var TG_LABEL = { partner: 'romantic partners or spouses', family: 'family members', friend: 'friends', business: 'business partners' };
+  var TG_LABEL = { partner: 'romantic partners or spouses', family: 'family members', friend: 'friends', business: 'business partners',
+    colleague: 'colleagues at work', manager: 'person A and person A\'s reporting manager (person B)', hod: 'person A and the head of person A\'s department (person B)',
+    report: 'person A and a member of person A\'s team who reports to them (person B)', investor: 'investment partners',
+    advisor: 'person A and person A\'s financial adviser (person B)' };
+  var TG_ROLE_NOTE = {
+    colleague: 'Focus on working together: cooperation, competition for credit, office politics and how to split work.',
+    manager: 'Focus on the working relationship with a boss: earning trust, handling pressure and disagreement, being recognised, avoiding friction with a superior.',
+    report: 'Focus on leading this person well: delegation, motivation, authority and fair treatment.',
+    investor: 'Focus on money between partners: who brings deals, who controls risk, Rob Wealth (比劫奪財) dangers, and terms to agree in writing. Never recommend a specific investment.',
+    advisor: 'Focus on whether this adviser\'s style suits person A, conflicts of interest, and the checks person A should make. Never recommend a specific product or investment; remind them a chart is no substitute for checking licences and fees.'
+  };
+  TG_ROLE_NOTE.hod = TG_ROLE_NOTE.manager;
 
   function togetherPrompt(user, other, res) {
     var LIB = lib('bazi', 'compatibility marriage 合婚 spouse palace peach blossom ' + user.deep.dayMasterCn + ' ' + other.deep.dayMasterCn);
@@ -2280,6 +2291,7 @@
     return LIB + 'You are a master Bazi (八字) consultant reading the compatibility (合婚) of two people who are ' + TG_LABEL[res.type] +
       ', and advising them how to strengthen the relationship. English with Chinese terms in parentheses. These are tendencies, ' +
       'not a verdict on whether the relationship will last: never predict a break-up, never call a match doomed, and never take sides.\n\n' +
+      (TG_ROLE_NOTE[res.type] ? TG_ROLE_NOTE[res.type] + ' Never suggest hiring, firing, promoting or excluding anyone because of their chart. Leave attraction, desire, intimacy and sexual fields empty.\n\n' : '') +
       PLAIN_RULE +
       'PERSON A — ' + res.a + ':\n' + deepBlock(user.deep, user) + '\n\n' +
       'PERSON B — ' + res.b + ':\n' + deepBlock(other.deep, other) + '\n\n' +

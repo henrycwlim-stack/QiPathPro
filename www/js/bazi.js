@@ -1606,8 +1606,166 @@
    * the other's favourable elements, the day branches (the spouse palace) and year branches, Peach Blossom
    * and the romance stars (紅鸞 天喜) across the charts, and the spouse star. Every finding carries what it
    * means in everyday words and what to do, because the person reading it is rarely a practitioner.
-   * opts: { type: 'partner'|'family'|'friend'|'business', intimacy: bool, year }.
+   * opts: { type: 'partner'|'family'|'friend'|'business'|'colleague'|'manager'|'hod'|'report'|'investor'|'advisor',
+   *         intimacy: bool, year }. For the work and money roles, person a is the user and person b the other.
    */
+  /* ---------- roles: work and money relationships ----------
+   * The working relationship is read from the two Day Masters as Ten Gods of each other (who directs, who supports,
+   * who competes), whether the other person is the user's Nobleman (天乙貴人), and, for money roles, whether they
+   * share or drain the user's Wealth (比劫奪財). Each rule is a classical reading put in office terms. */
+  var ROLE = {
+    colleague: 'colleagues', manager: 'you and your reporting manager', hod: 'you and your head of department',
+    report: 'you and someone who reports to you', investor: 'investment partners', advisor: 'you and your financial adviser'
+  };
+  var GOD_GROUP = { '比肩': 'peer', '劫财': 'rival', '食神': 'output', '伤官': 'output2', '偏财': 'wealth', '正财': 'wealth',
+    '七杀': 'pressure', '正官': 'officer', '偏印': 'resource', '正印': 'resource' };
+  // [score, tone, what it means, what to do]: b's Day Master as a Ten God of a's, by role.
+  var ROLE_GOD = {
+    manager: {
+      officer: [2, 'good', 'You experience {b} as a fair, structured boss you can respect (正官): clear rules, clear expectations.', 'Work to their structure: agree goals in writing and report progress before you are asked.'],
+      pressure: [0, 'mixed', '{b} is a demanding boss to you (七殺): high standards, quick to push. It sharpens you when you are well supported, and wears you down when you are not.', 'Ask early for priorities and deadlines in writing, and push back on volume with facts, not feelings.'],
+      resource: [2, 'good', '{b} is a natural mentor to you (印): they protect, teach and vouch for you.', 'Ask for their guidance openly and credit them; mentors like to see their advice used.'],
+      peer: [0, 'mixed', '{b} treats you more as an equal than a subordinate (比肩): easy rapport, blurred lines of authority.', 'Respect the hierarchy in public even when it is relaxed in private.'],
+      rival: [-1, 'caution', '{b} sits as a rival to you (劫財): they can compete with you or take credit for your work.', 'Keep a written trail of your contributions and share results with the wider team, not only with them.'],
+      output: [0, 'mixed', 'You find {b} easy to deal with (食神), and you may come across as the more capable one.', 'Make them look good; it costs you little and builds trust.'],
+      output2: [-1, 'caution', 'Your work feeds {b} (傷官): you produce the ideas and they take them up the line. It can also turn into you questioning their decisions.', 'Raise disagreements privately and in writing, and make sure your name stays on your work.'],
+      wealth: [-1, 'caution', 'Your chart controls {b}\'s (財): you may find it hard to accept their authority, and they may sense it.', 'Show deference on their decisions; influence them through data and timing rather than direct challenge.']
+    },
+    report: {
+      wealth: [1, 'good', 'You direct {b} naturally (財): they take your lead and carry out plans.', 'Give clear briefs and recognise the delivery.'],
+      output: [1, 'good', '{b} turns your ideas into results (食神): an easy, productive working relationship.', 'Delegate whole tasks and let them run with them.'],
+      output2: [0, 'mixed', '{b} is capable and outspoken (傷官): good ideas, less patience with process.', 'Channel their ideas into proposals, and keep process rules explicit.'],
+      resource: [1, 'good', '{b} supports and advises you (印): a dependable right hand.', 'Use them as a sounding board, and protect their time.'],
+      officer: [-1, 'caution', '{b} tends to check and correct you (正官): useful rigour, but the roles can feel reversed.', 'Invite their checks openly; make the final call yours and explain it.'],
+      pressure: [-1, 'caution', '{b} can challenge your authority (七殺).', 'Set clear boundaries early and deal with challenges promptly and privately.'],
+      peer: [0, 'mixed', '{b} works with you as an equal (比肩).', 'Treat them as a partner on their area, and agree decision rights.'],
+      rival: [-1, 'caution', '{b} is ambitious towards your role (劫財).', 'Give them a visible stretch goal of their own so ambition works for the team.']
+    },
+    colleague: {
+      peer: [1, 'good', 'You and {b} are on the same wavelength (比肩): easy cooperation, mild competition.', 'Split work by strengths so you complement rather than duplicate.'],
+      rival: [-1, 'caution', 'You and {b} compete for the same recognition (劫財).', 'Agree who owns what up front, and credit each other publicly.'],
+      output: [1, 'good', 'You enjoy working with {b} (食神); ideas flow between you.', 'Pair up on creative or client work.'],
+      output2: [0, 'mixed', 'You bring out {b}\'s sharp, critical side, or they bring out yours (傷官).', 'Keep critique about the work, never the person.'],
+      wealth: [0, 'mixed', 'You tend to lead and {b} tends to follow (財).', 'Lead with requests, not instructions; you are not their manager.'],
+      officer: [0, 'mixed', '{b} keeps you disciplined (正官): reliable, by the book.', 'Use them as your checker on detail.'],
+      pressure: [-1, 'caution', '{b} puts pressure on you (七殺): deadlines, criticism, tension.', 'Agree hand-offs and dates in writing; escalate early rather than argue.'],
+      resource: [1, 'good', '{b} supports and helps you (印): a colleague who has your back.', 'Return the help; it keeps the support flowing.']
+    },
+    investor: {
+      peer: [-1, 'mixed', 'You and {b} want the same things from money (比肩): you agree easily, but can pile into the same risks.', 'Write down each partner\'s share, limits and exit before investing; appoint one of you as the sceptic.'],
+      rival: [-2, 'caution', '{b} sits as Rob Wealth to you (劫財): the classic sign of a partner who shares in, or drains, your money (比劫奪財).', 'Keep money in a joint structure with two signatures, never personal loans or guarantees; agree how profits and losses split in writing.'],
+      output: [1, 'good', '{b}\'s energy turns into results that feed your wealth (食神生財).', 'Let them source and run the venture while you hold the money controls.'],
+      output2: [1, 'mixed', '{b} is a deal-maker who generates wealth for you (傷官生財), with a taste for bending rules.', 'Back their deals, but insist on proper documentation and compliance.'],
+      wealth: [1, 'mixed', '{b} carries wealth energy for you (財): they bring opportunities, and you tend to control the money.', 'Make sure they are fairly rewarded, or they will take their deals elsewhere.'],
+      officer: [1, 'good', '{b} brings discipline to the money (正官): budgets, controls, risk limits.', 'Give them the risk-control role.'],
+      pressure: [-1, 'caution', '{b} pushes hard and fast on money (七殺).', 'Agree limits and cooling-off periods before any big commitment.'],
+      resource: [0, 'mixed', '{b} is protective and conservative with you (印): safe, sometimes too slow.', 'Use them as the second opinion before you commit.']
+    },
+    advisor: {
+      resource: [2, 'good', '{b} is protective of your interests (印): advice that looks after you first.', 'Still compare fees and get every recommendation in writing.'],
+      officer: [1, 'good', '{b} is disciplined and rule-bound with your money (正官).', 'Good for long-term plans; check they also understand your goals, not only the rules.'],
+      pressure: [-1, 'caution', '{b} can be pushy with you (七殺): high-pressure recommendations.', 'Never decide in the meeting; take 48 hours and a second opinion on any product.'],
+      rival: [-2, 'caution', '{b} sits as Rob Wealth to you (劫財): money tends to flow away through them — fees, churn, products that suit them more than you.', 'Ask for every fee and commission in writing, avoid products you do not fully understand, and keep the right to move your money freely.'],
+      peer: [0, 'mixed', '{b} thinks like you (比肩): comfortable, but may simply confirm your own biases.', 'Ask them to argue the opposite case before you invest.'],
+      output: [0, 'mixed', 'You find {b} easy to talk to (食神); you may end up steering them.', 'Let them challenge you; an adviser who agrees with everything is not advising.'],
+      output2: [-1, 'caution', '{b} is clever and persuasive (傷官), but can bend rules or oversell.', 'Check their licence and the product\'s fact sheet; read the fine print yourself.'],
+      wealth: [-1, 'caution', 'You control {b} (財): they may tell you what you want to hear.', 'Ask what they would advise someone more cautious, and why.']
+    }
+  };
+  ROLE_GOD.hod = ROLE_GOD.manager;
+  // How b sees a: for a boss, whether they naturally direct you or feel challenged by you.
+  var ROLE_BACK = {
+    manager: { wealth: [1, '{b} naturally sees you as someone to deploy and rely on.'], output: [1, '{b} sees you as someone who delivers their plans.'],
+      output2: [0, '{b} sees you as capable, with ideas of your own.'], officer: [-1, '{b} may feel checked or challenged by you.'], pressure: [-1, '{b} may feel challenged by you.'],
+      resource: [1, '{b} leans on you for support and advice.'], peer: [0, '{b} sees you as an equal.'], rival: [-1, '{b} may see you as competition.'] },
+    report: { officer: [1, '{b} sees you as a fair authority.'], pressure: [0, '{b} finds you demanding.'], resource: [1, '{b} sees you as a mentor.'],
+      peer: [0, '{b} sees you as an equal.'], rival: [-1, '{b} sees you as competition.'], wealth: [-1, '{b} may not fully accept your authority.'],
+      output: [0, '{b} finds you easy-going.'], output2: [0, '{b} sees you as the one with ideas.'] }
+  };
+  ROLE_BACK.hod = ROLE_BACK.manager;
+
+  /** The role reading for a work or money relationship: items plus a score to add. a = the user. */
+  function roleLens(a, b, type) {
+    var out = { items: [], score: 0 };
+    if (!ROLE[type]) return out;
+    var pa = a.pillars, pb = b.pillars, gA = C.tenGod(pa.day.stem, pb.day.stem).cn, gB = C.tenGod(pb.day.stem, pa.day.stem).cn;
+    var r = ROLE_GOD[type][GOD_GROUP[gA]];
+    if (r) {
+      var back = ROLE_BACK[type] && ROLE_BACK[type][GOD_GROUP[gB]];
+      out.score += r[0] + (back ? back[0] : 0);
+      out.items.push({ title: { manager: 'Working for them', hod: 'Working under them', report: 'Leading them', colleague: 'Working side by side',
+          investor: 'Money between you', advisor: 'Whose interest their advice serves' }[type],
+        cn: gA + (back ? ' · ' + gB : ''), tone: r[1], plain: r[2].replace(/\{b\}/g, b.name) + (back ? ' ' + back[1].replace(/\{b\}/g, b.name) : ''), todo: r[3] });
+    }
+    // Nobleman (天乙貴人): the other person's year or day branch is one of the user's Nobleman branches, and the reverse.
+    var nobA = NOBLEMAN[pa.day.stem] || [], nobB = NOBLEMAN[pb.day.stem] || [];
+    var helpsA = [pb.year.branch, pb.day.branch].some(function (x) { return nobA.indexOf(x) >= 0; });
+    var helpsB = [pa.year.branch, pa.day.branch].some(function (x) { return nobB.indexOf(x) >= 0; });
+    if (helpsA || helpsB) {
+      out.score += (helpsA ? 2 : 0) + (helpsB ? 1 : 0);
+      out.items.push({ title: 'A helpful person', cn: '天乙貴人', tone: 'good',
+        plain: helpsA && helpsB ? 'You are each other\'s Nobleman (天乙貴人): you tend to help and open doors for each other.'
+          : helpsA ? b.name + ' is your Nobleman (天乙貴人): someone who tends to help you, open doors or speak up for you.'
+          : 'You are ' + b.name + '\'s Nobleman (天乙貴人): you tend to be the one who helps them.',
+        todo: helpsA ? 'Keep them informed of what you are working on; help from a Nobleman comes when they know what you need.' : 'Your support for them builds goodwill you can draw on later.' });
+    }
+    // Hidden opposition: harm (害) between day or year branches is the classic sign of office politics.
+    var harmed = ['year', 'day'].filter(function (k) { var l = branchLink(pa[k].branch, pb[k].branch); return l && l.kind === 'harm'; });
+    if (harmed.length && (type === 'colleague' || type === 'manager' || type === 'hod' || type === 'report')) {
+      out.score -= 1;
+      out.items.push({ title: 'Office politics', cn: '六害', tone: 'caution', plain: 'Your ' + harmed.join(' and ') + ' branches harm each other (害): misunderstandings and third parties can come between you.',
+        todo: 'Deal with ' + b.name + ' directly rather than through others, and confirm important points by email.' });
+    }
+    // Money roles: does the other chart carry your Wealth element, or crowd it with your own element?
+    if (type === 'investor' || type === 'advisor') {
+      var de = a.deep.dayMasterElem, wealthE = mod(de + 2, 5), w = b.deep.shares[wealthE], same = b.deep.shares[de];
+      var weakNeeds = (a.deep.favourable || []).indexOf(de) >= 0;
+      if (w >= 25) { out.score += 1; out.items.push({ title: 'Wealth energy', cn: '財星 ' + C.ELEM_EN[wealthE], tone: 'good',
+        plain: b.name + '\'s chart is rich in your Wealth element (' + C.ELEM_EN[wealthE] + ', ' + Math.round(w) + '%).', todo: 'A good sign for money matters between you; keep the terms clear all the same.' }); }
+      if (same >= 30 && !weakNeeds) { out.score -= 1; out.items.push({ title: 'Competing for the same pot', cn: '比劫 ' + C.ELEM_EN[de], tone: 'caution',
+        plain: b.name + '\'s chart is heavy in your own element (' + C.ELEM_EN[de] + ', ' + Math.round(same) + '%), which classically competes for your wealth.', todo: 'Separate your money from theirs, and decide in advance who carries which risk.' }); }
+    }
+    return out;
+  }
+
+  /**
+   * A group of two or more people: every pair scored for the chosen role, the formations the group's branches
+   * complete together (三合 frames), clashes inside the group, the group's combined elements, and who connects best.
+   * people: [{ name, pillars, deep, gender }, ...]; opts.type as for compatibility.
+   */
+  var FRAMES = [{ b: [8, 0, 4], cn: '申子辰 水局', e: 4 }, { b: [11, 3, 7], cn: '亥卯未 木局', e: 0 }, { b: [2, 6, 10], cn: '寅午戌 火局', e: 1 }, { b: [5, 9, 1], cn: '巳酉丑 金局', e: 3 }];
+  function group(people, opts) {
+    opts = opts || {}; var type = opts.type || 'colleague', n = people.length, pairs = [], i, j;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+      var r = compatibility(people[i], people[j], { type: type });
+      pairs.push({ a: i, b: j, score: r.score, band: r.band });
+    }
+    var tot = people.map(function (x, k) { return pairs.reduce(function (s, p) { return s + (p.a === k || p.b === k ? p.score : 0); }, 0) / Math.max(1, n - 1); });
+    var frames = FRAMES.map(function (f) {
+      var who = f.b.map(function (br) { return people.map(function (x, k) { return [x.pillars.year.branch, x.pillars.day.branch].indexOf(br) >= 0 ? k : -1; }).filter(function (k) { return k >= 0; }); });
+      var complete = who.every(function (w) { return w.length; });
+      var members = {}; who.forEach(function (w) { w.forEach(function (k) { members[k] = 1; }); });
+      return complete && Object.keys(members).length >= 2 ? { cn: f.cn, elem: f.e, elemEn: C.ELEM_EN[f.e], members: Object.keys(members).map(Number) } : null;
+    }).filter(Boolean);
+    var clashes = [];
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) ['year', 'day'].forEach(function (k) {
+      var l = branchLink(people[i].pillars[k].branch, people[j].pillars[k].branch);
+      if (l && (l.kind === 'clash' || l.kind === 'harm')) clashes.push({ a: i, b: j, kind: l.kind, cn: l.cn, pillar: k });
+    });
+    var shares = [0, 1, 2, 3, 4].map(function (e) { return people.reduce(function (s, x) { return s + x.deep.shares[e]; }, 0) / n; });
+    var order = shares.map(function (v, e) { return e; }).sort(function (x, y) { return shares[y] - shares[x]; });
+    // Who in the group is fed by it: the average share of each person's favourable elements across everyone else.
+    var fed = people.map(function (x, k) {
+      var others = people.filter(function (y, m) { return m !== k; });
+      return Math.round(others.reduce(function (s, y) { return s + avgShare(y.deep, x.deep.favourable) - avgShare(y.deep, x.deep.unfavourable || []); }, 0) / Math.max(1, others.length));
+    });
+    var connector = tot.indexOf(Math.max.apply(null, tot));
+    var sorted = pairs.slice().sort(function (x, y) { return y.score - x.score; });
+    return { type: type, people: people.map(function (x) { return x.name; }), pairs: pairs, avg: tot, connector: connector,
+      best: sorted.slice(0, 2), worst: sorted.slice(-2).reverse().filter(function (p) { return p.score < 1; }),
+      frames: frames, clashes: clashes, shares: shares, strongest: order[0], weakest: order[4], fed: fed };
+  }
+
   var ELEM_PLAIN = ['growth, plans and encouragement', 'warmth, enthusiasm and affection',
     'stability, reliability and patience', 'structure, decisiveness and keeping promises',
     'calm, adaptability and emotional depth'];
@@ -1815,7 +1973,7 @@
     var A = a.deep, B = b.deep, pa = a.pillars, pb = b.pillars;
     var na = a.name, nb = b.name, items = [], intimacy = [], score = 0;
     function add(list, o) { list.push(o); return o; }
-    var daily = partner ? 'home life' : 'day-to-day dealings';
+    var daily = partner ? 'home life' : ROLE[type] ? 'working together' : 'day-to-day dealings';
 
     // 1. The two Day Masters: each person's core nature.
     var da = pa.day.stem, db = pb.day.stem, ea = A.dayMasterElem, eb = B.dayMasterElem, dm;
@@ -1898,7 +2056,7 @@
     if (yl && yl.kind !== 'same') {
       var good = yl.kind === 'union' || yl.kind === 'triad';
       score += good ? 1 : yl.kind === 'clash' ? -1 : 0;
-      add(items, { title: 'Families and friends', cn: '年支 ' + yl.cn, tone: good ? 'good' : 'caution',
+      add(items, { title: ROLE[type] ? 'Your wider circles' : 'Families and friends', cn: '年支 ' + yl.cn, tone: good ? 'good' : 'caution',
         plain: good ? 'Your families and social circles tend to get on.' : 'Your families or social circles may not mix easily.',
         todo: good ? 'Include each other\'s families and friends — it strengthens the bond.' : 'Keep family matters calm and separate where needed; do not take sides in family disputes.' });
     }
@@ -1908,6 +2066,9 @@
     add(items, { title: 'How you see each other', cn: ga.cn + ' · ' + gb.cn, tone: 'mixed',
       plain: na + ' experiences ' + nb + ' as ' + GOD_PLAIN[ga.cn] + '. ' + nb + ' experiences ' + na + ' as ' + GOD_PLAIN[gb.cn] + '.',
       todo: 'Knowing this helps you read each other\'s reactions kindly.' });
+
+    // 5b. Work and money roles: the role reading.
+    if (ROLE[type]) { var rl = roleLens(a, b, type); rl.items.forEach(function (x) { x.role = true; add(items, x); }); score += rl.score; }
 
     // 6. Attraction across the charts (partner only): Peach Blossom, romance stars, spouse star.
     var attraction = [];
@@ -2124,7 +2285,7 @@
   }
 
   global.QPBazi = {
-    compatibility: compatibility, AREAS: AREAS, AREA_ADVICE: AREA_ADVICE, AREA_ADVICE_NATAL: AREA_ADVICE_NATAL, areaResults: areaResults, areaLevel: areaLevel,
+    compatibility: compatibility, group: group, roleLens: roleLens, ROLE: ROLE, AREAS: AREAS, AREA_ADVICE: AREA_ADVICE, AREA_ADVICE_NATAL: AREA_ADVICE_NATAL, areaResults: areaResults, areaLevel: areaLevel,
     areasNatal: areasNatal, areasYear: areasYear, areasMonth: areasMonth, branchStars: branchStars, SIX_UNION: SIX_UNION, STEM_UNION: STEM_UNION, areasRelations: areasRelations, areasTogether: areasTogether,
     analyse: analyse, stageOf: stageOf, findStars: findStars, activeStars: activeStars, starsOnBranch: starsOnBranch, STAR_USE: STAR_USE, findRelations: findRelations,
     assessStrength: assessStrength, diagnose: diagnose, monthCommander: monthCommander, COMMAND: COMMAND,
