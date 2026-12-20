@@ -238,6 +238,18 @@
   function iso(jd) { var A = global.QPAstro, g = A.jdToLocal ? A.jdToLocal(jd) : A.jdToGreg(jd);
     return g.y + '-' + (g.m < 10 ? '0' : '') + g.m + '-' + (g.d < 10 ? '0' : '') + g.d; }
 
+  function monthsOf(user, N, year, yr) {
+    var A = global.QPAstro, terms = A.termsForYear(year), nextL = A.termsForYear(year + 1)[0].jd, months = [];
+    for (var k = 0; k < 12; k++) {
+      var t0 = terms[k * 2], t1 = k < 11 ? terms[k * 2 + 2] : { jd: nextL };
+      var g = A.jdToLocal ? A.jdToLocal(t0.jd + 0.6) : A.jdToGreg(t0.jd + 0.6);
+      var mp = C.fourPillars(g.y, g.m, g.d, 12, 0).month;
+      var mo = dress(mix(rate(user, N, mp), yr, 0.5));
+      mo.start = iso(t0.jd + 0.6); mo.end = iso(t1.jd - 0.4); mo.term = t0.name;
+      months.push(mo);
+    }
+    return months;
+  }
   function analyse(user, opts) {
     opts = opts || {};
     var A = global.QPAstro, F = global.QPFib, N = natal(user);
@@ -255,24 +267,94 @@
       var o = dress(rl ? mix(ry, rl, 0.4) : ry); o.year = y; o.luck = lk ? lk.pillar.cn : ''; o.current = y === nowY;
       years.push(o);
     }
-    var yp0 = yearPillar(year), yr = rate(user, N, yp0), terms = A.termsForYear(year), nextL = A.termsForYear(year + 1)[0].jd, months = [];
-    for (var k = 0; k < 12; k++) {
-      var t0 = terms[k * 2], t1 = k < 11 ? terms[k * 2 + 2] : { jd: nextL };
-      var g = A.jdToLocal ? A.jdToLocal(t0.jd + 0.6) : A.jdToGreg(t0.jd + 0.6);
-      var mp = C.fourPillars(g.y, g.m, g.d, 12, 0).month;
-      var mo = dress(mix(rate(user, N, mp), yr, 0.5));
-      mo.start = iso(t0.jd + 0.6); mo.end = iso(t1.jd - 0.4); mo.term = t0.name;
-      months.push(mo);
-    }
+    var yp0 = yearPillar(year), yr = rate(user, N, yp0), months = monthsOf(user, N, year, yr);
+    // For the current year, look ahead twelve months from today instead of over the solar year.
+    var days;
+    if (opts.today && year === nowY) {
+      var y1 = yearPillar(year + 1), yr1 = rate(user, N, y1), m1 = monthsOf(user, N, year + 1, yr1);
+      var end = (+opts.today.slice(0, 4) + 1) + opts.today.slice(4);
+      days = windfallDays(user, N, year, months, yr, true).concat(windfallDays(user, N, year + 1, m1, yr1, true))
+        .filter(function (d) { return d.iso >= opts.today && d.iso < end; });
+      rankDays(days);
+    } else { days = windfallDays(user, N, year, months, yr); }
+    var windows = windfallWindows(user, N, days, 8);
+    var guardDays = days.filter(function (d) { return d.warn.length; }).sort(function (a, b) { return a.score - b.score; }).slice(0, 6)
+      .sort(function (a, b) { return a.iso < b.iso ? -1 : 1; });
     var thisYear = years.filter(function (x) { return x.year === year; })[0] || dress(yr);
     return { natal: N, luck: luck, years: years, months: months, year: year, yearPillar: yp0.cn, yearRating: thisYear,
       best: { zheng: months.slice().sort(function (a, b) { return b.zheng - a.zheng; })[0],
               pian: months.slice().sort(function (a, b) { return b.pian - a.pian; })[0],
               heng: months.filter(function (m) { return m.heng >= 2; }).sort(function (a, b) { return b.heng - a.heng; }).slice(0, 3)
                 .sort(function (a, b) { return a.start < b.start ? -1 : 1; }) },
-      guard: months.filter(function (m) { return m.guard; }) };
+      guard: months.filter(function (m) { return m.guard; }), windows: windows, ahead: !!(opts.today && year === nowY), guardDays: guardDays, days: days };
   }
 
+  /* ---------------- 橫財 windows to the day ----------------
+   * Every day of the solar year is scored for windfall: the day pillar read against the chart (rate), plus half its
+   * month and a quarter of its year. Each day then gets an index: its percentile among all the days of that year
+   * (100 = the strongest day). Windows are runs of days in the top 12%, joined across a one-day gap. Each window
+   * carries its peak day, the two best hours of that day, and a likelihood band from the peak's index. The index is
+   * relative to the person's own year — how strongly the classical windfall markers line up — not the odds of a win. */
+  var HOURS = ['23:00–00:59', '01:00–02:59', '03:00–04:59', '05:00–06:59', '07:00–08:59', '09:00–10:59',
+    '11:00–12:59', '13:00–14:59', '15:00–16:59', '17:00–18:59', '19:00–20:59', '21:00–22:59'];
+  var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function rankDays(days) {
+    var sorted = days.map(function (d) { return d.score; }).sort(function (a, b) { return a - b; });
+    days.forEach(function (d) {
+      var below = 0; while (below < sorted.length && sorted[below] < d.score) below++;
+      var eq = 0; while (below + eq < sorted.length && sorted[below + eq] === d.score) eq++;
+      d.index = Math.round((below + eq / 2) / sorted.length * 100);
+    });
+  }
+  function windfallDays(user, N, year, monthList, yr, noRank) {
+    var A = global.QPAstro, t0 = A.termsForYear(year)[0].jd, t1 = A.termsForYear(year + 1)[0].jd, days = [];
+    for (var jd = Math.floor(t0 + 0.6) + 0.5; jd < t1 - 0.4; jd += 1) {
+      var g = A.jdToLocal ? A.jdToLocal(jd) : A.jdToGreg(jd), fp = C.fourPillars(g.y, g.m, g.d, 12, 0);
+      var isoD = g.y + '-' + (g.m < 10 ? '0' : '') + g.m + '-' + (g.d < 10 ? '0' : '') + g.d;
+      var mo = monthList.filter(function (m) { return m.start <= isoD && isoD <= m.end; })[0] || monthList[0];
+      var rd = rate(user, N, fp.day);
+      var sc = rd.heng + 0.5 * mo.heng + 0.25 * Math.max(0, yr.heng) + 0.15 * rd.pian;
+      days.push({ iso: isoD, y: g.y, m: g.m, d: g.d, wd: WD[new Date(Date.UTC(g.y, g.m - 1, g.d)).getUTCDay()], pillar: fp.day.cn,
+        month: mo.pillar, score: r1(sc), dayHeng: rd.heng, why: rd.why, warn: rd.warn, mWhy: mo.why });
+    }
+    if (!noRank) rankDays(days);
+    return days;
+  }
+  function bestHours(user, N, d) {
+    var hs = [];
+    for (var k = 0; k < 12; k++) {
+      var hp = C.fourPillars(d.y, d.m, d.d, k === 0 ? 0 : 2 * k, 0).hour, r = rate(user, N, hp);
+      hs.push({ branch: C.BRANCHES[hp.branch], pillar: hp.cn, range: HOURS[hp.branch], score: r.heng + 0.3 * r.pian, why: r.why });
+    }
+    return hs.sort(function (a, b) { return b.score - a.score; }).slice(0, 2);
+  }
+  function likelihood(ix) {
+    return ix >= 99 ? { band: 'Very high', note: 'the strongest few days of your year' } : ix >= 96 ? { band: 'High', note: 'among the top 4% of your days' }
+      : ix >= 92 ? { band: 'Moderate', note: 'among the top 8% of your days' } : { band: 'Mild', note: 'above your usual days' };
+  }
+  function windfallWindows(user, N, days, max) {
+    var hot = days.map(function (d) { return d.index >= 88; }), out = [], i = 0;
+    while (i < days.length) {
+      if (!hot[i]) { i++; continue; }
+      var j = i; while (j + 1 < days.length && (hot[j + 1] || (j + 2 < days.length && hot[j + 2] && !hot[j + 1] && days[j + 1].warn.length === 0))) j++;
+      var run = days.slice(i, j + 1), peak = run.slice().sort(function (a, b) { return b.score - a.score; })[0];
+      var why = peak.why.concat(peak.mWhy).filter(function (x, k, a) { return a.indexOf(x) === k; });
+      var lk = likelihood(peak.index);
+      out.push({ start: run[0].iso, end: run[run.length - 1].iso, days: run.length, peak: peak.iso, peakWd: peak.wd, peakPillar: peak.pillar,
+        month: peak.month, index: peak.index, score: peak.score, likelihood: lk.band, likelihoodNote: lk.note, why: why,
+        warn: peak.warn, hours: bestHours(user, N, peak),
+        list: run.map(function (d) { return { iso: d.iso, wd: d.wd, pillar: d.pillar, index: d.index }; }) });
+      i = j + 1;
+    }
+    return out.sort(function (a, b) { return b.score - a.score; }).slice(0, max || 8).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  }
+
+  // Singapore Pools draw days inside a window: 4D on Wed, Sat and Sun; TOTO on Mon and Thu.
+  function draws(x) {
+    var d4 = x.list.filter(function (d) { return ['Wed', 'Sat', 'Sun'].indexOf(d.wd) >= 0; }).map(function (d) { return d.iso + ' ' + d.wd; });
+    var dt = x.list.filter(function (d) { return ['Mon', 'Thu'].indexOf(d.wd) >= 0; }).map(function (d) { return d.iso + ' ' + d.wd; });
+    return (d4.length ? '; 4D draws: ' + d4.join(', ') : '') + (dt.length ? '; TOTO draws: ' + dt.join(', ') : '');
+  }
   /** A plain-text summary for the AI and for Ask. */
   function text(w, name) {
     var N = w.natal, L = [];
@@ -288,8 +370,12 @@
     L.push('Luck pillars (正財/偏財/橫財): ' + w.luck.map(function (l) { return l.pillar + ' ' + l.start.slice(0, 4) + (l.current ? '*' : '') + ' ' + l.zheng + '/' + l.pian + '/' + l.heng; }).join(', '));
     L.push('Years: ' + w.years.map(function (y) { return y.year + ' ' + y.pillar + ' ' + y.zheng + '/' + y.pian + '/' + y.heng + (y.warn.length ? ' [' + y.warn.join('; ') + ']' : ''); }).join(', '));
     L.push('Months of ' + w.year + ': ' + w.months.map(function (m) { return m.pillar + ' ' + m.start + ' ' + m.zheng + '/' + m.pian + '/' + m.heng + (m.why.length ? ' (' + m.why.join('; ') + ')' : '') + (m.warn.length ? ' [' + m.warn.join('; ') + ']' : ''); }).join(' | '));
+    L.push('橫財 windows of ' + w.year + ' (index = percentile of the person\'s own days, 100 strongest): ' + (w.windows || []).map(function (x) {
+      return x.start + (x.end !== x.start ? ' to ' + x.end : '') + ', peak ' + x.peak + ' ' + x.peakWd + ' (' + x.peakPillar + ' day, index ' + x.index + ', ' + x.likelihood + '), best hours ' +
+        x.hours.map(function (h) { return h.branch + ' ' + h.range; }).join(' and ') + draws(x) + (x.why.length ? '; ' + x.why.join('; ') : '') + (x.warn.length ? ' [' + x.warn.join('; ') + ']' : ''); }).join(' | '));
+    L.push('Guard days: ' + (w.guardDays || []).map(function (d) { return d.iso + ' ' + d.pillar + ' (' + d.warn.join('; ') + ')'; }).join(', '));
     return L.join('\n');
   }
 
-  global.QPWealth = { analyse: analyse, natal: natal, rate: rate, text: text };
+  global.QPWealth = { analyse: analyse, natal: natal, rate: rate, text: text, draws: draws };
 })(typeof window !== 'undefined' ? window : this);

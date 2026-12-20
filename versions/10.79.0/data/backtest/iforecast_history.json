@@ -1,0 +1,163 @@
+{
+ "generatedAt": "2026-12-12T15:35:31.086Z",
+ "span": "1900–2025",
+ "daysRead": 46021,
+ "allDaysMean": 46.261,
+ "allDaysAdverse": 0.479,
+ "method": "Date-based tiers (Taiyi, Qi Zheng Si Yu, Qi Men day plate) at noon UTC; host = the established order. Null: the events moved ±1–365 days. Bar: p < 0.05 / 3.",
+ "primary": [
+  {
+   "id": "conflict",
+   "label": "Wars begun, uprisings and states ended: mean C_net on the day",
+   "events": 506,
+   "observed": 46.508,
+   "shiftedMean": 45.896,
+   "p": 0.717,
+   "shifts": 730
+  },
+  {
+   "id": "disaster",
+   "label": "Natural disasters and great fires: mean C_net on the day",
+   "events": 139,
+   "observed": 49.623,
+   "shiftedMean": 47.182,
+   "p": 0.949,
+   "shifts": 730
+  },
+  {
+   "id": "adverse",
+   "label": "All of these: share of days reading 45 or below",
+   "events": 645,
+   "observed": 0.456,
+   "shiftedMean": 0.481,
+   "p": 0.873,
+   "shifts": 730
+  }
+ ],
+ "tiers": [
+  {
+   "id": "tier1",
+   "label": "Tier 1 score on conflict days",
+   "events": 506,
+   "observed": -0.48,
+   "shiftedMean": -0.449,
+   "p": 0.361,
+   "shifts": 730
+  },
+  {
+   "id": "tier2",
+   "label": "Tier 2 score on conflict days",
+   "events": 506,
+   "observed": 0.053,
+   "shiftedMean": -0.002,
+   "p": 0.841,
+   "shifts": 730
+  },
+  {
+   "id": "tier6",
+   "label": "Tier 6 score on conflict days",
+   "events": 506,
+   "observed": 0.001,
+   "shiftedMean": -0.047,
+   "p": 0.74,
+   "shifts": 730
+  }
+ ],
+ "byKind": [
+  {
+   "id": "war began",
+   "label": "war began",
+   "events": 149,
+   "observed": 48.691,
+   "shiftedMean": 46.034,
+   "p": 0.962,
+   "shifts": 730
+  },
+  {
+   "id": "uprising",
+   "label": "uprising",
+   "events": 92,
+   "observed": 46.568,
+   "shiftedMean": 46.625,
+   "p": 0.483,
+   "shifts": 730
+  },
+  {
+   "id": "state ended",
+   "label": "state ended",
+   "events": 265,
+   "observed": 45.26,
+   "shiftedMean": 45.565,
+   "p": 0.409,
+   "shifts": 730
+  },
+  {
+   "id": "disaster",
+   "label": "disaster",
+   "events": 105,
+   "observed": 48.795,
+   "shiftedMean": 47.094,
+   "p": 0.813,
+   "shifts": 730
+  },
+  {
+   "id": "fire",
+   "label": "fire",
+   "events": 34,
+   "observed": 52.179,
+   "shiftedMean": 47.452,
+   "p": 0.936,
+   "shifts": 730
+  }
+ ],
+ "lowest": [
+  {
+   "label": "Slovak Socialist Republic",
+   "kind": "state ended",
+   "date": "1990-1-29",
+   "cnet": 2.6
+  },
+  {
+   "label": "Irish Free State",
+   "kind": "state ended",
+   "date": "1937-12-29",
+   "cnet": 4.1
+  },
+  {
+   "label": "Japanese coup d'état in French Indochina",
+   "kind": "uprising",
+   "date": "1945-3-9",
+   "cnet": 6.6
+  },
+  {
+   "label": "Russo-Ukrainian war",
+   "kind": "war began",
+   "date": "2014-2-20",
+   "cnet": 8.9
+  },
+  {
+   "label": "May Coup",
+   "kind": "uprising",
+   "date": "1903-5-28",
+   "cnet": 9
+  },
+  {
+   "label": "Yemeni Civil War",
+   "kind": "war began",
+   "date": "2014-9-16",
+   "cnet": 9.4
+  },
+  {
+   "label": "conflict in the Niger Delta",
+   "kind": "war began",
+   "date": "2003-3-12",
+   "cnet": 10
+  },
+  {
+   "label": "Austria–Hungary",
+   "kind": "state ended",
+   "date": "1918-10-28",
+   "cnet": 10.5
+  }
+ ]
+}

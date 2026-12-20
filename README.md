@@ -49,6 +49,16 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.79 — Wealth: 橫財 windows to the day, and AI investment, trade, bet and number picks
+Version folder 10.79.0 (versionCode 165), copied from 10.78.0.
+Every day is now scored for windfall (橫財): the day pillar read against the chart, plus half its month and a quarter of its
+year. Each day gets an index, its percentile among the days being looked at (the next 12 months for the current year, the solar
+year otherwise). Windows are runs of days in the top 12%; each shows its dates, the peak day and weekday, the two best hours of
+the peak day, a likelihood band (Very high 99+, High 96+, Moderate 92+, Mild), the reasons, the 4D (Wed, Sat, Sun) and TOTO
+(Mon, Thu) draw dates inside it, and a day-by-day list. Guard days (the weakest days carrying a warning) are listed too. The AI
+reading now recommends what to invest in (by favourable element, with entry, size and exit), when to trade, when to bet, and
+gives 4D and TOTO numbers built from the favourable elements' He Tu (河圖) digits, each tagged with its draw date.
+
 ### 10.78 — Wealth 財: 正財, 偏財 and 橫財
 Version folder 10.78.0 (versionCode 164), copied from 10.77.0.
 New Destiny › BaZi › Wealth screen (www/js/wealth.js, QPWealth). Natal: how much Direct Wealth (正財: salary, steady income,

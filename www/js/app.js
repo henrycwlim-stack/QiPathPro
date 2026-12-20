@@ -11968,7 +11968,8 @@
   var wlYearSel = null;
   function renderWealth(host) {
     var yNow = solarYearNow(), year = wlYearSel || yNow, w;
-    try { w = window.QPWealth.analyse(user, { year: year, thisYear: yNow }); }
+    var tdy = now(), tIso = tdy.y + '-' + pad2(tdy.m) + '-' + pad2(tdy.d);
+    try { w = window.QPWealth.analyse(user, { year: year, thisYear: yNow, today: tIso }); }
     catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
     var N = w.natal, toneCls = { good: 'good-t', mixed: '', caution: 'bad-t' };
     var lvCls = function (l) { return /Strong|Marked|Window|Good/.test(l) ? 'good-t' : /Absent|Faint|Weak|Closed/.test(l) ? 'bad-t' : ''; };
@@ -12015,27 +12016,50 @@
         '<div class="panel plain">' +
           'Best for Direct Wealth: <b>' + esc(bestZ.pillar) + '</b> (' + bestZ.start + ' → ' + bestZ.end + '). ' +
           'Best for Indirect Wealth: <b>' + esc(bestP.pillar) + '</b> (' + bestP.start + ' → ' + bestP.end + '). ' +
-          (w.best.heng.length ? 'Windfall windows: ' + w.best.heng.map(function (m) { return esc(m.pillar) + ' (' + m.start + ')'; }).join(', ') + '. ' : 'No strong windfall window this year. ') +
+          (w.best.heng.length ? 'Strongest windfall months: ' + w.best.heng.map(function (m) { return esc(m.pillar) + ' (' + m.start + ')'; }).join(', ') + ' — exact days below. ' : '') +
           (w.guard.length ? '<span class="bad-t">Guard your money in ' + w.guard.map(function (m) { return esc(m.pillar) + ' (' + m.start + ')'; }).join(', ') + '.</span>' : '') +
         '</div>' +
         '<div class="stack-sm" style="margin-top:8px">' + rows(w.months.map(function (m) {
           var tag = w.best.heng.indexOf(m) >= 0 ? ' <small class="good-t" style="display:inline">windfall window</small>' : m.guard ? ' <small class="bad-t" style="display:inline">guard money</small>' : '';
           var r = yrRow(m, m.pillar, m.start + ' → ' + m.end); r[0] = esc(m.pillar) + tag + '<small>' + m.start + ' → ' + m.end + '</small>'; return r;
         })) + '</div>') +
+      block('橫財 windows to the day', (w.ahead ? 'every day of the next 12 months' : 'every day of the solar year ' + year) + ' scored for windfall; the index is the day\'s rank among those days (100 = strongest)',
+        (w.windows.length ? '<div class="stack-sm">' + rows(w.windows.map(function (x) {
+          var lkCls = /Very high|High/.test(x.likelihood) ? 'good-t' : '';
+          var range = x.start === x.end ? x.start : x.start + ' → ' + x.end;
+          var dr = window.QPWealth.draws(x);
+          return ['<span class="' + lkCls + '">' + esc(x.likelihood) + ' · ' + x.index + '</span><small>' + range + (x.days > 1 ? ' · ' + x.days + ' days' : '') + '</small>',
+            '<div class="plain"><b>Peak ' + x.peak + ' (' + x.peakWd + ') · ' + esc(x.peakPillar) + ' day</b>, best hours ' +
+              x.hours.map(function (h) { return esc(h.branch) + ' ' + h.range; }).join(' and ') + '. <span style="color:var(--muted)">' + esc(x.likelihoodNote) + '.</span>' +
+              (x.why.length ? '<div style="margin-top:3px">' + esc(x.why.join('; ')) + '</div>' : '') +
+              (x.warn.length ? '<div class="bad-t" style="margin-top:3px">' + esc(x.warn.join('; ')) + '</div>' : '') +
+              (dr ? '<div style="margin-top:3px;color:var(--brass)">' + esc(dr.replace(/^; /, '').replace(/; /g, ' · ')) + '</div>' : '') +
+              (x.days > 1 ? '<details class="tech"><summary>Day by day</summary>' + x.list.map(function (d) { return d.iso + ' ' + d.wd + ' ' + esc(d.pillar) + ' · ' + d.index; }).join('<br>') + '</details>' : '') +
+            '</div>'];
+        })) + '</div>' : '<div class="panel plain">No day this year reaches the windfall threshold.</div>') +
+        (w.guardDays.length ? '<div class="panel plain" style="margin-top:8px"><span class="bad-t">Guard days</span> — keep money still: ' +
+          w.guardDays.map(function (d) { return d.iso + ' ' + d.wd + ' ' + esc(d.pillar); }).join(', ') + '.</div>' : '')) +
       block('Wealth through your luck pillars', 'ten-year periods',
         '<div class="stack-sm">' + rows(w.luck.map(function (o) { return yrRow(o, o.pillar + (o.current ? ' · now' : ''), o.start.slice(0, 4) + '–' + o.end.slice(0, 4) + ' · age ' + Math.round(o.from) + '–' + Math.round(o.to)); })) + '</div>') +
       block('AI reading of your wealth', '', '<div id="aiWealth"></div>') +
       '<div class="hint">Classical tendencies about how money comes and goes in your chart, not financial advice or a forecast of returns. ' +
-        'A windfall window is not a reason to bet more: lotteries and betting stay negative-sum whatever the chart, and the Numbers forecasts are for interest only. ' +
-        'For decisions about investing, borrowing or tax, talk to a licensed adviser.</div>';
+        'The windfall index ranks your own days by how strongly the classical markers line up; it is not the odds of a win. Lottery draws are random: ' +
+        'keep to a fixed stake you can afford to lose. Check investments with a licensed adviser.</div>';
     wireYearPicker('wl', host, function (y) { wlYearSel = y === yNow ? null : y; renderChart(); });
-    aiPanel('aiWealth', 'wealth', year + '.v1', function (cfg) { return window.QPAI.analyseWealth(cfg, user, w); }, [
+    aiPanel('aiWealth', 'wealth', year + '.v2', function (cfg) { return window.QPAI.analyseWealth(cfg, user, w); }, [
       { label: 'The headline', path: 'headline' },
       { label: 'Can you hold money (身財)', path: 'capacity' },
       { label: 'Direct Wealth 正財', path: 'zheng' },
       { label: 'Indirect Wealth 偏財', path: 'pian' },
       { label: 'Windfall 橫財', path: 'heng' },
+      { label: '橫財 windows', path: 'windows' },
       { label: 'How you make money best', path: 'ways' },
+      { label: 'What to invest in', path: 'invest' },
+      { label: 'When to trade', path: 'trades' },
+      { label: 'When to bet', path: 'bets' },
+      { label: '4D numbers', path: 'fourD' },
+      { label: 'TOTO numbers', path: 'toto' },
+      { label: 'How the numbers were chosen', path: 'numbersWhy' },
       { label: 'Luck pillars', path: 'luck' },
       { label: 'The years ahead', path: 'years' },
       { label: 'Month by month', path: 'months' },
