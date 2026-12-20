@@ -32,6 +32,21 @@
 
         </activity>
 
+        <!-- Home-screen widget: clock, 農曆 date, auspicious days and the best Qimen hours for a purpose -->
+        <receiver
+            android:name=".QiPathWidget"
+            android:exported="false"
+            android:label="QiPath Pro">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/qipath_widget_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

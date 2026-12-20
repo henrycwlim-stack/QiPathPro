@@ -4,4 +4,5 @@
     <string name="title_activity_main">QiPath Pro</string>
     <string name="package_name">com.qipath.pro</string>
     <string name="custom_url_scheme">com.qipath.pro</string>
+    <string name="widget_description">Clock, 農曆 date, auspicious days and the best Qimen hours and seats for your purpose</string>
 </resources>

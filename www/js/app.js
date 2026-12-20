@@ -5983,15 +5983,44 @@
       openManifestFor({ dt: dt, palace: { num: parseInt(l.q.p, 10) || null }, formations: form ? [form] : [] });
       return;
     }
+    // qipath://exec?d=2026-12-20&h=15&a=wealth — Strategic Execution for that hour and purpose (the widget's Seat button).
+    if (l.kind === 'exec' && /^\d{4}-\d{2}-\d{2}$/.test(l.q.d || '') && window.QPExec) {
+      var ed = l.q.d.split('-').map(Number), ew = { y: ed[0], m: ed[1], d: ed[2], hour: parseInt(l.q.h, 10) || 12, min: 30 };
+      try { execLast = { r: window.QPExec.read(ew, l.q.a || 'business'), dest: 0 }; } catch (e) { execLast = null; }
+      consultK = 'execution';
+      $('segConsult').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.k === 'execution')); });
+      show('consult');
+      return;
+    }
+    // qipath://day?d=2026-12-24 — the Almanac day screen for that date (today when d is left out).
+    if (l.kind === 'day') {
+      almanacDate = /^\d{4}-\d{2}-\d{2}$/.test(l.q.d || '') ? l.q.d : null; almanacH = 'day';
+      $('segAlmanac').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.h === 'day')); });
+      show('almanac');
+      return;
+    }
     var target = l.kind === 'qplanner' ? 'qplanner' : 'structures';
     consultK = target;
     $('segConsult').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.k === target)); });
     show('consult');
   }
+  /* The home-screen widget (android/.../QiPathWidget.java) cannot run this code, so the app hands it seven days at a time:
+     on launch, when it returns to the front after an hour or a date change, and when the profile changes. */
+  var widgetPushed = null;
+  function pushWidget(force) {
+    var W = capPlugin('QPWidget');
+    if (!W || !user || !window.QPWidgetData) return Promise.resolve(null);
+    var t = now(), stamp = user.id + '|' + fmt(t) + '|' + t.hour;
+    if (!force && widgetPushed === stamp) return Promise.resolve(null);
+    var data; try { data = window.QPWidgetData.build(user, { from: { y: t.y, m: t.m, d: t.d }, days: 7 }); } catch (e) { return Promise.resolve(null); }
+    widgetPushed = stamp;
+    return W.update({ data: JSON.stringify(data) }).catch(function () { return null; });
+  }
   (function listenForLinks() {
     var App = capPlugin('App'), LN = capPlugin('LocalNotifications');
     if (App) {
       App.addListener('appUrlOpen', function (e) { applyLink(parseLink(e.url)); });
+      App.addListener('appStateChange', function (st) { if (st && st.isActive && user) setTimeout(function () { pushWidget(false); }, 800); });
       if (App.getLaunchUrl) App.getLaunchUrl().then(function (r) { if (r && r.url) applyLink(parseLink(r.url)); }, function () {});
     }
     if (LN) LN.addListener('localNotificationActionPerformed', function (e) {
@@ -13410,6 +13439,14 @@
         '<div class="hint" id="pfDigestMsg">Names that day\'s strongest structure; tap it to open Strategy › Structures. The 06:00 email ' +
           'comes from the GitHub Actions job described in the README.</div></div>') +
 
+      block('Home-screen widget', 'clock, 農曆 date, auspicious days and Qimen hours on your home screen',
+        '<div class="panel"><div class="plain">Shows the time and date, the 農曆 date and 時辰, today\'s almanac rating with what it suits and avoids, ' +
+          'the next four days, the day\'s strongest Qimen structure, and for a purpose you pick (wealth, career, business, negotiation, learning, ' +
+          'clarity, courage, forgiveness, health, love, travel) the current hour and the best two ahead, each with the seat to take. ' +
+          'Seat opens Strategic Execution for that hour; Script opens its manifestation script.</div>' +
+          '<button class="btn" id="pfWidget">Add the widget to my home screen</button><div class="hint" id="pfWidgetMsg">' +
+          'Or long-press your home screen, choose Widgets and find QiPath Pro. It refreshes each time you open the app and covers seven days.</div></div>') +
+
       block('AI narrative analysis', 'your key, your account, called from this device',
         '<div class="panel">' +
         '<label for="aiProv">Provider</label>' +
@@ -13488,6 +13525,14 @@
       user = enrich(me);
       structCache = null; tgRomCache = {}; plannerState = null; monthlyState = null;
       renderProfile();
+    };
+    if ($('pfWidget')) $('pfWidget').onclick = function () {
+      var W = capPlugin('QPWidget'), msg = $('pfWidgetMsg');
+      if (!W) { msg.textContent = 'The widget works in the Android app.'; return; }
+      pushWidget(true).then(function () { return W.pin(); }).then(function (r) {
+        msg.textContent = r && r.requested ? 'Your launcher will ask where to place it.' :
+          'This launcher cannot add it from here: long-press your home screen, choose Widgets and find QiPath Pro.';
+      }, function (e) { msg.textContent = 'Could not add it: ' + (e && e.message || e); });
     };
     $('pfDigest').onchange = function () {
       var on = $('pfDigest').checked, p = digestPrefs(); p.notify = on; saveDigestPrefs(p);
@@ -14427,6 +14472,8 @@
     if (pendingLink) applyLink(pendingLink);
     // Keep the rolling notification window current; the scan runs after the first screen has drawn.
     if (digestPrefs().notify) setTimeout(function () { scheduleDigest(true); }, 1500);
+    // Hand the home-screen widget its next seven days, and again whenever the app comes back to the front.
+    setTimeout(function () { pushWidget(false); }, 2500);
 
     // Pull any new draw results in the background. Failures are silent — a stale archive
     // is not worth an error banner on launch.

@@ -16,7 +16,17 @@
     { id: 'love', label: 'Love and relationships', cn: '感情', good: ['休门', '生门'], bad: ['伤门', '杜门', '死门', '惊门'], note: 'Suits dates, proposals and mending a relationship.' },
     { id: 'study', label: 'Scholarly pursuits', cn: '學業', good: ['休门', '景门', '开门', '生门'], bad: ['死门', '惊门'], note: 'Suits exams, interviews, research and learning from a teacher.' },
     { id: 'health', label: 'Health', cn: '健康', good: ['生门', '开门'], bad: ['死门', '惊门'], note: 'Suits rest and appointments. The Death and Fear Doors are listed as unsuitable for treatment.' },
-    { id: 'leisure', label: 'Leisure and recreation', cn: '休閒', good: ['休门', '生门', '开门'], bad: ['死门', '惊门', '伤门'], note: 'Suits outings, gatherings and rest.' }
+    { id: 'leisure', label: 'Leisure and recreation', cn: '休閒', good: ['休门', '生门', '开门'], bad: ['死门', '惊门', '伤门'], note: 'Suits outings, gatherings and rest.' },
+    // QiPath's own purposes, built from each door's general nature (生 growth and money, 开 openings and authority, 休 rest and
+    // goodwill, 景 insight and display, 伤 force and competition) and a preferred deity (六合 agreement, 太阴 quiet counsel,
+    // 九天 boldness, 九地 holding and saving, 值符 backing from above). The books give no table for these.
+    { id: 'wealth', label: 'Wealth and money', cn: '財富', good: ['生门', '开门'], bad: ['死门', '惊门', '伤门', '杜门'], deity: ['九地', '太阴', '值符'], note: 'Suits asking for payment, pricing, buying assets and money talks.' },
+    { id: 'career', label: 'Career and promotion', cn: '事業', good: ['开门', '休门', '生门'], bad: ['死门', '惊门', '杜门'], deity: ['值符', '九天'], note: 'Suits interviews, pitching to seniors, asking for a role or a raise.' },
+    { id: 'negotiate', label: 'Negotiation', cn: '談判', good: ['开门', '休门', '生门'], bad: ['惊门', '伤门', '死门'], deity: ['六合', '太阴'], note: 'Suits negotiating terms, settling disputes and closing agreements.' },
+    { id: 'clarity', label: 'Clarity and decisions', cn: '清明', good: ['景门', '开门', '休门'], bad: ['死门', '杜门', '惊门'], deity: ['太阴', '值符'], note: 'Suits planning, reviewing options and making a decision.' },
+    { id: 'courage', label: 'Courage and confidence', cn: '勇氣', good: ['开门', '伤门', '景门'], bad: ['死门', '杜门', '休门'], deity: ['九天', '值符'], note: 'Suits speaking up, competing, confronting a problem and bold first steps.' },
+    { id: 'forgive', label: 'Forgiveness and reconciliation', cn: '寬恕', good: ['休门', '生门'], bad: ['伤门', '惊门', '死门'], deity: ['六合', '太阴', '九地'], note: 'Suits apologising, making peace and letting go of a grudge.' },
+    { id: 'travel', label: 'Travel', cn: '出行', good: ['开门', '休门', '生门'], bad: ['死门', '惊门', '伤门'], deity: ['九天', '六合'], note: 'Suits setting out, flights and road trips.' }
   ];
   // Pairs Strategic Executions marks the opposite way to the Compendium's table in all its activities. The app follows the Compendium and says so.
   var BOOKS_DIFFER = { '甲己': 'good', '乙壬': 'good', '丁庚': 'good', '戊壬': 'good', '辛丁': 'good', '壬辛': 'good', '壬甲': 'bad' };
@@ -32,6 +42,7 @@
     if (key === 'door_compels' || key === 'palace_compels') { dv = dv / 2; why.push(pa.gate + ' is compelled here, so it delivers less.'); }
     score += dv;
     score += GOOD_DEITY.indexOf(pa.spirit) >= 0 ? 1 : BAD_DEITY.indexOf(pa.spirit) >= 0 ? -1 : 0;
+    if (act.deity && act.deity.indexOf(pa.spirit) >= 0) { score += 1; why.push(pa.spirit + ' suits ' + act.label.toLowerCase() + '.'); }
     score += GOOD_STAR.indexOf(pa.starCn) >= 0 ? 1 : BAD_STAR.indexOf(pa.starCn) >= 0 ? -1 : 0;
     var here = forms.filter(function (f) { return (f.palaces || []).indexOf(pa.num) >= 0; });
     var good = here.filter(function (f) { return f.category === 'auspicious'; }), bad = here.filter(function (f) { return f.category === 'hostile'; });
@@ -46,8 +57,8 @@
       differs: differ ? 'Strategic Executions marks this pair ' + differ + ', against the Compendium.' : null };
   }
 
-  function read(when, actId) {
-    var act = activity(actId), res = Q.chartFor('hour', when), ch = res.chart, p = res.pillars, forms = res.formations, hazardNums = [];
+  function read(when, actId, pre) {
+    var act = activity(actId), res = pre || Q.chartFor('hour', when), ch = res.chart, p = res.pillars, forms = res.formations, hazardNums = [];
     forms.filter(function (f) { return HAZARDS.indexOf(f.id) >= 0; }).forEach(function (f) { (f.palaces || []).forEach(function (n) { hazardNums.push(n); }); });
     var list = OUTER.map(function (n) { return sector(ch.palacesByNumber[n], act, forms, hazardNums); }).sort(function (a, b) { return (b.usable - a.usable) || (b.score - a.score); });
     var best = list[0] && list[0].usable && list[0].score > 0 ? list[0] : null;
@@ -85,7 +96,14 @@
     return out.sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
   }
 
+  /** Every activity on one hour, the chart cast once: { id: result }. Used by the home-screen widget. */
+  function readAll(when, ids) {
+    var res = Q.chartFor('hour', when), out = {};
+    (ids || ACTIVITIES.map(function (a) { return a.id; })).forEach(function (id) { out[id] = read(when, id, res); });
+    return out;
+  }
+
   function dirOf(r, num) { return r.chart.palacesByNumber[num].dir; }
 
-  global.QPExec = { ACTIVITIES: ACTIVITIES, read: read, pitStop: pitStop, betterHours: betterHours, dirOf: dirOf };
+  global.QPExec = { ACTIVITIES: ACTIVITIES, read: read, readAll: readAll, pitStop: pitStop, betterHours: betterHours, dirOf: dirOf };
 })(typeof window !== 'undefined' ? window : this);

@@ -49,6 +49,25 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.80 — Home-screen widget: clock, 農曆, auspicious days and Qimen hours by purpose
+Version folder 10.80.0 (versionCode 166), copied from 10.79.0.
+A native Android home-screen widget (QiPathWidget.java, layout widget_qipath.xml, about 4×5 cells, resizable). It shows:
+- the time and date (TextClocks, ticking on their own), the 農曆 date (year name changing at Chinese New Year) and the current 時辰,
+  and the year, month and day pillars with the lunar mansion;
+- today's almanac rating (1–5 stars and Best / Good / Fair / Quiet / Avoid, from the officer, Yellow or Black Path, virtue stars and
+  special days, less one when the day clashes the person's year or Day branch), what the officer suits and what to avoid, the
+  clash sign and the wealth direction;
+- the next four days, each with its stars, officer and verdict (gold for Best, red for Avoid or a clash with the person);
+- the day's strongest Qimen structure, which opens its manifestation script;
+- a purpose picker (wealth, career, business, negotiation, learning, clarity, courage, forgiveness, health, love, travel) with the
+  current two-hour period and the best two ahead, each with the seat to take, door and formation, a Seat button
+  (qipath://exec, new: Strategic Execution for that hour and purpose) and a Script button (qipath://manifest).
+Taps on today or a day open the Almanac on that date (qipath://day, new). The app builds seven days (www/js/widget.js,
+QPWidgetData) and hands them over through a new plugin (QPWidget) on launch and whenever it returns to the front; a one-off alarm
+at each odd hour and at midnight redraws the widget. Profile has an "Add the widget to my home screen" button.
+Strategic Execution gains seven purposes of QiPath's own — wealth, career, negotiation, clarity, courage, forgiveness and travel —
+each with its doors and a preferred deity, and QPExec.readAll() casts the hour chart once for every purpose.
+
 ### 10.79 — Wealth: 橫財 windows to the day, and AI investment, trade, bet and number picks
 Version folder 10.79.0 (versionCode 165), copied from 10.78.0.
 Every day is now scored for windfall (橫財): the day pillar read against the chart, plus half its month and a quarter of its
