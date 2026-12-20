@@ -2628,6 +2628,7 @@
         ]);
     }
     else if (chartK === 'together') { renderTogether(host); }
+    else if (chartK === 'wealth') { renderWealth(host); }
     else if (chartK === 'areas') { renderLifeAreas(host); }
     else if (chartK === 'compass') { host.innerHTML = '<div id="fsCompass"></div>'; paintCompass(); }
     else if (chartK === 'office') { renderOffice(host); }
@@ -11963,6 +11964,87 @@
       renderChart(); }; });
   }
 
+  /* ---------------- 財 Wealth: 正財, 偏財, 橫財 ---------------- */
+  var wlYearSel = null;
+  function renderWealth(host) {
+    var yNow = solarYearNow(), year = wlYearSel || yNow, w;
+    try { w = window.QPWealth.analyse(user, { year: year, thisYear: yNow }); }
+    catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var N = w.natal, toneCls = { good: 'good-t', mixed: '', caution: 'bad-t' };
+    var lvCls = function (l) { return /Strong|Marked|Window|Good/.test(l) ? 'good-t' : /Absent|Faint|Weak|Closed/.test(l) ? 'bad-t' : ''; };
+    var st = function (n) { return '<span style="letter-spacing:1px">' + '★★★★★'.slice(0, n) + '<span style="opacity:.25">' + '★★★★★'.slice(0, 5 - n) + '</span></span>'; };
+    var item = function (title, cn, tone, plain, todo) {
+      return ['<span class="' + (toneCls[tone] || '') + '">' + esc(title) + '</span><small>' + esc(cn || '') + '</small>',
+        '<div class="plain">' + esc(plain) + (todo ? '<div class="todo"><b>What to do:</b> ' + esc(todo) + '</div>' : '') + '</div>'];
+    };
+    var kinds = [
+      ['正財', 'Direct Wealth', N.zheng, 'salary, steady income, savings · ' + N.zhengStem],
+      ['偏財', 'Indirect Wealth', N.pian, 'business, commission, investing · ' + N.pianStem],
+      ['橫財', 'Windfall', N.heng, 'unexpected money · ' + N.heng.score + ' of 5 markers']
+    ];
+    var Y = w.yearRating;
+    var tiles = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">' + kinds.map(function (k) {
+      return '<div class="panel" style="padding:8px;text-align:center"><div style="font-size:1.15rem">' + k[0] + '</div>' +
+        '<div class="' + lvCls(k[2].level) + '" style="font-size:.85rem">' + k[2].level + '</div><small style="color:var(--muted)">' + k[1] + '</small></div>'; }).join('') + '</div>';
+    var yrRow = function (o, label, sub) {
+      return [esc(label) + '<small>' + esc(sub) + '</small>',
+        '<div class="plain" style="font-size:.85rem">正財 ' + st(o.stars.zheng) + ' &nbsp;偏財 ' + st(o.stars.pian) + ' &nbsp;橫財 ' + st(o.stars.heng) +
+        (o.why.length ? '<div style="margin-top:3px">' + esc(o.why.join('; ')) + '</div>' : '') +
+        (o.warn.length ? '<div class="bad-t" style="margin-top:3px">' + esc(o.warn.join('; ')) + '</div>' : '') + '</div>'];
+    };
+    var bestZ = w.best.zheng, bestP = w.best.pian;
+    host.innerHTML =
+      block('Wealth 財', 'Day Master ' + esc(N.dm) + ' · your wealth element is ' + N.wealthEn + ' ' + N.wealthCn + ' (' + N.share + '% of your chart)',
+        '<div class="verdictbar"><span class="big ' + (N.capacity.tone === 'good' ? 'good' : N.capacity.tone === 'caution' ? 'bad' : 'mid') + '">' + esc(N.capacity.title) + '</span>' +
+          '<span class="sub">' + esc(N.capacity.cn) + '</span></div>' + tiles +
+        '<div class="panel plain" style="margin-top:10px">' + esc(N.capacity.plain) + '<div class="todo"><b>What to do:</b> ' + esc(N.capacity.todo) + '</div></div>') +
+      block('Your three kinds of wealth', 'what each is in your chart, and how to use it',
+        '<div class="stack-sm">' + rows([
+          item('Direct Wealth · ' + N.zheng.level, '正財', /Strong|Present/.test(N.zheng.level) ? 'good' : 'mixed', N.zheng.plain, N.zheng.todo),
+          item('Indirect Wealth · ' + N.pian.level, '偏財', /Strong|Present/.test(N.pian.level) ? 'good' : 'mixed', N.pian.plain, N.pian.todo),
+          item('Windfall · ' + N.heng.level, '橫財', /Marked|Present/.test(N.heng.level) ? 'good' : 'mixed', N.heng.plain, N.heng.todo),
+          item('Your wealth vault', '財庫 ' + N.vault.branch, N.vault.at.length ? 'good' : 'mixed', N.vault.plain, '')
+        ].concat(N.sources.map(function (x) { return item(x.title, x.cn, 'good', x.plain, ''); }))
+         .concat(N.leaks.map(function (x) { return item(x.title, x.cn, 'caution', x.plain, ''); }))) + '</div>') +
+      block('How you make money best', 'ranked from your chart',
+        '<div class="panel plain"><ol style="margin:0;padding-left:20px">' + N.ways.map(function (x) { return '<li>' + esc(x.label) + '</li>'; }).join('') + '</ol></div>') +
+      block('Wealth year by year', 'each year read with the luck pillar it falls in; five stars is strongest',
+        '<div class="stack-sm">' + rows(w.years.map(function (o) { return yrRow(o, o.year + ' ' + o.pillar + (o.current ? ' · now' : ''), o.god + (o.luck ? ' · luck ' + o.luck : '')); })) + '</div>') +
+      block('Month by month', 'solar months of ' + year + ' (' + w.yearPillar + '), each read with its year',
+        yearPicker('wl', year) +
+        '<div class="panel plain">' +
+          'Best for Direct Wealth: <b>' + esc(bestZ.pillar) + '</b> (' + bestZ.start + ' → ' + bestZ.end + '). ' +
+          'Best for Indirect Wealth: <b>' + esc(bestP.pillar) + '</b> (' + bestP.start + ' → ' + bestP.end + '). ' +
+          (w.best.heng.length ? 'Windfall windows: ' + w.best.heng.map(function (m) { return esc(m.pillar) + ' (' + m.start + ')'; }).join(', ') + '. ' : 'No strong windfall window this year. ') +
+          (w.guard.length ? '<span class="bad-t">Guard your money in ' + w.guard.map(function (m) { return esc(m.pillar) + ' (' + m.start + ')'; }).join(', ') + '.</span>' : '') +
+        '</div>' +
+        '<div class="stack-sm" style="margin-top:8px">' + rows(w.months.map(function (m) {
+          var tag = w.best.heng.indexOf(m) >= 0 ? ' <small class="good-t" style="display:inline">windfall window</small>' : m.guard ? ' <small class="bad-t" style="display:inline">guard money</small>' : '';
+          var r = yrRow(m, m.pillar, m.start + ' → ' + m.end); r[0] = esc(m.pillar) + tag + '<small>' + m.start + ' → ' + m.end + '</small>'; return r;
+        })) + '</div>') +
+      block('Wealth through your luck pillars', 'ten-year periods',
+        '<div class="stack-sm">' + rows(w.luck.map(function (o) { return yrRow(o, o.pillar + (o.current ? ' · now' : ''), o.start.slice(0, 4) + '–' + o.end.slice(0, 4) + ' · age ' + Math.round(o.from) + '–' + Math.round(o.to)); })) + '</div>') +
+      block('AI reading of your wealth', '', '<div id="aiWealth"></div>') +
+      '<div class="hint">Classical tendencies about how money comes and goes in your chart, not financial advice or a forecast of returns. ' +
+        'A windfall window is not a reason to bet more: lotteries and betting stay negative-sum whatever the chart, and the Numbers forecasts are for interest only. ' +
+        'For decisions about investing, borrowing or tax, talk to a licensed adviser.</div>';
+    wireYearPicker('wl', host, function (y) { wlYearSel = y === yNow ? null : y; renderChart(); });
+    aiPanel('aiWealth', 'wealth', year + '.v1', function (cfg) { return window.QPAI.analyseWealth(cfg, user, w); }, [
+      { label: 'The headline', path: 'headline' },
+      { label: 'Can you hold money (身財)', path: 'capacity' },
+      { label: 'Direct Wealth 正財', path: 'zheng' },
+      { label: 'Indirect Wealth 偏財', path: 'pian' },
+      { label: 'Windfall 橫財', path: 'heng' },
+      { label: 'How you make money best', path: 'ways' },
+      { label: 'Luck pillars', path: 'luck' },
+      { label: 'The years ahead', path: 'years' },
+      { label: 'Month by month', path: 'months' },
+      { label: 'Protecting your money', path: 'protect' },
+      { label: 'Steps', path: 'steps' },
+      { label: 'What would change this', path: 'caution' }
+    ]);
+  }
+
   function renderTogetherForm(host, list) {
     var others = loadProfiles().filter(function (p) { return p.id !== user.id; });
     host.innerHTML = block('Read two charts together', 'compatibility and how to strengthen the relationship',
@@ -14152,6 +14234,7 @@
       { g: 'Overview', label: 'Combined', s: 'chart', k: 'combined', when: function () { return false; } },
       { g: 'BaZi', label: 'BaZi', s: 'chart', k: 'bazi' }, { g: 'BaZi', label: 'Elements', s: 'chart', k: 'elements' }, { g: 'BaZi', label: 'Relations', s: 'chart', k: 'relations' },
       { g: 'BaZi', label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
+      { g: 'BaZi', label: 'Wealth 財', s: 'chart', k: 'wealth' },
       { g: 'Zi Wei & Qimen', label: 'Zi Wei', s: 'chart', k: 'zwds' }, { g: 'Zi Wei & Qimen', label: 'Qimen Destiny', s: 'chart', k: 'destiny' },
       { g: 'More systems', label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { g: 'More systems', label: 'He Luo', s: 'chart', k: 'heluo' },
       { g: 'More systems', label: 'Face Reading', s: 'chart', k: 'face' }, { g: 'More systems', label: 'Palm Reading', s: 'chart', k: 'palm' }] },

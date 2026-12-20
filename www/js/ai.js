@@ -2350,6 +2350,31 @@
       '  "steps": ["5 to 7 concrete, everyday steps to strengthen the relationship, most important first, each naming who does what."],\n' +
       '  "caution": "Where this reading is least certain — e.g. an uncertain birth time — and what would change it (50-80 words)."\n}';
   }
+  /* ---------- 財 Wealth: 正財, 偏財 and 橫財 ---------- */
+  var WEALTH_SCHEMA = { type: 'object', properties: {
+    headline: { type: 'string' }, capacity: { type: 'string' }, zheng: { type: 'string' }, pian: { type: 'string' },
+    heng: { type: 'string' }, ways: { type: 'string' }, luck: { type: 'string' }, years: { type: 'string' },
+    months: { type: 'string' }, protect: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
+    required: ['headline', 'capacity', 'zheng', 'pian', 'heng', 'ways', 'luck', 'years', 'months', 'protect', 'steps', 'caution'] };
+  function wealthPrompt(user, w) {
+    var LIB = lib('bazi', 'wealth 正財 偏財 財庫 食神生財 財多身弱 比劫奪財 ' + user.deep.dayMasterCn);
+    return LIB + 'You are a master Bazi (八字) consultant reading a person\'s wealth: Direct Wealth (正財, salary, steady income, savings), ' +
+      'Indirect Wealth (偏財, business, commission, trading, investment, side income) and windfall (橫財, unexpected money). ' +
+      'English with Chinese terms in parentheses. These are tendencies in a traditional model, not forecasts of money. ' +
+      'Never recommend a specific investment, product, ticker, trade, bet or lottery number, and never suggest borrowing to invest. ' +
+      'Windfall markers describe the shape of a life, not the odds of a ticket: lotteries and betting stay negative-sum whatever the chart, ' +
+      'so if you mention them at all, say a windfall window is not a reason to bet more. Be specific about dates and periods from the data.\n\n' +
+      PLAIN_RULE +
+      'THE CHART:\n' + deepBlock(user.deep, user) + '\n\n' +
+      'THE ENGINE\'S WEALTH READING (scores: about -2 weak to +3 strong; windfall 0 to 5 natal, 0 to 3 per period):\n' +
+      global.QPWealth.text(w, user.name) + '\n\n' +
+      'Write: headline (two sentences); capacity (身財: can they hold money, and what it means); zheng; pian; heng; ways (how this person ' +
+      'makes money best, ranked, with concrete examples of work); luck (the luck pillars for wealth, the current one first); years (the years ' +
+      'ahead for each kind of wealth); months (the best and the guarded months of ' + w.year + ', with dates); protect (how money leaks for ' +
+      'this chart and how to stop it); steps (5 to 7 concrete actions); caution (what would change this reading).';
+  }
+  function analyseWealth(cfg, user, w) { return call(cfg, wealthPrompt(user, w), WEALTH_SCHEMA); }
+
   function analyseTogether(cfg, user, other, res) {
     return call(cfg, addAreas(togetherPrompt(user, other, res), areasOr(function () { return global.QPBazi.areasTogether(user, other); }), 'how ' + res.b + ' bears on each area of ' + res.a), withAreas(TOGETHER_SCHEMA)); }
 
@@ -3282,7 +3307,7 @@
     askCharts: askCharts, askPrompt: askPrompt,
     PROTOCOLS: PROTOCOLS, sharpenQuestion: sharpenQuestion, writeWalkScript: writeWalkScript, walkScriptPrompt: walkScriptPrompt, withCounter: withCounter, deepDive: deepDive, DEEP_MAX: DEEP_MAX,
     analyseSanCai: analyseSanCai,
-    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether,
+    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth,
     analyseYijing: analyseYijing, analyseDayPick: analyseDayPick,
     analyseBaziForecast: analyseBaziForecast, analyseZwdsForecast: analyseZwdsForecast, analyseBaziYear: analyseBaziYear, analyseZwdsYear: analyseZwdsYear, analyseThreats: analyseThreats, analyseQimenYear: analyseQimenYear,
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,

@@ -49,6 +49,19 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.78 — Wealth 財: 正財, 偏財 and 橫財
+Version folder 10.78.0 (versionCode 164), copied from 10.77.0.
+New Destiny › BaZi › Wealth screen (www/js/wealth.js, QPWealth). Natal: how much Direct Wealth (正財: salary, steady income,
+savings) and Indirect Wealth (偏財: business, commission, investing) the chart holds, exposed or hidden and in which pillar;
+the capacity to carry wealth (身財: 身旺財旺, 身旺財弱, 財多身弱, or a following chart that flows into wealth); the wealth vault
+(財庫), and whether it is clashed open; sources (食神生財, 傷官生財, 財生官) and leaks (比劫奪財, 劫財 beside 偏財); a 0–5 windfall
+(橫財) score from classical markers (偏財 exposed and rooted, 食神生偏財, 沖開財庫, 馬帶財, 貴人帶財, 身強任財); and the ways the
+person makes money best, ranked. Periods: every luck pillar, the years from last year to five ahead (each mixed with its luck
+pillar), and the twelve solar months of any year (each mixed with its year) are rated for 正財, 偏財 and 橫財 with the reasons and
+warnings; the best month for each kind, up to three windfall windows, and guard-your-money months are called out. New AI reading
+(QPAI.analyseWealth), told never to recommend an investment, trade, bet or lottery number. The screen says plainly that a
+windfall window is not a reason to bet more.
+
 ### 10.77 — Together: work and money roles, and group compatibility
 Version folder 10.77.0 (versionCode 163), copied from 10.76.0.
 New relationship types beside partner, family, friend and business partner: Colleague, Reporting manager, Head of department,
