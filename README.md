@@ -49,6 +49,20 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.81 — Widget themed to the person: element colours, boosting animals, a calmer design
+Version folder 10.81.0 (versionCode 167), copied from 10.80.0.
+The home-screen widget now takes its colours from the signed-in profile's favourable elements: a background painted on the
+phone (QiPathWidget.background) in which the first favourable element flows into the second — jade for Wood, rose-coral for
+Fire, ochre for Earth, champagne silver for Metal, moonlit blue for Water — with a soft glow, ripple rings, a calm wave and a fine
+border, and accents in the first element's tone. A new row names the person's elements and the colours to wear, and shows
+medallions of up to three zodiac animals that support them (QPWidgetData.boostAnimals: the year sign's 六合 ally, the Day
+Master's 天乙貴人 Nobleman signs and the 三合 allies, raised when the animal's element is favourable and dropped when it clashes
+the person or carries an unfavourable element), each in its own element's colour; the first also stands faintly behind the
+widget as a guardian. Each day carries a short positive line in the spirit of its helpful element. Wording is gentler:
+Favours / Hold off, Excellent / Good / Steady / Gentle / Rest day, "a quiet day for" the clashed sign, and "a pause hour" where no
+seat is clean. Animal art: Twemoji (https://github.com/jdecked/twemoji) by Twitter, Inc. and contributors, licensed CC-BY 4.0,
+converted to tonal greys in android/app/src/main/res/drawable-nodpi/zodiac_*.png and tinted on the phone.
+
 ### 10.80 — Home-screen widget: clock, 農曆, auspicious days and Qimen hours by purpose
 Version folder 10.80.0 (versionCode 166), copied from 10.79.0.
 A native Android home-screen widget (QiPathWidget.java, layout widget_qipath.xml, about 4×5 cells, resizable). It shows:

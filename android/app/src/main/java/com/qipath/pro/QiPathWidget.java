@@ -8,7 +8,19 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.os.Bundle;
 import android.net.Uri;
 import android.os.Build;
 import android.widget.RemoteViews;
@@ -40,6 +52,129 @@ public class QiPathWidget extends AppWidgetProvider {
         {R.id.w_h2, R.id.w_h2_seat, R.id.w_h2_script},
         {R.id.w_h3, R.id.w_h3_seat, R.id.w_h3_script}};
     private static final int[] DAY_IDS = {R.id.w_d1, R.id.w_d2, R.id.w_d3, R.id.w_d4};
+    private static final int[][] ANIMAL_IDS = {{R.id.w_a1, R.id.w_a1t}, {R.id.w_a2, R.id.w_a2t}, {R.id.w_a3, R.id.w_a3t}};
+
+    /* Element palettes, index 0 Wood 1 Fire 2 Earth 3 Metal 4 Water: { deep, deep2, glow, accent, soft text }.
+       Quiet, low-saturation tones: jade, rose-coral, ochre, champagne silver and moonlit blue. */
+    private static final int[][] PAL = {
+        {0xFF101C16, 0xFF1C3226, 0xFF4F8A64, 0xFFA9D3B0, 0xFFDCEBDD},
+        {0xFF1E1216, 0xFF3A1F26, 0xFF9A4B4B, 0xFFEDB29C, 0xFFF4E1D9},
+        {0xFF1D170F, 0xFF372B1A, 0xFF8C6E39, 0xFFE2C487, 0xFFF1E6CF},
+        {0xFF16181D, 0xFF2B2E36, 0xFF8A8576, 0xFFE8E0CC, 0xFFF3EFE6},
+        {0xFF0C1520, 0xFF16293D, 0xFF3D6E9C, 0xFFA9C9E6, 0xFFDDE9F4}};
+    private static final String[] ELEM_CN = {"木", "火", "土", "金", "水"};
+
+    private static int withAlpha(int c, int a) { return (c & 0x00FFFFFF) | (a << 24); }
+
+    private static int animalRes(Context ctx, String key) {
+        return ctx.getResources().getIdentifier("zodiac_" + key, "drawable", ctx.getPackageName());
+    }
+
+    private static Bitmap loadAnimal(Context ctx, String key) {
+        int res = animalRes(ctx, key);
+        if (res == 0) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inScaled = false;
+        return BitmapFactory.decodeResource(ctx.getResources(), res, o);
+    }
+
+    /** A paint that turns the grey animal artwork into tones of one colour, keeping its shading. */
+    private static Paint tint(int color, int alpha) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float r = Color.red(color) / 255f, g = Color.green(color) / 255f, b = Color.blue(color) / 255f;
+        p.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
+            r, 0, 0, 0, 0,  0, g, 0, 0, 0,  0, 0, b, 0, 0,  0, 0, 0, alpha / 255f, 0})));
+        return p;
+    }
+
+    /** The widget's background: the first favourable element flowing into the second, a soft glow, ripple rings,
+        a calm wave and the first boosting animal as a faint guardian in the corner. */
+    private static Bitmap background(Context ctx, int w, int h, int e1, int e2, String guardian) {
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        int[] a = PAL[e1], b = PAL[e2];
+        float rad = Math.min(22 * dp, w / 10f);
+        RectF box = new RectF(0, 0, w, h);
+        Path clip = new Path();
+        clip.addRoundRect(box, rad, rad, Path.Direction.CW);
+        c.clipPath(clip);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new LinearGradient(0, 0, w, h, new int[]{a[0], a[1], b[1], b[0]}, new float[]{0f, 0.45f, 0.8f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(box, p);
+        // Glows: the main element high on the right, the second low on the left.
+        p.setShader(new RadialGradient(w * 0.88f, h * 0.06f, w * 0.75f, withAlpha(a[2], 0x66), withAlpha(a[2], 0), Shader.TileMode.CLAMP));
+        c.drawRect(box, p);
+        p.setShader(new RadialGradient(w * 0.05f, h * 0.95f, w * 0.7f, withAlpha(b[2], 0x40), withAlpha(b[2], 0), Shader.TileMode.CLAMP));
+        c.drawRect(box, p);
+        p.setShader(null);
+        // Ripple rings, as on still water.
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, dp * 0.8f));
+        for (int i = 1; i <= 6; i++) {
+            p.setColor(withAlpha(a[3], Math.max(8, 46 - i * 6)));
+            c.drawCircle(w * 0.9f, h * 0.05f, i * 26 * dp, p);
+        }
+        // A calm wave across the lower third.
+        for (int k = 0; k < 3; k++) {
+            Path wave = new Path();
+            float y0 = h * (0.62f + k * 0.035f);
+            wave.moveTo(-10, y0);
+            for (int x = 0; x <= 4; x++) {
+                float x1 = w * (x / 4f), xm = x1 - w / 8f;
+                wave.quadTo(xm, y0 + ((x % 2 == 0) ? -1 : 1) * 10 * dp, x1, y0);
+            }
+            p.setColor(withAlpha(k == 1 ? b[3] : a[3], 22 - k * 5));
+            c.drawPath(wave, p);
+        }
+        // The guardian animal, faint, in the lower right.
+        Bitmap an = guardian == null ? null : loadAnimal(ctx, guardian);
+        if (an != null) {
+            float s = w * 0.52f;
+            c.drawBitmap(an, null, new RectF(w - s * 0.95f, h - s * 0.98f, w + s * 0.05f, h + s * 0.02f), tint(a[3], 30));
+        }
+        // A fine border.
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1f, dp));
+        p.setColor(withAlpha(a[3], 0x55));
+        c.drawRoundRect(new RectF(dp / 2, dp / 2, w - dp / 2, h - dp / 2), rad, rad, p);
+        return bm;
+    }
+
+    /** A medallion: the animal in its own element's colour inside a fine double ring. */
+    private static Bitmap medallion(Context ctx, String key, int elem) {
+        int n = 132;
+        Bitmap bm = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        int[] pal = PAL[Math.max(0, Math.min(4, elem))];
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new RadialGradient(n / 2f, n / 2f, n / 2f, withAlpha(pal[2], 0x70), withAlpha(pal[0], 0xB0), Shader.TileMode.CLAMP));
+        c.drawCircle(n / 2f, n / 2f, n / 2f - 3, p);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.5f);
+        p.setColor(withAlpha(pal[3], 0xCC));
+        c.drawCircle(n / 2f, n / 2f, n / 2f - 3, p);
+        p.setStrokeWidth(1f);
+        p.setColor(withAlpha(pal[3], 0x66));
+        c.drawCircle(n / 2f, n / 2f, n / 2f - 9, p);
+        Bitmap an = loadAnimal(ctx, key);
+        if (an != null) c.drawBitmap(an, null, new RectF(n * 0.17f, n * 0.15f, n * 0.83f, n * 0.81f), tint(pal[3], 255));
+        return bm;
+    }
+
+    private static String gentle(String verdict) {
+        if ("Best".equals(verdict)) return "Excellent";
+        if ("Fair".equals(verdict)) return "Steady";
+        if ("Quiet".equals(verdict)) return "Gentle";
+        if ("Avoid".equals(verdict)) return "Rest day";
+        return verdict;
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager mgr, int id, Bundle opts) {
+        render(ctx, mgr, id);
+    }
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -155,16 +290,53 @@ public class QiPathWidget extends AppWidgetProvider {
             if (ti < 0) { empty(ctx, v, days == null ? "Open QiPath Pro once to load your days." : "Open QiPath Pro to refresh — the saved days have run out."); mgr.updateAppWidget(id, v); return; }
             JSONObject d = days.getJSONObject(ti);
 
+            // Theme from the person's favourable elements.
+            JSONObject theme = data.optJSONObject("theme");
+            JSONArray els = theme == null ? null : theme.optJSONArray("elems");
+            int e1 = els != null && els.length() > 0 ? els.optInt(0, 2) : 2, e2 = els != null && els.length() > 1 ? els.optInt(1, e1) : e1;
+            e1 = Math.max(0, Math.min(4, e1)); e2 = Math.max(0, Math.min(4, e2));
+            int acc = PAL[e1][3], acc2 = PAL[e2][3], soft = PAL[e1][4];
+            JSONArray animals = data.optJSONArray("animals");
+            String guardian = animals != null && animals.length() > 0 ? animals.getJSONObject(0).optString("key") : null;
+            Bundle o = mgr.getAppWidgetOptions(id);
+            float dens = ctx.getResources().getDisplayMetrics().density;
+            int wdp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), hdp = o == null ? 0 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+            if (wdp < 200) wdp = 320; if (hdp < 250) hdp = 470;
+            float sc = Math.min(dens, 640f / wdp);
+            v.setImageViewBitmap(R.id.w_bg, background(ctx, Math.round(wdp * sc), Math.round(hdp * sc), e1, e2, guardian));
+            int[] accIds = {R.id.w_lunar, R.id.w_affirm, R.id.w_prev, R.id.w_next, R.id.w_h1_seat, R.id.w_h1_script, R.id.w_h2_seat, R.id.w_h2_script, R.id.w_h3_seat, R.id.w_h3_script};
+            for (int ai : accIds) v.setTextColor(ai, acc);
+            v.setTextColor(R.id.w_struct, acc2);
+            v.setTextColor(R.id.w_pillars, soft);
+            v.setTextViewText(R.id.w_affirm, "“" + d.optString("affirm") + "”");
+
+            // Your elements, what to wear, and the animals that boost you.
+            JSONArray names = theme == null ? null : theme.optJSONArray("names");
+            v.setTextViewText(R.id.w_boost, "Your elements  " + (names == null ? ELEM_CN[e1] : join(names, 2).replace(", ", " · ")) + "\nWear " + (theme == null ? "" : theme.optString("wear"))
+                + "\nAllies who lift you");
+            for (int k = 0; k < 3; k++) {
+                if (animals != null && k < animals.length()) {
+                    JSONObject an = animals.getJSONObject(k);
+                    v.setViewVisibility(ANIMAL_IDS[k][0], android.view.View.VISIBLE);
+                    v.setImageViewBitmap(ANIMAL_IDS[k][0], medallion(ctx, an.optString("key"), an.optInt("elem", e1)));
+                    v.setTextViewText(ANIMAL_IDS[k][1], an.optString("en") + " " + an.optString("cn"));
+                    v.setTextColor(ANIMAL_IDS[k][1], PAL[Math.max(0, Math.min(4, an.optInt("elem", e1)))][4]);
+                } else {
+                    v.setViewVisibility(ANIMAL_IDS[k][0], android.view.View.GONE);
+                    v.setTextViewText(ANIMAL_IDS[k][1], "");
+                }
+            }
+
             v.setTextViewText(R.id.w_lunar, d.optString("lunarYear") + " " + d.optString("lunar") + " · " + shichen(hour));
             v.setTextViewText(R.id.w_pillars, d.optString("yearPillar") + "年 " + d.optString("monthPillar") + "月 " + d.optString("pillar") + "日 · " + d.optString("mansion") + "宿");
-            v.setTextViewText(R.id.w_rating, stars(d.optInt("stars")) + "  " + d.optString("verdict") + " · " + d.optString("officer") + " " + d.optString("officerEn")
+            v.setTextViewText(R.id.w_rating, stars(d.optInt("stars")) + "  " + gentle(d.optString("verdict")) + " · " + d.optString("officer") + " " + d.optString("officerEn")
                 + " · " + d.optString("duty") + (d.optBoolean("yellow") ? " 黃道" : " 黑道"));
-            v.setTextViewText(R.id.w_good, "Good: " + join(d.optJSONArray("good"), 3));
-            v.setTextViewText(R.id.w_avoid, "Avoid: " + join(d.optJSONArray("avoid"), 3));
+            v.setTextViewText(R.id.w_good, "Favours  " + join(d.optJSONArray("good"), 3));
+            v.setTextViewText(R.id.w_avoid, "Hold off  " + join(d.optJSONArray("avoid"), 2));
             String you = d.optString("clashYou");
-            v.setTextViewText(R.id.w_clash, "Clashes " + d.optString("clashZodiac") + " (" + d.optString("clash") + ")" + (you.length() > 0 ? " — " + you + ": keep to routine" : "")
+            v.setTextViewText(R.id.w_clash, (you.length() > 0 ? "Clashes " + you + " — keep it calm and routine" : "A quiet day for " + d.optString("clashZodiac") + " (" + d.optString("clash") + ")")
                 + (d.optString("wealthDir").length() > 0 ? " · Wealth " + d.optString("wealthDir") : ""));
-            v.setTextColor(R.id.w_clash, you.length() > 0 ? Color.parseColor("#E08A7A") : Color.parseColor("#9C8F7C"));
+            v.setTextColor(R.id.w_clash, you.length() > 0 ? Color.parseColor("#E2B9B0") : soft);
             v.setOnClickPendingIntent(R.id.w_today, link(ctx, "qipath://day?d=" + today, 13));
 
             for (int k = 0; k < 4; k++) {
@@ -172,16 +344,16 @@ public class QiPathWidget extends AppWidgetProvider {
                 if (days != null && di < days.length()) {
                     JSONObject x = days.getJSONObject(di);
                     v.setTextViewText(DAY_IDS[k], x.optString("wd") + " " + x.optInt("day") + "\n" + stars(x.optInt("stars")).substring(0, Math.max(1, x.optInt("stars")))
-                        + "\n" + x.optString("officer") + " " + x.optString("verdict"));
-                    v.setTextColor(DAY_IDS[k], x.optString("clashYou").length() > 0 || "Avoid".equals(x.optString("verdict")) ? Color.parseColor("#E08A7A")
-                        : "Best".equals(x.optString("verdict")) ? Color.parseColor("#E9C877") : Color.parseColor("#F2E8D5"));
+                        + "\n" + x.optString("officer") + " " + gentle(x.optString("verdict")));
+                    v.setTextColor(DAY_IDS[k], x.optString("clashYou").length() > 0 || "Avoid".equals(x.optString("verdict")) ? Color.parseColor("#E2B9B0")
+                        : "Best".equals(x.optString("verdict")) ? acc : Color.parseColor("#F6F1E7"));
                     v.setOnClickPendingIntent(DAY_IDS[k], link(ctx, "qipath://day?d=" + x.optString("date"), 20 + k));
                 } else v.setTextViewText(DAY_IDS[k], "—");
             }
 
             JSONObject best = d.optJSONObject("best");
             if (best != null) {
-                v.setTextViewText(R.id.w_struct, "Best structure " + best.optString("range") + " · back to " + best.optString("dir") + " · " + best.optString("form") + "  ›");
+                v.setTextViewText(R.id.w_struct, "✦ Best structure " + best.optString("range") + " · back to " + best.optString("dir") + " · " + best.optString("form") + "  ›");
                 v.setOnClickPendingIntent(R.id.w_struct, link(ctx, "qipath://manifest?d=" + today + "&h=" + best.optInt("h") + "&p=" + best.optInt("num") + "&f=" + best.optString("fid"), 14));
             } else {
                 v.setTextViewText(R.id.w_struct, "No strong structure today  ›");
@@ -220,20 +392,20 @@ public class QiPathWidget extends AppWidgetProvider {
 
             for (int r = 0; r < 3; r++) {
                 int[] ids = HOUR_IDS[r];
-                if (r >= picks.size()) { v.setTextViewText(ids[0], r == 0 ? "" : "No better hour ahead"); hide(v, ids); continue; }
+                if (r >= picks.size()) { v.setTextViewText(ids[0], r == 0 ? "" : "The best of today is behind you — rest well"); hide(v, ids); continue; }
                 Object[] pk = picks.get(r);
                 JSONObject h = (JSONObject) pk[1], pp = (JSONObject) pk[2];
                 String when = pk[3] + " " + h.optString("branch") + " " + h.optString("range");
                 if (pp == null) {
                     String w = h.optString("warn");
-                    v.setTextViewText(ids[0], when + "\nNo clean seat this hour" + (w.length() > 0 ? " — " + w : ""));
-                    v.setTextColor(ids[0], Color.parseColor("#9C8F7C"));
+                    v.setTextViewText(ids[0], when + "\nA pause hour — rest and prepare" + (w.length() > 0 ? " (" + w + ")" : ""));
+                    v.setTextColor(ids[0], soft);
                     v.setViewVisibility(ids[1], android.view.View.VISIBLE);
                     v.setViewVisibility(ids[2], android.view.View.GONE);
                     v.setOnClickPendingIntent(ids[1], link(ctx, "qipath://exec?d=" + pk[0] + "&h=" + h.optInt("h") + "&a=" + act, 30 + r * 2));
                     continue;
                 }
-                v.setTextColor(ids[0], Color.parseColor("#F2E8D5"));
+                v.setTextColor(ids[0], Color.parseColor("#F6F1E7"));
                 v.setTextViewText(ids[0], when + "\nBack to " + pp.optString("dir") + " · " + pp.optString("door")
                     + (pp.optString("form").length() > 0 ? " · " + pp.optString("form") : ""));
                 v.setViewVisibility(ids[1], android.view.View.VISIBLE);
@@ -261,6 +433,9 @@ public class QiPathWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_clash, "");
         v.setTextViewText(R.id.w_struct, "");
         v.setTextViewText(R.id.w_purpose, "");
+        v.setTextViewText(R.id.w_affirm, "");
+        v.setTextViewText(R.id.w_boost, "");
+        for (int[] a : ANIMAL_IDS) { v.setViewVisibility(a[0], android.view.View.GONE); v.setTextViewText(a[1], ""); }
         for (int[] ids : HOUR_IDS) { v.setTextViewText(ids[0], ""); hide(v, ids); }
         for (int id : DAY_IDS) v.setTextViewText(id, "");
         v.setOnClickPendingIntent(R.id.w_root, link(ctx, "qipath://structures", 16));

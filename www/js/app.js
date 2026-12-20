@@ -13443,7 +13443,9 @@
         '<div class="panel"><div class="plain">Shows the time and date, the 農曆 date and 時辰, today\'s almanac rating with what it suits and avoids, ' +
           'the next four days, the day\'s strongest Qimen structure, and for a purpose you pick (wealth, career, business, negotiation, learning, ' +
           'clarity, courage, forgiveness, health, love, travel) the current hour and the best two ahead, each with the seat to take. ' +
-          'Seat opens Strategic Execution for that hour; Script opens its manifestation script.</div>' +
+          'Seat opens Strategic Execution for that hour; Script opens its manifestation script. Its colours follow your favourable elements ' +
+          '(' + esc((user.deep.favourableEn || []).slice(0, 2).join(' and ')) + '), and it carries the zodiac animals that support you, with a line ' +
+          'for the day.</div><div class="hint">Animal art: Twemoji by Twitter, Inc. and contributors, CC-BY 4.0.</div>' +
           '<button class="btn" id="pfWidget">Add the widget to my home screen</button><div class="hint" id="pfWidgetMsg">' +
           'Or long-press your home screen, choose Widgets and find QiPath Pro. It refreshes each time you open the app and covers seven days.</div></div>') +
 

@@ -31,6 +31,39 @@
   var SLOTS = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
   var ZODIAC_EN = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
 
+  var ANIMAL_KEY = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+  var SIX_UNION = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+  var NOBLEMAN = { 0: [1, 7], 4: [1, 7], 6: [1, 7], 1: [0, 8], 5: [0, 8], 2: [11, 9], 3: [11, 9], 8: [3, 5], 9: [3, 5], 7: [6, 2] };
+  var ELEM_WEAR = ['green and teal', 'red, coral and purple', 'yellow, ochre and beige', 'white, silver and gold', 'black, navy and blue'];
+  // Short daily affirmations in the spirit of each element; the widget shows the one for the day's helpful element.
+  var AFFIRM = [
+    ['I grow a little every day, and today I choose to learn.', 'New ideas find room in me to take root.', 'I reach towards what lifts me, patient and steady.', 'Kindness and growth go hand in hand in all I do.'],
+    ['My warmth lights the way for others and for me.', 'I share my enthusiasm, and it comes back multiplied.', 'Today I let myself be seen and celebrated.', 'Joy is my fuel; I spend it generously.'],
+    ['I am steady, trusted and calm at the centre.', 'What I build with patience lasts.', 'I keep my promises, and they keep me.', 'I stand on solid ground; good things gather around me.'],
+    ['I see clearly and choose with quiet confidence.', 'My word is fine and true, and doors open to it.', 'I let go of what is unfinished and keep what shines.', 'Calm resolve carries me through today.'],
+    ['I flow around obstacles and find the open way.', 'Wisdom rises in me when I am still.', 'I listen deeply; the right answer comes.', 'Abundance moves towards me like water to the sea.']
+  ];
+
+  /** The animals that boost this person: the year sign's 六合 and 三合 allies and the Day Master's Nobleman (天乙貴人) signs, best first. */
+  function boostAnimals(user) {
+    var p = user.pillars, yb = p.year.branch, db = p.day.branch, fav = user.deep.favourable || [], unf = user.deep.unfavourable || [];
+    var c = {};
+    function add(b, pts, role) { if (b === yb) return; if (!c[b]) c[b] = { b: b, pts: 0, roles: [] }; c[b].pts += pts; if (c[b].roles.indexOf(role) < 0) c[b].roles.push(role); }
+    add(SIX_UNION[yb], 3.2, '六合 ally');
+    (NOBLEMAN[p.day.stem] || []).forEach(function (b) { add(b, 3.1, '貴人 helper'); });
+    [4, 8].forEach(function (k) { add((yb + k) % 12, 2, '三合 ally'); });
+    [4, 8].forEach(function (k) { add((db + k) % 12, 1, '三合 day'); });
+    Object.keys(c).forEach(function (k) {
+      var x = c[k], e = C.BRANCH_ELEM[x.b];
+      if (fav.indexOf(e) >= 0) x.pts += 2; if (unf.indexOf(e) >= 0) x.pts -= 3;
+      if ((x.b + 6) % 12 === yb || (x.b + 6) % 12 === db) x.pts -= 4;
+    });
+    return Object.keys(c).map(function (k) { return c[k]; }).filter(function (x) { return x.pts > 1; })
+      .sort(function (a, b) { return b.pts - a.pts; }).slice(0, 3).map(function (x) {
+        return { b: x.b, key: ANIMAL_KEY[x.b], en: ZODIAC_EN[x.b], cn: C.BRANCHES[x.b], role: x.roles[0], elem: C.BRANCH_ELEM[x.b] };
+      });
+  }
+
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoOf(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
   function lunarDay(n) { return n <= 10 ? '初' + NUM_CN[n] : n < 20 ? '十' + NUM_CN[n - 10] : n === 20 ? '二十' : n < 30 ? '廿' + NUM_CN[n - 20] : '三十'; }
@@ -86,7 +119,9 @@
         return { h: h, start: h === 23 ? 23 : h, branch: any ? C.BRANCHES[any.pillars.hour.branch] : '', pillar: any ? any.pillars.hour.cn : '',
           range: any ? any.pillars.hourRange : '', ok: !!(any && any.usableHour), warn: any && any.warnings.length ? any.warnings[0].label : '', p: p };
       });
-      days.push({ date: iso, wd: WD[dt.getDay()], day: d, mon: m,
+      var fav = user.deep.favourable || [], de = C.STEM_ELEM[fp.day.stem], ae = fav.indexOf(de) >= 0 ? de : fav[0];
+      var affirm = AFFIRM[ae === undefined ? 2 : ae][(d + m) % 4];
+      days.push({ date: iso, wd: WD[dt.getDay()], day: d, mon: m, affirm: affirm, dayElem: de,
         lunar: lu ? lu.text : '', lunarYear: lu ? lu.year : '', zodiacYear: lu ? lu.zodiac : '',
         pillar: fp.day.cn, monthPillar: fp.month.cn, yearPillar: fp.year.cn,
         officer: al.officer.cn, officerEn: al.officer.en, duty: al.duty.cn, dutyEn: al.duty.en, yellow: !!al.duty.yellow,
@@ -101,8 +136,12 @@
         hours: hours });
     }
     return { v: 1, built: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
-      name: user.name, purposes: PURPOSES.map(function (p) { return { id: p.id, act: p.act, label: p.label, cn: p.cn }; }), days: days };
+      name: user.name,
+      theme: { elems: (user.deep.favourable || [2]).slice(0, 3), names: (user.deep.favourable || [2]).slice(0, 2).map(function (e) { return C.ELEM[e] + ' ' + C.ELEM_EN[e]; }),
+        wear: (user.deep.favourable || [2]).slice(0, 2).map(function (e) { return ELEM_WEAR[e]; }).join('; ') },
+      animals: boostAnimals(user),
+      purposes: PURPOSES.map(function (p) { return { id: p.id, act: p.act, label: p.label, cn: p.cn }; }), days: days };
   }
 
-  global.QPWidgetData = { build: build, lunar: lunar, PURPOSES: PURPOSES };
+  global.QPWidgetData = { build: build, lunar: lunar, boostAnimals: boostAnimals, PURPOSES: PURPOSES };
 })(typeof window !== 'undefined' ? window : this);
