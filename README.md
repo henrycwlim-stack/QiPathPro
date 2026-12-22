@@ -49,6 +49,29 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.82 — Tong Shu day stars, personal stars, Liu Ren palm method, Four Drivers
+Version folder 10.82.0 (versionCode 168), copied from 10.81.0.
+- **Day stars (www/js/daystars.js, QPDayStars).** The Tong Shu's auxiliary stars from the month-keyed tables of the 協紀辨方書:
+  天恩, 天願, 月恩, 母倉, 四相, 時德, 天喜, 天醫, 生氣, 驛馬, 天馬, 解神, 益後, 續世, 要安, 玉宇, 金堂, 敬安, 普護, 福生, 聖心;
+  天罡, 河魁, 月刑, 月厭, 歸忌, 重日, 復日, 四廢, 八專; and 三煞 (劫煞 災煞 歲煞) of the month. Weighed in tiers: virtues and the
+  Nobleman are the safety nets (a 天德/月德/天赦 day halves the penalty of the petty stars); 歲破, 月破 and 三煞 veto the purposes
+  they govern (三煞: building, renovation, demolition, moving, burial) and no virtue cancels them; the rest only tilt a day.
+  Shown on the Almanac day screen; date selection (QPSystems.scoreDay) weighs them for the activity.
+- **Personal overlay in date selection.** The day's branch switching on the person's own stars (QPBazi.starsOnBranch): the
+  Nobleman for meeting superiors, petitions, job-seeking and lawsuits; the Academic Star for study; the Travelling Horse for travel
+  and moving; the Prosperity Star for money; romance stars for weddings and proposals; Robbery and Loss stars against money.
+  A clash with the Day pillar now counts as well as the year sign.
+- **Personal stars (Destiny › Personal stars, QPBazi.personalStars).** Every classical star for the chart with the branch or stem
+  it sits on, where it stands in the natal chart, whether the current luck pillar carries it, and the next days, months and
+  years that switch it on, grouped as help and protection, learning, wealth and standing, love and connection, movement, and
+  handle with care.
+- **Liu Ren 小六壬 (Strategy › Ask, www/js/liuren.js).** The palm method from the lunar month, day and hour, or from three
+  numbers, with readings for nine kinds of question, a palm diagram showing the count, and the palm of every hour of the day.
+- **Four Drivers (Strategy › Plan, www/js/drivers.js).** For a goal, the month's Qimen palace read in four layers — Spiritual
+  (deity, and the Ten God the month brings), Heaven (star and heaven stem), Earth (earth stem and direction), Man (door) — with
+  the best days still ahead from date selection, and an AI reading (QPAI.analyseDrivers).
+- **Widget.** Today's line now names your personal star days and the day's main stars, and flags 三煞 days.
+
 ### 10.81 — Widget themed to the person: element colours, boosting animals, a calmer design
 Version folder 10.81.0 (versionCode 167), copied from 10.80.0.
 The home-screen widget now takes its colours from the signed-in profile's favourable elements: a background painted on the

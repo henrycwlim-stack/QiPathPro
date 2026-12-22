@@ -702,6 +702,20 @@
             (d.almanac.verdict === 'avoid' ? '<br><b class="bad-t">諸事不宜 — keep to routine work today.</b>' : '')]] : [])
           .concat(d.almanac && d.almanac.stars.length ? [['Virtue stars 吉星', d.almanac.stars.map(function (st) {
             return '<b>' + st.cn + '</b> <small>' + st.en + '</small>'; }).join('<br>') + '<small>a virtue star softens the day\'s minor afflictions</small>']] : [])
+          .concat((function () {
+            if (!window.QPDayStars) return [];
+            var ds = window.QPDayStars.forDay(dt.y, dt.m, dt.d), out = [];
+            if (ds.good.length) out.push(['Day stars 吉神', ds.good.map(function (s2) { return '<b>' + s2.cn + '</b> ' + esc(s2.en) + ' <small>for ' + esc(s2.suits) + '</small>'; }).join('<br>')]);
+            if (ds.bad.length) out.push(['Day stars 凶煞', ds.bad.map(function (s2) {
+              return '<b class="' + (s2.tier === 2 ? 'bad-t' : '') + '">' + s2.cn + '</b> ' + esc(s2.en) + ' <small>' + esc(s2.note) + (s2.tier === 3 && ds.virtue ? ' — softened by the day\'s virtue star' : '') + '</small>'; }).join('<br>') +
+              '<small>三煞 and the 破 days veto building, moving and big starts; the other 煞 only tilt the day</small>']);
+            if (user && user.pillars && window.QPBazi.starsOnBranch) {
+              var mine = window.QPBazi.starsOnBranch(user.pillars, p.day.branch);
+              if (mine.length) out.push(['Your stars today 個人神煞', mine.map(function (s2) { return '<b class="' + (s2.tone === 'caution' ? 'bad-t' : s2.tone === 'good' ? 'good-t' : '') + '">' + s2.cn + '</b> ' + esc(s2.en) +
+                (s2.use ? ' <small>' + esc(s2.use) + '</small>' : ''); }).join('<br>') + '<small>the day\'s branch switches these on in your own chart — see Destiny › Personal stars</small>']);
+            }
+            return out;
+          })())
           .concat(d.almanac ? [
             ['Directions 方位', '喜神 Joy ' + d.almanac.joy.text + '<br>財神 Wealth ' + d.almanac.wealth.text +
               '<br><span class="bad-t">煞 ' + d.almanac.sha.text + '</span> · 五鬼 ' + d.almanac.ghost.text +
@@ -2629,6 +2643,7 @@
     }
     else if (chartK === 'together') { renderTogether(host); }
     else if (chartK === 'wealth') { renderWealth(host); }
+    else if (chartK === 'pstars') { renderPStars(host); }
     else if (chartK === 'areas') { renderLifeAreas(host); }
     else if (chartK === 'compass') { host.innerHTML = '<div id="fsCompass"></div>'; paintCompass(); }
     else if (chartK === 'office') { renderOffice(host); }
@@ -5887,6 +5902,106 @@
   var renderConsultBase = renderConsult;
   renderConsult = function () { renderConsultBase.apply(this, arguments); try { plainOpening('consult'); } catch (e) {} };
 
+  /* ---------------- 神煞 Personal stars ---------------- */
+  function renderPStars(host) {
+    var t = now(), r;
+    try { r = window.QPBazi.personalStars(user, { from: { y: t.y, m: t.m, d: t.d }, days: 45 }); }
+    catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WDN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var dlab = function (x) { return WDN[x.wd] + ' ' + (+x.iso.slice(8)) + ' ' + MON[+x.iso.slice(5, 7) - 1]; };
+    var cls = function (tone) { return tone === 'good' ? 'good-t' : tone === 'caution' ? 'bad-t' : ''; };
+    var html = block('Personal stars 個人神煞', 'where each classical star sits in your own chart, and when it switches on',
+      '<div class="panel plain">Each star sits on a branch (or, for the virtues, a stem) worked out from your Day Master, year and day branches and birth month. ' +
+      'It is active where it already stands in your chart, and it switches on whenever a luck pillar, year, month or day brings that branch. ' +
+      'Use the helpful ones on purpose — meet decision-makers on a Nobleman day, study on an Academic day, travel on a Horse day — and go gently on the care days.</div>' +
+      (r.today.length ? '<div class="panel" style="margin-top:8px"><b>Today switches on:</b> ' + r.today.map(function (x) {
+        return '<span class="' + cls(x.tone) + '">' + x.cn + ' ' + esc(x.en) + '</span>'; }).join(' · ') + '</div>' : ''));
+    r.groups.forEach(function (g) {
+      var list = r.stars.filter(function (x) { return x.group === g.id; });
+      if (!list.length) return;
+      html += block(g.label, '', '<div class="stack-sm">' + rows(list.map(function (x) {
+        return ['<span class="' + cls(x.tone) + '">' + esc(x.en) + '</span><small>' + x.cn + ' · on ' + x.on.join(' ') + (x.animals.filter(Boolean).length ? ' (' + x.animals.filter(Boolean).join(', ') + ')' : '') + '</small>',
+          '<div class="plain">' + esc(x.note) + (x.use ? ' <i>' + esc(x.use) + '</i>' : '') +
+          '<div style="margin-top:4px;font-size:.86rem">' +
+          (x.natal.length ? '<b class="good-t">In your chart:</b> ' + x.natal.join(', ') + ' pillar. ' : '<span style="color:var(--muted)">Not in your natal chart — it works when time brings it.</span> ') +
+          (x.luck ? '<b>Your luck pillar ' + esc(x.luck) + ' carries it.</b> ' : '') + '</div>' +
+          '<div style="font-size:.84rem;color:var(--muted);margin-top:3px">Next days: ' + (x.days.length ? x.days.slice(0, 5).map(dlab).join(', ') : '—') +
+          (x.months.length ? ' · Months: ' + x.months.map(function (m) { return esc(m.label); }).join(', ') : '') +
+          (x.years.length ? ' · Years: ' + x.years.join(', ') : '') + '</div></div>'];
+      })) + '</div>');
+    });
+    host.innerHTML = html + '<div class="hint">Classical 神煞 rules from the 三命通會 and 淵海子平 traditions; names and groupings are QiPath\'s own. ' +
+      'The Almanac day screen and date selection add these stars to each day for you.</div>';
+  }
+
+  /* ---------------- 小六壬 Liu Ren palm method ---------------- */
+  var lrState = { mode: 'time', topic: 'general', nums: [1, 1, 1], when: null };
+  function renderLiuRen(host) {
+    var L = window.QPLiuRen, t = now(), w = lrState.when || { y: t.y, m: t.m, d: t.d, hour: t.hour, min: t.min };
+    var r = lrState.mode === 'nums' ? L.fromNumbers(lrState.nums[0], lrState.nums[1], lrState.nums[2]) : L.cast(w);
+    var P = r.info, toneCls = P.tone === 'good' ? 'good' : P.tone === 'bad' ? 'bad' : 'mid';
+    host.innerHTML =
+      block('Liu Ren 小六壬', 'the palm method — a quick answer for any moment or question',
+        '<div class="chips"><button class="chip" aria-selected="' + (lrState.mode === 'time') + '" data-lrm="time">From the time</button>' +
+        '<button class="chip" aria-selected="' + (lrState.mode === 'nums') + '" data-lrm="nums">From three numbers</button></div>' +
+        (lrState.mode === 'time'
+          ? '<label for="lrWhen">Moment</label><input id="lrWhen" type="datetime-local" value="' + w.y + '-' + pad2(w.m) + '-' + pad2(w.d) + 'T' + pad2(w.hour) + ':' + pad2(w.min || 0) + '">'
+          : '<div class="hint">Hold your question in mind and think of three numbers, the first that come.</div><div style="display:flex;gap:8px">' +
+            [0, 1, 2].map(function (k) { return '<input type="number" min="1" max="99" data-lrn="' + k + '" value="' + lrState.nums[k] + '" style="width:80px">'; }).join('') + '</div>') +
+        '<label for="lrTopic">Your question is about</label><select id="lrTopic">' + L.TOPICS.map(function (x) {
+          return '<option value="' + x.id + '"' + (x.id === lrState.topic ? ' selected' : '') + '>' + x.label + '</option>'; }).join('') + '</select>') +
+      block(P.cn + ' · ' + P.en, P.luck + ' · ' + P.elem + ' · ' + P.deity + ' · ' + P.dir,
+        '<div class="verdictbar"><span class="big ' + toneCls + '">' + P.cn + ' ' + esc(P.en) + '</span><span class="sub">' + esc(P.luck) + '</span></div>' +
+        '<div class="panel plain" style="margin-top:8px"><b>' + esc(L.TOPICS.filter(function (x) { return x.id === lrState.topic; })[0].label) + ':</b> ' + esc(r.reading(lrState.topic)) +
+          '<div style="margin-top:6px;color:var(--muted)">' + esc(P.gist) + '</div></div>' +
+        '<div style="display:flex;justify-content:center;margin-top:10px">' + L.svg(r, '#c9a45a') + '</div>' +
+        '<div class="hint">How it was counted: ' + r.steps.map(function (s2, k) { return (k + 1) + '. ' + esc(s2.what) + ' → ' + L.PALMS[s2.palm].cn; }).join(' · ') +
+          '. Start on 大安 at the base of the left index finger and count clockwise.</div>') +
+      (r.hours ? block('The rest of the day', 'each two-hour period\'s palm for the same date — pick a 速喜, 大安 or 小吉 hour to act',
+        '<div class="stack-sm">' + rows(r.hours.map(function (h) {
+          return [h.label + (h.branch === r.hourBranch ? ' <small>now</small>' : ''), '<span class="' + (h.tone === 'good' ? 'good-t' : h.tone === 'bad' ? 'bad-t' : '') + '">' + h.cn + ' ' + esc(h.en) + '</span>']; })) + '</div>') : '') +
+      '<div class="hint">A folk divination for small daily questions. For big decisions, use it alongside the Almanac, Qimen and your BaZi.</div>';
+    host.querySelectorAll('[data-lrm]').forEach(function (b) { b.onclick = function () { lrState.mode = b.dataset.lrm; renderLiuRen(host); }; });
+    if ($('lrWhen')) $('lrWhen').onchange = function () { var v = $('lrWhen').value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if (v) { lrState.when = { y: +v[1], m: +v[2], d: +v[3], hour: +v[4], min: +v[5] }; renderLiuRen(host); } };
+    host.querySelectorAll('[data-lrn]').forEach(function (inp) { inp.onchange = function () { lrState.nums[+inp.dataset.lrn] = Math.max(1, parseInt(inp.value, 10) || 1); renderLiuRen(host); }; });
+    $('lrTopic').onchange = function () { lrState.topic = $('lrTopic').value; renderLiuRen(host); };
+  }
+
+  /* ---------------- Four Drivers of the month (神 天 地 人) ---------------- */
+  var drvState = { goal: 'wealth', text: '', offset: 0 };
+  function renderDrivers(host) {
+    var D = window.QPDrivers, t = now(), base = new Date(t.y, t.m - 1, t.d);
+    var when = drvState.offset ? new Date(t.y, t.m - 1 + drvState.offset, 15) : base;
+    var w = { y: when.getFullYear(), m: when.getMonth() + 1, d: when.getDate() }, r;
+    try { r = D.month(user, w, drvState.goal); } catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    host.innerHTML =
+      block('Four Drivers this month', 'the four layers of the month\'s Qimen chart for your goal: Spirit 神, Heaven 天, Earth 地, Man 人',
+        '<div class="chips"><button class="chip" aria-selected="' + (!drvState.offset) + '" data-drv="0">This month</button><button class="chip" aria-selected="' + (drvState.offset === 1) + '" data-drv="1">Next month</button></div>' +
+        '<label for="drvGoal">Your goal</label><select id="drvGoal">' + D.GOALS.map(function (g) { return '<option value="' + g.id + '"' + (g.id === drvState.goal ? ' selected' : '') + '>' + g.label + '</option>'; }).join('') + '</select>' +
+        '<label for="drvText">In your own words (optional, for the AI reading)</label><input id="drvText" maxlength="200" placeholder="e.g. close the Q1 contract with ABC" value="' + esc(drvState.text) + '">' +
+        '<div class="panel plain" style="margin-top:8px">Month ' + esc(r.monthPillar) + ' brings you ' + esc(r.tenGod) + '. Best palace for this goal: <b>' +
+          (r.palace ? r.palace.dir + ' (' + esc(r.palace.name || '') + ' ' + r.palace.num + ')' : '—') + '</b>' + (r.formations.length ? ' · ' + esc(r.formations.slice(0, 3).join(', ')) : '') + '.</div>') +
+      block('The four drivers', 'what each realm asks of you, and the month\'s answer', '<div class="stack-sm">' + rows(r.drivers.map(function (d) {
+        return [esc(d.label) + ' ' + d.cn + '<small>' + esc(d.symbol) + '</small>',
+          '<div class="plain"><div style="color:var(--muted);font-style:italic">' + esc(d.q) + '</div><b>' + esc(d.title) + '</b> — ' + esc(d.text) + '</div>'];
+      })) + '</div>') +
+      block('Best days still ahead', 'from date selection for this goal, with your personal stars', r.days.length ? '<div class="stack-sm">' + rows(r.days.map(function (x) {
+        return [x.d + ' ' + MON[x.m - 1] + '<small>' + esc(x.pillar) + ' · ' + x.score + '/100</small>', '<div class="plain" style="font-size:.86rem">' + esc(x.reasons.slice(0, 4).join('; ')) + '</div>'];
+      })) + '</div>' : '<div class="panel plain">No days left in this solar month — look at next month.</div>') +
+      block('AI reading of your four drivers', '', '<div id="aiDrivers"></div>');
+    host.querySelectorAll('[data-drv]').forEach(function (b) { b.onclick = function () { drvState.offset = +b.dataset.drv; renderDrivers(host); }; });
+    $('drvGoal').onchange = function () { drvState.goal = $('drvGoal').value; renderDrivers(host); };
+    $('drvText').onchange = function () { drvState.text = $('drvText').value.slice(0, 200); renderDrivers(host); };
+    aiPanel('aiDrivers', 'drivers', r.monthPillar + '.' + drvState.goal + '.' + (drvState.text ? drvState.text.length : 0) + '.v1', function (cfg) {
+      return window.QPAI.analyseDrivers(cfg, user, r, drvState.text); }, [
+      { label: 'The month in one line', path: 'headline' },
+      { label: 'Spiritual 神', path: 'spiritual' }, { label: 'Heaven 天', path: 'heaven' },
+      { label: 'Earth 地', path: 'earth' }, { label: 'Man 人', path: 'man' },
+      { label: 'Plan for the month', path: 'plan' }, { label: 'What to watch', path: 'caution' }
+    ]);
+  }
+
   function renderMonthly(host) {
     var t = now(), opts = window.QPPlanner.startOptions({ y: t.y, m: t.m, d: t.d });
     var st = monthlyState && monthlyState.key === user.id ? monthlyState : null, sel = st ? st.start : opts[0].value;
@@ -6447,6 +6562,8 @@
     if (consultK === 'structures') { renderStructures(host); return; }
     if (consultK === 'planner') { renderPlanner(host); return; }
     if (consultK === 'monthly') { renderMonthly(host); return; }
+    if (consultK === 'liuren') { renderLiuRen(host); return; }
+    if (consultK === 'drivers') { renderDrivers(host); return; }
     if (consultK === 'chartpdf') { renderChartPdf(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
     if (consultK === 'moracle') { renderMinuteOracle(host); return; }
@@ -14305,7 +14422,7 @@
       { g: 'Overview', label: 'Combined', s: 'chart', k: 'combined', when: function () { return false; } },
       { g: 'BaZi', label: 'BaZi', s: 'chart', k: 'bazi' }, { g: 'BaZi', label: 'Elements', s: 'chart', k: 'elements' }, { g: 'BaZi', label: 'Relations', s: 'chart', k: 'relations' },
       { g: 'BaZi', label: 'Together', s: 'chart', k: 'together', when: function () { return tgPrefs().show; } },
-      { g: 'BaZi', label: 'Wealth 財', s: 'chart', k: 'wealth' },
+      { g: 'BaZi', label: 'Wealth 財', s: 'chart', k: 'wealth' }, { g: 'BaZi', label: 'Personal stars 神煞', s: 'chart', k: 'pstars' },
       { g: 'Zi Wei & Qimen', label: 'Zi Wei', s: 'chart', k: 'zwds' }, { g: 'Zi Wei & Qimen', label: 'Qimen Destiny', s: 'chart', k: 'destiny' },
       { g: 'More systems', label: 'Qi Zheng', s: 'chart', k: 'qizheng' }, { g: 'More systems', label: 'He Luo', s: 'chart', k: 'heluo' },
       { g: 'More systems', label: 'Face Reading', s: 'chart', k: 'face' }, { g: 'More systems', label: 'Palm Reading', s: 'chart', k: 'palm' }] },
@@ -14315,8 +14432,8 @@
       { g: 'Day and hour', label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { g: 'Day and hour', label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
       { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Integrated Forecast', s: 'consult', k: 'iforecast' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
-      { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' },
-      { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' },
+      { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' }, { g: 'Ask', label: 'Liu Ren 小六壬', s: 'consult', k: 'liuren' },
+      { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' }, { g: 'Plan', label: 'Four Drivers', s: 'consult', k: 'drivers' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
       { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },

@@ -360,6 +360,72 @@
   function starsOnBranch(p, b) {
     return branchHits(p, [b]).map(function (h) { var m = STAR_META[h.key]; return { key: h.key, cn: m.cn, en: m.en, tone: m.tone, note: m.note, use: STAR_USE[h.key] || '' }; });
   }
+  /* ---------- Personal stars: where each star sits for this chart, and when it switches on ----------
+   * A star sits on a branch (or, for the virtues, a stem) worked out from the person's own Day Master, year and day branches
+   * and month. It is active when it stands in the natal chart, and it switches on whenever a luck pillar, year, month or day
+   * brings that branch. Grouped by what the star is for, in QiPath's own words. */
+  var PSTAR_GROUPS = [
+    { id: 'help', label: 'Help and protection', keys: ['nobleman', 'heavenVirtue', 'monthVirtue', 'heavenVirtueCombo', 'monthVirtueCombo', 'fuXing', 'tianYi', 'guoYin'] },
+    { id: 'mind', label: 'Learning and insight', keys: ['academic', 'xueTang', 'canopy'] },
+    { id: 'wealth', label: 'Wealth and standing', keys: ['prosperity', 'goldenCart', 'general'] },
+    { id: 'people', label: 'Love and connection', keys: ['peach', 'hongLuan', 'tianXi', 'hongYan'] },
+    { id: 'move', label: 'Movement and change', keys: ['horse'] },
+    { id: 'care', label: 'Handle with care', keys: ['blade', 'robbery', 'loss', 'zaiSha', 'lonely', 'widow'] }
+  ];
+  function personalStars(user, opts) {
+    opts = opts || {};
+    var p = user.pillars, today = opts.from || null, days = opts.days || 45, natal = findStars(p, user.gender);
+    var labels = ['Year', 'Month', 'Day', 'Hour'], pillars = [p.year, p.month, p.day, p.hour];
+    // Branch sites from the same rules the natal reading uses.
+    var sites = {};
+    for (var b = 0; b < 12; b++) branchHits(p, [b]).forEach(function (h) { (sites[h.key] = sites[h.key] || { branches: [], stems: [] }).branches.push(b); });
+    var vt = { heavenVirtue: HEAVEN_VIRTUE[p.month.branch], monthVirtue: MONTH_VIRTUE[p.month.branch],
+      heavenVirtueCombo: HV_COMBO[p.month.branch], monthVirtueCombo: MV_COMBO[triadKey(p.month.branch)] };
+    Object.keys(vt).forEach(function (k) {
+      var ch = vt[k]; if (!ch) return;
+      var si = C.STEMS.indexOf(ch), bi = C.BRANCHES.indexOf(ch);
+      sites[k] = { branches: bi >= 0 ? [bi] : [], stems: si >= 0 ? [si] : [] };
+    });
+    // Upcoming days, the months of this and next year, the next twelve years, and the current luck pillar.
+    var start = today ? new Date(today.y, today.m - 1, today.d) : new Date(), dayList = [];
+    for (var k = 0; k < days; k++) {
+      var dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k), fp = C.fourPillars(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), 12, 0);
+      dayList.push({ iso: dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2), wd: dt.getDay(), stem: fp.day.stem, branch: fp.day.branch, cn: fp.day.cn });
+    }
+    var y0 = start.getFullYear(), age = y0 - user.birth.y, lp = null;
+    (user.luck && user.luck.pillars || []).forEach(function (l) { if (age >= l.from && age < l.to) lp = l; });
+    var months = [];
+    if (global.QPAstro) [y0, y0 + 1].forEach(function (yy) {
+      var t = global.QPAstro.termsForYear(yy);
+      for (var i = 0; i < 12; i++) {
+        var g = global.QPAstro.jdToLocal ? global.QPAstro.jdToLocal(t[i * 2].jd + 0.6) : global.QPAstro.jdToGreg(t[i * 2].jd + 0.6);
+        var mp = C.fourPillars(g.y, g.m, g.d, 12, 0).month;
+        months.push({ label: mp.cn + ' (from ' + g.d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][g.m - 1] + ' ' + g.y + ')',
+          y: g.y, m: g.m, d: g.d, stem: mp.stem, branch: mp.branch });
+      }
+    });
+    var nowIso = dayList[0].iso;
+    var out = [];
+    PSTAR_GROUPS.forEach(function (g) {
+      g.keys.forEach(function (key) {
+        var st = sites[key], meta = STAR_META[key];
+        if (!st || !meta) return;
+        var hit = function (o) { return st.branches.indexOf(o.branch) >= 0 || st.stems.indexOf(o.stem) >= 0; };
+        var nat = natal.filter(function (x) { return x.key === key; })[0];
+        var yrs = [];
+        for (var yy = y0; yy < y0 + 12; yy++) { var yb = ((yy - 1984) % 12 + 12) % 12, ys = ((yy - 1984) % 10 + 10) % 10; if (hit({ branch: yb, stem: ys })) yrs.push(yy); }
+        out.push({ key: key, group: g.id, groupLabel: g.label, cn: meta.cn, en: meta.en, tone: meta.tone, note: meta.note, use: STAR_USE[key] || '',
+          on: st.branches.map(function (x) { return C.BRANCHES[x]; }).concat(st.stems.map(function (x) { return C.STEMS[x]; })),
+          animals: st.branches.map(function (x) { return C.ZODIAC ? C.ZODIAC[x] : ''; }),
+          natal: nat ? nat.at : [], days: dayList.filter(hit).slice(0, 8), months: months.filter(hit).slice(0, 3), years: yrs.slice(0, 3),
+          luck: lp && hit(lp.pillar) ? lp.pillar.cn + ' (ages ' + lp.from + '–' + lp.to + ')' : '' });
+      });
+    });
+    var todayHits = out.filter(function (x) { return x.days.length && x.days[0].iso === nowIso; });
+    void labels; void pillars;
+    return { groups: PSTAR_GROUPS.map(function (g) { return { id: g.id, label: g.label }; }), stars: out, today: todayHits, from: nowIso };
+  }
+
   /** The stars the current luck pillar and a given year switch on for this chart. */
   function activeStars(user, year) {
     var p = user.pillars, out = [], age = year - user.birth.y, lp = null;
@@ -2287,7 +2353,7 @@
   global.QPBazi = {
     compatibility: compatibility, group: group, roleLens: roleLens, ROLE: ROLE, AREAS: AREAS, AREA_ADVICE: AREA_ADVICE, AREA_ADVICE_NATAL: AREA_ADVICE_NATAL, areaResults: areaResults, areaLevel: areaLevel,
     areasNatal: areasNatal, areasYear: areasYear, areasMonth: areasMonth, branchStars: branchStars, SIX_UNION: SIX_UNION, STEM_UNION: STEM_UNION, areasRelations: areasRelations, areasTogether: areasTogether,
-    analyse: analyse, stageOf: stageOf, findStars: findStars, activeStars: activeStars, starsOnBranch: starsOnBranch, STAR_USE: STAR_USE, findRelations: findRelations,
+    analyse: analyse, stageOf: stageOf, findStars: findStars, activeStars: activeStars, starsOnBranch: starsOnBranch, personalStars: personalStars, STAR_USE: STAR_USE, findRelations: findRelations,
     assessStrength: assessStrength, diagnose: diagnose, monthCommander: monthCommander, COMMAND: COMMAND,
     STAGES: STAGES, STAR_META: STAR_META, DOMAIN_DEF: DOMAIN_DEF, TIAO_HOU: TIAO_HOU,
     SIX_DESTRUCTION: SIX_DESTRUCTION, HARM_KIND: HARM_KIND, fourHarms: fourHarms, timingHarms: timingHarms,

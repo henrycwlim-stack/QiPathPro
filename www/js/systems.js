@@ -1496,6 +1496,13 @@
       score -= f.sev >= 3 ? 40 : 20; reasons.push(f.cn + ': ' + f.en.split(': ')[1]);
     });
     alm.stars.forEach(function (st) { score += st.strong ? 15 : 6; reasons.push(st.cn + ' ' + st.en + ' day'); });
+    // Tong Shu day stars (神煞), tiered: virtues soften the petty ones, 三煞 vetoes building, moving and burial.
+    var dstars = null;
+    if (global.QPDayStars) {
+      dstars = global.QPDayStars.forDay(y, m, d);
+      var dsf = global.QPDayStars.scoreFor(dstars, activity);
+      score += dsf.pts; dsf.why.forEach(function (w) { reasons.push(w); });
+    }
 
     if ((ACT_OFFICER[activity] || []).indexOf(off.i) >= 0) { score += 18; reasons.push(off.cn + ' day supports this'); }
     if ((ACT_OFFICER_BAD[activity] || []).indexOf(off.i) >= 0) { score -= 25; reasons.push(off.cn + ' day works against this'); }
@@ -1519,6 +1526,29 @@
         score += 12; reasons.push('harmonises with your sign');
       }
     }
+    // Personal stars the day's branch switches on (Tier 1 personal overlay): the Nobleman, Academic Star, Travelling Horse
+    // and Prosperity Star read from the person's own Day Master and branches, weighted to the purpose.
+    if (profile && profile.pillars && global.QPBazi && global.QPBazi.starsOnBranch) {
+      var PERSONAL = {
+        nobleman: [6, { nobles: 12, petition: 12, seekpost: 12, office: 10, fame: 10, contract: 8, lawsuit: 10, meeting: 8 }],
+        academic: [0, { study: 14, petition: 6, fame: 6 }], xueTang: [0, { study: 8 }],
+        horse: [0, { travel: 12, boat: 10, move: 10, office: 6 }],
+        prosperity: [3, { finance: 12, business: 10, invest: 10, trade: 8, seekpost: 8 }],
+        general: [0, { office: 10, fame: 8, hire: 8 }],
+        peach: [0, { wedding: 6, propose: 10, betroth: 6, meeting: 6 }], hongLuan: [0, { wedding: 12, propose: 12, betroth: 12 }],
+        tianXi: [0, { wedding: 10, propose: 10, betroth: 10 }],
+        robbery: [-3, { business: -10, invest: -10, contract: -8, trade: -8 }], loss: [-3, { finance: -8, invest: -8 }],
+        blade: [0, { medical: -10, lawsuit: -6 }]
+      };
+      global.QPBazi.starsOnBranch(profile.pillars, p.day.branch).forEach(function (st) {
+        var w = PERSONAL[st.key]; if (!w) return;
+        var pts = (w[1][activity] !== undefined ? w[1][activity] : w[0]);
+        if (pts) { score += pts; reasons.push('your ' + st.cn + ' ' + st.en + ' day' + (pts < 0 ? ' (take care)' : '')); }
+      });
+      if (p.day.branch === C.branchClash(profile.pillars.day.branch) && p.day.branch !== C.branchClash(profile.zodiacBranch)) {
+        score -= 20; reasons.push('clashes your Day pillar (spouse and self palace)');
+      }
+    }
     // Favourable element of the day stem
     if (profile && profile.favourable) {
       if (profile.favourable.indexOf(C.STEM_ELEM[p.day.stem]) >= 0) {
@@ -1530,7 +1560,7 @@
 
     score = Math.max(0, Math.min(100, score));
     return { y:y, m:m, d:d, score:score, officer:off, mansion:mansion, duty:duty,
-             pillar:p.day, reasons:reasons, almanac: alm };
+             pillar:p.day, reasons:reasons, almanac: alm, dayStars: dstars };
   }
 
   function bestDates(startY, startM, startD, days, activity, profile) {

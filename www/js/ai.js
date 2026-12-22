@@ -2350,6 +2350,30 @@
       '  "steps": ["5 to 7 concrete, everyday steps to strengthen the relationship, most important first, each naming who does what."],\n' +
       '  "caution": "Where this reading is least certain — e.g. an uncertain birth time — and what would change it (50-80 words)."\n}';
   }
+  /* ---------- Four Drivers of the month ---------- */
+  var DRIVERS_SCHEMA = { type: 'object', properties: { headline: { type: 'string' }, spiritual: { type: 'string' }, heaven: { type: 'string' },
+    earth: { type: 'string' }, man: { type: 'string' }, plan: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
+    required: ['headline', 'spiritual', 'heaven', 'earth', 'man', 'plan', 'caution'] };
+  function analyseDrivers(cfg, user, r, goalText) {
+    var pal = r.palace || {};
+    var prompt = lib('qimen', 'month chart deity star door ' + r.goal.label) +
+      'You are a master Qi Men Dun Jia and Bazi consultant helping a person plan one month towards a goal. Read the month\'s ' +
+      'Qimen palace for the goal in four layers and answer each realm\'s question concretely for THIS person and goal. English, Chinese ' +
+      'terms in parentheses, warm and practical, no fatalism.\n\n' + PLAIN_RULE +
+      'THE CHART:\n' + deepBlock(user.deep, user) + '\n\n' +
+      'GOAL: ' + r.goal.label + (goalText ? ' — in their words: "' + String(goalText).slice(0, 200) + '"' : '') + '\n' +
+      'MONTH: ' + r.monthPillar + ', which brings this person ' + r.tenGod + '.\n' +
+      'BEST PALACE FOR THE GOAL: ' + (pal.dir || '') + ' (' + (pal.name || '') + ' ' + (pal.num || '') + '), deity ' + (pal.deity || '') + ', star ' + (pal.star || '') +
+        ', heaven stem ' + (pal.heaven || '') + ', earth stem ' + (pal.earth || '') + ', door ' + (pal.door || '') + (r.formations.length ? ', formations ' + r.formations.join(', ') : '') + '.\n' +
+      'THE ENGINE\'S FOUR DRIVERS:\n' + r.drivers.map(function (d) { return d.label + ' (' + d.symbol + ') — ' + d.q + ' ' + d.title + ': ' + d.text; }).join('\n') + '\n' +
+      'BEST DAYS STILL AHEAD: ' + r.days.map(function (x) { return x.y + '-' + x.m + '-' + x.d + ' ' + x.pillar + ' (' + x.score + ')'; }).join(', ') + '\n\n' +
+      'Write: headline (one sentence); spiritual (what unseen support to call on — the deity, the Ten God the month brings, and a simple ' +
+      'practice); heaven (what timing and outside conditions must line up, and when in the month); earth (what to set in motion, with what ' +
+      'resources, and the direction to use); man (what to do or decide, and whom to engage — be specific about kinds of people); plan ' +
+      '(5 to 7 dated steps using the best days); caution (what would derail it).';
+    return call(cfg, prompt, DRIVERS_SCHEMA);
+  }
+
   /* ---------- 財 Wealth: 正財, 偏財 and 橫財 ---------- */
   var WEALTH_SCHEMA = { type: 'object', properties: {
     headline: { type: 'string' }, capacity: { type: 'string' }, zheng: { type: 'string' }, pian: { type: 'string' },
@@ -3322,7 +3346,7 @@
     askCharts: askCharts, askPrompt: askPrompt,
     PROTOCOLS: PROTOCOLS, sharpenQuestion: sharpenQuestion, writeWalkScript: writeWalkScript, walkScriptPrompt: walkScriptPrompt, withCounter: withCounter, deepDive: deepDive, DEEP_MAX: DEEP_MAX,
     analyseSanCai: analyseSanCai,
-    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth,
+    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth, analyseDrivers: analyseDrivers,
     analyseYijing: analyseYijing, analyseDayPick: analyseDayPick,
     analyseBaziForecast: analyseBaziForecast, analyseZwdsForecast: analyseZwdsForecast, analyseBaziYear: analyseBaziYear, analyseZwdsYear: analyseZwdsYear, analyseThreats: analyseThreats, analyseQimenYear: analyseQimenYear,
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,

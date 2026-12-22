@@ -333,6 +333,10 @@ public class QiPathWidget extends AppWidgetProvider {
                 + " · " + d.optString("duty") + (d.optBoolean("yellow") ? " 黃道" : " 黑道"));
             v.setTextViewText(R.id.w_good, "Favours  " + join(d.optJSONArray("good"), 3));
             v.setTextViewText(R.id.w_avoid, "Hold off  " + join(d.optJSONArray("avoid"), 2));
+            String sl = d.optString("starLine");
+            v.setTextViewText(R.id.w_stars, sl.length() > 0 ? "✦ " + sl : "");
+            v.setViewVisibility(R.id.w_stars, sl.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+            v.setTextColor(R.id.w_stars, acc);
             String you = d.optString("clashYou");
             v.setTextViewText(R.id.w_clash, (you.length() > 0 ? "Clashes " + you + " — keep it calm and routine" : "A quiet day for " + d.optString("clashZodiac") + " (" + d.optString("clash") + ")")
                 + (d.optString("wealthDir").length() > 0 ? " · Wealth " + d.optString("wealthDir") : ""));
@@ -431,6 +435,7 @@ public class QiPathWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_good, "");
         v.setTextViewText(R.id.w_avoid, "");
         v.setTextViewText(R.id.w_clash, "");
+        v.setTextViewText(R.id.w_stars, "");
         v.setTextViewText(R.id.w_struct, "");
         v.setTextViewText(R.id.w_purpose, "");
         v.setTextViewText(R.id.w_affirm, "");

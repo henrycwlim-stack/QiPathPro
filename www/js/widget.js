@@ -121,7 +121,12 @@
       });
       var fav = user.deep.favourable || [], de = C.STEM_ELEM[fp.day.stem], ae = fav.indexOf(de) >= 0 ? de : fav[0];
       var affirm = AFFIRM[ae === undefined ? 2 : ae][(d + m) % 4];
-      days.push({ date: iso, wd: WD[dt.getDay()], day: d, mon: m, affirm: affirm, dayElem: de,
+      var dsx = global.QPDayStars ? global.QPDayStars.forDay(y, m, d) : { good: [], bad: [] };
+      var mine = global.QPBazi && global.QPBazi.starsOnBranch ? global.QPBazi.starsOnBranch(user.pillars, fp.day.branch) : [];
+      var starLine = mine.filter(function (x) { return x.tone !== 'caution'; }).slice(0, 2).map(function (x) { return 'Your ' + x.en; })
+        .concat(dsx.good.slice(0, 2).map(function (x) { return x.cn + ' ' + x.en; }))
+        .concat(dsx.bad.filter(function (x) { return x.tier === 2; }).map(function (x) { return x.cn.replace(/^三煞 /, '三煞 ') + ' — no building or moving'; }));
+      days.push({ date: iso, wd: WD[dt.getDay()], day: d, mon: m, affirm: affirm, dayElem: de, starLine: starLine.join(' · '),
         lunar: lu ? lu.text : '', lunarYear: lu ? lu.year : '', zodiacYear: lu ? lu.zodiac : '',
         pillar: fp.day.cn, monthPillar: fp.month.cn, yearPillar: fp.year.cn,
         officer: al.officer.cn, officerEn: al.officer.en, duty: al.duty.cn, dutyEn: al.duty.en, yellow: !!al.duty.yellow,
