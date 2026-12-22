@@ -33,6 +33,17 @@
         </activity>
 
         <!-- Home-screen widget: clock, 農曆 date, auspicious days and the best Qimen hours for a purpose -->
+        <service
+            android:name=".WidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity
+            android:name=".WidgetActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <receiver
             android:name=".QiPathWidget"
             android:exported="false"
