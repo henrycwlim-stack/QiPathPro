@@ -64,7 +64,26 @@
     { key: 'puHu', cn: '普護', en: 'Universal Protection', good: true, weight: 3, suits: 'prayer, blessings, medical care, protection', test: function (c) { return paired(8, c.mb) === c.db; } },
     { key: 'fuSheng', cn: '福生', en: 'Fortune Born', good: true, weight: 3, suits: 'prayer, blessings, asking for good fortune', test: function (c) { return paired(9, c.mb) === c.db; } },
     { key: 'shengXin', cn: '聖心', en: 'Sage\'s Heart', good: true, weight: 3, suits: 'prayer, ceremonies, study and reflection', test: function (c) { return paired(11, c.mb) === c.db; } },
+    { key: 'tianFu', cn: '天富', en: 'Heavenly Fortune', good: true, weight: 4, suits: 'opening a shop, taking in stock and money, banking', test: function (c) { return mod(c.mb + 2, 12) === c.db; } },
+    { key: 'wangRi', cn: '王日', en: 'King Day', good: true, weight: 3, suits: 'taking office, launching, important decisions', test: function (c) {
+      return { spring: 2, summer: 5, autumn: 8, winter: 11 }[season(c.mb)] === c.db; } },
+    { key: 'guanRi', cn: '官日', en: 'Officer Day', good: true, weight: 3, suits: 'job interviews, taking up a post, dealing with authorities', test: function (c) {
+      return { spring: 3, summer: 6, autumn: 9, winter: 0 }[season(c.mb)] === c.db; } },
+    { key: 'yinDe', cn: '陰德', en: 'Hidden Virtue', good: true, weight: 3, suits: 'charity, forgiveness, quiet help and settling grievances', test: function (c) { return mod(9 - 2 * mi(c.mb), 12) === c.db; } },
+    { key: 'tianGui', cn: '天貴', en: 'Heavenly Noble', good: true, weight: 3, suits: 'meeting important people, seeking favour', test: function (c) {
+      return { spring: '甲乙', summer: '丙丁', autumn: '庚辛', winter: '壬癸' }[season(c.mb)].indexOf(c.stem) >= 0; } },
+    { key: 'sanHe', cn: '三合', en: 'Three Harmony', good: true, weight: 3, suits: 'partnerships, agreements, teamwork, gatherings', test: function (c) {
+      return c.db !== c.mb && mod(c.db - c.mb, 4) === 0; } },
+    { key: 'liuHe', cn: '六合', en: 'Six Harmony', good: true, weight: 3, suits: 'agreements, weddings, reconciliation', test: function (c) { return mod(13 - c.mb, 12) === c.db; } },
     // ---- bad ----
+    { key: 'tianHuo', cn: '天火', en: 'Heavenly Fire', good: false, weight: -4, spoils: ['build', 'repair', 'stove', 'bed'], note: 'avoid roofing, building and installing stoves', test: function (c) {
+      return [0, 3, 6, 9][mi(c.mb) % 4] === c.db; } },
+    { key: 'xueZhi', cn: '血支', en: 'Blood Branch', good: false, weight: -4, spoils: ['medical'], note: 'avoid surgery, injections and drawing blood', test: function (c) { return mod(1 + mi(c.mb), 12) === c.db; } },
+    { key: 'xueJi', cn: '血忌', en: 'Blood Taboo', good: false, weight: -4, spoils: ['medical'], note: 'avoid surgery, injections and drawing blood', test: function (c) { return paired(1, c.mb) === c.db; } },
+    { key: 'piMa', cn: '披麻', en: 'Mourning Hemp', good: false, weight: -4, spoils: ['wedding', 'propose', 'betroth', 'move'], note: 'avoid weddings and moving house', test: function (c) {
+      return [0, 9, 6, 3][mi(c.mb) % 4] === c.db; } },
+    { key: 'chongSang', cn: '重喪', en: 'Double Mourning', good: false, weight: -5, spoils: ['burial'], note: 'avoid funerals and burials', test: function (c) {
+      return ['甲', '乙', '己', '丙', '丁', '己', '庚', '辛', '己', '壬', '癸', '己'][mi(c.mb)] === c.stem; } },
     { key: 'tianGang', cn: '天罡', en: 'Heaven\'s Ridge', good: false, weight: -6, spoils: 'all', note: 'a hard day: hold off on new beginnings', test: function (c) { return mod(5 + 7 * mi(c.mb), 12) === c.db; } },
     { key: 'heKui', cn: '河魁', en: 'River Chief', good: false, weight: -6, spoils: 'all', note: 'a hard day: hold off on new beginnings', test: function (c) { return mod(11 + 7 * mi(c.mb), 12) === c.db; } },
     { key: 'yueXing', cn: '月刑', en: 'Month Punishment', good: false, weight: -5, spoils: JOINING.concat(MONEY, ['lawsuit']), note: 'friction and penalties: avoid agreements and weddings', test: function (c) {

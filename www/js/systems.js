@@ -1507,7 +1507,14 @@
     if ((ACT_OFFICER[activity] || []).indexOf(off.i) >= 0) { score += 18; reasons.push(off.cn + ' day supports this'); }
     if ((ACT_OFFICER_BAD[activity] || []).indexOf(off.i) >= 0) { score -= 25; reasons.push(off.cn + ' day works against this'); }
     if (duty.yellow) { score += 10; reasons.push(duty.cn + ' is a yellow-path day'); }
-    else { score -= 8; reasons.push(duty.cn + ' is a black-path day'); }
+    else {
+      // Some Black Path spirits are precision tools rather than blanket bans: 天刑 for enforcement and discipline, 朱雀 for
+      // rebuttals and complaints, 玄武 for investigation and due diligence, 白虎 for cutting and clearing, 天牢 for securing.
+      var TOOL = { '天刑': ['lawsuit', 'justice', 'capture', 'hunt', 'dispel'], '朱雀': ['lawsuit', 'petition', 'justice'],
+        '玄武': ['study', 'capture', 'hunt'], '白虎': ['demolish', 'hunt', 'dispel', 'clean'], '天牢': ['capture', 'store'] };
+      if ((TOOL[duty.cn] || []).indexOf(activity) >= 0) { score += 6; reasons.push(duty.cn + ' black-path day — the right tool for this'); }
+      else { score -= 8; reasons.push(duty.cn + ' is a black-path day'); }
+    }
     if (mansion.auspicious) { score += 8; reasons.push(mansion.cn + ' mansion is favourable'); }
     else { score -= 6; reasons.push(mansion.cn + ' mansion is unfavourable'); }
 

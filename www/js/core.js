@@ -286,6 +286,9 @@
                  'Heavenly Virtue','White Tiger','Jade Hall','Heavenly Prison','Dark Warrior',
                  'Life Governor','Hooked Chen'];
   var DUTY_YELLOW = [1,1,0,0,1,1,0,1,0,0,1,0]; // 1 = yellow path (favourable)
+  // Black Path spirits read as precision tools: what each is still good for.
+  var DUTY_TOOL = { 2: 'enforcement, audits, disciplinary action, collecting what is owed', 3: 'rebuttals, complaints, crisis communication, putting the record straight',
+    6: 'cutting losses, demolition, clearing out', 8: 'securing, locking away, confidential work', 9: 'due diligence, investigation, research', 11: 'settling land and property paperwork' };
   // 青龍 falls on: 子午 months → 申 days, 丑未 → 戌, 寅申 → 子, 卯酉 → 寅, 辰戌 → 辰, 巳亥 → 午
   // (子午臨申位，丑未戌上尋…), then the twelve spirits follow day by day. The same rule, keyed
   // by the day branch, gives the spirit of each double-hour. That reduces to index
@@ -294,12 +297,12 @@
   function dutyIndex(rulingBranch, branch) { return ((4 + branch - 2 * rulingBranch) % 12 + 24) % 12; }
   function dutySpirit(monthBranch, dayBranch) {
     var i = dutyIndex(monthBranch, dayBranch);
-    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1 };
+    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '' };
   }
   /** The spirit ruling a double-hour (時辰黃道黑道), from the day branch. */
   function hourSpirit(dayBranch, hourBranch) {
     var i = dutyIndex(dayBranch, hourBranch);
-    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1 };
+    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '' };
   }
 
   /* ---------- Almanac day layer (通勝 directions, virtues and special days) ---------- */

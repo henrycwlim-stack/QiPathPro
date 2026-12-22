@@ -696,7 +696,7 @@
         block('Almanac reading', '',
           rows([
             ['Day officer', d.officer.cn + ' <small>' + d.officer.en + '</small>'],
-            ['Duty spirit', d.duty.cn + ' <small>' + (d.duty.yellow ? 'Yellow path — favourable' : 'Black path — guarded') + '</small>'],
+            ['Duty spirit', d.duty.cn + ' <small>' + (d.duty.yellow ? 'Yellow path — favourable' : 'Black path — guarded' + (d.duty.tool ? '; still the right tool for ' + esc(d.duty.tool) : '')) + '</small>'],
           ].concat(d.almanac && d.almanac.flags.length ? [['Special days 特別日', d.almanac.flags.map(function (f) {
             return '<b class="' + (f.sev >= 3 ? 'bad-t' : '') + '">' + f.cn + '</b> <small>' + f.en + '</small>'; }).join('<br>') +
             (d.almanac.verdict === 'avoid' ? '<br><b class="bad-t">諸事不宜 — keep to routine work today.</b>' : '')]] : [])
@@ -7638,7 +7638,7 @@
           '<div class="block"><h2>Why<em>what the almanac says</em></h2>' +
             rows([
               ['Day officer', x.officer.cn + ' <small>' + x.officer.en + '</small>'],
-              ['Duty spirit', x.duty.cn + ' <small>' + (x.duty.yellow ? 'yellow path — favourable' : 'black path — guarded') + '</small>'],
+              ['Duty spirit', x.duty.cn + ' <small>' + (x.duty.yellow ? 'yellow path — favourable' : 'black path — guarded' + (x.duty.tool ? '; still the right tool for ' + esc(x.duty.tool) : '')) + '</small>'],
               ['Constellation', x.mansion.cn + '宿 <small>' + x.mansion.en +
                 (x.mansion.suitable ? ' · 宜 ' + x.mansion.suitable.join('、') : '') + '</small>'],
               ['Clashes', d0.clashAnimal + ' <small>this sign takes extra care</small>'],

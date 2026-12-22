@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.84 — More Tong Shu day stars; Black Path spirits as precision tools
+Version folder 10.84.0 (versionCode 170), copied from 10.83.0.
+- Day stars added (QPDayStars): good — 天富 Heavenly Fortune (the 滿 branch), 王日 King Day and 官日 Officer Day (by season),
+  陰德 Hidden Virtue, 天貴 Heavenly Noble (the season's stems), 三合 and 六合 with the month branch; bad — 天火 Heavenly Fire
+  (roofing, building, stoves), 血支 and 血忌 (surgery, injections, drawing blood), 披麻 Mourning Hemp (weddings, moving) and 重喪
+  Double Mourning (funerals). Left out until their rules can be checked against a source: 天財, 地財, 祿庫, 福厚, 天獄, 天狗,
+  刀砧, 月虛 and 地賊.
+- Black Path duty spirits read as precision tools rather than blanket bans: 天刑 for enforcement, audits and disciplinary action;
+  朱雀 for rebuttals, complaints and crisis communication; 玄武 for due diligence and investigation; 白虎 for cutting losses and
+  clearing out; 天牢 for securing and confidential work; 勾陳 for land and property paperwork. The Almanac says so, and date
+  selection scores a Black Path day up instead of down when the activity is that spirit's tool.
+
 ### 10.83 — Widget colours from the favourable elements: background, rim and text
 Version folder 10.83.0 (versionCode 169), copied from 10.82.0.
 The home-screen widget's background, rim and text colours now each come from one of the active profile's favourable elements
