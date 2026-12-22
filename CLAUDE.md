@@ -33,5 +33,22 @@ ships as a new, incrementally numbered version. Do all of the following without 
 7. Push `main`: `git push origin main`. Pushing `main` triggers the Build APK workflow.
    Never force-push.
 
+8. Update Henry's PC in the same step, right after the push succeeds. His Windows PC ("gtr") is reached through
+   the remote-devices bridge (device_bash); the connected folder is `~/mnt/QPathPro` (on Windows
+   `C:\Users\Henry\Documents\Android Apps\QPathPro`). Keep a clone at `$HOME/qp` on the bridge, bring it to
+   `origin/main`, and make a new folder `QiPathPro/QiPathPro version X.Y.Z` holding the full app code, the `.git`
+   history and only the newest snapshot under `versions/` (the older snapshots are in git and in the earlier
+   folders, so they are not copied again):
+
+       cd $HOME/qp && git fetch -q origin main && git reset -q --hard origin/main
+       D="$HOME/mnt/QPathPro/QiPathPro/QiPathPro version X.Y.Z"; mkdir -p "$D/versions"
+       rsync -rlt --exclude '/versions/' --exclude '/.git/' ./ "$D/"
+       rsync -rlt .git/ "$D/.git/"
+       rsync -rlt versions/X.Y.Z "$D/versions/"
+
+   Each device_bash call is limited to 45 seconds; split the steps across calls if needed. Then check that
+   `rsync -rltn --itemize-changes` shows no differences and `git log -1` in the folder is the new commit. Never
+   delete or change Henry's existing folders. If the PC is not reachable, say so and leave the sync for later.
+
 Changes that are not app code (this file, docs only) are committed and pushed without a version bump
 or a new version folder.
