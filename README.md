@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.87 — Widget scrolls when it does not fit
+Version folder 10.87.0 (versionCode 173), copied from 10.86.0.
+The home-screen widget keeps the clock, date, 農曆 line and pillars fixed at the top; everything below — the day's line,
+today's rating and stars, the next four days, your elements and animals, the best structure, the purpose picker, the three
+hours and the footer — is now a scrolling list (a widget can only scroll a list), so a small widget scrolls up and down instead
+of cutting content off. New: WidgetService (builds the list's sections, layouts widget_sec_*.xml) and WidgetActionActivity (an
+invisible hop for taps inside the list: the purpose arrows change the purpose without opening the app; every other link opens
+the app as before).
+
 ### 10.86 — Checked against the verified stars reference: 天賊, the year's 天乙貴人, 天德合, duty-spirit uses
 Version folder 10.86.0 (versionCode 172), copied from 10.85.0.
 Henry's "Classical ZeRi & Tong Shu Verified Stars Reference" was checked against the engine. Already matching: 天德 for all
