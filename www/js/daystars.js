@@ -75,7 +75,17 @@
     { key: 'sanHe', cn: '三合', en: 'Three Harmony', good: true, weight: 3, suits: 'partnerships, agreements, teamwork, gatherings', test: function (c) {
       return c.db !== c.mb && mod(c.db - c.mb, 4) === 0; } },
     { key: 'liuHe', cn: '六合', en: 'Six Harmony', good: true, weight: 3, suits: 'agreements, weddings, reconciliation', test: function (c) { return mod(13 - c.mb, 12) === c.db; } },
+    // 天財: 辰 in the 寅 month, then forward through the six yang branches (辰午申戌子寅), twice a year.
+    { key: 'tianCai', cn: '天財', en: 'Heavenly Wealth', good: true, weight: 4, suits: 'receiving funds, collecting payment, setting up a wealth activator', test: function (c) { return mod(4 + 2 * mi(c.mb), 12) === c.db; } },
     // ---- bad ----
+    // 天狗 (協紀 vol. 4): 戌 in the 申 month, one branch forward each month — the 滿 branch.
+    { key: 'tianGou', cn: '天狗', en: 'Sky Dog', good: false, weight: -4, spoils: ['wedding', 'propose', 'betroth', 'travel', 'boat', 'business', 'contract'], note: 'sudden loss and obstruction: avoid weddings, travel and launches', test: function (c) { return mod(c.mb + 2, 12) === c.db; } },
+    // 刀砧 (folk Tong Shu star; the 協紀 calls it a later invention, so it carries little weight): spring 亥子, summer 寅卯, autumn 巳午, winter 申酉.
+    { key: 'daoZhen', cn: '刀砧', en: 'Knife and Block', good: false, weight: -2, spoils: ['medical', 'hunt'], note: 'avoid surgery, acupuncture and cutting (a folk star)', test: function (c) {
+      return { spring: [11, 0], summer: [2, 3], autumn: [5, 6], winter: [8, 9] }[season(c.mb)].indexOf(c.db) >= 0; } },
+    // 地賊 (玉堂通書): 辰 酉 寅 未 子 巳 戌 卯 申 丑 午 亥 from the 寅 month.
+    { key: 'diZei', cn: '地賊', en: 'Earth Thief', good: false, weight: -4, spoils: ['build', 'repair', 'store', 'move', 'demolish'], note: 'loss and theft: avoid building, storing valuables and moving property', test: function (c) {
+      return [4, 9, 2, 7, 0, 5, 10, 3, 8, 1, 6, 11][mi(c.mb)] === c.db; } },
     { key: 'tianHuo', cn: '天火', en: 'Heavenly Fire', good: false, weight: -4, spoils: ['build', 'repair', 'stove', 'bed'], note: 'avoid roofing, building and installing stoves', test: function (c) {
       return [0, 3, 6, 9][mi(c.mb) % 4] === c.db; } },
     { key: 'xueZhi', cn: '血支', en: 'Blood Branch', good: false, weight: -4, spoils: ['medical'], note: 'avoid surgery, injections and drawing blood', test: function (c) { return mod(1 + mi(c.mb), 12) === c.db; } },

@@ -49,6 +49,15 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.85 — Day stars 天財, 天狗, 刀砧, 地賊
+Version folder 10.85.0 (versionCode 171), copied from 10.84.0.
+Added to QPDayStars from the rule table Henry supplied: 天財 Heavenly Wealth (辰 in the 寅 month, then forward through the yang
+branches), good for receiving funds; 天狗 Sky Dog (協紀 vol. 4: 戌 in the 申 month, one branch a month — the 滿 branch), against
+weddings, travel and launches; 刀砧 Knife and Block (spring 亥子, summer 寅卯, autumn 巳午, winter 申酉), against surgery and
+cutting, light weight because the 協紀 calls it a folk invention; 地賊 Earth Thief (玉堂通書: 辰酉寅未子巳戌卯申丑午亥), against
+building, storing valuables and moving property. Still left out, as their rules vary by edition or are not given: 地財, 祿庫,
+福厚, 天獄, 月虛.
+
 ### 10.84 — More Tong Shu day stars; Black Path spirits as precision tools
 Version folder 10.84.0 (versionCode 170), copied from 10.83.0.
 - Day stars added (QPDayStars): good — 天富 Heavenly Fortune (the 滿 branch), 王日 King Day and 官日 Officer Day (by season),
