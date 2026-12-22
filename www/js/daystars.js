@@ -77,12 +77,18 @@
     { key: 'liuHe', cn: '六合', en: 'Six Harmony', good: true, weight: 3, suits: 'agreements, weddings, reconciliation', test: function (c) { return mod(13 - c.mb, 12) === c.db; } },
     // 天財: 辰 in the 寅 month, then forward through the six yang branches (辰午申戌子寅), twice a year.
     { key: 'tianCai', cn: '天財', en: 'Heavenly Wealth', good: true, weight: 4, suits: 'receiving funds, collecting payment, setting up a wealth activator', test: function (c) { return mod(4 + 2 * mi(c.mb), 12) === c.db; } },
+    // 天乙貴人 of the year (歲貴): the year stem's Nobleman branches — the universal Nobleman day for everyone that year.
+    { key: 'suiGui', cn: '天乙貴人', en: 'Heavenly Nobleman of the year', good: true, weight: 4, suits: 'asking for help, meeting decision-makers, institutional backing', test: function (c) {
+      return ({ 0: [1, 7], 4: [1, 7], 6: [1, 7], 1: [0, 8], 5: [0, 8], 2: [11, 9], 3: [11, 9], 8: [5, 3], 9: [5, 3], 7: [6, 2] }[c.ys] || []).indexOf(c.db) >= 0; } },
     // ---- bad ----
     // 天狗 (協紀 vol. 4): 戌 in the 申 month, one branch forward each month — the 滿 branch.
     { key: 'tianGou', cn: '天狗', en: 'Sky Dog', good: false, weight: -4, spoils: ['wedding', 'propose', 'betroth', 'travel', 'boat', 'business', 'contract'], note: 'sudden loss and obstruction: avoid weddings, travel and launches', test: function (c) { return mod(c.mb + 2, 12) === c.db; } },
     // 刀砧 (folk Tong Shu star; the 協紀 calls it a later invention, so it carries little weight): spring 亥子, summer 寅卯, autumn 巳午, winter 申酉.
     { key: 'daoZhen', cn: '刀砧', en: 'Knife and Block', good: false, weight: -2, spoils: ['medical', 'hunt'], note: 'avoid surgery, acupuncture and cutting (a folk star)', test: function (c) {
       return { spring: [11, 0], summer: [2, 3], autumn: [5, 6], winter: [8, 9] }[season(c.mb)].indexOf(c.db) >= 0; } },
+    // 天賊 (玉堂通書): 辰 in the 寅 month, one branch back each month.
+    { key: 'tianZei', cn: '天賊', en: 'Heavenly Thief', good: false, weight: -4, spoils: ['store', 'trade', 'move', 'travel', 'boat', 'business', 'finance', 'invest'], note: 'unexpected loss: avoid opening vaults, dispatching goods, moving and big transactions', test: function (c) {
+      return mod(4 - mi(c.mb), 12) === c.db; } },
     // 地賊 (玉堂通書): 辰 酉 寅 未 子 巳 戌 卯 申 丑 午 亥 from the 寅 month.
     { key: 'diZei', cn: '地賊', en: 'Earth Thief', good: false, weight: -4, spoils: ['build', 'repair', 'store', 'move', 'demolish'], note: 'loss and theft: avoid building, storing valuables and moving property', test: function (c) {
       return [4, 9, 2, 7, 0, 5, 10, 3, 8, 1, 6, 11][mi(c.mb)] === c.db; } },
@@ -118,7 +124,7 @@
 
   function forDay(y, m, d) {
     var p = C.fourPillars(y, m, d, 12, 0), mb = C.almanacMonthBranch(y, m, d);
-    var c = { mb: mb, db: p.day.branch, ds: p.day.stem, stem: S[p.day.stem], branch: B[p.day.branch], pillar: p.day.cn };
+    var c = { mb: mb, db: p.day.branch, ds: p.day.stem, ys: p.year.stem, stem: S[p.day.stem], branch: B[p.day.branch], pillar: p.day.cn };
     var all = STARS.filter(function (s) { return s.test(c); }).map(function (s) {
       return { key: s.key, cn: s.cn, en: s.en, good: s.good, tier: 3, weight: s.weight, suits: s.suits || '', spoils: s.spoils || [], note: s.note || '' };
     });

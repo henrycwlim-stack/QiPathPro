@@ -134,7 +134,7 @@
 
 
   // More stars, from the classical tables.
-  var HV_COMBO = { 2:'壬', 3:'巳', 4:'丁', 5:'丙', 6:'寅', 7:'己', 8:'戊', 9:'亥', 10:'辛', 11:'庚', 0:'申', 1:'乙' };  // 天德合, by month branch
+  var HV_COMBO = { 2:'壬', 4:'丁', 5:'丙', 7:'己', 8:'戊', 10:'辛', 11:'庚', 1:'乙' };  // 天德合, by month branch (none in 子卯午酉 months, where 天德 is a corner branch)
   var MV_COMBO = { fire:'辛', water:'丁', wood:'己', metal:'乙' };                                                // 月德合, by the month's triad
   var GUO_YIN  = { 0:10, 1:11, 2:1, 3:2, 4:1, 5:2, 6:4, 7:5, 8:7, 9:8 };                                         // 國印, by day stem
   var XUE_TANG = { 0:11, 1:6, 2:2, 3:9, 4:2, 5:9, 6:5, 7:0, 8:8, 9:3 };                                          // 學堂: the day stem's 長生

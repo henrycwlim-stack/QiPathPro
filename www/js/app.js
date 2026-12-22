@@ -696,7 +696,7 @@
         block('Almanac reading', '',
           rows([
             ['Day officer', d.officer.cn + ' <small>' + d.officer.en + '</small>'],
-            ['Duty spirit', d.duty.cn + ' <small>' + (d.duty.yellow ? 'Yellow path — favourable' : 'Black path — guarded' + (d.duty.tool ? '; still the right tool for ' + esc(d.duty.tool) : '')) + '</small>'],
+            ['Duty spirit', d.duty.cn + ' <small>' + (d.duty.yellow ? 'Yellow path — favourable' + (d.duty.use ? '; best for ' + esc(d.duty.use) : '') : 'Black path — guarded' + (d.duty.tool ? '; still the right tool for ' + esc(d.duty.tool) : '')) + '</small>'],
           ].concat(d.almanac && d.almanac.flags.length ? [['Special days 特別日', d.almanac.flags.map(function (f) {
             return '<b class="' + (f.sev >= 3 ? 'bad-t' : '') + '">' + f.cn + '</b> <small>' + f.en + '</small>'; }).join('<br>') +
             (d.almanac.verdict === 'avoid' ? '<br><b class="bad-t">諸事不宜 — keep to routine work today.</b>' : '')]] : [])

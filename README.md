@@ -49,6 +49,22 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.86 — Checked against the verified stars reference: 天賊, the year's 天乙貴人, 天德合, duty-spirit uses
+Version folder 10.86.0 (versionCode 172), copied from 10.85.0.
+Henry's "Classical ZeRi & Tong Shu Verified Stars Reference" was checked against the engine. Already matching: 天德 for all
+twelve months (corner trigrams 坤申 乾亥 艮寅 巽巳), 月德 and 月德合, 天乙貴人, 三煞 and its order, 天財, 天狗, 刀砧, 地賊, the
+twelve Day Officers, and the 青龍 anchors of the Yellow and Black Belt. 1,065 day-by-day checks across 2027 for 天財, 天賊 and
+地賊 against the reference's 12-month grid: no mismatches. Changes:
+- 天德合 is no longer given in the 子, 卯, 午 and 酉 months, where 天德 falls on a corner branch and the 協紀 has no combination
+  (Almanac and the natal star alike).
+- New day star 天賊 Heavenly Thief (玉堂通書: 辰 in the 寅 month, one branch back each month), against opening vaults,
+  dispatching goods, moving and big transactions. On odd months it falls with 地賊 (a double hit).
+- New day star: the year's 天乙貴人 (the year stem's Nobleman branches), the universal Nobleman day.
+- Duty spirits: every Yellow Path spirit now says what it is best used for (青龍 launches and signings, 明堂 presentations to
+  leadership, 金匱 treasury and fundraising, 寶光 mediation, 玉堂 accreditation and publishing, 司命 goals and governance), and the
+  Black Path tools are fuller (天刑 audits and compliance, 朱雀 rebuttals and damage control, 白虎 restructuring and incident
+  response, 天牢 containment and risk controls, 玄武 due diligence, 勾陳 slowing a timeline or defending property claims).
+
 ### 10.85 — Day stars 天財, 天狗, 刀砧, 地賊
 Version folder 10.85.0 (versionCode 171), copied from 10.84.0.
 Added to QPDayStars from the rule table Henry supplied: 天財 Heavenly Wealth (辰 in the 寅 month, then forward through the yang

@@ -287,8 +287,15 @@
                  'Life Governor','Hooked Chen'];
   var DUTY_YELLOW = [1,1,0,0,1,1,0,1,0,0,1,0]; // 1 = yellow path (favourable)
   // Black Path spirits read as precision tools: what each is still good for.
-  var DUTY_TOOL = { 2: 'enforcement, audits, disciplinary action, collecting what is owed', 3: 'rebuttals, complaints, crisis communication, putting the record straight',
-    6: 'cutting losses, demolition, clearing out', 8: 'securing, locking away, confidential work', 9: 'due diligence, investigation, research', 11: 'settling land and property paperwork' };
+  var DUTY_TOOL = { 2: 'audits, compliance reviews, enforcing policy, disciplinary action, legal filings',
+    3: 'formal rebuttals, crisis communication, tough negotiations, damage control',
+    6: 'restructuring, incident response, decisive cuts, demolition', 8: 'containment, freezing scope, risk controls, locking down',
+    9: 'due diligence, investigation, background checks, confidential strategy',
+    11: 'slowing an unfavourable timeline, renegotiating old contracts, defending property and IP claims' };
+  // What each Yellow Path spirit is best used for.
+  var DUTY_USE = { 0: 'major launches, announcements, partnership signings, promotions', 1: 'presentations to leadership, town halls, submissions to regulators',
+    4: 'banking and treasury, closing fundraising, investing, securing assets', 5: 'mediation, reconciliation, diplomatic outreach',
+    7: 'education, licences and accreditation, awards, publishing', 10: 'setting goals and KPIs, governance, strategic and succession planning' };
   // 青龍 falls on: 子午 months → 申 days, 丑未 → 戌, 寅申 → 子, 卯酉 → 寅, 辰戌 → 辰, 巳亥 → 午
   // (子午臨申位，丑未戌上尋…), then the twelve spirits follow day by day. The same rule, keyed
   // by the day branch, gives the spirit of each double-hour. That reduces to index
@@ -297,12 +304,12 @@
   function dutyIndex(rulingBranch, branch) { return ((4 + branch - 2 * rulingBranch) % 12 + 24) % 12; }
   function dutySpirit(monthBranch, dayBranch) {
     var i = dutyIndex(monthBranch, dayBranch);
-    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '' };
+    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '', use: DUTY_USE[i] || DUTY_TOOL[i] || '' };
   }
   /** The spirit ruling a double-hour (時辰黃道黑道), from the day branch. */
   function hourSpirit(dayBranch, hourBranch) {
     var i = dutyIndex(dayBranch, hourBranch);
-    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '' };
+    return { i: i, cn: DUTY[i], en: DUTY_EN[i], yellow: DUTY_YELLOW[i] === 1, tool: DUTY_TOOL[i] || '', use: DUTY_USE[i] || DUTY_TOOL[i] || '' };
   }
 
   /* ---------- Almanac day layer (通勝 directions, virtues and special days) ---------- */
@@ -321,7 +328,9 @@
   var DAY_SHA = ['S','E','N','W','S','E','N','W','S','E','N','W'];
   // By month branch 子..亥
   var HEAVEN_VIRTUE = ['巳','庚','丁','申','壬','辛','亥','甲','癸','寅','丙','乙'];   // 天德
-  var HEAVEN_VIRTUE_HE = ['申','乙','壬','巳','丁','丙','寅','己','戊','亥','辛','庚']; // 天德合
+  // 天德合: the 五合 partner of a stem 天德. When 天德 falls on a corner branch (子卯午酉 months: 巳 申 亥 寅) the 協紀 gives no
+  // combination, so those months have none.
+  var HEAVEN_VIRTUE_HE = ['','乙','壬','','丁','丙','','己','戊','','辛','庚']; // 天德合
   var MONTH_VIRTUE = ['壬','庚','丙','甲','壬','庚','丙','甲','壬','庚','丙','甲'];     // 月德
   var MONTH_VIRTUE_HE = ['丁','乙','辛','己','丁','乙','辛','己','丁','乙','辛','己'];  // 月德合
   var MONTH_VOID = ['丙','甲','壬','庚','丙','甲','壬','庚','丙','甲','壬','庚'];        // 月空
@@ -341,7 +350,7 @@
     var stars = [], flags = [], dir = function (k) { return { key: k, text: DIR8[k] }; };
     var has = function (c) { return c === S || c === B; };
     if (has(HEAVEN_VIRTUE[mb])) stars.push({ cn: '天德', en: 'Heavenly Virtue', good: true });
-    if (has(HEAVEN_VIRTUE_HE[mb])) stars.push({ cn: '天德合', en: 'Heavenly Virtue Combination', good: true });
+    if (HEAVEN_VIRTUE_HE[mb] && has(HEAVEN_VIRTUE_HE[mb])) stars.push({ cn: '天德合', en: 'Heavenly Virtue Combination', good: true });
     if (MONTH_VIRTUE[mb] === S) stars.push({ cn: '月德', en: 'Monthly Virtue', good: true });
     if (MONTH_VIRTUE_HE[mb] === S) stars.push({ cn: '月德合', en: 'Monthly Virtue Combination', good: true });
     if (MONTH_VOID[mb] === S) stars.push({ cn: '月空', en: 'Month Void (good for repairs)', good: true });
