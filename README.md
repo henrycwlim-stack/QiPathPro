@@ -49,6 +49,17 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.83 — Widget colours from the favourable elements: background, rim and text
+Version folder 10.83.0 (versionCode 169), copied from 10.82.0.
+The home-screen widget's background, rim and text colours now each come from one of the active profile's favourable elements
+(QPWidgetData.colourTheme), chosen along the producing cycle: the background is the most favourable element; the rim is the
+element that produces it, if favourable; the text is the element it produces, if favourable; otherwise the next favourable
+elements fill those roles. Classical colours: Wood green, Fire red, Earth ochre and gold, Metal white and silver (a light
+widget, with dark text), Water navy. The rim is a gradient band in the rim element's two tones with a fine inner line in the
+text colour; ripples, glow and waves take the rim colour; panels and buttons switch to light or dark versions to suit. Every
+text colour is checked for at least 4.5:1 contrast against the background (headings 3.2:1) and adjusted until it passes. The
+widget names the roles ("Colours 金 background · 土 rim · 水 text").
+
 ### 10.82 — Tong Shu day stars, personal stars, Liu Ren palm method, Four Drivers
 Version folder 10.82.0 (versionCode 168), copied from 10.81.0.
 - **Day stars (www/js/daystars.js, QPDayStars).** The Tong Shu's auxiliary stars from the month-keyed tables of the 協紀辨方書:

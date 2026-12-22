@@ -44,6 +44,50 @@
     ['I flow around obstacles and find the open way.', 'Wisdom rises in me when I am still.', 'I listen deeply; the right answer comes.', 'Abundance moves towards me like water to the sea.']
   ];
 
+  /* ---------- Colour theme from the favourable elements ----------
+   * Three roles, each taken from a favourable element and chosen along the producing cycle (木→火→土→金→水→木) where the
+   * favourable list allows: the background is the most favourable element; the rim is the element that produces it (its
+   * "mother") if that is favourable, otherwise the next favourable one; the text is the element the background produces (its
+   * "child") if favourable, otherwise the next one left. Colours follow the classical associations — Wood green, Fire red,
+   * Earth ochre and gold, Metal white and silver, Water navy and black. Metal gives a light widget, the others dark ones.
+   * Text that would fall below a 4.5:1 contrast with the background is darkened or lightened until it passes. */
+  var ELEM_PAL = [
+    { bg: ['#0E281C', '#1F4A35'], rim: ['#5FB37E', '#A6DDB5'], inkL: '#DDF2E2', inkD: '#1B4D33', light: false },
+    { bg: ['#2C0E13', '#561C25'], rim: ['#E0644F', '#F4A38F'], inkL: '#FCE6DE', inkD: '#8A2219', light: false },
+    { bg: ['#2A1F0F', '#55401B'], rim: ['#C9973A', '#EAC777'], inkL: '#F7EAC9', inkD: '#5E400E', light: false },
+    { bg: ['#F8F5EF', '#E3DDD1'], rim: ['#A8A296', '#DCD5C6'], inkL: '#F1EEE8', inkD: '#30333A', light: true },
+    { bg: ['#08121F', '#163150'], rim: ['#3F7CC0', '#8CB8E6'], inkL: '#DCEBFA', inkD: '#0E2B4C', light: false }
+  ];
+  function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function rgbHex(c) { return '#' + c.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join('').toUpperCase(); }
+  function lum(h) { return hexRgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce(function (t, v, i) { return t + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function mixHex(a, b, t) { var p = hexRgb(a), q = hexRgb(b); return rgbHex(p.map(function (v, i) { return v + (q[i] - v) * t; })); }
+  /** Move a colour towards black (on light backgrounds) or white (on dark ones) until it reaches the contrast asked for. */
+  function readable(c, bg, need, light) {
+    var t = 0, out = c;
+    while (contrast(out, bg) < need && t < 1) { t += 0.05; out = mixHex(c, light ? '#000000' : '#FFFFFF', t); }
+    return out;
+  }
+  function colourTheme(fav) {
+    fav = (fav && fav.length ? fav : [2]).slice();
+    var bgE = fav[0], mother = (bgE + 4) % 5, child = (bgE + 1) % 5;
+    var inkE = fav.indexOf(child) >= 0 ? child : null, rimE = fav.indexOf(mother) >= 0 ? mother : null;
+    var rest = fav.filter(function (e) { return e !== bgE && e !== inkE && e !== rimE; });
+    if (rimE === null) rimE = rest.length ? rest.shift() : bgE;
+    if (inkE === null) inkE = rest.length ? rest.shift() : bgE;
+    var B = ELEM_PAL[bgE], R = ELEM_PAL[rimE], I = ELEM_PAL[inkE], light = B.light, mid = mixHex(B.bg[0], B.bg[1], 0.5);
+    var ink = readable(light ? I.inkD : I.inkL, mid, 4.5, light);
+    var accent = readable(light ? R.rim[0] : R.rim[1], mid, 3.2, light);
+    return { light: light, bgE: bgE, rimE: rimE, inkE: inkE,
+      roles: [C.ELEM[bgE] + ' background', C.ELEM[rimE] + ' rim', C.ELEM[inkE] + ' text'],
+      bg1: B.bg[0], bg2: B.bg[1], glow: R.rim[0], rim1: R.rim[0], rim2: R.rim[1],
+      ink: ink, ink2: mixHex(ink, mid, 0.3), accent: accent,
+      good: readable(light ? '#2F6B40' : '#B9D8BE', mid, 4.5, light), bad: readable(light ? '#9C3A30' : '#E8B4AA', mid, 4.5, light),
+      contrast: Math.round(contrast(ink, mid) * 10) / 10 };
+  }
+
   /** The animals that boost this person: the year sign's 六合 and 三合 allies and the Day Master's Nobleman (天乙貴人) signs, best first. */
   function boostAnimals(user) {
     var p = user.pillars, yb = p.year.branch, db = p.day.branch, fav = user.deep.favourable || [], unf = user.deep.unfavourable || [];
@@ -142,11 +186,12 @@
     }
     return { v: 1, built: now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()),
       name: user.name,
+      colours: colourTheme(user.deep.favourable),
       theme: { elems: (user.deep.favourable || [2]).slice(0, 3), names: (user.deep.favourable || [2]).slice(0, 2).map(function (e) { return C.ELEM[e] + ' ' + C.ELEM_EN[e]; }),
         wear: (user.deep.favourable || [2]).slice(0, 2).map(function (e) { return ELEM_WEAR[e]; }).join('; ') },
       animals: boostAnimals(user),
       purposes: PURPOSES.map(function (p) { return { id: p.id, act: p.act, label: p.label, cn: p.cn }; }), days: days };
   }
 
-  global.QPWidgetData = { build: build, lunar: lunar, boostAnimals: boostAnimals, PURPOSES: PURPOSES };
+  global.QPWidgetData = { build: build, lunar: lunar, boostAnimals: boostAnimals, colourTheme: colourTheme, PURPOSES: PURPOSES };
 })(typeof window !== 'undefined' ? window : this);
