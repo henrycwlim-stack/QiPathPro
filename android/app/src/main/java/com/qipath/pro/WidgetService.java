@@ -135,15 +135,20 @@ public class WidgetService extends RemoteViewsService {
                     JSONObject theme = data.optJSONObject("theme"), cj = data.optJSONObject("colours");
                     JSONArray names = theme == null ? null : theme.optJSONArray("names"), roles = cj == null ? null : cj.optJSONArray("roles");
                     v.setTextColor(R.id.w_boost, th.ink);
-                    v.setTextViewText(R.id.w_boost, "Your elements  " + (names == null ? "" : QiPathWidget.join(names, 2).replace(", ", " · "))
-                        + (roles != null ? "\nColours  " + QiPathWidget.join(roles, 3).replace(", ", " · ") : "") + "\nWear " + (theme == null ? "" : theme.optString("wear")));
+                    String rl = roles == null ? "" : QiPathWidget.join(roles, 3).replace(", ", " · ");
+                    v.setTextViewText(R.id.w_boost, "Your elements\n" + (names == null ? "" : QiPathWidget.join(names, 2).replace(", ", " · ")) + (rl.length() > 0 ? "\n" + rl : ""));
+                    v.setTextColor(R.id.w_wear, th.ink2);
+                    v.setTextViewText(R.id.w_wear, theme == null || theme.optString("wear").length() == 0 ? "" : "Wear " + theme.optString("wear"));
                     JSONArray animals = data.optJSONArray("animals");
                     for (int k = 0; k < 3; k++) {
                         int[] ids = QiPathWidget.ANIMAL_IDS[k];
                         if (animals != null && k < animals.length()) {
                             JSONObject an = animals.getJSONObject(k);
                             v.setViewVisibility(ids[0], android.view.View.VISIBLE);
-                            v.setImageViewBitmap(ids[0], QiPathWidget.medallion(ctx, an.optString("key"), an.optInt("elem", m.e1)));
+                            // Pre-drawn medallions (res/drawable-nodpi/medal_*.png): a picture handed to a list row can be swapped
+                            // for the widget's own background on some launchers, so the rows use resources instead.
+                            int res = ctx.getResources().getIdentifier("medal_" + an.optString("key"), "drawable", ctx.getPackageName());
+                            if (res != 0) v.setImageViewResource(ids[0], res);
                             v.setTextViewText(ids[1], an.optString("en") + " " + an.optString("cn"));
                             v.setTextColor(ids[1], th.ink);
                         } else {

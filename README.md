@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.88 — Widget: Ox medallion fixed, no more cut-off lines
+Version folder 10.88.0 (versionCode 174), copied from 10.87.0.
+The first animal medallion in the widget's scrolling list could show a shrunken copy of the widget background instead (a
+launcher quirk with pictures handed to list rows). The twelve medallions are now pre-drawn resources
+(res/drawable-nodpi/medal_*.png, each in its animal's own element colours) and the rows load them by name. Text that was cut
+short now has room: "Your elements" and the colour roles sit in their own lines, "Wear …" moves to a full-width line under the
+animals, and the day-star and clash lines may take two lines.
+
 ### 10.87 — Widget scrolls when it does not fit
 Version folder 10.87.0 (versionCode 173), copied from 10.86.0.
 The home-screen widget keeps the clock, date, 農曆 line and pillars fixed at the top; everything below — the day's line,
