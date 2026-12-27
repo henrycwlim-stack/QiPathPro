@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.89 — 大六壬 Da Liu Ren, the precision oracle
+Version folder 10.89.0 (versionCode 175), copied from 10.88.0.
+- New **Ask › Da Liu Ren 大六壬** screen: cast for the moment of asking (or any chosen time), pick what the question is about and optionally type it.
+- Engine `www/js/daliuren.js` (QPDaLiuRen): monthly general from the last 中氣, heaven and earth plates, Four Lessons, the nine methods for the Three Transmissions (賊剋, 比用, 涉害 with depth then 孟/仲 ground, 遙剋, 昴星, 別責, 八專, 伏吟, 返吟), the twelve generals with the day/night Nobleman, 遁干, 六親, 旬空 and the Travelling Horse.
+- A plain-English reading with a verdict and timing for the chosen topic, the plate drawn as the classical square, and an AI reading (the answer, how it unfolds, the people involved, timing, what to do, what to watch).
+- Checked against an independent open-source engine over 8,640 casts: Four Lessons agree on every cast; where the Three Transmissions differ, hand checks of sample cases found the reference engine breaking the classical order (for example taking 克 before 賊).
+
 ### 10.88 — Widget: Ox medallion fixed, no more cut-off lines
 Version folder 10.88.0 (versionCode 174), copied from 10.87.0.
 The first animal medallion in the widget's scrolling list could show a shrunken copy of the widget background instead (a

@@ -2350,6 +2350,27 @@
       '  "steps": ["5 to 7 concrete, everyday steps to strengthen the relationship, most important first, each naming who does what."],\n' +
       '  "caution": "Where this reading is least certain — e.g. an uncertain birth time — and what would change it (50-80 words)."\n}';
   }
+  /* ---------- 大六壬 Da Liu Ren ---------- */
+  var DLR_SCHEMA = { type: 'object', properties: { answer: { type: 'string' }, unfold: { type: 'string' }, people: { type: 'string' },
+    timing: { type: 'string' }, advice: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
+    required: ['answer', 'unfold', 'people', 'timing', 'advice', 'caution'] };
+  function analyseDaLiuRen(cfg, user, c, r, topic, q) {
+    var T = c.transmissions;
+    var prompt = lib('liuren', '大六壬 四課 三傳 ' + c.name.cn) +
+      'You are a master of Da Liu Ren (大六壬). Read this chart for the question and answer it plainly. English with Chinese terms in ' +
+      'parentheses. Ground every point in the chart below; be concrete about the course of events, the people (from the generals and the ' +
+      'six relations) and the timing (from the branches of the transmissions and the void). No fatalism.\n\n' + PLAIN_RULE +
+      'QUESTION TYPE: ' + topic + (q ? ' — in their words: "' + String(q).slice(0, 200) + '"' : '') + (user && user.gender ? ' (asker: ' + (user.gender === 'F' ? 'woman' : 'man') + ')' : '') + '\n' +
+      'DAY ' + c.pillars.day.cn + ', hour branch ' + ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'][c.hourBranch] + ', monthly general ' + c.general.name + ', ' + (c.night ? 'night' : 'day') + ' Nobleman. Void: ' + c.kong.join('') + '. Travelling Horse: ' + c.horse + '.\n' +
+      'FOUR LESSONS (1 to 4, upper over lower, general): ' + c.lessons.map(function (l) { return l.n + ': ' + l.upper + '/' + l.lower + ' ' + l.general.cn + (l.rel ? ' ' + l.rel : ''); }).join('; ') + '\n' +
+      'METHOD: ' + c.name.cn + ' (' + c.name.en + ')\n' +
+      'THREE TRANSMISSIONS: ' + T.map(function (x) { return x.label + ' ' + (x.dun || '') + x.cn + ' ' + x.general.cn + ' ' + x.rel + (x.kong ? ' (void)' : ''); }).join('; ') + '\n' +
+      'ENGINE READING (' + r.verdict + '): ' + r.lines.join(' ') + ' ' + r.timing + '\n\n' +
+      'Write: answer (two or three sentences, a direct answer); unfold (beginning, development and outcome); people (who helps, who hinders, ' +
+      'from the generals and relations); timing (when, with the branches and any void); advice (3 to 5 actions); caution (what would change it).';
+    return call(cfg, prompt, DLR_SCHEMA);
+  }
+
   /* ---------- Four Drivers of the month ---------- */
   var DRIVERS_SCHEMA = { type: 'object', properties: { headline: { type: 'string' }, spiritual: { type: 'string' }, heaven: { type: 'string' },
     earth: { type: 'string' }, man: { type: 'string' }, plan: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
@@ -3346,7 +3367,7 @@
     askCharts: askCharts, askPrompt: askPrompt,
     PROTOCOLS: PROTOCOLS, sharpenQuestion: sharpenQuestion, writeWalkScript: writeWalkScript, walkScriptPrompt: walkScriptPrompt, withCounter: withCounter, deepDive: deepDive, DEEP_MAX: DEEP_MAX,
     analyseSanCai: analyseSanCai,
-    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth, analyseDrivers: analyseDrivers,
+    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth, analyseDrivers: analyseDrivers, analyseDaLiuRen: analyseDaLiuRen,
     analyseYijing: analyseYijing, analyseDayPick: analyseDayPick,
     analyseBaziForecast: analyseBaziForecast, analyseZwdsForecast: analyseZwdsForecast, analyseBaziYear: analyseBaziYear, analyseZwdsYear: analyseZwdsYear, analyseThreats: analyseThreats, analyseQimenYear: analyseQimenYear,
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,

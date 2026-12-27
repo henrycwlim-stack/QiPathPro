@@ -6002,6 +6002,63 @@
     ]);
   }
 
+  /* ---------------- 大六壬 Da Liu Ren ---------------- */
+  var dlrState = { when: null, topic: 'general', q: '' };
+  function renderDaLiuRen(host) {
+    var D = window.QPDaLiuRen, t = now(), w = dlrState.when || { y: t.y, m: t.m, d: t.d, hour: t.hour, min: t.min }, c, r;
+    try { c = D.cast(w); r = D.read(c, dlrState.topic, { gender: user && user.gender }); }
+    catch (e) { host.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+    var B = D.B, tone = r.verdict === 'Favourable' || r.verdict === 'Leaning favourable' ? 'good' : r.verdict === 'Difficult' ? 'bad' : 'mid';
+    // The plate as the classical square: 巳午未申 across the top, 寅丑子亥 across the bottom.
+    var RING = [[5, 6, 7, 8], [4, -1, -1, 9], [3, -1, -1, 10], [2, 1, 0, 11]];
+    var cell = function (e) {
+      var pl = c.plate[e], g = pl.general, hit = c.transmissions.some(function (x) { return x.b === pl.heaven; });
+      return '<td style="border:1px solid var(--line);padding:4px;text-align:center;vertical-align:top;width:25%' + (hit ? ';background:rgba(201,164,90,.14)' : '') + '">' +
+        '<div style="font-size:1.25rem;line-height:1.1">' + B[pl.heaven] + '</div>' +
+        '<div style="font-size:.72rem;color:' + (g.good ? 'var(--good,#8fc79a)' : 'var(--bad,#e2a29a)') + '">' + g.cn + '</div>' +
+        '<div style="font-size:.66rem;color:var(--muted)">' + B[e] + (c.kong.indexOf(B[pl.heaven]) >= 0 ? ' · 空' : '') + '</div></td>';
+    };
+    var lessons = c.lessons.slice().reverse();
+    var centre = '<td colspan="2" rowspan="2" style="border:1px solid var(--line);padding:6px;text-align:center">' +
+      '<div style="font-size:.7rem;color:var(--muted)">四課 Four Lessons</div><div style="display:flex;justify-content:space-around;margin-top:4px">' +
+      lessons.map(function (l) { return '<div style="text-align:center"><div style="font-size:.66rem;color:var(--muted)">' + l.general.cn + '</div><div style="font-size:1.05rem">' + l.upper +
+        '</div><div style="font-size:1.05rem">' + l.lower + '</div><div style="font-size:.62rem;color:var(--muted)">' + ['', '一', '二', '三', '四'][l.n] + (l.rel ? '<br>' + l.rel : '') + '</div></div>'; }).join('') + '</div></td>';
+    var plate = '<table style="width:100%;border-collapse:collapse;table-layout:fixed">' + RING.map(function (row, ri) {
+      return '<tr>' + row.map(function (e, ci) { if (e >= 0) return cell(e); return ri === 1 && ci === 1 ? centre : ''; }).join('') + '</tr>';
+    }).join('') + '</table>';
+    var whenStr = w.y + '-' + pad2(w.m) + '-' + pad2(w.d) + 'T' + pad2(w.hour) + ':' + pad2(w.min || 0);
+    host.innerHTML =
+      block('Da Liu Ren 大六壬', 'the precision oracle — how one question or situation unfolds',
+        '<label for="dlrWhen">Moment of asking</label><input id="dlrWhen" type="datetime-local" value="' + whenStr + '">' +
+        '<label for="dlrTopic">Your question is about</label><select id="dlrTopic">' + D.TOPICS.map(function (x) {
+          return '<option value="' + x.id + '"' + (x.id === dlrState.topic ? ' selected' : '') + '>' + x.label + '</option>'; }).join('') + '</select>' +
+        '<label for="dlrQ">The question in your words (optional, for the AI reading)</label><input id="dlrQ" maxlength="200" value="' + esc(dlrState.q) + '" placeholder="e.g. will the offer from ABC come through?">' +
+        '<div class="hint">' + esc(c.pillars.day.cn) + ' day · ' + B[c.hourBranch] + ' hour (' + (c.night ? 'night' : 'day') + ' Nobleman) · monthly general ' + esc(c.general.name) + ' ' + B[c.general.branch] +
+          (c.general.since ? ' since ' + esc(c.general.since) : '') + ' · void ' + c.kong.join('') + ' · Travelling Horse ' + c.horse + '</div>') +
+      block(c.name.cn + (c.name.en ? ' · ' + c.name.en : ''), c.fuyin ? 'heaven and earth plates coincide (伏吟)' : c.fanyin ? 'heaven plate opposite the earth (返吟)' : 'the method that produced the transmissions',
+        '<div class="verdictbar"><span class="big ' + tone + '">' + esc(r.verdict) + '</span><span class="sub">' + esc(D.TOPICS.filter(function (x) { return x.id === dlrState.topic; })[0].label) + '</span></div>' +
+        '<div class="panel plain" style="margin-top:8px">' + esc(c.name.sense) + '</div>') +
+      block('Three Transmissions 三傳', 'beginning, development and outcome', '<div class="stack-sm">' + rows(c.transmissions.map(function (x) {
+        return [esc(x.label) + '<small>' + (x.dun ? x.dun : '·') + x.cn + (x.kong ? ' · void 空' : '') + '</small>',
+          '<div class="plain"><b>' + x.cn + '</b> · ' + x.general.cn + ' ' + esc(x.general.en) + ' <span style="color:var(--muted)">(' + esc(x.general.sense) + ')</span>' +
+          '<div style="margin-top:3px">' + x.rel + ' — ' + esc(D.REL_EN[x.rel]) + '</div></div>'];
+      })) + '</div>') +
+      block('Reading', 'QiPath\'s plain-English reading of the classical signs', '<div class="panel plain">' + r.lines.map(function (l) { return '<div style="margin-bottom:5px">• ' + esc(l) + '</div>'; }).join('') +
+        '<div style="margin-top:6px"><b>Timing:</b> ' + esc(r.timing) + '</div></div>') +
+      block('Heaven and earth plates 天地盤', 'monthly general over the hour; the big branch is heaven, the small one earth; gold cells carry a transmission', plate) +
+      block('AI reading', '', '<div id="aiDlr"></div>') +
+      '<div class="hint">Methods follow the classical nine (九宗門) in order: 賊剋, 比用, 涉害 (depth, then 孟/仲 ground), 遙剋, 昴星, 別責, 八專, with 伏吟 and 返吟. ' +
+        'Nobleman by the common table (甲戊庚 丑未, 乙己 子申, 丙丁 亥酉, 壬癸 巳卯, 辛 午寅); schools differ on a few rules.</div>';
+    $('dlrWhen').onchange = function () { var v = $('dlrWhen').value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if (v) { dlrState.when = { y: +v[1], m: +v[2], d: +v[3], hour: +v[4], min: +v[5] }; renderDaLiuRen(host); } };
+    $('dlrTopic').onchange = function () { dlrState.topic = $('dlrTopic').value; renderDaLiuRen(host); };
+    $('dlrQ').onchange = function () { dlrState.q = $('dlrQ').value.slice(0, 200); renderDaLiuRen(host); };
+    aiPanel('aiDlr', 'daliuren', c.pillars.day.cn + B[c.hourBranch] + B[c.general.branch] + '.' + dlrState.topic + '.' + (dlrState.q ? dlrState.q.length : 0) + '.v1', function (cfg) {
+      return window.QPAI.analyseDaLiuRen(cfg, user, c, r, dlrState.topic, dlrState.q); }, [
+      { label: 'The answer', path: 'answer' }, { label: 'How it unfolds', path: 'unfold' }, { label: 'The people involved', path: 'people' },
+      { label: 'Timing', path: 'timing' }, { label: 'What to do', path: 'advice' }, { label: 'What to watch', path: 'caution' }
+    ]);
+  }
+
   function renderMonthly(host) {
     var t = now(), opts = window.QPPlanner.startOptions({ y: t.y, m: t.m, d: t.d });
     var st = monthlyState && monthlyState.key === user.id ? monthlyState : null, sel = st ? st.start : opts[0].value;
@@ -6563,6 +6620,7 @@
     if (consultK === 'planner') { renderPlanner(host); return; }
     if (consultK === 'monthly') { renderMonthly(host); return; }
     if (consultK === 'liuren') { renderLiuRen(host); return; }
+    if (consultK === 'daliuren') { renderDaLiuRen(host); return; }
     if (consultK === 'drivers') { renderDrivers(host); return; }
     if (consultK === 'chartpdf') { renderChartPdf(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
@@ -14432,7 +14490,7 @@
       { g: 'Day and hour', label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { g: 'Day and hour', label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
       { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Integrated Forecast', s: 'consult', k: 'iforecast' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
-      { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' }, { g: 'Ask', label: 'Liu Ren 小六壬', s: 'consult', k: 'liuren' },
+      { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' }, { g: 'Ask', label: 'Liu Ren 小六壬', s: 'consult', k: 'liuren' }, { g: 'Ask', label: 'Da Liu Ren 大六壬', s: 'consult', k: 'daliuren' },
       { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' }, { g: 'Plan', label: 'Four Drivers', s: 'consult', k: 'drivers' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
       { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
