@@ -101,6 +101,9 @@
     var wc = WC_SEQ[mod(ju - 1, 18)];
     var b = mod(A - 1, 12), tai = BR[b], he = BR[LIU_HE[b]];
     var js = BR[mod(2 - b, 12)];
+    // 陰遁 (hour chart after the summer solstice): 太乙, 文昌 and 計神 turn half a circle. 太乙 runs 9 8 7 6 4 3 2 1,
+    // 文昌 starts at 寅 and stays two steps at 巽 and 艮, 計神 counts back from 申. 始擊 still puts 計神 on 艮.
+    if (opts.yin) { ty = 10 - ty; wc = R16[mod(idx(wc) + 8, 16)]; js = BR[mod(8 - b, 12)]; }
     var sf = rot(wc, js, '艮'), dm = rot(wc, he, tai);
     var home = suan(wc, ty), away = suan(sf, ty), set = suan(dm, ty);
     var G = { hg: general(home), ag: general(away), sg: general(set) };
@@ -110,7 +113,7 @@
     var d720 = mod(A, 720) % 240, door = DOORS[Math.floor(d720 / 30) % 8];
     var ch = {
       A: A, ji: Math.floor((r360 - 1) / 60) + 1, jiYear: mod(r360 - 1, 60) + 1, yuan: YUAN[Math.floor((r360 - 1) / 72)],
-      ju: ju, dun: '陽遁', ty: ty, tyYear: tyYear, tyYearName: ['理天', '理地', '理人'][tyYear],
+      ju: ju, dun: opts.yin ? '陰遁' : '陽遁', ty: ty, tyYear: tyYear, tyYearName: ['理天', '理地', '理人'][tyYear],
       wc: wc, js: js, tai: tai, he: he, sf: sf, dm: dm, home: home, away: away, set: set, gen: G,
       sishen: walk(1), tianyi: walk(6), zhifu: walk(5), diyi: walk(9), door: door,
       stemBranch: STEMS[mod(A - 1, 10)] + tai     // meaningful for the year count only
@@ -208,13 +211,50 @@
     ch.kind = 'month'; ch.Y = Y; ch.month = mo; ch.epoch = epoch || 'jinjing';
     return ch;
   }
+  /* ---------- day (日計) and hour (時計) charts ----------
+   * 《太乙金鏡式經》 gives 積日 707,501,061 for 梁天監三年六月八日 (甲申), which is 6 July 504 (Julian), JDN 1,905,331.
+   * So 積日 = JDN + 705,595,730: mod 60 gives the day's stem-branch (甲子 = 1), and every rule of the year chart runs on it.
+   * 時計 (《太乙統宗寶鑑》): 積時 = (積日 − 1) × 12 + the hour's number (子 = 1 … 亥 = 12; 23:00 is the next day's 子),
+   * 陽遁 from the winter solstice, 陰遁 from the summer solstice. Checked against 國學居 (積時 8,496,684,660: 陰遁 12局,
+   * 太乙 6, 主 35, 客 23, 定 8).
+   */
+  var DAY_OFFSET = 705595730;
+  function jdnOf(y, m, d) {
+    var a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  }
+  function accDay(y, m, d) { return jdnOf(y, m, d) + DAY_OFFSET; }
+  function accHour(y, m, d, hour) { return (accDay(y, m, d) - 1) * 12 + Math.floor(((hour || 0) + 1) / 2) + 1; }
+  /** True from the summer solstice to the winter solstice (the Sun's longitude 90°–270°), at the given local moment. */
+  function isYin(y, m, d, hour, min) {
+    var Ast = global.QPAstro;
+    if (!Ast || !Ast.localToJD || !Ast.solarLongitude) {
+      var doy = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5;
+      return doy >= 171 && doy < 355;
+    }
+    var lon = Ast.solarLongitude(Ast.localToJD(y, m, d, hour || 0, min || 0));
+    return lon >= 90 && lon < 270;
+  }
+  /** The day chart (日計) for a civil date. */
+  function day(y, m, d) {
+    var ch = chartFrom(accDay(y, m, d));
+    ch.kind = 'day'; ch.date = { y: y, m: m, d: d };
+    return ch;
+  }
+  /** The hour chart (時計) for a local moment. */
+  function hour(y, m, d, h, mi) {
+    var yin = isYin(y, m, d, h, mi), ch = chartFrom(accHour(y, m, d, h), { yin: yin });
+    ch.kind = 'hour'; ch.date = { y: y, m: m, d: d, hour: h, min: mi || 0 };
+    return ch;
+  }
+
   function forDate(y, m, d, epoch) {
     var L = lunarYearOf(y, m, d);
     return { lunar: L, year: year(L.y, epoch), month: month(L.y, L.month, epoch) };
   }
 
   global.QPTaiyi = {
-    year: year, month: month, forDate: forDate, accYear: accYear, chartFrom: chartFrom, suan: suan, suanInfo: suanInfo,
+    year: year, month: month, day: day, hour: hour, accDay: accDay, accHour: accHour, isYin: isYin, forDate: forDate, accYear: accYear, chartFrom: chartFrom, suan: suan, suanInfo: suanInfo,
     general: general, deputy: deputy, wufu: wufu, dayou: dayou, lunarYearOf: lunarYearOf,
     R16: R16, SPIRIT: SPIRIT, PAL: PAL, PAL_SP: PAL_SP, PAL_NAME: PAL_NAME, PAL_DIR: PAL_DIR, DOOR_EN: DOOR_EN, NUM_CLASS: NUM_CLASS
   };

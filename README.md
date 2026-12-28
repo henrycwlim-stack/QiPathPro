@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.91 — Taiyi day (日計) and hour (時計) charts
+Version folder 10.91.0 (versionCode 177), copied from 10.90.0.
+- **Day chart 日計:** 積日 = Julian Day Number + 705,595,730, fixed by the 《太乙金鏡式經》 date 梁天監三年六月八日 (積日 707,501,061, a 甲申 day = 6 July 504). Every year-chart rule then runs on 積日. 積日 mod 60 matches the day pillar on all 4,000 test dates.
+- **Hour chart 時計 (《太乙統宗寶鑑》):** 積時 = (積日 − 1) × 12 + the hour (子 = 1; 23:00 is the next day's 子). 陽遁 from the winter solstice, 陰遁 from the summer solstice, which turns 太乙, 文昌 and 計神 half a circle (太乙 9 8 7 6 4 3 2 1, 文昌 from 寅, 計神 from 申). Matches 國學居's chart exactly (積時 8,496,684,660: 陰遁 12局, 太乙 兌, 主 35, 客 23, 定 8) and the hour pillar on all 3,000 test hours.
+- **Taiyi screen:** new Day and hour section with any date and time, the host/guest lean for each, and the hour board.
+- **Combined Oracle:** Taiyi now votes on the moment (year 0.4, month 0.6, day 1, hour 1.4 within Taiyi; Taiyi's weight up from 0.4 to 0.6). Each best window also checks the Taiyi hour chart for your side, and flags when 太乙 itself is under attack in the hour chart.
+
 ### 10.90 — Combined Oracle 合參: every school on one question
 Version folder 10.90.0 (versionCode 176), copied from 10.89.0.
 - New **Ask › Combined** screen (first in Ask): one question at one moment, read by the Qimen Oracle, Da Liu Ren, Taiyi (year and month backdrop), your BaZi day score and the Liu Ren palm.

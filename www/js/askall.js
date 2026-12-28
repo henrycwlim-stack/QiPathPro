@@ -3,8 +3,8 @@
  * Why and How. ES5.
  *   奇門 Qimen Oracle   the situation, the people's seats and the directions (QPOracle)
  *   六壬 Da Liu Ren     how it unfolds (三傳), who is involved (天將 and 六親) and the timing branches (QPDaLiuRen)
- *   太乙 Taiyi          the backdrop of the lunar year and month: does the period favour the one who moves (客)
- *                       or the one who holds (主)? (QPTaiyi; year and month charts)
+ *   太乙 Taiyi          does the moment favour the one who moves (客) or the one who holds (主)? Year and month
+ *                       charts as the background, the day (日計) and hour (時計) charts for the moment (QPTaiyi)
  *   八字 BaZi day       today and each candidate day against the asker's own chart (QPSystems.scoreDay)
  *   小六壬 Liu Ren       the quick palm count for the hour (QPLiuRen)
  * Each school gives a vote from −2 to +2. The weighted mean is the verdict, and how many schools agree on its sign
@@ -44,7 +44,7 @@
   }
   var XIAO_T = { career: 'career', business: 'wealth', money: 'wealth', property: 'wealth', relationships: 'love', family: 'general', health: 'health',
     legal: 'dispute', contracts: 'career', exams: 'career', travel: 'travel', competition: 'dispute' };
-  var WEIGHT = { qimen: 1, liuren: 1, bazi: 0.6, taiyi: 0.4, xiao: 0.3 };
+  var WEIGHT = { qimen: 1, liuren: 1, bazi: 0.6, taiyi: 0.6, xiao: 0.3 };
   var SCHOOL = { qimen: '奇門 Qimen', liuren: '六壬 Da Liu Ren', bazi: '八字 Your chart', taiyi: '太乙 Taiyi', xiao: '小六壬 Liu Ren' };
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -151,22 +151,26 @@
       if (useB && useB !== out) { var ud = nextDayOf(when, useB.b, 0); if (ud) whenL.push(tag('liuren', 'The key person or thing (' + use + ') is most active ' + (ud.y === when.y && ud.m === when.m && ud.d === when.d ? 'today, ' : 'on ') + dayLabel(ud) + ' (' + useB.cn + ' day).')); }
     }
 
-    /* ---- 太乙 Taiyi: the backdrop ---- */
+    /* ---- 太乙 Taiyi: year and month as the backdrop, the day and hour charts for the moment ---- */
+    var side = role === 'move' ? 'guest' : role === 'hold' ? 'host' : null;
     var ty = safe(function () { return T.forDate(when.y, when.m, when.d); });
+    var tyDay = T.day ? safe(function () { return T.day(when.y, when.m, when.d); }) : null;
+    var tyHour = T.hour ? safe(function () { return T.hour(when.y, when.m, when.d, when.hour, when.min); }) : null;
     if (ty) {
-      var yl = ty.year.reading && ty.year.reading.lean, ml = ty.month.reading && ty.month.reading.lean;
-      var side = role === 'move' ? 'guest' : role === 'hold' ? 'host' : null;
-      var tv = 0, tline = [];
-      [['year', yl], ['month', ml]].forEach(function (x) {
-        if (!x[1]) return;
-        tline.push('the lunar ' + x[0] + ' favours ' + (x[1] === 'even' ? 'neither side' : x[1] === 'guest' ? 'the one who moves first (客)' : 'the one who holds and waits (主)'));
-        if (side && x[1] !== 'even') tv += (x[1] === side ? 1 : -1) * (x[0] === 'month' ? 1.2 : 0.8);
+      var LEAN_W = { year: 0.4, month: 0.6, day: 1, hour: 1.4 }, tv = 0, tline = [];
+      [['lunar year', 'year', ty.year], ['lunar month', 'month', ty.month], ['day chart (日計)', 'day', tyDay], ['hour chart (時計, ' + (tyHour ? tyHour.dun : '') + ')', 'hour', tyHour]].forEach(function (x) {
+        var ln = x[2] && x[2].reading && x[2].reading.lean;
+        if (!ln) return;
+        tline.push('the ' + x[0] + ' favours ' + (ln === 'even' ? 'neither side' : ln === 'guest' ? 'the one who moves first (客)' : 'the one who holds and waits (主)'));
+        if (side && ln !== 'even') tv += (ln === side ? 1 : -1) * LEAN_W[x[1]];
       });
       if (tline.length) {
-        votes.push(voteOf('taiyi', side ? tv : 0, side ? (tv > 0.3 ? 'Backs your stance' : tv < -0.3 ? 'Against your stance' : 'Neutral') : 'Backdrop only', tline.join('; ')));
-        why.push(tag('taiyi', cap(tline.join('; ')) + '.' + (side ? ' You are ' + (side === 'guest' ? 'making the move' : 'holding your ground') + ', so this ' + (tv > 0.3 ? 'works with you.' : tv < -0.3 ? 'works against you: let the other side move first if you can.' : 'is neutral.') : '')));
-        if (side === 'guest' && tv < -0.3) how.push(tag('taiyi', 'The period favours the defender: prepare fully and let the other side show their hand before you push.'));
-        if (side === 'host' && tv < -0.3) how.push(tag('taiyi', 'The period favours whoever moves first: do not simply wait it out, take the initiative.'));
+        var tvote = side ? tv / 1.2 : 0;
+        votes.push(voteOf('taiyi', tvote, side ? (tvote > 0.3 ? 'Backs your stance' : tvote < -0.3 ? 'Against your stance' : 'Neutral') : 'Background only', tline.join('; ')));
+        why.push(tag('taiyi', cap(tline.join('; ')) + '.' + (side ? ' You are ' + (side === 'guest' ? 'making the move' : 'holding your ground') + ', so on balance this ' + (tvote > 0.3 ? 'works with you.' : tvote < -0.3 ? 'works against you.' : 'is neutral.') : '')));
+        if (tyHour && tyHour.reading.grave) warn.push(tag('taiyi', 'In the hour chart 太乙 itself is ' + tyHour.forms.filter(function (f) { return f.key === 'yan' || f.key === 'ji' || f.key === 'qiu'; }).map(function (f) { return f.cn; }).join(' and ') + ': whoever holds authority right now is under pressure.'));
+        if (side === 'guest' && tvote < -0.3) how.push(tag('taiyi', 'Taiyi favours the defender now: prepare fully and let the other side show their hand before you push, or move in a window where the hour chart favours the guest.'));
+        if (side === 'host' && tvote < -0.3) how.push(tag('taiyi', 'Taiyi favours whoever moves first now: do not simply wait it out, take the initiative.'));
       }
     }
 
@@ -206,21 +210,23 @@
         if (x.g.y === when.y && x.g.m === when.m && x.g.d === when.d && h < when.hour) continue;
         var o = safe(function () { return O.cast(user, area, w); });
         if (!o || o.disharmony) continue;
-        if (!best || o.score > best.o.score) best = { o: o, h: h };
+        var th = T.hour ? safe(function () { return T.hour(w.y, w.m, w.d, h, 0); }) : null, tl = th && th.reading.lean;
+        var tb = side && tl && tl !== 'even' ? (tl === side ? 0.75 : -0.75) : 0;
+        if (!best || o.score + tb > best.o.score + best.tb) best = { o: o, h: h, tb: tb, tl: tl };
       }
       if (!best) return;
       var hb = Math.floor(((best.h + 1) % 24) / 2), pa = best.o.chart.palacesByNumber[best.o.seat];
       var helper = best.o.symbols.filter(function (s) { return s.value > 0.4; }).sort(function (a, b) { return b.value - a.value; })[0];
       windows.push({
         date: x.g, label: dayLabel(x.g), pillar: x.sd.pillar.cn, dayScore: x.sd.score, hour: HOURS[hb], hourBranch: B[hb], qimen: best.o.verdict, qimenScore: best.o.score,
-        dir: helper ? helper.dir : (pa && pa.dir) || '', lrHit: x.lrHit, officer: x.sd.officer && (x.sd.officer.cn || x.sd.officer.name || ''),
-        total: r1(x.sd.score / 10 + best.o.score * 2 + (x.lrHit ? 2 : 0))
+        dir: helper ? helper.dir : (pa && pa.dir) || '', lrHit: x.lrHit, taiyi: best.tl ? (best.tb > 0 ? 'with you' : best.tb < 0 ? 'with the other side' : best.tl === 'even' ? 'even' : 'background') : '', officer: x.sd.officer && (x.sd.officer.cn || x.sd.officer.name || ''),
+        total: r1(x.sd.score / 10 + best.o.score * 2 + (x.lrHit ? 2 : 0) + best.tb * 2)
       });
     });
     windows.sort(function (a, b) { return b.total - a.total; });
     windows = windows.slice(0, 3);
     windows.forEach(function (w, i) {
-      whenL.unshift(tag('all', (i === 0 ? 'Best window: ' : 'Also good: ') + w.label + ', ' + w.hour + ' (' + w.hourBranch + ' hour), facing or going ' + w.dir + '. Your day ' + w.dayScore + '/100, Qimen ' + w.qimen.toLowerCase() + (w.lrHit ? ', and it is a Da Liu Ren timing day' : '') + '.'));
+      whenL.unshift(tag('all', (i === 0 ? 'Best window: ' : 'Also good: ') + w.label + ', ' + w.hour + ' (' + w.hourBranch + ' hour), facing or going ' + w.dir + '. Your day ' + w.dayScore + '/100, Qimen ' + w.qimen.toLowerCase() + (w.lrHit ? ', a Da Liu Ren timing day' : '') + (w.taiyi ? ', Taiyi hour chart ' + w.taiyi : '') + '.'));
     });
     // Keep the best window first, then the school-specific timing lines.
     var wl = whenL.filter(function (x) { return x.school === 'all'; }).reverse(), rest = whenL.filter(function (x) { return x.school !== 'all'; });
@@ -244,7 +250,7 @@
     return {
       q: q, area: area, when: when, role: role, verdict: verdict, score: r1(score), confidence: confidence, agree: agree, of: votes.length, core: core, answer: answer,
       votes: votes, who: who, what: what, when5: whenL, where: where, why: why, how: how, warn: warn, windows: windows,
-      qimen: qm, liuren: lr, liurenRead: lrr, taiyi: ty, today: today, xiao: xl, act: act, lrTopic: map[0]
+      qimen: qm, liuren: lr, liurenRead: lrr, taiyi: ty, taiyiDay: tyDay, taiyiHour: tyHour, today: today, xiao: xl, act: act, lrTopic: map[0]
     };
   }
 

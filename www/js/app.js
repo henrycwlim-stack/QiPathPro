@@ -5225,7 +5225,7 @@
   function tyTech(ch) {
     var rd = ch.reading, s = function (x) { return x.n + (x.cls ? ' ' + x.cls : '') + (x.flags.length ? ' · ' + x.flags.join(' ') : '') + (x.du ? ' · 杜' : ''); };
     return xkRows([
-      ['Count', (ch.kind === 'month' ? '積月 ' : '積年 ') + ch.A + ' · ' + ch.yuan + '元 第' + ch.ji + '紀 (' + ch.jiYear + ')'],
+      ['Count', ({ month: '積月 ', day: '積日 ', hour: '積時 ' }[ch.kind] || '積年 ') + ch.A + ' · ' + ch.yuan + '元 第' + ch.ji + '紀 (' + ch.jiYear + ')'],
       ['局', ch.dun + ch.ju + '局 · 太乙 ' + ch.ty + ' ' + window.QPTaiyi.PAL_NAME[ch.ty] + ' · ' + ch.tyYearName],
       ['Eyes', '文昌 ' + ch.wc + ' ' + window.QPTaiyi.SPIRIT[ch.wc] + ' · 始擊 ' + ch.sf + ' · 定目 ' + ch.dm + ' · 計神 ' + ch.js + ' · 太歲 ' + ch.tai + ' · 合神 ' + ch.he],
       ['主算', s(rd.H) + ' → 主大 ' + ch.gen.hg + ', 主參 ' + ch.gen.hv],
@@ -5239,6 +5239,9 @@
     var L = T.lunarYearOf(t.y, t.m, t.d);
     if (tyState.year === null) { tyState.year = L.y; tyState.month = L.month; }
     var Y = tyState.year, yr = T.year(Y, tyState.epoch), mo = T.month(Y, tyState.month, tyState.epoch);
+    if (!tyState.dh) tyState.dh = { date: t.y + '-' + pad2(t.m) + '-' + pad2(t.d), time: pad2(t.hour) + ':' + pad2(t.min) };
+    var tyDH = tyState.dh, dq = tyDH.date.split('-').map(Number), tq = tyDH.time.split(':').map(Number);
+    var tyD = T.day ? T.day(dq[0], dq[1], dq[2]) : null, tyH = T.hour ? T.hour(dq[0], dq[1], dq[2], tq[0], tq[1]) : null;
     if (tyState.bt === undefined) { tyState.bt = null; btFetch('taiyi.json').then(function (j) { tyState.bt = j; if (consultK === 'taiyi') renderConsult(); }).catch(function () {}); }
     var monthsHtml = xkRows([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
       var c = T.month(Y, m, tyState.epoch), Ln = TY_LEAN[c.reading.lean];
@@ -5272,6 +5275,13 @@
       block('The year chart', '歲計 · the sixteen spirits', tyBoard(yr, yr) + (pract ? tyTech(yr) : '')) +
       block('Blessings and calamities', 'where the year\'s gods sit', tyMeanings(yr, yr)) +
       block('Lunar month ' + tyState.month, '月計 · ' + mo.tai + '月 · ' + mo.dun + mo.ju + '局', tyLeanHtml(mo) + tyBoard(mo, null) + (pract ? tyTech(mo) : '')) +
+      (T.day ? block('Day and hour 日計 · 時計', tyDH.date + ' ' + tyDH.time + ' · ' + tyH.dun + ' · day ' + tyD.ju + '局, hour ' + tyH.ju + '局',
+        '<div class="panel" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div><label for="tyDate">Date</label><input id="tyDate" type="date" value="' + tyDH.date + '"></div>' +
+        '<div><label for="tyTime">Time</label><input id="tyTime" type="time" value="' + tyDH.time + '"></div><button class="btn ghost" id="tyDHNow">Now</button></div>' +
+        '<div class="plain" style="margin:8px 0 4px"><b>Day chart</b></div>' + tyLeanHtml(tyD) + (pract ? tyBoard(tyD, null) + tyTech(tyD) : '') +
+        '<div class="plain" style="margin:12px 0 4px"><b>Hour chart</b> · ' + tyH.dun + ' (' + (tyH.dun === '陰遁' ? 'after the summer solstice' : 'after the winter solstice') + ')</div>' + tyLeanHtml(tyH) + tyBoard(tyH, null) + (pract ? tyTech(tyH) : '') +
+        '<div class="hint">Day count 積日 = Julian Day Number + 705,595,730, fixed by the 《金鏡式經》 date 梁天監三年六月八日 = 積日 707,501,061. Hour count 積時 = (積日 − 1) × 12 + the hour (子 = 1), the 《統宗寶鑑》 method; ' +
+        '陰遁 after the summer solstice turns 太乙, 文昌 and 計神 half a circle. Use these for a single matter at a single moment; the year and month charts are for whole periods.</div>') : '') +
       block('The twelve months of ' + Y, 'host against guest, month by month', monthsHtml) +
       block('The next ten years', 'from ' + L.y, aheadHtml) +
       block('Years to compare', 'the years often cited in Taiyi studies', xkRows(classic) +
@@ -5282,6 +5292,10 @@
     var m = $('tyMonth'); if (m) m.onchange = function () { tyState.month = +this.value; renderConsult(); };
     var e = $('tyEpoch'); if (e) e.onchange = function () { tyState.epoch = this.value; renderConsult(); };
     var n = $('tyNow'); if (n) n.onclick = function () { tyState.year = L.y; tyState.month = L.month; renderConsult(); };
+    var dd = $('tyDate'), tt = $('tyTime');
+    if (dd) dd.onchange = function () { if (/^\d{4}-\d\d-\d\d$/.test(dd.value)) { tyState.dh.date = dd.value; renderConsult(); } };
+    if (tt) tt.onchange = function () { if (/^\d\d:\d\d$/.test(tt.value)) { tyState.dh.time = tt.value; renderConsult(); } };
+    var dn = $('tyDHNow'); if (dn) dn.onclick = function () { tyState.dh = null; renderConsult(); };
   }
   /** A short Taiyi note for World Events: this year and next. */
   function tyWorldHtml() {
@@ -6036,7 +6050,7 @@
         block('What 何事', 'what is really going on', list(r.what)) +
         block('When 何時', 'the best windows for you, then each school\'s timing', '<div class="stack-sm">' + (r.windows.length ? rows(r.windows.map(function (x, i) {
           return [(i === 0 ? 'Best' : 'Also good') + '<small>' + esc(x.pillar) + ' day</small>', '<div class="plain"><b>' + esc(x.label) + '</b>, ' + esc(x.hour) + ' (' + x.hourBranch + ')<br>Face or go ' + esc(x.dir) +
-            ' · your day ' + x.dayScore + '/100 · Qimen ' + esc(x.qimen.toLowerCase()) + (x.lrHit ? ' · Da Liu Ren timing day' : '') + '</div>'];
+            ' · your day ' + x.dayScore + '/100 · Qimen ' + esc(x.qimen.toLowerCase()) + (x.lrHit ? ' · Da Liu Ren timing day' : '') + (x.taiyi ? ' · Taiyi ' + esc(x.taiyi) : '') + '</div>'];
         })) : '') + '</div><div style="margin-top:8px">' + list(r.when5.filter(function (x) { return x.school !== 'all'; })) + '</div>') +
         block('Where 何處', 'directions to face, go or look', list(r.where)) +
         block('Why 為何', 'the reasons each school gives', list(r.why)) +
@@ -6048,8 +6062,8 @@
             (v.detail ? '<div style="color:var(--muted);font-size:.85rem">' + esc(v.detail) + '</div>' : '') + '</div>'];
         })) + '</div>') +
         block('AI reading', 'merges every school into one precise Who, What, When, Where, Why and How', '<div id="aiAA"></div>') +
-        '<div class="hint">Taiyi is read from its year and month charts, as the backdrop for the whole period. Qimen and Da Liu Ren decide the hour-level answer. ' +
-        'The windows score each day against your chart, add a bonus on Da Liu Ren timing days, then pick the best two-hour Qimen slot. For reflection, not financial, legal or medical advice.</div>';
+        '<div class="hint">Taiyi weighs its year and month charts lightly and its day (日計) and hour (時計) charts most, for the side you take. ' +
+        'The windows score each day against your chart, add a bonus on Da Liu Ren timing days, then pick the best two-hour slot on the Qimen plate and the Taiyi hour chart. For reflection, not financial, legal or medical advice.</div>';
     }
     host.innerHTML = form + out;
     var keep = function () { F.q = $('aaQ').value.trim().slice(0, 300); var v = $('aaWhen').value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if (v) F.when = { y: +v[1], m: +v[2], d: +v[3], hour: +v[4], min: +v[5] }; };
