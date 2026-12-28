@@ -2350,6 +2350,32 @@
       '  "steps": ["5 to 7 concrete, everyday steps to strengthen the relationship, most important first, each naming who does what."],\n' +
       '  "caution": "Where this reading is least certain — e.g. an uncertain birth time — and what would change it (50-80 words)."\n}';
   }
+  /* ---------- Combined Oracle 合參 ---------- */
+  var AA_SCHEMA = { type: 'object', properties: { answer: { type: 'string' }, who: { type: 'string' }, what: { type: 'string' }, when: { type: 'string' },
+    where: { type: 'string' }, why: { type: 'string' }, how: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
+    required: ['answer', 'who', 'what', 'when', 'where', 'why', 'how', 'caution'] };
+  function analyseAskAll(cfg, user, r) {
+    var line = function (arr) { return arr.map(function (x) { return '- [' + x.school + '] ' + x.text; }).join('\n'); };
+    var prompt = lib('liuren', r.q + ' 奇門 六壬 太乙 合參') +
+      'You are a master of the three cosmic boards (三式: Qimen Dunjia, Da Liu Ren, Taiyi) and of BaZi. Several schools have read ONE question ' +
+      'cast at ONE moment. Merge them into one precise answer. Where the schools disagree, say which you weight and why (Qimen and Da Liu Ren ' +
+      'decide the near-term answer, Taiyi is the backdrop of the year and month, BaZi says whether the day suits this person). Be exact: use the ' +
+      'dates, two-hour slots, directions, zodiac signs and roles given below; do not invent new dates. No fatalism. ' +
+      'English with Chinese terms in parentheses.\n\n' + PLAIN_RULE +
+      'QUESTION: "' + String(r.q).slice(0, 300) + '" (area: ' + r.area + '; the asker is ' + (r.role === 'move' ? 'making the move' : r.role === 'hold' ? 'responding or waiting' : 'just asking') + ')' +
+      (user && user.gender ? '; asker: ' + (user.gender === 'F' ? 'woman' : 'man') : '') + '\n' +
+      'MOMENT: ' + r.when.y + '-' + r.when.m + '-' + r.when.d + ' ' + r.when.hour + ':' + (r.when.min < 10 ? '0' : '') + r.when.min + '\n' +
+      'COMBINED VERDICT: ' + r.verdict + ' (score ' + r.score + ' on −2..+2), confidence ' + r.confidence + ', ' + r.agree + ' of ' + r.of + ' schools agree. ' + r.core + '\n' +
+      'VOTES:\n' + r.votes.map(function (v) { return '- ' + v.school + ': ' + v.vote + ' (' + v.label + ') ' + v.detail; }).join('\n') + '\n' +
+      'WHO:\n' + line(r.who) + '\nWHAT:\n' + line(r.what) + '\nWHEN:\n' + line(r.when5) + '\nWHERE:\n' + line(r.where) + '\nWHY:\n' + line(r.why) + '\nHOW:\n' + line(r.how) +
+      (r.warn.length ? '\nCARE:\n' + line(r.warn) : '') + '\n\n' +
+      'Write: answer (two or three sentences, a direct answer to the question); who (the people involved: their role, which side they are on, ' +
+      'the zodiac sign and direction to recognise them, and who to approach); what (what is really happening); when (the best dates and two-hour ' +
+      'slots, the outcome day, and when to wait); where (directions to face, go or look); why (the reasons, naming the schools); how (4 to 6 ' +
+      'actions in order, each tied to a time or direction where the chart gives one); caution (what would change the answer).';
+    return call(cfg, prompt, AA_SCHEMA);
+  }
+
   /* ---------- 大六壬 Da Liu Ren ---------- */
   var DLR_SCHEMA = { type: 'object', properties: { answer: { type: 'string' }, unfold: { type: 'string' }, people: { type: 'string' },
     timing: { type: 'string' }, advice: { type: 'array', items: { type: 'string' } }, caution: { type: 'string' } },
@@ -3367,7 +3393,7 @@
     askCharts: askCharts, askPrompt: askPrompt,
     PROTOCOLS: PROTOCOLS, sharpenQuestion: sharpenQuestion, writeWalkScript: writeWalkScript, walkScriptPrompt: walkScriptPrompt, withCounter: withCounter, deepDive: deepDive, DEEP_MAX: DEEP_MAX,
     analyseSanCai: analyseSanCai,
-    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth, analyseDrivers: analyseDrivers, analyseDaLiuRen: analyseDaLiuRen,
+    explainScreen: explainScreen, analyseCrisis: analyseCrisis, analyseInvest: analyseInvest, analyseBacktest: analyseBacktest, analyseElements: analyseElements, analyseRelations: analyseRelations, analyseTogether: analyseTogether, analyseWealth: analyseWealth, analyseDrivers: analyseDrivers, analyseDaLiuRen: analyseDaLiuRen, analyseAskAll: analyseAskAll,
     analyseYijing: analyseYijing, analyseDayPick: analyseDayPick,
     analyseBaziForecast: analyseBaziForecast, analyseZwdsForecast: analyseZwdsForecast, analyseBaziYear: analyseBaziYear, analyseZwdsYear: analyseZwdsYear, analyseThreats: analyseThreats, analyseQimenYear: analyseQimenYear,
     analyseStructure: analyseStructure, analyseDraws: analyseDraws,

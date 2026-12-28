@@ -49,6 +49,18 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.90 — Combined Oracle 合參: every school on one question
+Version folder 10.90.0 (versionCode 176), copied from 10.89.0.
+- New **Ask › Combined** screen (first in Ask): one question at one moment, read by the Qimen Oracle, Da Liu Ren, Taiyi (year and month backdrop), your BaZi day score and the Liu Ren palm.
+- The answer is laid out as **Who, What, When, Where, Why and How**, each line tagged with the school it came from:
+  - Who: the people from the Qimen symbols and the Da Liu Ren six relations and generals, with the zodiac sign and direction to recognise them, helpers and those to watch;
+  - When: the best three windows (date, two-hour slot and direction), found by scoring each day against your chart, adding Da Liu Ren timing days, then picking the best Qimen slot; plus the Da Liu Ren outcome day and month (after the void fills when it is void) and Qimen's best hour in the next 24 hours;
+  - Where: directions to face, go or look; Why: each school's reasons; How: the actions in order, starting with the best window.
+- A weighted verdict (Qimen and Da Liu Ren 1, BaZi 0.6, Taiyi 0.4, palm 0.3), with how many schools agree as the confidence, and a note when Qimen and Da Liu Ren disagree.
+- Your stance (making the move, responding, or just asking) sets how Taiyi's host and guest lean counts; windows can cover 2 weeks, a month or 3 months.
+- An AI reading that merges the schools into one precise Who, What, When, Where, Why and How, using only the dates and directions the schools produced.
+- Engine: `www/js/askall.js` (QPAskAll.read).
+
 ### 10.89 — 大六壬 Da Liu Ren, the precision oracle
 Version folder 10.89.0 (versionCode 175), copied from 10.88.0.
 - New **Ask › Da Liu Ren 大六壬** screen: cast for the moment of asking (or any chosen time), pick what the question is about and optionally type it.

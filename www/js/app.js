@@ -6002,6 +6002,81 @@
     ]);
   }
 
+  /* ---------------- Combined Oracle 合參: every school on one question ---------------- */
+  var aaState = { q: '', area: '', role: 'move', when: null, horizon: 30, res: null, user: null };
+  function renderAskAll(host) {
+    var O = window.QPOracle, AA = window.QPAskAll, F = aaState;
+    if (F.user !== user.id) { aaState = F = { q: '', area: '', role: 'move', when: null, horizon: 30, res: null, user: user.id }; }
+    var iso = function (w) { return w.y + '-' + pad2(w.m) + '-' + pad2(w.d) + 'T' + pad2(w.hour) + ':' + pad2(w.min || 0); };
+    var tagHtml = function (k) { return '<span class="or-chip" style="font-size:.66rem;padding:1px 6px;margin-right:4px">' + esc(k === 'all' ? '合參 Combined' : AA.SCHOOL[k]) + '</span>'; };
+    var list = function (arr) { return arr.length ? arr.map(function (x) { return '<div style="margin:0 0 7px;line-height:1.55">' + tagHtml(x.school) + esc(x.text) + '</div>'; }).join('') : '<div class="hint">No clear sign from the schools on this.</div>'; };
+    var w = F.when || now();
+    var form = block('Combined Oracle 合參', 'one question, read by Qimen, Da Liu Ren, Taiyi, your BaZi and the Liu Ren palm',
+      '<label for="aaQ">Your question</label><textarea id="aaQ" rows="3" placeholder="For example: Will the role at ABC be offered to me, and when should I follow up?">' + esc(F.q) + '</textarea>' +
+      '<label>Which area?</label><div class="or-areas">' + O.AREAS.map(function (k) {
+        return '<button class="btn ghost' + (F.area === k ? ' on' : '') + '" data-aaarea="' + k + '">' + esc(O.TOPICS[k].label) + '</button>'; }).join('') + '</div>' +
+      '<label>Your stance <small class="hint">Taiyi weighs the one who moves against the one who holds</small></label><div class="or-tf">' +
+        [['move', 'I am making the move'], ['hold', 'I am responding or waiting'], ['ask', 'Just asking']].map(function (r) {
+          return '<button class="btn ghost' + (F.role === r[0] ? ' on' : '') + '" data-aarole="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>' +
+      '<label>Look for windows over</label><div class="or-tf">' + [[14, 'Next 2 weeks'], [30, 'Next month'], [90, 'Next 3 months']].map(function (h) {
+        return '<button class="btn ghost' + (F.horizon === h[0] ? ' on' : '') + '" data-aahz="' + h[0] + '">' + h[1] + '</button>'; }).join('') + '</div>' +
+      '<label for="aaWhen">Moment of asking</label><input id="aaWhen" type="datetime-local" step="60" value="' + iso(w) + '">' +
+      '<div class="mo-nudge" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="aaNow">Now</button><button class="btn" id="aaCast">Read with every school</button></div>' +
+      '<div id="aaMsg"></div>');
+    var r = F.res, out = '';
+    if (r) {
+      var tone = /favourable/i.test(r.verdict) && !/against/i.test(r.verdict) ? 'good' : /Unfavourable|against/.test(r.verdict) ? 'bad' : 'mid';
+      out =
+        block('The answer', esc(r.q),
+          '<div class="verdictbar"><span class="big ' + tone + '">' + esc(r.verdict) + '</span><span class="sub">confidence ' + esc(r.confidence) + ' · ' + r.agree + ' of ' + r.of + ' schools agree</span></div>' +
+          '<div class="panel plain" style="margin-top:8px"><b>' + esc(r.answer) + '</b>' + (r.core ? ' ' + esc(r.core) : '') + '</div>' +
+          (r.windows[0] ? '<div class="panel plain" style="margin-top:8px;border-left:3px solid var(--brass)"><b>Best moment:</b> ' + esc(r.windows[0].label) + ', ' + esc(r.windows[0].hour) +
+            ' · face or go ' + esc(r.windows[0].dir) + '</div>' : '')) +
+        block('Who 誰', 'the people involved, where they stand, and the signs to recognise them', list(r.who)) +
+        block('What 何事', 'what is really going on', list(r.what)) +
+        block('When 何時', 'the best windows for you, then each school\'s timing', '<div class="stack-sm">' + (r.windows.length ? rows(r.windows.map(function (x, i) {
+          return [(i === 0 ? 'Best' : 'Also good') + '<small>' + esc(x.pillar) + ' day</small>', '<div class="plain"><b>' + esc(x.label) + '</b>, ' + esc(x.hour) + ' (' + x.hourBranch + ')<br>Face or go ' + esc(x.dir) +
+            ' · your day ' + x.dayScore + '/100 · Qimen ' + esc(x.qimen.toLowerCase()) + (x.lrHit ? ' · Da Liu Ren timing day' : '') + '</div>'];
+        })) : '') + '</div><div style="margin-top:8px">' + list(r.when5.filter(function (x) { return x.school !== 'all'; })) + '</div>') +
+        block('Where 何處', 'directions to face, go or look', list(r.where)) +
+        block('Why 為何', 'the reasons each school gives', list(r.why)) +
+        block('How 如何', 'what to do, in order', list(r.how)) +
+        (r.warn.length ? block('Take care', '', list(r.warn)) : '') +
+        block('How each school voted', 'weighted: Qimen and Da Liu Ren count most', '<div class="stack-sm">' + rows(r.votes.map(function (v) {
+          var c = v.vote >= 0.4 ? 'var(--celadon)' : v.vote <= -0.4 ? 'var(--cinnabar)' : 'var(--brass)';
+          return [esc(v.school) + '<small>weight ' + v.weight + '</small>', '<div class="plain"><b style="color:' + c + '">' + (v.vote > 0 ? '+' : '') + v.vote + '</b> · ' + esc(v.label) +
+            (v.detail ? '<div style="color:var(--muted);font-size:.85rem">' + esc(v.detail) + '</div>' : '') + '</div>'];
+        })) + '</div>') +
+        block('AI reading', 'merges every school into one precise Who, What, When, Where, Why and How', '<div id="aiAA"></div>') +
+        '<div class="hint">Taiyi is read from its year and month charts, as the backdrop for the whole period. Qimen and Da Liu Ren decide the hour-level answer. ' +
+        'The windows score each day against your chart, add a bonus on Da Liu Ren timing days, then pick the best two-hour Qimen slot. For reflection, not financial, legal or medical advice.</div>';
+    }
+    host.innerHTML = form + out;
+    var keep = function () { F.q = $('aaQ').value.trim().slice(0, 300); var v = $('aaWhen').value.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if (v) F.when = { y: +v[1], m: +v[2], d: +v[3], hour: +v[4], min: +v[5] }; };
+    host.querySelectorAll('[data-aaarea]').forEach(function (b) { b.onclick = function () { keep(); F.area = b.dataset.aaarea; renderAskAll(host); }; });
+    host.querySelectorAll('[data-aarole]').forEach(function (b) { b.onclick = function () { keep(); F.role = b.dataset.aarole; renderAskAll(host); }; });
+    host.querySelectorAll('[data-aahz]').forEach(function (b) { b.onclick = function () { keep(); F.horizon = +b.dataset.aahz; renderAskAll(host); }; });
+    $('aaQ').oninput = function () { var a = O.areaOf($('aaQ').value); if (a && !F.area) { F.q = $('aaQ').value; F.area = a; host.querySelectorAll('[data-aaarea]').forEach(function (b) { b.classList.toggle('on', b.dataset.aaarea === a); }); } };
+    $('aaNow').onclick = function () { F.when = null; $('aaWhen').value = iso(now()); };
+    $('aaCast').onclick = function () {
+      keep();
+      if (F.q.length < 6) { $('aaMsg').innerHTML = '<div class="notice">Type your question first, in plain words.</div>'; return; }
+      if (!F.area) F.area = O.areaOf(F.q) || 'career';
+      $('aaCast').disabled = true; $('aaCast').textContent = 'Reading…';
+      setTimeout(function () {
+        try { F.res = AA.read(user, F.q, F.area, F.when || now(), { role: F.role, horizon: F.horizon }); }
+        catch (e) { F.res = null; $('aaMsg').innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; $('aaCast').disabled = false; return; }
+        renderAskAll(host);
+        var t = $('aiAA'); if (t && t.previousElementSibling) window.scrollTo(0, host.querySelector('.verdictbar').getBoundingClientRect().top + window.scrollY - 120);
+      }, 30);
+    };
+    if (r) aiPanel('aiAA', 'askall', iso(r.when) + '.' + r.area + '.' + r.role + '.' + r.q.length + '.' + r.q.slice(0, 24) + '.v1', function (cfg) {
+      return window.QPAI.analyseAskAll(cfg, user, r); }, [
+      { label: 'The answer', path: 'answer' }, { label: 'Who', path: 'who' }, { label: 'What', path: 'what' }, { label: 'When', path: 'when' },
+      { label: 'Where', path: 'where' }, { label: 'Why', path: 'why' }, { label: 'How', path: 'how' }, { label: 'What would change it', path: 'caution' }
+    ]);
+  }
+
   /* ---------------- 大六壬 Da Liu Ren ---------------- */
   var dlrState = { when: null, topic: 'general', q: '' };
   function renderDaLiuRen(host) {
@@ -6623,6 +6698,7 @@
     if (consultK === 'daliuren') { renderDaLiuRen(host); return; }
     if (consultK === 'drivers') { renderDrivers(host); return; }
     if (consultK === 'chartpdf') { renderChartPdf(host); return; }
+    if (consultK === 'askall') { renderAskAll(host); return; }
     if (consultK === 'oracle') { renderOracle(host); return; }
     if (consultK === 'moracle') { renderMinuteOracle(host); return; }
     if (consultK === 'qplanner') { renderQPlanner(host); return; }
@@ -14489,7 +14565,7 @@
       { g: 'Year and month', label: 'Qimen Year and Month', s: 'chart', k: 'qmseason' }, { g: 'Year and month', label: 'Zodiac', s: 'chart', k: 'zodiac' },
       { g: 'Day and hour', label: 'Cast Qimen', s: 'consult', k: 'qimen' }, { g: 'Day and hour', label: 'Tong Shu', s: 'almanac', k: '' }] },
     { id: 'strategy', ic: '策', en: 'Strategy', cn: '策略', items: [
-      { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Integrated Forecast', s: 'consult', k: 'iforecast' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
+      { g: 'Ask', label: 'Combined Oracle 合參', s: 'consult', k: 'askall' }, { g: 'Ask', label: 'Oracle', s: 'consult', k: 'oracle' }, { g: 'Ask', label: 'Integrated Forecast', s: 'consult', k: 'iforecast' }, { g: 'Ask', label: 'Forecast', s: 'consult', k: 'forecast' }, { g: 'Ask', label: 'Minute Oracle', s: 'consult', k: 'moracle' },
       { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' }, { g: 'Ask', label: 'Liu Ren 小六壬', s: 'consult', k: 'liuren' }, { g: 'Ask', label: 'Da Liu Ren 大六壬', s: 'consult', k: 'daliuren' },
       { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' }, { g: 'Plan', label: 'Four Drivers', s: 'consult', k: 'drivers' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
