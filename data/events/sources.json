@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-21T01:00:53.622431Z",
+ "generatedAt": "2026-12-28T02:00:48.280107Z",
  "report": [
   "USGS earthquakes: 556",
-  "Fed rate decisions: FAILED (HTTP Error 403: Forbidden)",
-  "ECB rate decisions: FAILED (HTTP Error 403: Forbidden)",
+  "Fed rate decisions: 110",
+  "ECB rate decisions: 64",
   "Bank of England rate decisions: 95",
   "US CPI releases: 77",
   "US payrolls releases: 86",
   "Curated: 51"
  ],
- "events": 865
+ "events": 1039
 }
