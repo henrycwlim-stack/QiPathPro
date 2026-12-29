@@ -49,6 +49,13 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.92 — PDFs for Cast Qimen, the Combined Oracle and Manifest
+Version folder 10.92.0 (versionCode 178), copied from 10.91.0.
+- **Strategy › Cast Qimen › Save as PDF:** the Four Pillars 四柱八字 of the enquired moment (stems, branches, Ten Gods from the day stem, hidden stems, 納音), the plate details, the hour chart drawn as the nine-palace board (south at the top, 值符/值使/空 marked) with all eight palaces listed, the auspicious and hostile structures, and the AI reading when one has been made.
+- **Ask › Combined › Save as PDF:** the question, the Four Pillars of the moment, the answer and best moment, how each school voted, Who, What, When, Where, Why and How, and the AI reading when made.
+- **Act › Manifest › Save as PDF:** the hour chart of the window with your palace shaded, the Four Pillars, the window and palace details, what to ask for, the strengths to activate, the practice step by step, the script set in a box to read aloud, returning the favour, and the AI expansion when made.
+- `chartpdf.js` draws the moment's Four Pillars, the Qimen board and the script natively; each report has its own cover with the question or the window.
+
 ### 10.91 — Taiyi day (日計) and hour (時計) charts
 Version folder 10.91.0 (versionCode 177), copied from 10.90.0.
 - **Day chart 日計:** 積日 = Julian Day Number + 705,595,730, fixed by the 《太乙金鏡式經》 date 梁天監三年六月八日 (積日 707,501,061, a 甲申 day = 6 July 504). Every year-chart rule then runs on 積日. 積日 mod 60 matches the day pillar on all 4,000 test dates.

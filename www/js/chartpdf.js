@@ -144,6 +144,9 @@
   }
   function block(d, n, ctx) {
     var c = n.classList, tag = n.tagName;
+    if (c.contains('pdf-pillars')) { drawMomentPillars(d, JSON.parse(n.getAttribute('data-p'))); return; }
+    if (c.contains('pdf-qmboard')) { drawQmBoard(d, JSON.parse(n.getAttribute('data-b'))); return; }
+    if (c.contains('pdf-script')) { drawScript(d, textOf(n)); return; }
     if (c.contains('pillars')) { drawPillars(d, ctx.user); return; }
     if (c.contains('board')) { drawBoard(d, ctx.user); return; }
     var cols = gridCols(n);
@@ -236,6 +239,78 @@
     d.y = y + h + 6;
     para(d, 'Large characters: the stem above, the branch below. Under each branch: its hidden stems and their Ten Gods.', { size: 7.5, color: SOFT });
   }
+  /**
+   * The Four Pillars of any moment (not the profile's birth chart).
+   * p: { cols: [{ label, stem, branch, nayin }] (year, month, day, hour), dayStem, note }
+   * Ten Gods are read from the moment's day stem; the day column is shaded.
+   */
+  function drawMomentPillars(d, p) {
+    var n = p.cols.length, cw = (W - 2 * M) / n, h = 142;
+    if (d.y + h + 20 > BOTTOM) d.page();
+    var y = d.y;
+    p.cols.forEach(function (c, i) {
+      var x = M + i * cw, mid = x + cw / 2, dm = i === 2;
+      if (dm) d.rect(x, y, cw, h, '#F1EADB');
+      d.g.strokeStyle = RULE; d.g.lineWidth = 0.6; d.g.strokeRect(x, y, cw, h);
+      d.text(c.label, mid, y + 13, 8, SOFT, 'center', true);
+      d.text(dm ? '日主 Day Master' : C.tenGod(p.dayStem, c.stem).cn + ' ' + C.tenGod(p.dayStem, c.stem).en, mid, y + 26, 7.5, dm ? BRASS : SOFT, 'center', dm);
+      d.text(C.STEMS[c.stem], mid, y + 54, 24, INK, 'center', true);
+      d.text(C.BRANCHES[c.branch], mid, y + 84, 24, INK, 'center', true);
+      var hid = (C.HIDDEN[c.branch] || []).map(function (s) { return C.STEMS[s] + ' ' + C.tenGod(p.dayStem, s).cn; });
+      d.text(hid.join('  '), mid, y + 102, 7.5, SOFT, 'center');
+      if (c.nayin) d.text(c.nayin, mid, y + 116, 8, INK, 'center');
+      if (c.extra) d.text(c.extra, mid, y + 130, 7, SOFT, 'center');
+    });
+    d.y = y + h + 6;
+    para(d, p.note || 'Stem above, branch below. Ten Gods are read from the day stem; under each branch are its hidden stems, then the 納音 element.', { size: 7.5, color: SOFT, after: 6 });
+  }
+  /**
+   * A Qimen nine-palace board, south at the top as on the classical plate.
+   * b: { cells: { 1..9: { num, name, dir, hs, es, hs2, star, door, deity, tags: [] , tone } }, mark: [nums], centre: [lines], note }
+   */
+  function drawQmBoard(d, b) {
+    var L = [[4, 9, 2], [3, 5, 7], [8, 1, 6]], cw = (W - 2 * M) / 3, ch = 104;
+    if (d.y + ch * 3 + 24 > BOTTOM) d.page();
+    var y0 = d.y, marks = b.mark || [];
+    L.forEach(function (row, r) {
+      row.forEach(function (num, c) {
+        var x = M + c * cw, y = y0 + r * ch, cell = b.cells[num];
+        var on = marks.indexOf(num) >= 0;
+        if (on) d.rect(x, y, cw, ch, '#F1EADB'); else if (cell && cell.tone === 'good') d.rect(x, y, cw, ch, '#EEF2E6'); else if (cell && cell.tone === 'bad') d.rect(x, y, cw, ch, '#F7ECE6');
+        d.g.strokeStyle = on ? '#B0772C' : RULE; d.g.lineWidth = on ? 1.6 : 0.6; d.g.strokeRect(x, y, cw, ch);
+        if (num === 5) {
+          (b.centre || []).forEach(function (t, k) { d.text(t, x + cw / 2, y + 30 + k * 14, k === 0 ? 11 : 8.5, k === 0 ? INK : SOFT, 'center', k === 0); });
+          return;
+        }
+        if (!cell) return;
+        d.text(num + ' ' + cell.name + ' · ' + cell.dir, x + 6, y + 12, 7.5, SOFT, 'left');
+        if (cell.tags && cell.tags.length) d.text(cell.tags.join(' '), x + cw - 6, y + 12, 7.5, RED, 'right', true);
+        d.text(cell.deity || '', x + cw / 2, y + 30, 10, INK, 'center', true);
+        d.text(cell.star + (cell.star2 ? ' ' + cell.star2 : ''), x + 10, y + 52, 10.5, INK, 'left', true);
+        d.text(cell.hs + (cell.hs2 ? cell.hs2 : ''), x + cw - 10, y + 52, 15, INK, 'right', true);
+        d.text(cell.door || '', x + 10, y + 78, 10.5, cell.doorGood ? GREEN : cell.doorBad ? RED : INK, 'left', true);
+        d.text(cell.es || '', x + cw - 10, y + 78, 15, SOFT, 'right', true);
+        if (cell.foot) d.text(cell.foot, x + cw / 2, y + ch - 8, 7, SOFT, 'center');
+      });
+    });
+    d.y = y0 + ch * 3 + 6;
+    para(d, b.note || 'Each palace: the deity at the top, star and heaven stem in the middle, door and earth stem below. South is at the top.', { size: 7.5, color: SOFT, after: 6 });
+  }
+  /** A script set apart in a framed box, to be read aloud. */
+  function drawScript(d, t) {
+    var lines = [];
+    t.split('\n').forEach(function (s) { if (!s.trim()) { lines.push(''); return; } d.wrap(s.trim(), W - 2 * M - 28, 11, false).forEach(function (l) { lines.push(l); }); });
+    var lh = 16, i = 0;
+    while (i < lines.length) {
+      var room = Math.floor((BOTTOM - d.y - 24) / lh);
+      if (room < 3) { d.page(); continue; }
+      var part = lines.slice(i, i + room), h = part.length * lh + 20;
+      d.rect(M, d.y, W - 2 * M, h, '#F7F1E4');
+      d.g.strokeStyle = '#C8A24A'; d.g.lineWidth = 0.8; d.g.strokeRect(M, d.y, W - 2 * M, h);
+      part.forEach(function (l, k) { d.text(l, M + 14, d.y + 18 + k * lh, 11, INK, 'left'); });
+      d.y += h + 8; i += part.length;
+    }
+  }
   function drawBoard(d, user) {
     var z = user.zwds, layout = [[5, 6, 7, 8], [4, null, null, 9], [3, null, null, 10], [2, 1, 0, 11]];
     var cw = (W - 2 * M) / 4, ch = 96;
@@ -285,6 +360,7 @@
     d.text(user.name, 48, 430, 20, '#E9DFCC', 'left', true);
     d.text('Born ' + isoLong(b) + ', ' + String(b.hour).padStart(2, '0') + ':' + String(b.min).padStart(2, '0'), 48, 456, 12, '#C8A24A');
     d.text(user.pillars.year.cn + ' ' + user.pillars.month.cn + ' ' + user.pillars.day.cn + ' ' + user.pillars.hour.cn, 48, 478, 12, '#8A7A66');
+    if (R.cover) R.cover.forEach(function (t, k) { d.wrap(t, W - 110, 11, false).slice(0, 3).forEach(function (l, j) { d.text(l, 48, 530 + k * 40 + j * 15, 11, '#C8A24A'); }); });
     d.text('Prepared ' + isoLong(today), 48, 760, 9, '#8A7A66');
     sections.forEach(function (s) {
       d.page();
@@ -294,8 +370,8 @@
     });
     d.page();
     d.title('About this report');
-    para(d, 'This report is made on your device from the same readings the app shows on its ' + sections.map(function (s) { return s.heading; }).join(', ') +
-      ' screens. Interactive parts of those screens, such as AI analyses, buttons and drawn graphs, are left out.', { size: 10, after: 8 });
+    para(d, R.about || ('This report is made on your device from the same readings the app shows on its ' + sections.map(function (s) { return s.heading; }).join(', ') +
+      ' screens. Interactive parts of those screens, such as AI analyses, buttons and drawn graphs, are left out.'), { size: 10, after: 8 });
     para(d, 'The plain-English descriptions and any scores are QiPath\'s own and describe tendencies, not certainties. For medical, legal or financial decisions, see a qualified professional.', { size: 10, after: 8 });
     d.finish();
     return d.n;

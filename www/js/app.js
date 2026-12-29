@@ -6016,6 +6016,69 @@
     ]);
   }
 
+  /* ---------------- Module PDFs: Cast Qimen, Combined Oracle and Manifest ----------------
+   * Each builds a focused report from the reading itself (not a copy of the whole screen): the Four Pillars of the
+   * moment and the Qimen board are drawn natively by chartpdf.js, the rest is laid out from plain blocks.
+   */
+  function pdfPillarsHtml(p, note) {
+    var col = function (label, x, extra) { return { label: label, stem: x.stem, branch: x.branch, nayin: x.nayin || '', extra: extra || '' }; };
+    var data = { dayStem: p.day.stem, note: note, cols: [col('年 Year', p.year), col('月 Month', p.month), col('日 Day', p.day), col('時 Hour', p.hour, p.hourRange || '')] };
+    return '<div class="pdf-pillars" data-p="' + esc(JSON.stringify(data)) + '"></div>';
+  }
+  function pdfBoardHtml(ch, marks, note) {
+    var cells = {};
+    [1, 2, 3, 4, 6, 7, 8, 9].forEach(function (n) {
+      var pa = ch.palacesByNumber[n]; if (!pa) return;
+      var tags = [];
+      if (pa.isChief) tags.push('符'); if (pa.isEnvoy) tags.push('使'); if (pa.isEmpty) tags.push('空');
+      cells[n] = { num: n, name: pa.name, dir: pa.dir, hs: pa.heavenStemCn || '', hs2: pa.heavenStem2Cn || '', es: (pa.earthStemCn || '') + (pa.earthStem2Cn || ''),
+        star: pa.starCn || '', star2: pa.star2Cn || '', door: pa.gate || '', deity: pa.spirit || '', tags: tags,
+        doorGood: pa.gateNature === 'auspicious', doorBad: pa.gateNature === 'inauspicious' || pa.gateNature === 'hostile' };
+    });
+    var data = { cells: cells, mark: marks || [], note: note,
+      centre: [ch.dun + ' ' + ch.ju + '局', '值符 ' + (ch.chief || ''), '值使 ' + (ch.envoy || ''), '空 ' + ((ch.voidBranches || []).join('') || '—')] };
+    return '<div class="pdf-qmboard" data-b="' + esc(JSON.stringify(data)) + '"></div>';
+  }
+  /** The text of a finished AI reading in host id, or '' when none has been generated. */
+  function pdfAiHtml(id) {
+    var h = $(id); if (!h || !h.querySelector('.panel, .plain, h3')) return '';
+    var c = h.cloneNode(true);
+    c.querySelectorAll('button, input, select, textarea, .savebar, .versionbar, .vbar, .seg').forEach(function (n) { n.remove(); });
+    c.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    c.removeAttribute('id'); c.classList.remove('aipanel');
+    var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t.length < 80 || /API key|Generate|Analyse with AI/i.test(t.slice(0, 120)) && t.length < 260) return '';
+    return c.innerHTML;
+  }
+  function pdfButton(id) { return '<div class="pdf-skip" style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn ghost" id="' + id + '">Save as PDF</button><span class="hint" id="' + id + 'Msg" role="status" style="margin:0"></span></div>'; }
+  /**
+   * Make and save a module PDF. rep: { kind, title, cn, file, cover: [lines], about, sections: [{ heading, html }] }
+   */
+  function modulePdf(rep, msgId) {
+    var P = window.QPChartPdf, msg = function (t) { if ($(msgId)) $(msgId).textContent = t; };
+    if (!P) { msg('PDF is not available on this device.'); return; }
+    msg('Creating your PDF…');
+    var els = rep.sections.filter(function (x) { return x.html; }).map(function (x) {
+      var el = document.createElement('div');
+      el.style.cssText = 'position:fixed;left:-20000px;top:0;width:430px;visibility:hidden';
+      el.innerHTML = x.html;
+      el.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+      el.querySelectorAll('.pdf-skip, .savebar, button').forEach(function (n) { n.remove(); });
+      document.body.appendChild(el);
+      return { key: rep.kind, heading: x.heading, el: el };
+    });
+    P.REPORTS[rep.kind] = { title: rep.title, cn: rep.cn, file: rep.file, sections: [], blurb: '', cover: rep.cover, about: rep.about };
+    setTimeout(function () {
+      var t = now(), pdf;
+      try { pdf = P.toPdf(rep.kind, user, els, { y: t.y, m: t.m, d: t.d }); }
+      catch (e) { els.forEach(function (x) { x.el.remove(); }); msg('Could not create the PDF: ' + ((e && e.message) || e)); return; }
+      els.forEach(function (x) { x.el.remove(); });
+      plannerSave(pdf).then(function () { msg(pdf.pages + ' pages · ' + pdf.name); })
+        .catch(function (e) { msg('Could not save the PDF: ' + ((e && e.message) || e)); });
+    }, 30);
+  }
+  function pdfWhen(w) { return w.y + '-' + pad2(w.m) + '-' + pad2(w.d) + ' ' + pad2(w.hour || 0) + ':' + pad2(w.min || 0); }
+
   /* ---------------- Combined Oracle 合參: every school on one question ---------------- */
   var aaState = { q: '', area: '', role: 'move', when: null, horizon: 30, res: null, user: null };
   function renderAskAll(host) {
@@ -6062,6 +6125,7 @@
             (v.detail ? '<div style="color:var(--muted);font-size:.85rem">' + esc(v.detail) + '</div>' : '') + '</div>'];
         })) + '</div>') +
         block('AI reading', 'merges every school into one precise Who, What, When, Where, Why and How', '<div id="aiAA"></div>') +
+        pdfButton('aaPdf') +
         '<div class="hint">Taiyi weighs its year and month charts lightly and its day (日計) and hour (時計) charts most, for the side you take. ' +
         'The windows score each day against your chart, add a bonus on Da Liu Ren timing days, then pick the best two-hour slot on the Qimen plate and the Taiyi hour chart. For reflection, not financial, legal or medical advice.</div>';
     }
@@ -6083,6 +6147,24 @@
         renderAskAll(host);
         var t = $('aiAA'); if (t && t.previousElementSibling) window.scrollTo(0, host.querySelector('.verdictbar').getBoundingClientRect().top + window.scrollY - 120);
       }, 30);
+    };
+    if (r && $('aaPdf')) $('aaPdf').onclick = function () {
+      var p = C.fourPillars(r.when.y, r.when.m, r.when.d, r.when.hour, r.when.min), ex = document.createElement('div'); ex.innerHTML = out;
+      ex.querySelectorAll('.or-chip').forEach(function (c) { c.textContent = '[' + c.textContent + '] '; });
+      ex.querySelectorAll('.verdictbar .big').forEach(function (c) { c.textContent = c.textContent + ' · '; });
+      var pick = function (title) { var hit = ''; ex.querySelectorAll('.block').forEach(function (b) { var h = b.querySelector('h2'); if (!hit && h && h.firstChild && String(h.firstChild.textContent).trim() === title) hit = b.outerHTML; }); return hit; };
+      var ai = pdfAiHtml('aiAA');
+      modulePdf({ kind: 'askall', title: 'Combined Oracle', cn: '合參', file: 'Combined-Oracle',
+        cover: ['“' + r.q + '”', 'Asked ' + pdfWhen(r.when) + ' · ' + r.verdict + ' · confidence ' + r.confidence],
+        about: 'One question read at one moment by the Qimen Oracle, Da Liu Ren, Taiyi (year, month, day and hour charts), your BaZi day score and the Liu Ren palm, merged into Who, What, When, Where, Why and How. Readings describe tendencies, not certainties; for medical, legal or financial decisions see a qualified professional.',
+        sections: [
+          { heading: 'The question and the answer', html: block('The question', pdfWhen(r.when), '<div class="plain"><b>' + esc(r.q) + '</b></div>' +
+              rows([['Area', esc(window.QPOracle.TOPICS[r.area] ? window.QPOracle.TOPICS[r.area].label : r.area)], ['Stance', r.role === 'move' ? 'Making the move' : r.role === 'hold' ? 'Responding or waiting' : 'Just asking']])) +
+            block('Four Pillars of the moment', p.year.cn + ' ' + p.month.cn + ' ' + p.day.cn + ' ' + p.hour.cn, pdfPillarsHtml(p)) + pick('The answer') + pick('How each school voted') },
+          { heading: 'Who, What, When', html: pick('Who 誰') + pick('What 何事') + pick('When 何時') },
+          { heading: 'Where, Why, How', html: pick('Where 何處') + pick('Why 為何') + pick('How 如何') + pick('Take care') },
+          { heading: 'AI reading', html: ai ? block('AI reading', 'the schools merged by AI', ai) : '' }
+        ] }, 'aaPdfMsg');
     };
     if (r) aiPanel('aiAA', 'askall', iso(r.when) + '.' + r.area + '.' + r.role + '.' + r.q.length + '.' + r.q.slice(0, 24) + '.v1', function (cfg) {
       return window.QPAI.analyseAskAll(cfg, user, r); }, [
@@ -7654,11 +7736,26 @@
                 'background:var(--celadon);display:block"></span>' + esc(a) + '</li>';
             }).join('') + '</ul></div>' + saveBar('manSave', 'Save this manifestation')) +
           block('AI expansion', '', '<div id="aiMan"></div>') +
+          pdfButton('manPdf') +
           block('Holding this lightly', '',
             '<div class="panel" style="font-size:.88rem;line-height:1.7;color:var(--muted)">' +
             'This is a focusing practice with a long tradition behind it. It works on clarity and ' +
             'commitment. Treat it as preparation for doing the thing, not a substitute for it.</div>');
 
+        $('manPdf').onclick = function () {
+          var ai = pdfAiHtml('aiMan'), outEl = $('manOut'), pickB = function (title) { var hit = ''; outEl.querySelectorAll('.block').forEach(function (b) { var h = b.querySelector('h2'); if (h && h.textContent.indexOf(title) === 0) hit = b.outerHTML; }); return hit; };
+          modulePdf({ kind: 'manifest', title: 'Manifestation', cn: '显化 · ' + pl.window.direction, file: 'Manifestation',
+            cover: [(pl.goal && pl.stage ? pl.stage.label + ' · ' + pl.goal.label + ' · ' : '') + pl.window.date + ' · ' + pl.window.range, 'Back to ' + pl.window.direction + ', facing ' + (Q.OPPOSITE_DIR[pl.window.direction] || '') + ' · palace ' + pl.window.palace + ' · ' + (pal.gate || '') + ' ' + (pal.spirit || '')],
+            about: 'The hour chart of the manifestation window with the palace you work from, and the script to read aloud there. This is a focusing practice: treat it as preparation for doing the thing, not a substitute for it.',
+            sections: [
+              { heading: 'The hour chart and your palace', html: block('The hour chart', pl.window.date + ' · ' + pl.window.range + ' · ' + pl.window.dun + ' ' + pl.window.ju + '局',
+                  pdfPillarsHtml(pM) + pdfBoardHtml(chartM, [pick.palaceNum], 'The shaded palace is the one you work from: sit with your back to it. Palace 5 in the centre holds the plate.')) + pickB('Window') },
+              { heading: 'What to ask and the practice', html: pickB('What to ask for here') + pickB('Activate the strengths') +
+                  block('The practice', 'inside the window', rows(pl.steps.map(function (st, i) { return [(i + 1) + '. ' + esc(st.t), '<div class="plain">' + esc(st.d) + '</div>']; }))) },
+              { heading: 'The manifestation script', html: block('The script', 'read aloud, once, with ' + pl.window.direction + ' at your back', '<div class="pdf-script">' + esc(pl.script) + '</div>') + pickB('Returning the favour') },
+              { heading: 'AI expansion', html: ai ? block('AI expansion', '', ai) : '' }
+            ] }, 'manPdfMsg');
+        };
         $('mCopy').onclick = function () {
           if (navigator.clipboard) navigator.clipboard.writeText(pl.script).then(function () {
             $('mCopy').textContent = 'Script copied';
@@ -8060,7 +8157,34 @@
           block('All palaces in full', '',
             [4,9,2,3,7,8,1,6].map(function (n) {
               return palaceCard(ch.palacesByNumber[n], ch.mansion, false); }).join('')) +
-          block('AI reading of this plate', tLabel.label, '<div id="aiQt"></div>');
+          block('AI reading of this plate', tLabel.label, '<div id="aiQt"></div>') +
+          pdfButton('qtPdf');
+
+        $('qtPdf').onclick = function () {
+          var P = res.pillars, fm = res.formations || [];
+          var good = fm.filter(function (f) { return f.category === 'auspicious'; }), bad = fm.filter(function (f) { return f.category === 'hostile'; });
+          var fRows = function (list) { return list.map(function (f) { return [esc(f.name || f.cn || '') + '<small>' + esc(f.nameEn || f.en || '') + (f.palace ? ' · palace ' + f.palace : '') + '</small>', '<div class="plain">' + esc(f.description || f.meaning || '') + '</div>']; }); };
+          var palRows = [4, 9, 2, 3, 7, 8, 1, 6].map(function (n) {
+            var pa = ch.palacesByNumber[n];
+            return [n + ' ' + pa.name + '<small>' + pa.dir + (pa.isEmpty ? ' · void' : '') + '</small>', '<div class="plain">' + esc([pa.spirit + (pa.spiritEn && !/[\u4e00-\u9fff]/.test(pa.spiritEn) ? ' ' + pa.spiritEn : ''), pa.starCn + ' ' + (pa.starEn || '') + (pa.starStrength ? ' (' + pa.starStrength.en + ')' : ''),
+              pa.gate + ' ' + (pa.gateEn || '') + (pa.gateStrength ? ' (' + pa.gateStrength.en + ')' : ''), '天 ' + pa.heavenStemCn + (pa.heavenStem2Cn || '') + (pa.heavenStemStrength ? ' ' + pa.heavenStemStrength.en : '') + ' / 地 ' + pa.earthStemCn + (pa.earthStem2Cn || '')].join(' · ')) + '</div>'];
+          });
+          var ai = pdfAiHtml('aiQt');
+          modulePdf({ kind: 'qimenchart', title: 'Qimen ' + tLabel.label, cn: tLabel.cn + ' · 四柱八字', file: 'Qimen-' + type,
+            cover: ['Enquired ' + isoOf(when) + ' · ' + (P.hourRange || '') + ' · ' + P.hour.cn + ' hour', P.year.cn + ' ' + P.month.cn + ' ' + P.day.cn + ' ' + P.hour.cn + ' · ' + ch.dun + ' ' + ch.ju + '局'],
+            about: 'The Qimen chart of the enquired moment with its Four Pillars, drawn on your device. Readings describe tendencies, not certainties.',
+            sections: [
+              { heading: 'Four Pillars 四柱八字', html: block('Four Pillars of the enquired moment', isoOf(when) + ' · ' + (P.hourRange || ''), pdfPillarsHtml(P) +
+                rows([['Plate', ch.dun + ' · ' + ch.ju + '局 · ' + (ch.basis ? esc(ch.basis) : ch.yuan)], ['Solar term', esc(String(qmTermLabel(ch, P)).replace(/<[^>]+>/g, ''))],
+                  ['Chief star 值符', ch.chief + ' <small>' + ch.chiefEn + '</small>'], ['Envoy gate 值使', ch.envoy + ' <small>palace ' + ch.envoyPalace + '</small>'],
+                  ['Void 空亡', esc(String(qmVoidLabel(ch)).replace(/<[^>]+>/g, ''))], ['Constellation 宿', ch.mansion.cn + ' <small>' + ch.mansion.en + '</small>']])) },
+              { heading: 'The hour chart 時盤', html: block(tLabel.label + ' ' + tLabel.cn, ch.dun + ' ' + ch.ju + '局 · ' + res.scope, pdfBoardHtml(ch, [], 'Palace 5 in the centre holds the plate: 局, chief star 值符, envoy door 值使 and the void. 符 marks the chief star\'s palace, 使 the envoy door\'s, 空 a void palace.') +
+                rows(palRows)) },
+              { heading: 'Structures and palaces', html: (good.length ? block('Auspicious structures 吉格', good.length + ' on this plate', rows(fRows(good))) : '') + (bad.length ? block('Hostile structures 凶格', bad.length + ' on this plate', rows(fRows(bad))) : '') +
+'' },
+              { heading: 'AI reading', html: ai ? block('AI reading of this plate', tLabel.label, ai) : '' }
+            ] }, 'qtPdfMsg');
+        };
 
         var qtTz = window.QPMath.qimenTensor(ch, { favourable: user.favourable,
           unfavourable: (user.deep || user.bazi).unfavourable });
