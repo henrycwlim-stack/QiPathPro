@@ -2,7 +2,9 @@
  * The classical use of the hour plate for a journey: leave in a two-hour slot whose palace in the direction you set out holds a good
  * door, deity and star; when the direct way is weak, borrow a better direction first (借方: a short first leg that way, then turn);
  * and enter the premises in a good slot from its best side, then sit with your back to the best sector. ES5.
- * Sector scores come from QPExec (the same stem pairs, doors, deities, stars and hazards as Strategic Execution).
+ * Sector scores come from QPExec (the same stem pairs, doors, deities, stars and hazards as Strategic Execution). With the minute
+ * chart on, the hour plate still picks the slot, the first direction and the entrance; the Minute Oracle board (4-minute steps)
+ * then picks the exact step to walk out (its door and gods in the first direction) and the step to walk in (in the entrance's palace).
  */
 (function (global) {
   'use strict';
@@ -33,6 +35,29 @@
   function rate(x) { return !x ? 'none' : x.hazard ? 'avoid' : x.isVoid ? 'void' : x.score >= 2 ? 'good' : x.score >= 0.5 ? 'fair' : 'weak'; }
   function at(g, min) { return { y: g.y, m: g.m, d: g.d, hour: Math.floor(min / 60), min: min % 60 }; }
 
+  /* The minute chart (QPMinuteOracle, 4-minute steps): the door and the gods in one palace at one moment.
+   * Doors for setting out follow the Travel list (開 休 生 good; 傷 驚 死 bad; 景 杜 mild). Each good god adds one, each harsh one takes one. */
+  var MDOOR = { '開': 2, '休': 2, '生': 2, '景': 0.5, '杜': -0.5, '傷': -1.5, '驚': -2, '死': -2 };
+  function minuteAt(g, min, num) {
+    var MO = global.QPMinuteOracle; if (!MO || !num) return null;
+    var w = at(g, min), pa = MO.pillarsAt(w), bd = MO.board(pa.minute.board), cell = bd.cells[num];
+    if (!cell) return null;
+    var gs = cell.gods.reduce(function (t, x) { return t + (x.good ? 1 : -1); }, 0), sc = (MDOOR[cell.door.cn] || 0) + gs;
+    var st = pa.stepStart.getHours() * 60 + pa.stepStart.getMinutes();
+    return { score: sc, from: st, range: hm(st) + '–' + hm(st + 3), door: cell.door.cn + ' ' + cell.door.en, gods: cell.gods.map(function (x) { return x.cn + ' ' + x.en; }),
+      good: sc >= 2, pillar: pa.minute.cn, rate: sc >= 3 ? 'good' : sc >= 1 ? 'fair' : sc > -1 ? 'weak' : 'avoid' };
+  }
+  /** The best 4-minute step in [a, b) for palace num; ties go to the one nearest the preferred minute. */
+  function bestStep(g, a, b, num, prefer) {
+    var best = null;
+    for (var t = Math.ceil(a / 4) * 4; t < b; t += 4) {
+      var x = minuteAt(g, t, num); if (!x) return null;
+      var key = x.score - Math.abs(t - prefer) / 60;
+      if (!best || key > best.key) { best = x; best.key = key; best.at = Math.max(t, a); }
+    }
+    return best;
+  }
+
   /**
    * Plan one day.
    *   cfg  { office: palace number of the office from home, door: the way the home's front door faces (optional),
@@ -40,7 +65,7 @@
    *   day  { y, m, d }
    */
   function plan(cfg, day) {
-    var off = +cfg.office, travel = Math.max(0, +cfg.travel || 0);
+    var off = +cfg.office, travel = Math.max(0, +cfg.travel || 0), useMinute = cfg.minute !== false && !!global.QPMinuteOracle;
     var L0 = toMin(cfg.leave && cfg.leave[0]), L1 = toMin(cfg.leave && cfg.leave[1]), A0 = toMin(cfg.arrive && cfg.arrive[0]), A1 = toMin(cfg.arrive && cfg.arrive[1]);
     if (L0 === null || L1 === null || L1 <= L0) throw new Error('Set a leaving window, for example 07:00 to 08:30.');
     if (A0 === null || A1 === null || A1 <= A0) throw new Error('Set an arrival window, for example 08:00 to 09:00.');
@@ -90,12 +115,28 @@
         var lo = Math.max(reach, ar.slot.from), hi = ar.slot.to;
         if (lo >= hi) return;
         var wait = ar.slot.from - reach; wait = wait > 5 ? wait : 0;
-        pairs.push({ dep: dp, arr: ar, leaveAt: hm(leave), arriveAt: hm(lo), reachBy: hm(reach), wait: wait, score: Math.round((dp.score + ar.score - wait / 30) * 10) / 10 });
+        var pr = { dep: dp, arr: ar, leaveAt: hm(leave), arriveAt: hm(lo), reachBy: hm(reach), wait: wait, score: Math.round((dp.score + ar.score - wait / 30) * 10) / 10 };
+        if (useMinute && dp.first) {
+          // Step out on the best minute step for the first direction, keeping the arrival inside the entry slot.
+          // Search no earlier than would leave you more than about ten minutes outside the door.
+          var a1 = Math.min(dp.slot.to, ar.slot.to - travel), a0 = Math.max(dp.slot.from, Math.min(a1 - 4, ar.slot.from - travel - 12));
+          var out = a1 > a0 ? bestStep(day, a0, a1, dp.first, leave) : null;
+          if (out) {
+            var rch = out.at + travel, inFrom = Math.max(rch, ar.slot.from);
+            // Walk in on a good minute step for the entrance, waiting up to a quarter of an hour for one.
+            var inn = ar.entrance ? bestStep(day, inFrom, Math.min(ar.slot.to, inFrom + 16), ar.entrance.num, inFrom) : null;
+            var w2 = (inn ? inn.at : inFrom) - rch; w2 = w2 > 5 ? w2 : 0;
+            pr.minute = { out: out, inn: inn };
+            pr.leaveAt = hm(out.at); pr.reachBy = hm(rch); pr.arriveAt = hm(inn ? inn.at : inFrom); pr.wait = w2;
+            pr.score = Math.round((dp.score + ar.score + out.score / 2 + (inn ? inn.score / 2 : 0) - w2 / 30) * 10) / 10;
+          }
+        }
+        pairs.push(pr);
       });
     });
     pairs.sort(function (a, b) { return b.score - a.score; });
     var best = pairs[0] || null;
-    return { day: day, label: dayLabel(day), cfg: cfg, deps: deps, arrs: arrs, pairs: pairs, best: best,
+    return { day: day, label: dayLabel(day), cfg: cfg, deps: deps, arrs: arrs, pairs: pairs, best: best, minute: useMinute,
       note: !pairs.length ? 'Your leaving window plus ' + travel + ' minutes of travel cannot reach the arrival window. Widen one of them.' : '' };
   }
 
@@ -110,5 +151,5 @@
     return out;
   }
 
-  global.QPCommute = { DIRS: DIRS, NAME: NAME, plan: plan, week: week, slots: slots, rate: rate };
+  global.QPCommute = { DIRS: DIRS, NAME: NAME, plan: plan, week: week, slots: slots, rate: rate, minuteAt: minuteAt };
 })(typeof window !== 'undefined' ? window : this);

@@ -49,6 +49,12 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.95 — Commute planner on the minute chart
+Version folder 10.95.0 (versionCode 181), copied from 10.94.0.
+- Commute planner: new **Use the minute chart** switch (on by default, saved per profile). The hour plate still picks the two-hour slot, the first direction and the entrance; the Minute Oracle board (4-minute steps) then picks the exact step to cross the threshold, by the door and gods in the first direction's palace, and the step to walk in, in the entrance's palace.
+- The step out is searched only where you would wait no more than about ten minutes outside the office, and the walk-in waits at most a quarter of an hour for a good step; any wait still counts against the plan.
+- The plan shows each minute step with its door and gods; the 7-day list uses the minute times.
+
 ### 10.94 — Widget: special days (天赦, 楊公忌, 月破 and more)
 Version folder 10.94.0 (versionCode 180), copied from 10.93.0.
 - The home-screen widget now names today's special day at the top of the Today card, in green for a good day and red for a taboo, with what to do or avoid:

@@ -5403,12 +5403,13 @@
         '<label for="cmTr">Door to door, in minutes</label><input id="cmTr" type="number" min="0" max="240" step="5" value="' + c.travel + '">' +
         '<label>Which sides of the office building can you enter from? <small class="hint">leave all off if you are not sure</small></label><div class="or-tf">' + M.DIRS.map(function (d) {
           return '<button class="btn ghost' + (c.sides.indexOf(d[0]) >= 0 ? ' on' : '') + '" data-cmside="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div>' +
+        '<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="cmMin" type="checkbox"' + (c.minute !== false ? ' checked' : '') + '> Use the minute chart for the exact step out and in <small class="hint" style="margin:0">(Minute Oracle, 4-minute steps)</small></label>' +
         '<label for="cmDay">Plan for</label><input id="cmDay" type="date" value="' + dayIso + '">' +
         '<button class="btn" id="cmGo" style="margin-top:8px">Plan my commute</button></div>') +
       '<div id="cmOut"></div>';
     function read() {
       return { office: +$('cmOffice').value, door: +$('cmDoor').value, leave: [$('cmL0').value, $('cmL1').value], arrive: [$('cmA0').value, $('cmA1').value],
-        travel: Math.max(0, Math.min(240, +$('cmTr').value || 0)), sides: c.sides.slice() };
+        travel: Math.max(0, Math.min(240, +$('cmTr').value || 0)), sides: c.sides.slice(), minute: $('cmMin').checked };
     }
     host.querySelectorAll('[data-cmside]').forEach(function (b) { b.onclick = function () {
       var n = +b.dataset.cmside, i = c.sides.indexOf(n); if (i >= 0) c.sides.splice(i, 1); else c.sides.push(n); b.classList.toggle('on', i < 0); }; });
@@ -5423,13 +5424,15 @@
       out.innerHTML =
         (b ? block('Your plan for ' + esc(p.label), 'from the Qimen hour plates',
           '<div style="font-size:1.2rem;margin-bottom:6px" class="' + (b.score >= 3 ? 'good-t' : b.score >= 0 ? 'mid-t' : 'bad-t') + '">Leave ' + b.leaveAt + (b.dep.firstDir ? ', first steps ' + esc(b.dep.firstDir) : '') + '</div>' +
-          rows([['Leave home', b.leaveAt + ' <small>the good slot runs to ' + b.dep.latest + ' · ' + b.dep.range + ' ' + b.dep.branch + '</small>'],
+          rows([['Leave home', b.leaveAt + (b.minute ? ' <small>minute step ' + b.minute.out.range + ' · ' + esc(b.minute.out.door) + ' · ' + esc(b.minute.out.gods.join(', ')) + '</small>' : '') + ' <small>the good slot runs to ' + b.dep.latest + ' · ' + b.dep.range + ' ' + b.dep.branch + '</small>'],
             ['First direction', b.dep.firstDir ? esc(b.dep.firstDir) + (b.dep.directOk ? ' <small>straight to the office</small>' : ' <small>borrowed, then turn for the office</small>') : '<span class="bad-t">none clean</span>'],
-            ['Enter the office', 'from ' + b.arriveAt + ' <small>' + b.arr.range + ' ' + b.arr.branch + '</small>'],
+            ['Enter the office', (b.minute && b.minute.inn ? b.arriveAt + ' <small>minute step ' + b.minute.inn.range + ' · ' + esc(b.minute.inn.door) + ' · ' + esc(b.minute.inn.gods.join(', ')) + '</small> ' : 'from ' + b.arriveAt + ' ') + '<small>' + b.arr.range + ' ' + b.arr.branch + '</small>'],
             ['Entrance', b.arr.entrance ? esc(b.arr.entrance.dir) + ' side <small>' + esc(b.arr.entrance.door + ' · ' + b.arr.entrance.deity) + '</small>' : '<span class="bad-t">none clean</span>'],
             ['Sit with your back to', b.arr.seat ? esc(b.arr.seat.dir) : '—']]) +
           plain(b.dep.text) + (b.dep.doorNote ? plain(b.dep.doorNote) : '') +
-          (b.wait ? plain('You will reach the office around ' + b.reachBy + ', before the good entry slot. Wait nearby (a coffee, a short walk) and go in from ' + b.arriveAt + '.') : '') +
+          (b.minute ? plain('Minute chart: step out over the threshold between ' + b.minute.out.range + ', when the ' + b.dep.firstDir + ' palace holds ' + b.minute.out.door + ' with ' + b.minute.out.gods.join(' and ') + '.' +
+            (b.minute.inn ? ' Walk in between ' + b.minute.inn.range + ', when the ' + b.arr.entrance.dir + ' palace holds ' + b.minute.inn.door + ' with ' + b.minute.inn.gods.join(' and ') + '.' : '')) : '') +
+          (b.wait ? plain('You will reach the office around ' + b.reachBy + ', before the good entry moment. Wait nearby (a coffee, a short walk) and go in at ' + b.arriveAt + '.') : '') +
           plain(b.arr.text) +
           (b.dep.r.warnings.length ? b.dep.r.warnings.map(function (w) { return '<div class="find ' + toneCls('danger') + '"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('') : '')) :
           block('Your plan for ' + esc(p.label), '', '<div class="notice">' + esc(p.note || 'No plan fits these windows.') + '</div>')) +
@@ -5442,11 +5445,12 @@
         })) + '</div>') +
         (b ? block('The leaving plate', b.dep.range + ' · highlighted: your first direction', '<div>' + plateHtml(b.dep.r.chart, b.dep.r.formations, b.dep.first ? [b.dep.first] : [], true) + '</div>') : '') +
         '<div class="hint">Scores use the same stem pairs, doors, deities, stars and hazards as Strategic Execution, with the Travel 出行 door list for leaving and the Career 事業 list for entering. ' +
-        'A borrowed direction only needs a short first leg; the plate changes every two hours, so a few minutes either side of a slot boundary is not worth a detour. Safety and punctuality come first.</div>';
+        'A borrowed direction only needs a short first leg. With the minute chart on, the hour plate still picks the slot, the first direction and the entrance; the Minute Oracle board (Joey Yap style, as decoded in this app) then picks the 4-minute step, by its door and gods in that palace. ' +
+        'That board turns with the minute branch only, so the same clock minutes tend to recur day to day, while the hour plate changes. Safety and punctuality come first.</div>';
       if (b) wirePlateTaps('cmOut', b.dep.r.chart, b.dep.r.formations);
     }
     $('cmGo').onclick = function () {
-      var n = read(); c.office = n.office; c.door = n.door; c.leave = n.leave; c.arrive = n.arrive; c.travel = n.travel;
+      var n = read(); c.office = n.office; c.door = n.door; c.leave = n.leave; c.arrive = n.arrive; c.travel = n.travel; c.minute = n.minute;
       var dv = $('cmDay').value.split('-').map(Number); if (dv.length === 3 && dv[0]) commuteDay = { y: dv[0], m: dv[1], d: dv[2] };
       commuteSave(c); show();
     };
