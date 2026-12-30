@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.93 — Commute planner 出行 · 入門
+Version folder 10.93.0 (versionCode 179), copied from 10.92.0.
+- New **Act › Commute** screen, saved per profile: which way the office lies from home, which way the front door faces, the leaving and arrival windows, door-to-door minutes, and which sides of the office building you can enter from.
+- **Leaving:** each two-hour slot in the leaving window is read on the Qimen hour plate with the Travel 出行 door list. If the way to the office holds a good door it says go straight; if not, it borrows a direction (借方), preferring a neighbouring direction so the first leg stays short, then turn for the office. The front door's palace is noted.
+- **Entering:** each slot in the arrival window ranks your entrances with the Career 事業 list, and gives the seat inside (back to the best sector).
+- **The plan** pairs a leaving slot with an entry slot after the travel time, and times the departure so you reach the door as the good entry slot opens; any wait counts against the plan.
+- Also: the next 7 days at a glance and the leaving plate with the first direction highlighted. Engine: `www/js/commute.js` (QPCommute), built on QPExec.
+
 ### 10.92 — PDFs for Cast Qimen, the Combined Oracle and Manifest
 Version folder 10.92.0 (versionCode 178), copied from 10.91.0.
 - **Strategy › Cast Qimen › Save as PDF:** the Four Pillars 四柱八字 of the enquired moment (stems, branches, Ten Gods from the day stem, hidden stems, 納音), the plate details, the hour chart drawn as the nine-palace board (south at the top, 值符/值使/空 marked) with all eight palaces listed, the auspicious and hostile structures, and the AI reading when one has been made.

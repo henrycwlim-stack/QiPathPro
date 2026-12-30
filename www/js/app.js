@@ -5378,6 +5378,81 @@
     if (warLast) show(warLast.r, warLast.q);
   }
 
+  /* ---------------- Commute planner 出行 · 入門: when to leave home, which way first, when and where to enter the office ---------------- */
+  var commuteDay = null;
+  function commuteCfg() {
+    var c = null; try { c = JSON.parse(localStorage.getItem('qipath.commute.' + user.id) || 'null'); } catch (e) { c = null; }
+    return c || { office: 0, door: 0, leave: ['07:30', '08:30'], arrive: ['08:30', '09:30'], travel: 40, sides: [] };
+  }
+  function commuteSave(c) { try { localStorage.setItem('qipath.commute.' + user.id, JSON.stringify(c)); } catch (e) { /* storage full or off */ } }
+  function renderCommute(host) {
+    var M = window.QPCommute, c = commuteCfg(), t = now();
+    if (!commuteDay) {
+      var late = t.hour * 60 + t.min > (function (s) { var m = s.split(':'); return +m[0] * 60 + +m[1]; })(c.arrive[1]);
+      var d0 = new Date(t.y, t.m - 1, t.d + (late ? 1 : 0)); commuteDay = { y: d0.getFullYear(), m: d0.getMonth() + 1, d: d0.getDate() };
+    }
+    var opt = function (sel, zeroLabel) { return '<option value="0">' + zeroLabel + '</option>' + M.DIRS.map(function (d) { return '<option value="' + d[0] + '"' + (+sel === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join(''); };
+    var dayIso = commuteDay.y + '-' + pad2(commuteDay.m) + '-' + pad2(commuteDay.d);
+    host.innerHTML =
+      '<div class="hint" style="margin-top:0">The classical use of the Qimen hour plate for a journey: leave in a slot whose direction holds a good door, borrow a better direction first when the direct way is weak (借方), and enter the office in a good slot from its best side. Works offline.</div>' +
+      block('Your commute', 'saved for this profile',
+        '<div class="panel"><label for="cmOffice">Which way is the office from home?</label><select id="cmOffice">' + opt(c.office, 'Choose a direction') + '</select>' +
+        '<label for="cmDoor">Which way does your front door face? <small class="hint">the way you walk out</small></label><select id="cmDoor">' + opt(c.door, 'Not sure') + '</select>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label for="cmL0">Leave from</label><input id="cmL0" type="time" value="' + c.leave[0] + '"></div><div><label for="cmL1">Leave by</label><input id="cmL1" type="time" value="' + c.leave[1] + '"></div>' +
+        '<div><label for="cmA0">Arrive from</label><input id="cmA0" type="time" value="' + c.arrive[0] + '"></div><div><label for="cmA1">Arrive by</label><input id="cmA1" type="time" value="' + c.arrive[1] + '"></div></div>' +
+        '<label for="cmTr">Door to door, in minutes</label><input id="cmTr" type="number" min="0" max="240" step="5" value="' + c.travel + '">' +
+        '<label>Which sides of the office building can you enter from? <small class="hint">leave all off if you are not sure</small></label><div class="or-tf">' + M.DIRS.map(function (d) {
+          return '<button class="btn ghost' + (c.sides.indexOf(d[0]) >= 0 ? ' on' : '') + '" data-cmside="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div>' +
+        '<label for="cmDay">Plan for</label><input id="cmDay" type="date" value="' + dayIso + '">' +
+        '<button class="btn" id="cmGo" style="margin-top:8px">Plan my commute</button></div>') +
+      '<div id="cmOut"></div>';
+    function read() {
+      return { office: +$('cmOffice').value, door: +$('cmDoor').value, leave: [$('cmL0').value, $('cmL1').value], arrive: [$('cmA0').value, $('cmA1').value],
+        travel: Math.max(0, Math.min(240, +$('cmTr').value || 0)), sides: c.sides.slice() };
+    }
+    host.querySelectorAll('[data-cmside]').forEach(function (b) { b.onclick = function () {
+      var n = +b.dataset.cmside, i = c.sides.indexOf(n); if (i >= 0) c.sides.splice(i, 1); else c.sides.push(n); b.classList.toggle('on', i < 0); }; });
+    function show() {
+      var p, out = $('cmOut'), plain = function (s) { return '<div class="plain" style="margin-bottom:6px">' + esc(s) + '</div>'; };
+      try { p = M.plan(c, commuteDay); } catch (e) { out.innerHTML = '<div class="notice">' + esc(e.message) + '</div>'; return; }
+      var b = p.best, rc = function (x) { var r = M.rate(x); return r === 'good' ? 'good-t' : r === 'fair' ? 'mid-t' : 'bad-t'; };
+      var depRow = function (d) { return [d.range + '<small>' + d.branch + ' hour · leave ' + d.leaveAt + '–' + d.latest + '</small>', '<div class="plain">' + (d.firstDir ? '<b>First steps ' + esc(d.firstDir) + '</b> · ' : '<b class="bad-t">No clean direction</b> · ') + esc(d.text) + (d.doorNote ? '<div class="hint" style="margin:4px 0 0">' + esc(d.doorNote) + '</div>' : '') + '</div>']; };
+      var arrRow = function (a) { return [a.range + '<small>' + a.branch + ' hour</small>', '<div class="plain">' + esc(a.text) + (a.seat ? ' Inside, sit with your back to the ' + esc(a.seat.dir) + '.' : '') +
+        '<div class="hint" style="margin:4px 0 0">' + a.entrances.map(function (x) { return x.dir + ': <span class="' + rc(x) + '">' + M.rate(x) + '</span>'; }).join(' · ') + '</div></div>']; };
+      var wk = M.week(c, commuteDay, 7);
+      out.innerHTML =
+        (b ? block('Your plan for ' + esc(p.label), 'from the Qimen hour plates',
+          '<div style="font-size:1.2rem;margin-bottom:6px" class="' + (b.score >= 3 ? 'good-t' : b.score >= 0 ? 'mid-t' : 'bad-t') + '">Leave ' + b.leaveAt + (b.dep.firstDir ? ', first steps ' + esc(b.dep.firstDir) : '') + '</div>' +
+          rows([['Leave home', b.leaveAt + ' <small>the good slot runs to ' + b.dep.latest + ' · ' + b.dep.range + ' ' + b.dep.branch + '</small>'],
+            ['First direction', b.dep.firstDir ? esc(b.dep.firstDir) + (b.dep.directOk ? ' <small>straight to the office</small>' : ' <small>borrowed, then turn for the office</small>') : '<span class="bad-t">none clean</span>'],
+            ['Enter the office', 'from ' + b.arriveAt + ' <small>' + b.arr.range + ' ' + b.arr.branch + '</small>'],
+            ['Entrance', b.arr.entrance ? esc(b.arr.entrance.dir) + ' side <small>' + esc(b.arr.entrance.door + ' · ' + b.arr.entrance.deity) + '</small>' : '<span class="bad-t">none clean</span>'],
+            ['Sit with your back to', b.arr.seat ? esc(b.arr.seat.dir) : '—']]) +
+          plain(b.dep.text) + (b.dep.doorNote ? plain(b.dep.doorNote) : '') +
+          (b.wait ? plain('You will reach the office around ' + b.reachBy + ', before the good entry slot. Wait nearby (a coffee, a short walk) and go in from ' + b.arriveAt + '.') : '') +
+          plain(b.arr.text) +
+          (b.dep.r.warnings.length ? b.dep.r.warnings.map(function (w) { return '<div class="find ' + toneCls('danger') + '"><b>' + esc(w.label) + '</b><span>' + esc(w.text) + '</span></div>'; }).join('') : '')) :
+          block('Your plan for ' + esc(p.label), '', '<div class="notice">' + esc(p.note || 'No plan fits these windows.') + '</div>')) +
+        block('Leaving slots', 'each two-hour slot in your leaving window', '<div class="stack-sm">' + rows(p.deps.map(depRow)) + '</div>') +
+        block('Arriving slots', 'each slot in your arrival window, entrances ranked', '<div class="stack-sm">' + rows(p.arrs.map(arrRow)) + '</div>') +
+        block('The next 7 days', 'the best plan each morning', '<div class="stack-sm">' + rows(wk.map(function (x) {
+          var q = x.best;
+          return [esc(x.label), q ? '<div class="plain">Leave ' + q.leaveAt + (q.dep.firstDir ? ', first ' + esc(q.dep.firstDir) : ', <span class="bad-t">no clean direction</span>') + ' · in from ' + q.arriveAt +
+            (q.arr.entrance ? ' via the ' + esc(q.arr.entrance.dir) + ' side' : '') + (q.wait ? ' (wait ' + q.wait + ' min)' : '') + '</div>' : '<div class="plain">No plan fits.</div>'];
+        })) + '</div>') +
+        (b ? block('The leaving plate', b.dep.range + ' · highlighted: your first direction', '<div>' + plateHtml(b.dep.r.chart, b.dep.r.formations, b.dep.first ? [b.dep.first] : [], true) + '</div>') : '') +
+        '<div class="hint">Scores use the same stem pairs, doors, deities, stars and hazards as Strategic Execution, with the Travel 出行 door list for leaving and the Career 事業 list for entering. ' +
+        'A borrowed direction only needs a short first leg; the plate changes every two hours, so a few minutes either side of a slot boundary is not worth a detour. Safety and punctuality come first.</div>';
+      if (b) wirePlateTaps('cmOut', b.dep.r.chart, b.dep.r.formations);
+    }
+    $('cmGo').onclick = function () {
+      var n = read(); c.office = n.office; c.door = n.door; c.leave = n.leave; c.arrive = n.arrive; c.travel = n.travel;
+      var dv = $('cmDay').value.split('-').map(Number); if (dv.length === 3 && dv[0]) commuteDay = { y: dv[0], m: dv[1], d: dv[2] };
+      commuteSave(c); show();
+    };
+    if (c.office) show();
+  }
+
   /* ---------------- Strategic Execution: which seat or direction for an activity ---------------- */
   var execLast = null;
   function renderExec(host) {
@@ -6808,6 +6883,7 @@
     if (consultK === 'taiyi') { renderTaiyi(host); return; }
     if (consultK === 'iforecast') { renderIForecast(host); return; }
     if (consultK === 'execution') { renderExec(host); return; }
+    if (consultK === 'commute') { renderCommute(host); return; }
     if (consultK === 'sevenstar') { renderSeven(host); return; }
 
     /* ================= SAN CAI EXECUTION ================= */
@@ -14707,7 +14783,7 @@
       { g: 'Ask', label: 'Yijing', s: 'consult', k: 'yijing' }, { g: 'Ask', label: 'Six Lines', s: 'consult', k: 'liuyao' }, { g: 'Ask', label: 'Liu Ren 小六壬', s: 'consult', k: 'liuren' }, { g: 'Ask', label: 'Da Liu Ren 大六壬', s: 'consult', k: 'daliuren' },
       { g: 'Plan', label: 'Date Selection', s: 'consult', k: 'plan' }, { g: 'Plan', label: 'Windows', s: 'consult', k: 'strategy' }, { g: 'Plan', label: 'Qimen Planner', s: 'consult', k: 'qplanner' }, { g: 'Plan', label: 'Four Drivers', s: 'consult', k: 'drivers' },
       { g: 'Plan', label: 'Formations', s: 'consult', k: 'search' }, { g: 'Plan', label: 'Structures', s: 'consult', k: 'structures' },
-      { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
+      { g: 'Act', label: 'Execution', s: 'consult', k: 'execution' }, { g: 'Act', label: 'Commute 出行', s: 'consult', k: 'commute' }, { g: 'Act', label: 'Manifest', s: 'consult', k: 'manifest' }, { g: 'Act', label: 'San Cai', s: 'consult', k: 'sancai' }, { g: 'Act', label: '7 Stars', s: 'consult', k: 'sevenstar' },
       { g: 'Protect', label: 'Crisis', s: 'consult', k: 'crisis' }, { g: 'Protect', label: 'Counter', s: 'consult', k: 'counter' }, { g: 'Protect', label: 'Warcraft', s: 'consult', k: 'warcraft' },
       { g: 'Markets', label: 'Invest', s: 'consult', k: 'invest' }, { g: 'Markets', label: 'Market Forecast', s: 'consult', k: 'mforecast' }, { g: 'Markets', label: 'World Events', s: 'consult', k: 'world' }, { g: 'Markets', label: 'Taiyi', s: 'consult', k: 'taiyi' },
       { g: 'Markets', label: 'Backtest Lab', s: 'consult', k: 'backtest' }] },
