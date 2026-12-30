@@ -121,6 +121,31 @@
       month: (L.leap ? '閏' : '') + MON_CN[L.month - 1] + '月', day: lunarDay(L.day), text: (L.leap ? '閏' : '') + MON_CN[L.month - 1] + '月' + lunarDay(L.day) };
   }
 
+  /* The named special days the Tong Shu prints in red or gold, worded for the widget. 天赦 first, the taboos by severity. */
+  var SPECIAL = {
+    '天赦': ['Heavenly Pardon day', 'the best day of the season: past faults are forgiven, good for fresh starts and amends', 1],
+    '月破': ['Month Breaker day', 'the day clashes the month: nothing important today', -3],
+    '歲破': ['Year Breaker day', 'the day clashes the year: nothing important today', -3],
+    '楊公忌': ['Yang Gong Disaster day', 'avoid major starts, signings, moves and building work', -2],
+    '受死': ['Receive Death day', 'avoid major starts; routine work only', -2],
+    '往亡': ['Gone Never Return day', 'avoid travel, moving, taking up a post and weddings', -2],
+    '四離': ['Four Separations day', 'eve of a solstice or equinox: avoid starts and gatherings', -2],
+    '四絕': ['Four Extinctions day', 'eve of a new season: avoid starts and gatherings', -2],
+    '十惡大敗': ['Ten Evils Great Loss day', 'avoid money ventures and new spending', -1],
+    '四廢': ['Four Wastes day', 'the season\'s weakest day: little gets done', -1]
+  };
+  // 十惡大敗 as the Tong Shu applies it: only in certain months, by the year stem (month 1 = 寅). 丁壬 years have none.
+  var SHI_E = { 0: { 3: '戊戌', 7: '癸亥', 10: '丙申', 11: '丁亥' }, 1: { 4: '壬申', 9: '乙巳' }, 2: { 3: '辛巳', 9: '庚辰', 10: '甲辰' }, 3: {}, 4: { 6: '己丑' } };
+  function specialDays(al, dsx, fp) {
+    var out = [], add = function (cn) { if (SPECIAL[cn] && !out.some(function (x) { return x.cn === cn; })) out.push({ cn: cn, en: SPECIAL[cn][0], note: SPECIAL[cn][1], w: SPECIAL[cn][2], good: SPECIAL[cn][2] > 0 }); };
+    (al.stars || []).forEach(function (s) { if (/^天赦/.test(s.cn)) add('天赦'); });
+    (al.flags || []).forEach(function (f) { add(f.cn); });
+    ((dsx && dsx.bad) || []).forEach(function (x) { if (x.key === 'siFei') add('四廢'); });
+    var mo = (fp.month.branch + 10) % 12 + 1;
+    if (SHI_E[fp.year.stem % 5][mo] === fp.day.cn) add('十惡大敗');
+    return out.sort(function (a, b) { return (b.w > 0) - (a.w > 0) || a.w - b.w; });
+  }
+
   /** The day's rating from the almanac: officer, Yellow Path, virtue stars, special days, and the clash with the person. */
   function dayRating(al, user) {
     var good = al.stars.filter(function (s) { return s.good; }).length;
@@ -168,9 +193,12 @@
       var dsx = global.QPDayStars ? global.QPDayStars.forDay(y, m, d) : { good: [], bad: [] };
       var mine = global.QPBazi && global.QPBazi.starsOnBranch ? global.QPBazi.starsOnBranch(user.pillars, fp.day.branch) : [];
       var starLine = mine.filter(function (x) { return x.tone !== 'caution'; }).slice(0, 2).map(function (x) { return 'Your ' + x.en; })
-        .concat(dsx.good.slice(0, 2).map(function (x) { return x.cn + ' ' + x.en; }))
+        .concat(dsx.good.filter(function (x) { return !/^天赦/.test(x.cn); }).slice(0, 2).map(function (x) { return x.cn + ' ' + x.en; }))
         .concat(dsx.bad.filter(function (x) { return x.tier === 2; }).map(function (x) { return x.cn.replace(/^三煞 /, '三煞 ') + ' — no building or moving'; }));
+      var special = specialDays(al, dsx, fp);
       days.push({ date: iso, wd: WD[dt.getDay()], day: d, mon: m, affirm: affirm, dayElem: de, starLine: starLine.join(' · '),
+        special: special, specialLine: special.map(function (x) { return (x.good ? '★ ' : '⚠ ') + x.cn + ' ' + x.en + ' — ' + x.note; }).join('\n'),
+        specialTone: special.some(function (x) { return !x.good; }) ? (special.some(function (x) { return x.good; }) ? 'mixed' : 'bad') : special.length ? 'good' : '',
         lunar: lu ? lu.text : '', lunarYear: lu ? lu.year : '', zodiacYear: lu ? lu.zodiac : '',
         pillar: fp.day.cn, monthPillar: fp.month.cn, yearPillar: fp.year.cn,
         officer: al.officer.cn, officerEn: al.officer.en, duty: al.duty.cn, dutyEn: al.duty.en, yellow: !!al.duty.yellow,

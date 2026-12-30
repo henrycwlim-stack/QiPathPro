@@ -29,6 +29,17 @@
             android:paddingEnd="10dp"
             android:paddingBottom="7dp">
 
+            <!-- A named special day: 天赦, 楊公忌, 月破 and the like -->
+            <TextView
+                android:id="@+id/w_special"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="3dp"
+                android:maxLines="3"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/w_rating"
                 android:layout_width="wrap_content"

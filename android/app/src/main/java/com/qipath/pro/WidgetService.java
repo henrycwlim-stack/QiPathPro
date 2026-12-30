@@ -103,6 +103,10 @@ public class WidgetService extends RemoteViewsService {
                     v.setTextColor(R.id.w_rating, th.ink);
                     v.setTextViewText(R.id.w_rating, QiPathWidget.stars(d.optInt("stars")) + "  " + QiPathWidget.gentle(d.optString("verdict")) + " · " + d.optString("officer") + " "
                         + d.optString("officerEn") + " · " + d.optString("duty") + (d.optBoolean("yellow") ? " 黃道" : " 黑道"));
+                    String sp = d.optString("specialLine");
+                    v.setTextViewText(R.id.w_special, sp);
+                    v.setViewVisibility(R.id.w_special, sp.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+                    v.setTextColor(R.id.w_special, "good".equals(d.optString("specialTone")) ? th.good : "mixed".equals(d.optString("specialTone")) ? th.accent : th.bad);
                     String sl = d.optString("starLine");
                     v.setTextViewText(R.id.w_stars, sl.length() > 0 ? "✦ " + sl : "");
                     v.setViewVisibility(R.id.w_stars, sl.length() > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -122,8 +126,9 @@ public class WidgetService extends RemoteViewsService {
                         if (di < m.days.length()) {
                             JSONObject x = m.days.getJSONObject(di);
                             v.setTextViewText(id, x.optString("wd") + " " + x.optInt("day") + "\n" + QiPathWidget.stars(x.optInt("stars")).substring(0, Math.max(1, x.optInt("stars")))
-                                + "\n" + x.optString("officer") + " " + QiPathWidget.gentle(x.optString("verdict")));
-                            v.setTextColor(id, x.optString("clashYou").length() > 0 || "Avoid".equals(x.optString("verdict")) ? th.bad
+                                + "\n" + x.optString("officer") + " " + QiPathWidget.gentle(x.optString("verdict"))
+                                + ("good".equals(x.optString("specialTone")) ? " ★" : x.optString("specialTone").length() > 0 ? " ⚠" : ""));
+                            v.setTextColor(id, x.optString("clashYou").length() > 0 || "Avoid".equals(x.optString("verdict")) || "bad".equals(x.optString("specialTone")) ? th.bad
                                 : "Best".equals(x.optString("verdict")) ? th.accent : th.ink);
                             v.setOnClickFillInIntent(id, fill("qipath://day?d=" + x.optString("date")));
                         } else v.setTextViewText(id, "—");

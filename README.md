@@ -49,6 +49,14 @@ All of it is saved with the chart and fed to the destiny AI reading, which gains
 Both were checked against an independent reference chart, along with Noble People, Intelligence,
 Peach Blossom, Sky Horse and Taiji Nobleman. Each is placed on the destiny plate by its branch.
 
+### 10.94 — Widget: special days (天赦, 楊公忌, 月破 and more)
+Version folder 10.94.0 (versionCode 180), copied from 10.93.0.
+- The home-screen widget now names today's special day at the top of the Today card, in green for a good day and red for a taboo, with what to do or avoid:
+  天赦 Heavenly Pardon, 楊公忌 Yang Gong Disaster day, 月破 Month Breaker, 歲破 Year Breaker, 受死 Receive Death, 往亡 Gone Never Return, 四離 Four Separations, 四絕 Four Extinctions, 四廢 Four Wastes and 十惡大敗 Ten Evils Great Loss.
+- 十惡大敗 follows the Tong Shu rule (only in set months, by the year stem: 甲己 3·7·10·11, 乙庚 4·9, 丙辛 3·9·10, 戊癸 6, none in 丁壬 years), not the BaZi day-pillar list, so it appears about once a year.
+- The four upcoming-day cells show ★ for 天赦 and ⚠ for a taboo day; a taboo day is shown in the caution colour. A day that is both 天赦 and a taboo shows in the accent colour.
+- 天赦 no longer repeats in the stars line.
+
 ### 10.93 — Commute planner 出行 · 入門
 Version folder 10.93.0 (versionCode 179), copied from 10.92.0.
 - New **Act › Commute** screen, saved per profile: which way the office lies from home, which way the front door faces, the leaving and arrival windows, door-to-door minutes, and which sides of the office building you can enter from.
